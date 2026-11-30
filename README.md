@@ -319,6 +319,28 @@ node scripts/validate-data.mjs
 
 `.github/workflows/validate.yml` 会在每次 push 和 PR 时跑上面的脚本。检查失败会在仓库首页挂个红叉，**但不会阻止 GitHub Pages 部署**——它只是提醒，最终还得人看。
 
+### 更新日志快照
+
+关于页的更新日志优先调 GitHub API，拉不到时读 `data/changelog.json`。想刷新这份兜底快照：
+
+```bash
+node scripts/snapshot-changelog.mjs
+```
+
+### 对比度
+
+```bash
+node scripts/check-contrast.mjs
+```
+
+读 `theme.css` 里的 token，逐个算三套主题（默认 / 纸感 / 深色）的对比度：
+
+- 正文、次要文字、主色、警告、成功：≥ 4.5:1
+- 标签文字压在自己的淡底上：≥ 4.5:1
+- 搜索框、班级选择器这类控件边框：≥ 3:1（WCAG 1.4.11）
+
+改配色前先跑一遍，别凭眼睛判断。历史上就吃过亏：警告标签在浅色下只有 2.81:1，11px 字在教室里基本糊成一片。
+
 ### 为什么不做成硬拦截
 
 纯静态站改数据就是改文件，任何拦截都能绕过。与其做成关卡，不如让错误看得见：红叉、「已过期」角标，都比静默失败强。

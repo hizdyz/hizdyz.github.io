@@ -23,13 +23,16 @@
     --muted: #6b7280;
     --line: rgba(20, 22, 26, .09);
     --line-strong: rgba(20, 22, 26, .18);
+    /* 可交互控件的边界要 ≥3:1，装饰性分隔线用 --line 就行 */
+    --line-control: rgba(20, 22, 26, .5);
 
-    --accent: #2f6bff;
-    --accent-soft: rgba(47, 107, 255, .1);
-    --warn: #d97706;
-    --warn-soft: rgba(217, 119, 6, .12);
-    --ok: #15803d;
-    --ok-soft: rgba(21, 128, 61, .12);
+    /* 三个强调色按「文字压在自己的淡底上 ≥4.5:1」定值，别随手调浅 */
+    --accent: #255de0;
+    --accent-soft: rgba(37, 93, 224, .1);
+    --warn: #a34a08;
+    --warn-soft: rgba(163, 74, 8, .12);
+    --ok: #146c34;
+    --ok-soft: rgba(20, 108, 52, .12);
 
     /* ---------- 形状 ---------- */
     --radius-xs: 6px;
@@ -99,10 +102,11 @@ html[data-theme="ink"] {
     --muted: #7a7264;
     --line: rgba(27, 26, 23, .12);
     --line-strong: rgba(27, 26, 23, .24);
+    --line-control: rgba(27, 26, 23, .5);
 
     --accent: #2f4858;
     --accent-soft: rgba(47, 72, 88, .12);
-    --warn: #a5561f;
+    --warn: #8a3f0c;
     --warn-soft: rgba(165, 86, 31, .14);
     --ok: #3f6b4a;
     --ok-soft: rgba(63, 107, 74, .14);
@@ -137,6 +141,7 @@ html[data-theme="ink"] {
         --muted: #98a1b0;
         --line: rgba(255, 255, 255, .1);
         --line-strong: rgba(255, 255, 255, .2);
+        --line-control: rgba(255, 255, 255, .4);
 
         --accent: #6b9bff;
         --accent-soft: rgba(107, 155, 255, .14);

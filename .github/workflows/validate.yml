@@ -17,3 +17,5 @@ jobs:
         run: node scripts/validate-data.mjs
       - name: 校验样式归属
         run: node scripts/check-css.mjs
+      - name: 校验对比度
+        run: node scripts/check-contrast.mjs

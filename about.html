@@ -92,6 +92,67 @@
             color: var(--muted);
         }
 
+        .log {
+            list-style: none;
+            margin: 12px 0 4px;
+        }
+
+        /* 更新日志不是要点列表，去掉卡片给 li 加的小圆点 */
+        .log li::before { content: none; }
+
+        .log li {
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .log li:last-child { border-bottom: 0; }
+
+        .log .when {
+            flex: 0 0 44px;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .log .what { flex: 1 1 auto; min-width: 0; }
+
+        .log .kind {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .log-sk {
+            height: 18px;
+            border-radius: 5px;
+            background: var(--bg-soft);
+            margin: 8px 0;
+            animation: sk-pulse 1.2s ease-in-out infinite;
+        }
+
+        .log-empty {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .log-all {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
         .repo {
             display: inline-block;
             margin-top: 8px;
@@ -176,6 +237,14 @@
             </div>
 
             <div class="card">
+                <h2>更新日志</h2>
+                <p>每次改内容、改页面都记在提交里，这里读的是仓库的提交记录。</p>
+                <ul class="log" id="logList"><li class="log-sk"></li><li class="log-sk"></li><li class="log-sk"></li></ul>
+                <a class="log-all" id="logAll" href="https://github.com/hizdyz/hizdyz.github.io/commits/main"
+                    target="_blank" rel="noopener">全部提交 ↗</a>
+            </div>
+
+            <div class="card">
                 <h2>几点说明</h2>
                 <ul>
                     <li>本站与学校官方无关，信息可能有延迟或错误，以学校正式通知为准</li>
@@ -220,6 +289,71 @@
     </nav>
 
     <script>
+        /* 更新日志：优先生成于 GitHub API，失败时读 data/changelog.json 快照 */
+        (function () {
+            const list = document.getElementById('logList');
+            const REPO = 'hizdyz/hizdyz.github.io';
+            const KINDS = [
+                [/^feat/i, '功能'], [/^fix/i, '修复'], [/^content/i, '内容'],
+                [/^docs/i, '文档'], [/^style/i, '样式'], [/^refactor/i, '重构'],
+                [/^perf/i, '性能'], [/^chore|^ci|^build/i, '杂项']
+            ];
+
+            function clean(msg) {
+                let kind = '';
+                let text = msg;
+                const m = msg.match(/^([a-z]+)(\([^)]*\))?:\s*(.*)$/i);
+                if (m) {
+                    const hit = KINDS.find(([re]) => re.test(m[1]));
+                    kind = hit ? hit[1] : '';
+                    text = m[3];
+                }
+                return { kind, text };
+            }
+
+            function render(rows) {
+                if (!rows.length) {
+                    list.innerHTML = '<li class="log-empty">还没有提交记录</li>';
+                    return;
+                }
+                list.innerHTML = rows.slice(0, 8).map((r) => {
+                    const { kind, text } = clean(r.msg);
+                    const d = (r.date || '').slice(5).replace('-', '/');
+                    return `<li><span class="when">${d}</span><span class="what">` +
+                        (kind ? `<span class="kind">${kind}</span>` : '') + `${text}</span></li>`;
+                }).join('');
+            }
+
+            function local() {
+                return fetch('data/changelog.json', { cache: 'no-store' })
+                    .then((r) => r.json())
+                    .then((d) => d.commits || []);
+            }
+
+            try {
+                const cached = JSON.parse(localStorage.getItem('zdyz.log') || 'null');
+                if (cached && Date.now() - cached.t < 3600 * 1000) {
+                    render(cached.rows);
+                    return;
+                }
+            } catch (e) { }
+
+            fetch(`https://api.github.com/repos/${REPO}/commits?per_page=8`, { cache: 'no-store' })
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+                .then((data) => {
+                    const rows = data.map((c) => ({
+                        id: c.sha.slice(0, 7),
+                        date: (c.commit.author.date || '').slice(0, 10),
+                        msg: (c.commit.message || '').split('\n')[0]
+                    }));
+                    render(rows);
+                    try { localStorage.setItem('zdyz.log', JSON.stringify({ t: Date.now(), rows })); } catch (e) { }
+                })
+                .catch(() => local().then(render).catch(() => {
+                    list.innerHTML = '<li class="log-empty">更新日志暂时拉不到，点下面去 GitHub 看。</li>';
+                }));
+        })();
+
         /* 仓库地址从 site.json 读，换托管时改一处 */
         fetch('data/site.json', { cache: 'no-store' })
             .then((r) => r.json())
