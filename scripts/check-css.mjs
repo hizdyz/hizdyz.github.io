@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+/**
+ * 样式归属检查：页面内联样式不允许再定义 base.css 里已有的组件选择器。
+ * 规则：theme.css 只放 token，base.css 放公共组件，页面只放独有样式。
+ * 用法：node scripts/check-css.mjs
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function selectors(css) {
+    const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const out = new Set();
+    // 跳过 @keyframes 内部
+    const noKeyframes = clean.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    for (const m of noKeyframes.matchAll(/([^{}]+)\{/g)) {
+        const sel = m[1].trim();
+        if (!sel || sel.startsWith('@')) continue;
+        sel.split(',').forEach((part) => {
+            const p = part.trim();
+            if (!p || /^\d+%$/.test(p) || p === 'from' || p === 'to') return;
+            out.add(p.replace(/\s+/g, ' '));
+        });
+    }
+    return out;
+}
+
+const base = selectors(readFileSync(join(root, 'base.css'), 'utf8'));
+const problems = [];
+
+/* poster.html 是截图用的独立海报，故意自带一套样式，不参与归属检查 */
+const STANDALONE = new Set(['poster.html']);
+
+for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
+    if (STANDALONE.has(file)) continue;
+    const html = readFileSync(join(root, file), 'utf8');
+    const m = html.match(/<style>([\s\S]*?)<\/style>/);
+    if (!m) continue;
+    const page = selectors(m[1]);
+    const dup = [...page].filter((sel) => base.has(sel));
+    if (dup.length) problems.push({ file, dup });
+}
+
+if (problems.length) {
+    for (const { file, dup } of problems) {
+        console.log(`❌ ${file} 重复定义了 base.css 里的选择器：`);
+        dup.forEach((d) => console.log(`    ${d}`));
+    }
+    console.log('\n组件样式请放 base.css，页面只保留自己的布局。');
+    process.exit(1);
+}
+
+console.log('✅ 样式归属检查通过：页面没有重复定义公共组件');

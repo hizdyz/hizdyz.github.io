@@ -15,3 +15,5 @@ jobs:
           node-version: '20'
       - name: 校验 data/
         run: node scripts/validate-data.mjs
+      - name: 校验样式归属
+        run: node scripts/check-css.mjs
