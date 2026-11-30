@@ -153,6 +153,26 @@
             text-decoration: none;
         }
 
+        .thanks {
+            list-style: none;
+            margin: 4px 0 0;
+        }
+
+        .thanks li {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 14px;
+        }
+
+        .thanks li:last-child { border-bottom: 0; }
+        .thanks li::before { content: none; }
+        .thanks li b { font-weight: 600; }
+        .thanks li span { color: var(--muted); font-size: 12.5px; }
+
         .repo {
             display: inline-block;
             margin-top: 8px;
@@ -242,6 +262,15 @@
                 <ul class="log" id="logList"><li class="log-sk"></li><li class="log-sk"></li><li class="log-sk"></li></ul>
                 <a class="log-all" id="logAll" href="https://github.com/hizdyz/hizdyz.github.io/commits/main"
                     target="_blank" rel="noopener">全部提交 ↗</a>
+            </div>
+
+            <div class="card">
+                <h2>鸣谢</h2>
+                <ul class="thanks">
+                    <li><b>syb 同学</b><span>数据整理</span></li>
+                    <li><b>Yahto.</b><span>宣传支持</span></li>
+                </ul>
+                <p style="margin-top:12px">这个站是大家一起攒出来的，还陆续有同学投稿、纠错。</p>
             </div>
 
             <div class="card">
