@@ -678,6 +678,7 @@
                 }
                 if (site.contact && site.contact.mail) cfg.mail = site.contact.mail;
                 if (Array.isArray(site.grades) && site.grades.length) cfg.grades = site.grades;
+                if (site.mascot) cfg.mascot = site.mascot;
                 notices = {
                     today: nt.today || [],
                     news: nt.news || [],
