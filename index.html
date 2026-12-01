@@ -418,34 +418,6 @@
         .row .txt small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
         .row .end { margin-left: auto; font-size: 12px; color: var(--muted); flex: 0 0 auto; }
 
-        /* ---------- 大屏角落的 Live2D 小人 ---------- */
-        .mascot-dock {
-            position: relative;
-            height: 340px;
-            border-radius: var(--radius);
-            overflow: hidden;
-            background: radial-gradient(circle at 50% 30%, #fbf9f4, #ece5d8);
-            border: 1px solid var(--line);
-        }
-
-        .mascot-stage { position: absolute; inset: 0; }
-        .mascot-stage canvas { display: block; touch-action: none; }
-
-        .mascot-link {
-            position: absolute;
-            left: 12px;
-            bottom: 10px;
-            font-size: 11.5px;
-            color: var(--muted);
-            text-decoration: none;
-            background: rgba(255, 255, 255, .8);
-            padding: 4px 10px;
-            border-radius: 999px;
-            border: 1px solid var(--line);
-        }
-
-        .mascot-link:hover { color: var(--ink); }
-
         /* ---------- 快捷入口 ---------- */
         .grid {
             display: grid;
@@ -613,15 +585,13 @@
             </div>
         </section>
 
-        <div class="mascot-dock" id="mascotDock" hidden>
-            <div class="mascot-stage" id="mascotStage"></div>
-            <a class="mascot-link" href="mascot.html">站长的神秘小人 →</a>
-        </div>
 
         <footer>
             <a class="foot-link" href="about.html">关于</a>
             <span class="foot-dot">·</span>
             <a class="foot-link" href="mailto:suyulin1596@gmail.com" id="mailFoot">投稿</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="mascot.html">小人</a>
             <br>
             本站由学生自发维护，与学校官方无关<br>
             Maintained by students · Not affiliated with the school
@@ -989,36 +959,6 @@
             } else {
                 renderList(todayList, todayAll.slice(0, TODAY_MAX));
 
-            /* ---- 大屏才挂 Live2D 小人：先让内容出来，再懒加载 ---- */
-            (function () {
-                const dock = document.getElementById('mascotDock');
-                if (!dock) return;
-                if (!window.matchMedia('(min-width: 1200px)').matches) return;
-                if (cfg.mascot && cfg.mascot.enabled === false) return;
-
-                const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
-                idle(async () => {
-                    try {
-                        await new Promise((ok, fail) => {
-                            const sc = document.createElement('script');
-                            sc.src = 'mascot.js';
-                            sc.onload = ok;
-                            sc.onerror = () => fail(new Error('mascot.js'));
-                            document.head.appendChild(sc);
-                        });
-                        if (!window.mascot || !window.mascot.supportsWebGL()) return;
-                        const model = (cfg.mascot && cfg.mascot.model) || '314701';
-                        dock.hidden = false;
-                        await window.mascot.mount(document.getElementById('mascotStage'), {
-                            model,
-                            dock: true,
-                            cdn: (cfg.mascot && cfg.mascot.cdn) || '',
-                        });
-                    } catch (e) {
-                        dock.hidden = true;
-                    }
-                });
-            })();
             }
 
             if (!dataFailed && todayAll.length > TODAY_MAX) {
