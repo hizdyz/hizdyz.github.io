@@ -64,6 +64,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
 | `about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
 | `cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
+| `mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
 | `poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
 | `404.html` | 404 | 无 |
 
@@ -423,6 +424,21 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 深色模式由 `prefers-color-scheme` 自动切，每套主题各带一份深色值。
 
 ---
+
+## 10. Live2D 小人（mascot.html）
+
+关于页和 404 页有入口，导航里不放。页面自己控制加载：手机端先问一句，大屏直接加载。
+
+| 项 | 说明 |
+|---|---|
+| `assets/mascot/vendor/` | Cubism Core + Pixi 6.5.10 + pixi-live2d-display 0.4.0，共 771KB |
+| `assets/mascot/314701/` | 模型本体 6.6MB（moc3 + webp 贴图 + 24 个动作） |
+| `mascot.js` | 加载器，暴露 `mascot.mount(el, {model})` |
+| `data/site.json` 的 `mascot` | `enabled` / `model` / `credit`，关掉改 false |
+
+**占位图元处理**：这批模型里混着名为 `bone` / `bone2…` 的纯白四边形（游戏侧挂特效的定位点），直接渲染就是白方块。`mascot.js` 在加入舞台前按名单隐藏，规则是「名字匹配 `/^bone\d*$/i`」优先，再用「4 顶点 + 纯白不透明 + 无遮罩 + UV 很小」兜底；任何被别的图元当遮罩源的一律不隐藏。
+
+星芒特效没有实现——原版靠游戏自定义 shader 画出，标准运行时装不出来。
 
 ## 10. 余额展示（可选）
 

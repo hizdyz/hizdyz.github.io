@@ -1,0 +1,239 @@
+/**
+ * Live2D 小人加载器
+ *
+ * 用法：mountMascot(el, { model: '314701', base: 'assets/mascot/' })
+ * 返回 Promise<{ model, app, destroy }>。
+ *
+ * 这个模型（以及同一套导出流程出来的模型）里混着一批「纯白占位四边形」，
+ * 名字叫 bone*，是游戏侧挂特效用的定位点。直接画出来就是白方块，
+ * 所以加载后要按名单隐藏（见 hidePlaceholders）。
+ */
+(function () {
+    'use strict';
+
+    const VENDOR = 'assets/mascot/vendor/';
+    const scripts = [
+        VENDOR + 'live2dcubismcore.min.js',
+        VENDOR + 'pixi.min.js',
+        VENDOR + 'cubism4.min.js',
+    ];
+
+    let ready = null;
+
+    function loadScripts() {
+        if (ready) return ready;
+        ready = scripts.reduce((p, src) => p.then(() => new Promise((ok, fail) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = ok;
+            s.onerror = () => fail(new Error('脚本加载失败：' + src));
+            document.head.appendChild(s);
+        })), Promise.resolve());
+        return ready;
+    }
+
+    function supportsWebGL() {
+        try {
+            const c = document.createElement('canvas');
+            return !!(window.WebGLRenderingContext &&
+                (c.getContext('webgl2') || c.getContext('webgl')));
+        } catch (e) { return false; }
+    }
+
+    /**
+     * 隐藏占位图元：
+     *   1. 先按名字 /^bone\d*$/i
+     *   2. 再用启发式兜底：4 顶点 + 贴图区域纯白不透明 + 没遮罩 + UV 很小
+     * 同时保护：任何作为别人遮罩源的图元都不隐藏。
+     */
+    function hidePlaceholders(core, textures) {
+        const raw = (core.getModel && core.getModel()) || core._model;
+        const d = raw.drawables;
+
+        // 遮罩源保护名单（不同版本的 core 暴露方式不同，两种都兼容）
+        const maskSrc = new Set();
+        if (Array.isArray(d.masks)) {
+            for (let i = 0; i < d.count; i++) {
+                const m = d.masks[i];
+                if (!m) continue;
+                for (let k = 0; k < m.length; k++) maskSrc.add(m[k]);
+            }
+        } else if (d.maskIndices) {
+            let off = 0;
+            for (let i = 0; i < d.count; i++) {
+                for (let k = 0; k < d.maskCounts[i]; k++) maskSrc.add(d.maskIndices[off + k]);
+                off += d.maskCounts[i];
+            }
+        }
+
+        const hide = new Set();
+        const banned = [];
+
+        // 1. 名字优先
+        for (let i = 0; i < d.count; i++) {
+            if (/^bone\d*$/i.test(d.ids[i])) {
+                if (maskSrc.has(i)) banned.push(d.ids[i]);
+                else hide.add(i);
+            }
+        }
+
+        // 2. 启发式兜底：需要读贴图像素，失败就算了
+        try {
+            const cache = new Map();
+            const canvasOf = (ti) => {
+                if (cache.has(ti)) return cache.get(ti);
+                const texture = textures && textures[ti];
+                const src = texture && texture.baseTexture && texture.baseTexture.resource &&
+                    texture.baseTexture.resource.source;
+                let cv = null;
+                if (src && src.width) {
+                    cv = document.createElement('canvas');
+                    cv.width = src.width; cv.height = src.height;
+                    cv.getContext('2d').drawImage(src, 0, 0);
+                }
+                cache.set(ti, cv);
+                return cv;
+            };
+
+            for (let i = 0; i < d.count; i++) {
+                if (hide.has(i) || maskSrc.has(i)) continue;
+                if (d.vertexCounts[i] !== 4 || d.maskCounts[i] > 0) continue;
+                const cv = canvasOf(d.textureIndices[i]);
+                const uvs = d.vertexUvs[i];
+                if (!cv || !uvs) continue;
+
+                let u0 = 9, u1 = -9, v0 = 9, v1 = -9;
+                for (let k = 0; k + 1 < uvs.length; k += 2) {
+                    const u = uvs[k], v = uvs[k + 1];
+                    if (!Number.isFinite(u) || !Number.isFinite(v)) continue;
+                    u0 = Math.min(u0, u); u1 = Math.max(u1, u);
+                    v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+                }
+                if (!(u1 > u0) || (u1 - u0) > 0.12 || (v1 - v0) > 0.12) continue;
+
+                const x = Math.floor(u0 * cv.width);
+                const y = Math.floor((1 - v1) * cv.height);
+                const w = Math.max(1, Math.floor((u1 - u0) * cv.width));
+                const h = Math.max(1, Math.floor((v1 - v0) * cv.height));
+                try {
+                    const data = cv.getContext('2d').getImageData(x, y, w, h).data;
+                    let white = true;
+                    for (let q = 0; q < data.length; q += 4) {
+                        if (data[q + 3] < 250 || data[q] < 245 || data[q + 1] < 245 || data[q + 2] < 245) {
+                            white = false;
+                            break;
+                        }
+                    }
+                    if (white) hide.add(i);
+                } catch (e) { /* 读取失败就不动它 */ }
+            }
+        } catch (e) { }
+
+        // 在加入舞台之前就包好 update，避免首帧闪一下白块
+        const upd = core.update.bind(core);
+        core.update = function () {
+            upd();
+            hide.forEach((i) => { d.opacities[i] = 0; });
+        };
+
+        if (hide.size) {
+            console.info('[mascot] 隐藏占位图元 ' + hide.size + ' 个：' +
+                [...hide].map((i) => d.ids[i]).join(', '));
+        }
+        if (banned.length) {
+            console.warn('[mascot] 这些是别人的遮罩源，未隐藏：' + banned.join(', '));
+        }
+        return { hidden: [...hide], banned };
+    }
+
+    async function mountMascot(el, opts) {
+        const o = Object.assign({ model: '314701', base: 'assets/mascot/', showCredit: true }, opts || {});
+
+        if (!supportsWebGL()) {
+            throw new Error('这台设备不支持 WebGL');
+        }
+        await loadScripts();
+
+        const app = new PIXI.Application({
+            backgroundAlpha: 0,
+            antialias: true,
+            autoDensity: true,
+            resolution: Math.min(window.devicePixelRatio || 1, 2),
+            preserveDrawingBuffer: true,
+            resizeTo: el,
+        });
+        el.appendChild(app.view);
+
+        const model = await PIXI.live2d.Live2DModel.from(
+            o.base + o.model + '/' + o.model + '.model3.json',
+            { autoInteract: false }
+        );
+
+        hidePlaceholders(model.internalModel.coreModel, model.textures);
+
+        if (model.anchor && typeof model.anchor.set === 'function') model.anchor.set(0.5, 1);
+
+        app.stage.addChild(model);
+
+        function layout() {
+            const W = el.clientWidth, H = el.clientHeight;
+            model.scale.set(1);
+            const baseH = model.height || 1;
+            model.scale.set((H * 0.94) / baseH);
+            if (model.anchor && typeof model.anchor.set === 'function') {
+                model.x = W / 2;
+                model.y = H * 0.98;
+            } else {
+                model.x = W / 2 - model.width / 2;
+                model.y = H * 0.98 - model.height;
+            }
+        }
+        layout();
+
+        // 拖动 / 轻点
+        let dragging = false, moved = 0, dx = 0, dy = 0, lastX = 0, lastY = 0;
+        const cv = app.view;
+
+        cv.addEventListener('pointerdown', (e) => {
+            dragging = true; moved = 0;
+            lastX = e.clientX; lastY = e.clientY;
+            dx = model.x - e.clientX;
+            dy = model.y - e.clientY;
+            try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+        });
+
+        cv.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            moved += Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY);
+            lastX = e.clientX; lastY = e.clientY;
+            model.x = e.clientX + dx;
+            model.y = e.clientY + dy;
+        });
+
+        cv.addEventListener('pointerup', (e) => {
+            const wasDrag = moved > 10;
+            dragging = false;
+            try { cv.releasePointerCapture(e.pointerId); } catch (err) { }
+            if (!wasDrag) {
+                const groups = Object.keys(model.internalModel.motionManager.definitions)
+                    .filter((k) => k !== 'Idle');
+                if (groups.length) model.motion(groups[Math.floor(Math.random() * groups.length)]);
+            }
+        });
+
+        cv.addEventListener('pointercancel', () => { dragging = false; });
+        cv.addEventListener('dblclick', layout);
+        window.addEventListener('pointermove', (e) => { if (!dragging) model.focus(e.clientX, e.clientY); });
+        window.addEventListener('resize', layout);
+
+        return {
+            model,
+            app,
+            destroy() {
+                try { app.destroy(true, { children: true }); } catch (e) { }
+            },
+        };
+    }
+
+    window.mascot = { mount: mountMascot, supportsWebGL };
+})();

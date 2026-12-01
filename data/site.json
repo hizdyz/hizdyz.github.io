@@ -41,5 +41,10 @@
     "primary": "hizdyz.github.io",
     "backup": "",
     "repo": "https://github.com/hizdyz/hizdyz.github.io"
+  },
+  "mascot": {
+    "enabled": true,
+    "model": "314701",
+    "credit": "素材来源 UTTU · Live2D"
   }
 }

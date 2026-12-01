@@ -10,6 +10,7 @@
 
 - `data/*.json` —— 所有内容都在这里
 - `assets/lost/` —— 失物图片
+- `assets/mascot/` —— Live2D 模型（换模型时目录名和 `site.json` 的 `mascot.model` 要一致）
 - `README.md`
 
 ## 不要动（除非用户明确要求）
