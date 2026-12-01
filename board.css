@@ -136,7 +136,7 @@
     /* ---------- 首页：三栏 dashboard ---------- */
     body[data-page="index"] .wrap {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 5fr 7fr;
         column-gap: 32px;
         align-items: start;
     }
@@ -438,6 +438,9 @@
         font-size: 16px;
     }
     .tabbar svg { width: 24px; height: 24px; }
+
+    /* 平板窄一些，倒计时需要左边宽点，这里用 6:6 */
+    body[data-page="index"] .wrap { grid-template-columns: 1fr 1fr; }
 
     /* 首页：两栏，倒计时数字收小才不会溢出 */
     body[data-page="index"] .countdown { padding: 22px 22px 20px; }
