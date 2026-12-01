@@ -85,6 +85,19 @@
             white-space: pre-line;
         }
 
+        .notice-copy {
+            font: inherit;
+            font-size: 12.5px;
+            color: var(--muted);
+            background: none;
+            border: 0;
+            padding: 0 0 14px;
+            margin: 0 15px 0 10px;
+            cursor: pointer;
+        }
+
+        .notice-copy.done { color: var(--ok); }
+
         .notice-link {
             display: inline-block;
             margin: 0 15px 14px;
@@ -295,6 +308,7 @@
                         <div class="notice-body">
                             <p>${n.summary || '暂无摘要'}</p>
                             ${n.link ? `<a class="notice-link" href="${n.link}" target="_blank" rel="noopener">查看直播 / 原文 ↗</a>` : ''}
+                            <button class="notice-copy" type="button" data-copy="${n.id}">复制链接</button>
                             ${(n.changes && n.changes.length) ? `<div class="chg">
                                 <b>变更记录</b>
                                 <ul>${n.changes.map((c) => `<li><span>${c.date}</span>${c.text}</li>`).join('')}</ul>
@@ -306,6 +320,24 @@
                 listEl.innerHTML =
                     (fresh.length ? `<div class="group-head">最近 7 天</div>` + cards(fresh, 0) : '') +
                     (older.length ? `<div class="group-head">更早</div>` + cards(older, fresh.length) : '');
+
+                /* 复制永久链接 */
+                listEl.querySelectorAll('.notice-copy').forEach((btn) => {
+                    btn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        const url = `${location.origin}${location.pathname}#${btn.dataset.copy}`;
+                        const done = () => {
+                            btn.textContent = '已复制';
+                            btn.classList.add('done');
+                            setTimeout(() => {
+                                btn.textContent = '复制链接';
+                                btn.classList.remove('done');
+                            }, 1600);
+                        };
+                        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(done);
+                        else done();
+                    });
+                });
 
                 listEl.querySelectorAll('.notice').forEach((el) => {
                     const head = el.querySelector('.notice-head');
@@ -321,6 +353,16 @@
                         }
                     });
                 });
+
+                /* 带 #id 打开时直接展开那一条 */
+                const target = location.hash.slice(1);
+                if (target) {
+                    const hit = listEl.querySelector(`.notice[data-id="${target}"]`);
+                    if (hit) {
+                        hit.querySelector('.notice-head').click();
+                        hit.scrollIntoView({ block: 'center' });
+                    }
+                }
             })
             .catch(() => {
                 emptyEl.hidden = false;

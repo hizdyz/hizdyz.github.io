@@ -334,6 +334,19 @@
 
         .row .txt { font-size: 14px; line-height: 1.45; }
 
+        .row.fail { background: transparent; border-style: dashed; }
+
+        .row.fail .txt small button {
+            margin-top: 6px;
+            font: inherit;
+            font-size: 12px;
+            color: var(--accent);
+            background: none;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+        }
+
         .row.more { justify-content: center; background: transparent; border-style: dashed; }
 
         .row.more a {
@@ -609,11 +622,18 @@
             };
             let notices = { today: [], news: [], rumors: [] };
 
+            /* 两个文件各自成败：一个坏了不影响另一个 */
+            let dataFailed = false;
             try {
-                const [site, nt] = await Promise.all([
+                const [siteRes, ntRes] = await Promise.allSettled([
                     fetch('data/site.json', { cache: 'no-store' }).then((r) => r.json()),
                     fetch('data/notices.json', { cache: 'no-store' }).then((r) => r.json())
                 ]);
+                if (siteRes.status === 'rejected') console.warn('site.json 加载失败', siteRes.reason);
+                if (ntRes.status === 'rejected') { console.warn('notices.json 加载失败', ntRes.reason); dataFailed = true; }
+
+                const site = siteRes.status === 'fulfilled' ? siteRes.value : {};
+                const nt = ntRes.status === 'fulfilled' ? ntRes.value : {};
                 if (site.holiday) {
                     cfg.holidayName = site.holiday.name || cfg.holidayName;
                     cfg.holidayStart = site.holiday.start || '';
@@ -628,7 +648,13 @@
                     rumors: nt.rumors || []
                 };
             } catch (e) {
+                dataFailed = true;
                 console.warn('内容加载失败', e);
+            }
+
+            function failRow(msg) {
+                return '<li class="row fail"><span class="txt">' + msg +
+                    '<small><button type="button" onclick="location.reload()">重试</button></small></span></li>';
             }
 
             /* ---------- 投稿邮箱 ---------- */
@@ -920,9 +946,14 @@
             const TODAY_MAX = 5;
             const todayAll = notices.today;
             const todayList = $('todayList');
-            renderList(todayList, todayAll.slice(0, TODAY_MAX));
+            if (dataFailed) {
+                todayList.innerHTML = failRow('数据没加载出来');
+                $('newsList').innerHTML = failRow('数据没加载出来');
+            } else {
+                renderList(todayList, todayAll.slice(0, TODAY_MAX));
+            }
 
-            if (todayAll.length > TODAY_MAX) {
+            if (!dataFailed && todayAll.length > TODAY_MAX) {
                 const more = document.createElement('li');
                 more.className = 'row more';
                 more.innerHTML = `<a href="notices.html">还有 ${todayAll.length - TODAY_MAX} 条 →</a>`;
@@ -974,7 +1005,9 @@
                 .slice(0, 3);
             const newsEl = $('newsList');
 
-            if (!freshNews.length) {
+            if (dataFailed) {
+                /* 上面已经渲染过错误行 */
+            } else if (!freshNews.length) {
                 newsEl.className = '';
                 newsEl.innerHTML = '<li class="row"><span class="txt">最近 7 天没有新通知<small>更早的在通知页</small></span></li>';
             } else {
