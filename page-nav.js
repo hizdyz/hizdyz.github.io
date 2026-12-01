@@ -6,6 +6,17 @@
     var ORDER = ['index.html', 'timetable.html', 'materials.html', 'lost.html', 'search.html'];
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* 手机开「桌面模式」时视口会被撑宽，但物理屏还是窄的。
+       标记一下，让 CSS 退回手机式的窄栏排版。 */
+    (function () {
+        try {
+            var physical = Math.min(screen.width || 9999, screen.height || 9999);
+            if (physical < 600 && window.matchMedia('(min-width: 900px)').matches) {
+                root.classList.add('phone-shell');
+            }
+        } catch (e) { }
+    })();
+
     /* ---------- 主题：尽早套用，避免闪烁 ---------- */
     (function () {
         try {

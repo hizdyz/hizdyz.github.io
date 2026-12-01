@@ -374,7 +374,10 @@
 
                     /* 宽屏用两栏各自独立排版：展开时只把本栏下面的卡片推下去，
                        邻栏不会被拉成同样高（也就没有大片空白） */
-                    const wide = window.matchMedia('(min-width: 900px)').matches;
+                    /* 手机开「桌面模式」时视口会被撑到 900+，但物理屏还是窄的；
+                       用屏幕短边兜一道，避免手机上排两栏 */
+                    const physical = Math.min(screen.width, screen.height);
+                    const wide = window.matchMedia('(min-width: 900px)').matches && physical >= 600;
 
                     function group(head, list, offset) {
                         if (!list.length) return '';

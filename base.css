@@ -373,3 +373,42 @@ input[type="search"]::-webkit-search-decoration {
     appearance: none;
     display: none;
 }
+
+/* ---------- 手机桌面模式：物理屏窄，但视口被撑宽 ---------- */
+html.phone-shell {
+    --fs-body: 14px;
+    --fs-title: 14.5px;
+    --fs-meta: 11.5px;
+    --fs-tiny: 11px;
+}
+
+html.phone-shell body .wrap {
+    max-width: 560px;
+}
+
+/* 首页两栏退回单栏 */
+html.phone-shell body[data-page="index"] .wrap {
+    display: block;
+}
+
+html.phone-shell body[data-page="index"] .countdown,
+html.phone-shell body[data-page="index"] section {
+    grid-column: auto;
+    grid-row: auto;
+}
+
+html.phone-shell body[data-page="index"] .cd-nums .big {
+    font-size: clamp(52px, 15vw, 76px);
+}
+
+html.phone-shell body[data-page="index"] .searchbar {
+    display: flex;
+}
+
+/* 通知、搜索这类栅格也退回单列 */
+html.phone-shell .notice-cols,
+html.phone-shell body[data-page="search"] #results,
+html.phone-shell body[data-page="materials"] #list,
+html.phone-shell body[data-page="lost"] #list {
+    display: block;
+}
