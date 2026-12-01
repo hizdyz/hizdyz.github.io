@@ -147,7 +147,7 @@
     }
 
     async function mountMascot(el, opts) {
-        const o = Object.assign({ model: '314701', base: 'assets/mascot/', showCredit: true }, opts || {});
+        const o = Object.assign({ model: '314701', base: 'assets/mascot/', dock: false }, opts || {});
 
         if (!supportsWebGL()) {
             throw new Error('这台设备不支持 WebGL');
@@ -175,11 +175,13 @@
 
         app.stage.addChild(model);
 
+        let dragEnabled = !o.dock;
+
         function layout() {
             const W = el.clientWidth, H = el.clientHeight;
             model.scale.set(1);
             const baseH = model.height || 1;
-            model.scale.set((H * 0.94) / baseH);
+            model.scale.set((H * (o.dock ? 1.0 : 0.94)) / baseH);
             if (model.anchor && typeof model.anchor.set === 'function') {
                 model.x = W / 2;
                 model.y = H * 0.98;
@@ -195,6 +197,7 @@
         const cv = app.view;
 
         cv.addEventListener('pointerdown', (e) => {
+            if (!dragEnabled) return;
             dragging = true; moved = 0;
             lastX = e.clientX; lastY = e.clientY;
             dx = model.x - e.clientX;
@@ -211,6 +214,7 @@
         });
 
         cv.addEventListener('pointerup', (e) => {
+            if (!dragEnabled) return;
             const wasDrag = moved > 10;
             dragging = false;
             try { cv.releasePointerCapture(e.pointerId); } catch (err) { }
@@ -222,7 +226,7 @@
         });
 
         cv.addEventListener('pointercancel', () => { dragging = false; });
-        cv.addEventListener('dblclick', layout);
+        if (dragEnabled) cv.addEventListener('dblclick', layout);
         window.addEventListener('pointermove', (e) => { if (!dragging) model.focus(e.clientX, e.clientY); });
         window.addEventListener('resize', layout);
 
