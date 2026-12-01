@@ -493,3 +493,131 @@
     body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 10px 8px; }
     body[data-page="timetable"] th { font-size: 14px; }
 }
+
+/* ============================================================
+   手机「桌面模式」兜底
+   视口被撑到 900+，但物理屏还是手机；page-nav.js 会给 <html>
+   加 .phone-shell。这里把大屏那套（按两栏写的）逐条退回单列，
+   字号也退回手机档——所以每条都要对着上面 media 块里的规则写。
+   ============================================================ */
+html.phone-shell {
+    --fs-h1: 34px;
+    --fs-h2: 12px;
+    --fs-title: 14.5px;
+    --fs-body: 14px;
+    --fs-meta: 11.5px;
+    --fs-tiny: 11px;
+    --sp-3: 14px;
+    --sp-4: 18px;
+    --radius: 14px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+}
+
+html.phone-shell body {
+    padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom)));
+}
+
+html.phone-shell body .wrap { max-width: 560px; }
+
+/* 顶栏 */
+html.phone-shell .mark { width: 30px; height: 30px; font-size: 14px; border-radius: 9px; }
+html.phone-shell .brand b { font-size: 15px; }
+html.phone-shell .brand span { font-size: 11px; }
+html.phone-shell .back { font-size: 13px; }
+html.phone-shell .page-title h1 { font-size: var(--fs-h1); }
+html.phone-shell .page-title p { font-size: 13px; }
+
+/* 通用组件 */
+html.phone-shell .tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; }
+html.phone-shell .chip { font-size: 12px; padding: 5px 11px; min-height: 0; }
+html.phone-shell .card { padding: 15px; }
+html.phone-shell .item { padding: 13px 15px; margin-bottom: 8px; }
+html.phone-shell .item .title { font-size: var(--fs-title); }
+html.phone-shell .item .meta { font-size: var(--fs-meta); gap: 8px; margin-top: 4px; }
+html.phone-shell .foot-link { font-size: 12.5px; }
+html.phone-shell .empty { font-size: 13px; }
+html.phone-shell .count,
+html.phone-shell #count,
+html.phone-shell .filter-note { font-size: 11.5px; }
+html.phone-shell .copyright,
+html.phone-shell .note,
+html.phone-shell .tips { font-size: 12px; }
+
+/* 底部导航：缩回手机尺寸 */
+html.phone-shell .tabbar {
+    bottom: 0; left: 0; right: 0; transform: none; width: auto;
+    border: 0; border-top: 1px solid var(--line); border-radius: 0;
+    box-shadow: none; gap: 0;
+    background: var(--tabbar-bg);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+}
+html.phone-shell .tabbar a.active { background: transparent; color: var(--ink); }
+html.phone-shell .tabbar a { flex-direction: column; gap: 0; }
+html.phone-shell .tabbar a { flex: 1 1 0; min-width: 0; padding: 6px 0 4px; gap: 0; font-size: 10.5px; flex-direction: column; }
+html.phone-shell .tabbar svg { width: 20px; height: 20px; margin: 0 auto 3px; }
+
+/* 首页 */
+html.phone-shell body[data-page="index"] .wrap { display: block; }
+html.phone-shell body[data-page="index"] .searchbar { display: flex; height: 46px; padding: 0 14px; font-size: 13.5px; }
+html.phone-shell body[data-page="index"] .countdown { position: static; padding: 22px 20px 20px; margin-bottom: 20px; }
+html.phone-shell body[data-page="index"] .cd-label { font-size: 12px; }
+html.phone-shell body[data-page="index"] .cd-nums .big { font-size: clamp(52px, 15vw, 76px); }
+html.phone-shell body[data-page="index"] .cd-nums .unit { font-size: 16px; padding-bottom: 6px; margin-right: 10px; }
+html.phone-shell body[data-page="index"] .cd-sub { font-size: 12px; margin-top: 10px; }
+html.phone-shell body[data-page="index"] .cd-pending { font-size: 30px; }
+html.phone-shell body[data-page="index"] .cd-fact { padding: 9px 12px; border-radius: 12px; min-width: 140px; }
+html.phone-shell body[data-page="index"] .cd-fact b { font-size: 10.5px; letter-spacing: .08em; }
+html.phone-shell body[data-page="index"] .cd-fact span { font-size: 13px; }
+html.phone-shell body[data-page="index"] .cd-fact-sub { font-size: 11px; margin-top: 3px; }
+html.phone-shell body[data-page="index"] .wx-title,
+html.phone-shell body[data-page="index"] .wx-compare { font-size: 11.5px; }
+html.phone-shell body[data-page="index"] .chips .chip { font-size: 12px; padding: 5px 11px; min-height: 0; }
+html.phone-shell body[data-page="index"] .row .txt { font-size: 14px; }
+html.phone-shell body[data-page="index"] .row .txt small { font-size: 11.5px; }
+html.phone-shell body[data-page="index"] .row .end { font-size: 12px; }
+html.phone-shell body[data-page="index"] .row .tag { font-size: 11px; }
+html.phone-shell body[data-page="index"] .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+html.phone-shell body[data-page="index"] .tile { padding: 16px 6px 13px; font-size: 12.5px; }
+
+/* 通知 */
+html.phone-shell body[data-page="notices"] .notice-cols { display: block; }
+html.phone-shell body[data-page="notices"] .notice { margin-bottom: 8px; }
+html.phone-shell body[data-page="notices"] .notice-head { padding: 14px 15px; gap: 12px; }
+html.phone-shell body[data-page="notices"] .notice-head .title { font-size: 14px; }
+html.phone-shell body[data-page="notices"] .notice-head .meta { font-size: 11.5px; margin-top: 4px; gap: 8px; }
+html.phone-shell body[data-page="notices"] .notice-head .chev { width: 15px; height: 15px; }
+html.phone-shell body[data-page="notices"] .notice-body p { font-size: 13px; line-height: 1.75; padding: 0 15px 14px; }
+html.phone-shell body[data-page="notices"] .notice-link { font-size: 12.5px; margin: 0 15px 14px; }
+html.phone-shell body[data-page="notices"] .updated { font-size: 11.5px; }
+html.phone-shell body[data-page="notices"] .group-head { font-size: 11.5px; }
+
+/* 课表 */
+html.phone-shell body[data-page="timetable"] .page-title h1 { font-size: 34px; }
+html.phone-shell body[data-page="timetable"] .page-title p { display: block; }
+html.phone-shell body[data-page="timetable"] .cls-btn { font-size: 14px; padding: 11px 14px; border-radius: var(--radius); }
+html.phone-shell body[data-page="timetable"] table { min-width: 520px; font-size: 12.5px; }
+html.phone-shell body[data-page="timetable"] th,
+html.phone-shell body[data-page="timetable"] td { padding: 9px 5px; }
+html.phone-shell body[data-page="timetable"] th,
+html.phone-shell body[data-page="timetable"] th:first-child,
+html.phone-shell body[data-page="timetable"] td:first-child { font-size: 11.5px; }
+html.phone-shell body[data-page="timetable"] .split span { font-size: 11.5px; padding: 1px 5px; }
+html.phone-shell body[data-page="timetable"] .legend { font-size: 11px; }
+html.phone-shell body[data-page="timetable"] .empty { font-size: 13px; padding: 34px 15px; }
+
+/* 资料 / 失物 / 搜索 / 关于 */
+html.phone-shell body[data-page="materials"] #list,
+html.phone-shell body[data-page="lost"] #list,
+html.phone-shell body[data-page="search"] #results { display: block; }
+html.phone-shell body[data-page="materials"] #list > li,
+html.phone-shell body[data-page="lost"] #list > li,
+html.phone-shell body[data-page="search"] #results .item { margin-bottom: 8px; }
+html.phone-shell body[data-page="lost"] #list .item { height: auto; }
+html.phone-shell body[data-page="lost"] .submit-card { padding: 18px 15px; }
+html.phone-shell body[data-page="lost"] .submit-card p { font-size: 13px; }
+html.phone-shell body[data-page="lost"] .thumb { width: 56px; height: 56px; }
+html.phone-shell body[data-page="search"] .search-box { margin-top: 16px; padding: 12px 14px; }
+html.phone-shell body[data-page="search"] .search-box input { font-size: 15px; }
+html.phone-shell body[data-page="search"] .hints button { font-size: 12px; padding: 5px 11px; min-height: 0; }
+html.phone-shell body[data-page="about"] section { display: block; }
