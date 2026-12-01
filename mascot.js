@@ -41,6 +41,43 @@
     }
 
     /**
+     * 算出角色实际占用的画布区域（不含四周留白）。
+     * Live2D 的画布通常比角色本身大一圈，直接用画布底边对齐会让角色「浮」起来，
+     * 所以这里遍历所有网格顶点，换算到画布坐标。
+     */
+    function measureContent(model) {
+        try {
+            const core = model.internalModel.coreModel;
+            const raw = (core.getModel && core.getModel()) || core._model;
+            const d = raw.drawables;
+            const info = raw.canvasinfo || {};
+            const H = info.CanvasHeight;
+            const P = info.PixelsPerUnit || 1;
+            const OX = info.CanvasOriginX || 0;
+            const OY = info.CanvasOriginY || 0;
+            if (!H) return null;
+
+            let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+            for (let i = 0; i < d.count; i++) {
+                const vs = d.vertexPositions[i];
+                if (!vs) continue;
+                for (let k = 0; k + 1 < vs.length; k += 2) {
+                    const X = vs[k] * P + OX;
+                    const Y = (H - OY) + vs[k + 1] * P;   // 换算成「从画布顶往下」的坐标
+                    if (X < x0) x0 = X;
+                    if (X > x1) x1 = X;
+                    if (Y < y0) y0 = Y;
+                    if (Y > y1) y1 = Y;
+                }
+            }
+            if (!Number.isFinite(x0)) return null;
+            return { x0, y0, x1, y1, W: info.CanvasWidth, H };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    /**
      * 隐藏占位图元：
      *   1. 先按名字 /^bone\d*$/i
      *   2. 再用启发式兜底：4 顶点 + 贴图区域纯白不透明 + 没遮罩 + UV 很小
@@ -210,25 +247,36 @@
 
         let dragEnabled = !o.dock;
 
+        const box = measureContent(model);
+        const hasAnchor = Boolean(model.anchor && typeof model.anchor.set === 'function');
+        if (hasAnchor) model.anchor.set(0.5, 1);
+
         function layout() {
             const W = el.clientWidth || 1;
             const H = el.clientHeight || 1;
 
-            // 先量原始尺寸，再按「装得下」算缩放（宽高都要顾到）
             model.scale.set(1);
             const baseW = model.width || 1;
             const baseH = model.height || 1;
-            const fitH = (H * (o.dock ? 0.96 : 0.94)) / baseH;
-            const fitW = (W * 0.96) / baseW;
+
+            // 角色的实际占位（没量到就退回整块画布）
+            const cW = box ? (box.x1 - box.x0) : baseW;
+            const cH = box ? (box.y1 - box.y0) : baseH;
+
+            const fitH = (H * (o.dock ? 0.96 : 0.94)) / cH;
+            const fitW = (W * 0.96) / cW;
             const scale = Math.min(fitH, fitW);
             model.scale.set(scale);
 
-            if (model.anchor && typeof model.anchor.set === 'function') {
-                model.x = W / 2;
-                model.y = H;                 // 锚点是底部中央，贴着容器底
+            // 角色底边贴容器底，水平按角色中心对齐
+            const margin = H * (o.dock ? 0.02 : 0.02);
+            if (hasAnchor) {
+                const bottomFromCanvasTop = box ? box.y1 : baseH;
+                model.y = (H - margin) + (baseH - bottomFromCanvasTop) * scale;
+                model.x = W / 2 - ((box ? (box.x0 + box.x1) / 2 : baseW / 2) - baseW / 2) * scale;
             } else {
-                model.x = W / 2 - model.width / 2;
-                model.y = H - model.height;
+                model.x = W / 2 - (cW * scale) / 2 - (box ? box.x0 * scale : 0);
+                model.y = (H - margin) - cH * scale - (box ? box.y0 * scale : 0);
             }
         }
         layout();
