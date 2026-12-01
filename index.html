@@ -1011,6 +1011,7 @@
                         await window.mascot.mount(document.getElementById('mascotStage'), {
                             model,
                             dock: true,
+                            cdn: (cfg.mascot && cfg.mascot.cdn) || '',
                         });
                     } catch (e) {
                         dock.hidden = true;

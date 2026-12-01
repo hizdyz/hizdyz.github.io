@@ -146,8 +146,22 @@
         return { hidden: [...hide], banned };
     }
 
+    /** 探测 CDN 是否可用：只拉 model3.json，几 KB，超时就放弃 */
+    function probe(url, ms) {
+        return new Promise((resolve) => {
+            const ctrl = window.AbortController ? new AbortController() : null;
+            const timer = setTimeout(() => {
+                if (ctrl) ctrl.abort();
+                resolve(false);
+            }, ms);
+            fetch(url, ctrl ? { signal: ctrl.signal, cache: 'force-cache' } : { cache: 'force-cache' })
+                .then((r) => { clearTimeout(timer); resolve(r.ok); })
+                .catch(() => { clearTimeout(timer); resolve(false); });
+        });
+    }
+
     async function mountMascot(el, opts) {
-        const o = Object.assign({ model: '314701', base: 'assets/mascot/', dock: false }, opts || {});
+        const o = Object.assign({ model: '314701', base: 'assets/mascot/', dock: false, cdn: '' }, opts || {});
 
         if (!supportsWebGL()) {
             throw new Error('这台设备不支持 WebGL');
@@ -164,10 +178,29 @@
         });
         el.appendChild(app.view);
 
-        const model = await PIXI.live2d.Live2DModel.from(
-            o.base + o.model + '/' + o.model + '.model3.json',
+        // CDN 优先（配置了才试）；超时或报错就整体退回本地
+        const loadFrom = (base) => PIXI.live2d.Live2DModel.from(
+            base + o.model + '/' + o.model + '.model3.json',
             { autoInteract: false }
         );
+        const withTimeout = (p, ms) => Promise.race([
+            p,
+            new Promise((_, reject) => setTimeout(() => reject(new Error('CDN 超时')), ms)),
+        ]);
+
+        let model;
+        if (o.cdn) {
+            const cdnBase = o.cdn.replace(/\/?$/, '/') + 'assets/mascot/';
+            try {
+                model = await withTimeout(loadFrom(cdnBase), 12000);
+                console.info('[mascot] 模型来自 CDN');
+            } catch (e) {
+                console.warn('[mascot] CDN 不可用，退回本地：' + e.message);
+                model = await loadFrom(o.base);
+            }
+        } else {
+            model = await loadFrom(o.base);
+        }
 
         hidePlaceholders(model.internalModel.coreModel, model.textures);
 

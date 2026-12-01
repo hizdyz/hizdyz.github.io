@@ -45,6 +45,7 @@
   "mascot": {
     "enabled": true,
     "model": "314701",
+    "cdn": "",
     "credit": "素材来源 UTTU · Live2D"
   }
 }
