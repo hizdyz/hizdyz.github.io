@@ -172,6 +172,12 @@
 
         .group-head:first-child { margin-top: 0; }
 
+        .grade-filter {
+            margin-top: 16px;
+        }
+
+        .grade-filter .chip { font-size: 12.5px; }
+
         .updated {
             margin: 14px 2px 10px;
             font-size: 11.5px;
@@ -196,6 +202,7 @@
             <p>从教务处、政教处和公众号整理过来的，点开看摘要。以学校正式通知为准。</p>
         </div>
 
+        <div class="chips grade-filter" id="gradeFilter"></div>
         <div class="updated" id="updated"></div>
         <div id="list" class="stagger"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
         <div id="empty" class="empty" hidden>暂时没有通知</div>
@@ -254,11 +261,47 @@
             .then((r) => r.json())
             .then((data) => {
                 const items = data.news || [];
-                if (!items.length) { emptyEl.hidden = false; return; }
 
+                /* 按年级过滤：全校的永远显示；记住上次选的年级或班级 */
+                const GRADES = ['高一', '高二', '高三'];
+                let saved = '';
+                try {
+                    saved = localStorage.getItem('zdyz.grade') || '';
+                    if (!saved) {
+                        const cls = localStorage.getItem('zdyz.class') || '';
+                        const m = /^g([123])-/.exec(cls);
+                        if (m) saved = GRADES[Number(m[1]) - 1];
+                    }
+                } catch (e) { }
+
+                let gradeFilter = GRADES.includes(saved) ? saved : '全部';
+
+                function matchGrade(n) {
+                    if (gradeFilter === '全部') return true;
+                    const g = n.grade;
+                    if (!g || g === '全校') return true;      // 全校通知一直显示
+                    return g.includes(gradeFilter);           // 「高一高二」两个年级都算
+                }
+
+                function renderFilter() {
+                    const box = document.getElementById('gradeFilter');
+                    box.innerHTML = ['全部', ...GRADES].map((g) =>
+                        `<button class="chip${g === gradeFilter ? ' active' : ''}" type="button"
+                            data-grade="${g}">${g}</button>`).join('');
+                    box.querySelectorAll('.chip').forEach((b) => {
+                        b.addEventListener('click', () => {
+                            gradeFilter = b.dataset.grade;
+                            try {
+                                if (gradeFilter === '全部') localStorage.removeItem('zdyz.grade');
+                                else localStorage.setItem('zdyz.grade', gradeFilter);
+                            } catch (e) { }
+                            renderFilter();
+                            paint();
+                        });
+                    });
+                }
                 if (data.updated) updatedEl.textContent = `最近更新：${data.updated}`;
 
-                /* 分组：最近 7 天 / 更早 */
                 function daysAgo(str) {
                     if (!str) return 0;
                     const [m, d] = str.split('-').map(Number);
@@ -267,13 +310,6 @@
                     if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
                     return (now - dt) / 86400000;
                 }
-
-                /* 有效的排前面，失效的沉底；同组内按日期倒序 */
-                const sorted = items.slice().sort((a, b) =>
-                    stateRank(a) - stateRank(b) || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-
-                const fresh = sorted.filter((n) => daysAgo(n.date) <= 7);
-                const older = sorted.filter((n) => daysAgo(n.date) > 7);
 
                 function metaOf(n) {
                     const lv = levelOf(n);
@@ -317,42 +353,67 @@
                     </div>`).join('');
                 }
 
-                listEl.innerHTML =
-                    (fresh.length ? `<div class="group-head">最近 7 天</div>` + cards(fresh, 0) : '') +
-                    (older.length ? `<div class="group-head">更早</div>` + cards(older, fresh.length) : '');
+                function paint() {
+                    const list = items.filter(matchGrade);
 
-                /* 复制永久链接 */
-                listEl.querySelectorAll('.notice-copy').forEach((btn) => {
-                    btn.addEventListener('click', (ev) => {
-                        ev.stopPropagation();
-                        const url = `${location.origin}${location.pathname}#${btn.dataset.copy}`;
-                        const done = () => {
-                            btn.textContent = '已复制';
-                            btn.classList.add('done');
-                            setTimeout(() => {
-                                btn.textContent = '复制链接';
-                                btn.classList.remove('done');
-                            }, 1600);
-                        };
-                        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(done);
-                        else done();
-                    });
-                });
+                    if (!list.length) {
+                        listEl.innerHTML = '';
+                        emptyEl.hidden = false;
+                        emptyEl.textContent = '这个年级暂时没有通知';
+                        return;
+                    }
+                    emptyEl.hidden = true;
 
-                listEl.querySelectorAll('.notice').forEach((el) => {
-                    const head = el.querySelector('.notice-head');
-                    const body = el.querySelector('.notice-body');
-                    head.addEventListener('click', () => {
-                        const open = el.classList.toggle('open');
-                        head.setAttribute('aria-expanded', open ? 'true' : 'false');
-                        if (open) {
-                            body.style.maxHeight = body.scrollHeight + 'px';
-                        } else {
-                            body.style.maxHeight = body.scrollHeight + 'px';
-                            requestAnimationFrame(() => { body.style.maxHeight = '0px'; });
-                        }
+                    /* 有效的排前面，失效的沉底；同组内按日期倒序 */
+                    const sorted = list.slice().sort((a, b) =>
+                        stateRank(a) - stateRank(b) || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+                    const fresh = sorted.filter((n) => daysAgo(n.date) <= 7);
+                    const older = sorted.filter((n) => daysAgo(n.date) > 7);
+
+                    listEl.innerHTML =
+                        (fresh.length ? `<div class="group-head">最近 7 天</div>` + cards(fresh, 0) : '') +
+                        (older.length ? `<div class="group-head">更早</div>` + cards(older, fresh.length) : '');
+
+                    bindCards();
+                }
+
+                function bindCards() {
+                    listEl.querySelectorAll('.notice-copy').forEach((btn) => {
+                        btn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            const url = `${location.origin}${location.pathname}#${btn.dataset.copy}`;
+                            const done = () => {
+                                btn.textContent = '已复制';
+                                btn.classList.add('done');
+                                setTimeout(() => {
+                                    btn.textContent = '复制链接';
+                                    btn.classList.remove('done');
+                                }, 1600);
+                            };
+                            if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(done);
+                            else done();
+                        });
                     });
-                });
+
+                    listEl.querySelectorAll('.notice').forEach((el) => {
+                        const head = el.querySelector('.notice-head');
+                        const body = el.querySelector('.notice-body');
+                        head.addEventListener('click', () => {
+                            const open = el.classList.toggle('open');
+                            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+                            if (open) {
+                                body.style.maxHeight = body.scrollHeight + 'px';
+                            } else {
+                                body.style.maxHeight = body.scrollHeight + 'px';
+                                requestAnimationFrame(() => { body.style.maxHeight = '0px'; });
+                            }
+                        });
+                    });
+                }
+
+                renderFilter();
+                paint();
 
                 /* 带 #id 打开时直接展开那一条 */
                 const target = location.hash.slice(1);

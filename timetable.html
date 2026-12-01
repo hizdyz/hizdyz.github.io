@@ -370,6 +370,7 @@
                 clsList.querySelectorAll('button').forEach((b) => {
                     b.addEventListener('click', () => {
                         classId = b.dataset.class;
+                        try { localStorage.setItem('zdyz.class', classId); } catch (e) { }
                         renderClasses();
                         renderGrid();
                         closeSheet();
@@ -449,9 +450,13 @@
                 return;
             }
 
-            // 支持 ?class=g3-3 直接定位到某个班
+            // 优先级：链接里的 ?class= → 上次选过的班 → 第一个班
             const wanted = new URLSearchParams(location.search).get('class');
-            const hit = wanted ? CLASSES.find((c) => c.id === wanted) : null;
+            let remembered = null;
+            try { remembered = localStorage.getItem('zdyz.class'); } catch (e) { }
+
+            const hit = (wanted && CLASSES.find((c) => c.id === wanted)) ||
+                (remembered && CLASSES.find((c) => c.id === remembered)) || null;
 
             if (hit) {
                 grade = hit.grade;
