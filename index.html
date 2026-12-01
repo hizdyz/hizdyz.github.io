@@ -382,6 +382,9 @@
             cursor: pointer;
         }
 
+        /* 标题占满剩余宽度，箭头才会贴右对齐；否则箭头跟着文字长度跑 */
+        .news-item .row .txt { flex: 1 1 auto; min-width: 0; }
+
         .news-item .row .chev {
             flex: 0 0 auto;
             width: 14px;
