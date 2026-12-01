@@ -173,6 +173,22 @@
         .thanks li b { font-weight: 600; }
         .thanks li span { color: var(--muted); font-size: 12.5px; }
 
+        .balance {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-soft);
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .balance b {
+            color: var(--ink);
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+        }
+
         .repo {
             display: inline-block;
             margin-top: 8px;
@@ -264,6 +280,7 @@
                 <p>站点托管在 GitHub Pages，这部分不花钱。真正有成本的是内容整理和页面开发背后的模型调用，<b>这些 token 一直是站长自费</b>。</p>
                 <p style="margin-top:10px">不投广告，不收会员费。如果这个站帮到了你，转发给同学、投一条准确的消息、或者指出一个错误，就是最好的支持。</p>
                 <p style="margin-top:10px">愿意赞助或者有别的想法，邮件聊。</p>
+                <p class="balance" id="balance" hidden></p>
             </div>
 
             <div class="card">
@@ -404,6 +421,25 @@
                     list.innerHTML = '<li class="log-empty">更新日志暂时拉不到，点下面去 GitHub 看。</li>';
                 }));
         })();
+
+        /* 余额快照：GitHub Actions 定时抓，页面只读结果，key 不进前端 */
+        fetch('data/balance.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+            .then((b) => {
+                if (typeof b.total !== 'number') return;
+                /* 站点信息都按东八区显示，别跟着访客时区跑 */
+                const parts = new Intl.DateTimeFormat('zh-CN', {
+                    timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit', hour12: false
+                }).formatToParts(new Date(b.updated));
+                const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+                const stamp = `${Number(get('month'))} 月 ${Number(get('day'))} 日 ${get('hour')}:${get('minute')}`;
+                const el = document.getElementById('balance');
+                el.innerHTML = `DeepSeek 余额 <b>${b.currency === 'CNY' ? '¥' : ''}${b.total.toFixed(2)}</b>` +
+                    `<br>更新于 ${stamp}，每 6 小时同步一次`;
+                el.hidden = false;
+            })
+            .catch(() => { });
 
         /* 仓库地址从 site.json 读，换托管时改一处 */
         fetch('data/site.json', { cache: 'no-store' })

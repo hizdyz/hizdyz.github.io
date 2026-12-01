@@ -424,6 +424,16 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 ---
 
+## 10. 余额展示（可选）
+
+关于页会显示 DeepSeek 余额，但**不是前端直接调 API**——那需要把 key 写进页面，谁都能拿走。实际做法：
+
+1. 仓库 Settings → Secrets and variables → Actions → 新建 `DEEPSEEK_API_KEY`
+2. `.github/workflows/balance.yml` 每 6 小时跑 `scripts/fetch-balance.mjs`，把结果写进 `data/balance.json` 并提交
+3. 关于页读这个 JSON 快照
+
+没配 secret 时工作流会跳过、页面不显示这一块，不会报错。
+
 ## 10. 部署
 
 **方式一：网页改（推荐，日常录入用这个）**
