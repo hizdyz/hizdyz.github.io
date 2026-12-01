@@ -4,7 +4,7 @@
  * 只在 GitHub Actions 里跑——key 来自仓库 secret，绝不进前端。
  * 用法：DEEPSEEK_API_KEY=sk-xxx node scripts/fetch-balance.mjs
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,14 +29,28 @@ const data = await res.json();
 const info = (data.balance_infos || [])[0] || {};
 const num = (v) => Math.round(Number(v || 0) * 100) / 100;
 
+const total = num(info.total_balance);
+const now = new Date().toISOString();
+
+/* 保留历史快照，页面用它算「花了多少」：余额只降不升，涨了就是充值 */
+let history = [];
+try {
+    const old = JSON.parse(readFileSync(join(root, 'data/balance.json'), 'utf8'));
+    if (Array.isArray(old.history)) history = old.history;
+} catch (e) { }
+
+history.push({ t: now, total });
+if (history.length > 120) history = history.slice(-120);   // 最多留 120 个点
+
 const snapshot = {
-    updated: new Date().toISOString(),
+    updated: now,
     available: Boolean(data.is_available),
     currency: info.currency || 'CNY',
-    total: num(info.total_balance),
+    total,
     toppedUp: num(info.topped_up_balance),
-    granted: num(info.granted_balance)
+    granted: num(info.granted_balance),
+    history
 };
 
 writeFileSync(join(root, 'data/balance.json'), JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
-console.log(`余额已更新：${snapshot.currency} ${snapshot.total}`);
+console.log(`余额 ${snapshot.currency} ${total}，历史 ${history.length} 个点`);

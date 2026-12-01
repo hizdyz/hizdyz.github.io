@@ -435,8 +435,35 @@
                 const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
                 const stamp = `${Number(get('month'))} 月 ${Number(get('day'))} 日 ${get('hour')}:${get('minute')}`;
                 const el = document.getElementById('balance');
-                el.innerHTML = `DeepSeek 余额 <b>${b.currency === 'CNY' ? '¥' : ''}${b.total.toFixed(2)}</b>` +
-                    `<br>更新于 ${stamp}，每 6 小时同步一次`;
+                const cur = b.currency === 'CNY' ? '¥' : '';
+
+                /* 用余额的历史快照推算花了多少：两次之间余额降了多少，就是消耗 */
+                const hist = Array.isArray(b.history) ? b.history.slice() : [];
+                const now = Date.now();
+                const DAY = 86400000;
+                const sh = (iso) => new Date(iso).getTime() + 8 * 3600 * 1000;   // 东八区
+                const startOfToday = Math.floor(sh(new Date().toISOString()) / DAY) * DAY - 8 * 3600 * 1000;
+
+                let spentToday = 0, spentWeek = 0;
+                for (let i = 1; i < hist.length; i++) {
+                    const drop = hist[i - 1].total - hist[i].total;
+                    if (drop <= 0) continue;                       // 充值会让余额上升，跳过
+                    const t = new Date(hist[i].t).getTime();
+                    if (now - t <= 7 * DAY) spentWeek += drop;
+                    if (t >= startOfToday) spentToday += drop;
+                }
+
+                const money = (n) => cur + n.toFixed(2);
+                const rows = [`DeepSeek 余额 <b>${money(b.total)}</b>`];
+
+                if (hist.length > 1) {
+                    const today = spentToday > 0 ? money(spentToday) : '0';
+                    const week = spentWeek > 0 ? money(spentWeek) : '0';
+                    rows.push(`今天 ${today} · 近 7 天 ${week}`);
+                }
+                rows.push(`更新于 ${stamp}，每 6 小时同步一次`);
+
+                el.innerHTML = rows.join('<br>');
                 el.hidden = false;
             })
             .catch(() => { });
