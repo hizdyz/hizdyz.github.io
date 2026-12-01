@@ -71,6 +71,30 @@
         white-space: nowrap;
     }
 
+    .mascot-zoom {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .mascot-zoom button {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, .88);
+        color: var(--ink-soft);
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .mascot-zoom button:active { transform: scale(.94); }
+
     .mascot-ask {
         position: absolute;
         inset: 56px 0 0;
@@ -115,6 +139,11 @@
                 <a href="index.html">← 回首页</a>
                 <span class="who">站长的神秘小人</span>
             </div>
+            <div class="mascot-zoom" id="zoomBar" hidden>
+                <button type="button" id="zIn" aria-label="放大">＋</button>
+                <button type="button" id="zOut" aria-label="缩小">－</button>
+                <button type="button" id="zReset" aria-label="复位">⟲</button>
+            </div>
             <div class="mascot-tip" id="tip">加载中…</div>
 
             <div class="mascot-ask" id="ask" hidden>
@@ -135,7 +164,7 @@
         <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
     </nav>
 
-    <script src="mascot.js"></script>
+    <script src="mascot.js?v=20261201"></script>
     <script>
     (async () => {
         const stage = document.getElementById('stage');
@@ -185,8 +214,14 @@
             ask.hidden = true;
             tip.textContent = '加载中…（模型 6.6MB）';
             try {
-                await window.mascot.mount(stage, { model: cfg.model, cdn: cfg.cdn || '' });
+                const inst = await window.mascot.mount(stage, { model: cfg.model, cdn: cfg.cdn || '' });
                 tip.textContent = '拖得动 · 双指放大 · 点一下播动作 · 双击复位';
+
+                const bar = document.getElementById('zoomBar');
+                bar.hidden = false;
+                document.getElementById('zIn').onclick = () => inst.zoomIn();
+                document.getElementById('zOut').onclick = () => inst.zoomOut();
+                document.getElementById('zReset').onclick = () => inst.resetZoom();
             } catch (e) {
                 console.error('[mascot] mount failed ' + (e && e.stack || e));
                 fail('加载失败：' + e.message);

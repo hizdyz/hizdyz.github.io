@@ -395,11 +395,19 @@
         window.addEventListener('pointermove', (e) => { if (!dragging) model.focus(e.clientX, e.clientY); });
         window.addEventListener('resize', layout);
 
-        window.__mascot = { model, app, el, layout };
+        function setZoom(z) {
+            zoom = Math.min(4, Math.max(1, z));
+            applyZoom();
+        }
+
+        window.__mascot = { model, app, el, layout, setZoom };
 
         return {
             model,
             app,
+            zoomIn: () => setZoom(zoom * 1.25),
+            zoomOut: () => setZoom(zoom / 1.25),
+            resetZoom: () => { zoom = 1; panX = 0; panY = 0; layout(); },
             destroy() {
                 try { app.destroy(true, { children: true }); } catch (e) { }
             },
