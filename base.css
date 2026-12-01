@@ -412,3 +412,20 @@ html.phone-shell body[data-page="materials"] #list,
 html.phone-shell body[data-page="lost"] #list {
     display: block;
 }
+
+/* 桌面模式下 board.css 会把卡片间距清零（它按两栏排的），单列时要还回来 */
+html.phone-shell body[data-page="notices"] .notice,
+html.phone-shell body[data-page="materials"] #list > li,
+html.phone-shell body[data-page="lost"] #list > li,
+html.phone-shell body[data-page="search"] #results .item {
+    margin-bottom: 8px;
+}
+
+html.phone-shell body[data-page="lost"] #list .item {
+    height: auto;
+}
+
+/* 桌面模式不是大屏，底部只留导航的高度 */
+html.phone-shell body {
+    padding-bottom: max(84px, calc(64px + env(safe-area-inset-bottom)));
+}
