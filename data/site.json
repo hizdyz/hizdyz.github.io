@@ -45,7 +45,7 @@
   "mascot": {
     "enabled": true,
     "model": "314701",
-    "cdn": "",
+    "cdn": "https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/",
     "credit": "素材来源 UTTU · Live2D"
   }
 }
