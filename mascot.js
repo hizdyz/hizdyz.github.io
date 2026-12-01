@@ -211,19 +211,32 @@
         let dragEnabled = !o.dock;
 
         function layout() {
-            const W = el.clientWidth, H = el.clientHeight;
+            const W = el.clientWidth || 1;
+            const H = el.clientHeight || 1;
+
+            // 先量原始尺寸，再按「装得下」算缩放（宽高都要顾到）
             model.scale.set(1);
+            const baseW = model.width || 1;
             const baseH = model.height || 1;
-            model.scale.set((H * (o.dock ? 1.0 : 0.94)) / baseH);
+            const fitH = (H * (o.dock ? 0.96 : 0.94)) / baseH;
+            const fitW = (W * 0.96) / baseW;
+            const scale = Math.min(fitH, fitW);
+            model.scale.set(scale);
+
             if (model.anchor && typeof model.anchor.set === 'function') {
                 model.x = W / 2;
-                model.y = H * 0.98;
+                model.y = H;                 // 锚点是底部中央，贴着容器底
             } else {
                 model.x = W / 2 - model.width / 2;
-                model.y = H * 0.98 - model.height;
+                model.y = H - model.height;
             }
         }
         layout();
+        requestAnimationFrame(layout);
+        if (window.ResizeObserver) {
+            const ro = new ResizeObserver(() => layout());
+            ro.observe(el);
+        }
 
         // 拖动 / 轻点
         let dragging = false, moved = 0, dx = 0, dy = 0, lastX = 0, lastY = 0;
@@ -262,6 +275,8 @@
         if (dragEnabled) cv.addEventListener('dblclick', layout);
         window.addEventListener('pointermove', (e) => { if (!dragging) model.focus(e.clientX, e.clientY); });
         window.addEventListener('resize', layout);
+
+        window.__mascot = { model, app, el, layout };
 
         return {
             model,
