@@ -372,7 +372,7 @@ node scripts/check-contrast.mjs
 | `board.css` | `≥1200px` 的尺寸与布局覆盖 | 重新定义组件外观 |
 | 各页面 `<style>` | 这个页面真正独有的东西（课表表格、首页卡片、天气条…） | 和 base.css 同名的组件选择器 |
 
-`poster.html` 例外：它是截图用的独立海报，自带一套样式，不参与检查。
+`poster.html` 和 `cell-division.html` 例外：前者是截图用的海报，后者是独立的 Canvas 演示，两者都自带一套样式，不参与检查。
 
 ### 自动检查
 
