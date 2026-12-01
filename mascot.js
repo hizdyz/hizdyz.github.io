@@ -255,6 +255,14 @@
             const W = el.clientWidth || 1;
             const H = el.clientHeight || 1;
 
+            // 容器尺寸可能在挂载后才定下来，渲染器要跟着改，
+            // 否则绘制缓冲区比 CSS 尺寸小，画面会被放大裁掉。
+            try {
+                if (app.renderer.screen.width !== W || app.renderer.screen.height !== H) {
+                    app.renderer.resize(W, H);
+                }
+            } catch (e) { }
+
             model.scale.set(1);
             const baseW = model.width || 1;
             const baseH = model.height || 1;
