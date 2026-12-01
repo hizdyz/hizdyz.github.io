@@ -158,7 +158,7 @@
             backgroundAlpha: 0,
             antialias: true,
             autoDensity: true,
-            resolution: Math.min(window.devicePixelRatio || 1, 2),
+            resolution: Math.min(window.devicePixelRatio || 1, 3),
             preserveDrawingBuffer: true,
             resizeTo: el,
         });
