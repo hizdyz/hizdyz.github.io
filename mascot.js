@@ -247,7 +247,8 @@
 
         let dragEnabled = !o.dock;
 
-        const box = measureContent(model);
+        // 回到「按画布尺寸」的简单算法：这个模型用它在全屏下显示是正常的。
+        // （按网格顶点量内容区域的尝试失败过，先不用。）
         const hasAnchor = Boolean(model.anchor && typeof model.anchor.set === 'function');
         if (hasAnchor) model.anchor.set(0.5, 1);
 
@@ -267,26 +268,18 @@
             const baseW = model.width || 1;
             const baseH = model.height || 1;
 
-            // 角色的实际占位（没量到就退回整块画布）
-            const cW = box ? (box.x1 - box.x0) : baseW;
-            const cH = box ? (box.y1 - box.y0) : baseH;
-
-            const fitH = (H * (o.dock ? 0.96 : 0.94)) / cH;
-            const fitW = (W * 0.96) / cW;
-            const scale = Math.min(fitH, fitW);
+            const scale = Math.min((H * 0.94) / baseH, (W * 0.96) / baseW);
             model.scale.set(scale);
 
-            // 角色底边贴容器底，水平按角色中心对齐
-            const margin = H * (o.dock ? 0.02 : 0.02);
             if (hasAnchor) {
-                const bottomFromCanvasTop = box ? box.y1 : baseH;
-                model.y = (H - margin) + (baseH - bottomFromCanvasTop) * scale;
-                model.x = W / 2 - ((box ? (box.x0 + box.x1) / 2 : baseW / 2) - baseW / 2) * scale;
+                model.x = W / 2;
+                model.y = H * 0.98;
             } else {
-                model.x = W / 2 - (cW * scale) / 2 - (box ? box.x0 * scale : 0);
-                model.y = (H - margin) - cH * scale - (box ? box.y0 * scale : 0);
+                model.x = W / 2 - model.width / 2;
+                model.y = H * 0.98 - model.height;
             }
         }
+
         layout();
         requestAnimationFrame(layout);
         if (window.ResizeObserver) {
