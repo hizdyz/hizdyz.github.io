@@ -334,6 +334,16 @@
 
         .row .txt { font-size: 14px; line-height: 1.45; }
 
+        .row.more { justify-content: center; background: transparent; border-style: dashed; }
+
+        .row.more a {
+            font-size: 12.5px;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        #todayList { padding-bottom: 6px; }
+
         /* 通知行：可点开看摘要 */
         .news-item {
             background: var(--card);
@@ -905,7 +915,19 @@
                 }
             })();
 
-            renderList($('todayList'), notices.today);
+            /* 「今天」首屏条数固定，避免内容一多就把别的模块顶下去 */
+            /* 5 条以内全显示；再多就收在「还有 N 条」里，高度不会无限长 */
+            const TODAY_MAX = 5;
+            const todayAll = notices.today;
+            const todayList = $('todayList');
+            renderList(todayList, todayAll.slice(0, TODAY_MAX));
+
+            if (todayAll.length > TODAY_MAX) {
+                const more = document.createElement('li');
+                more.className = 'row more';
+                more.innerHTML = `<a href="notices.html">还有 ${todayAll.length - TODAY_MAX} 条 →</a>`;
+                todayList.appendChild(more);
+            }
 
             /* 首页只放 7 天内的，更早的去通知页看 */
             const KEEP_DAYS = 7;
