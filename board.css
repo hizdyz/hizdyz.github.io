@@ -6,7 +6,7 @@
    只覆盖，不改手机端任何东西。
    ============================================================ */
 
-@media (min-width: 1200px) {
+@media (min-width: 900px) {
 
     :root {
         --page-x: 40px;
@@ -217,10 +217,15 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 16px;
-        align-items: start;
+        align-items: stretch;
     }
 
-    body[data-page="notices"] .notice { margin-bottom: 0; }
+    body[data-page="notices"] .notice {
+        margin-bottom: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
     body[data-page="notices"] .notice-head { padding: 22px 24px; gap: 16px; }
     body[data-page="notices"] .notice-head .title { font-size: 24px; line-height: 1.45; }
     body[data-page="notices"] .notice-head .meta { font-size: 16px; margin-top: 8px; gap: 12px; }
@@ -289,6 +294,7 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 14px;
+        align-items: stretch;
     }
     body[data-page="search"] #results .item { margin-bottom: 0; }
     body[data-page="search"] .result-head { grid-column: 1 / -1; font-size: 18px; }
@@ -392,4 +398,87 @@
     body[data-page="search"] #results {
         grid-template-columns: repeat(3, 1fr);
     }
+}
+
+/* ============================================================
+   平板档（900–1199px）：复用大屏布局，但整体收一档
+   不做第三套设计，只把尺寸压回这个宽度装得下的程度
+   ============================================================ */
+@media (min-width: 900px) and (max-width: 1199px) {
+    :root {
+        --page-x: 28px;
+        --fs-h1: 44px;
+        --fs-title: 21px;
+        --fs-body: 16px;
+        --fs-meta: 14px;
+        --fs-tiny: 13px;
+        --sp-3: 16px;
+        --sp-4: 22px;
+    }
+
+    header { padding: 18px 0 14px; }
+    .brand b { font-size: 18px; }
+    .mark { width: 36px; height: 36px; font-size: 16px; }
+    .back { font-size: 15px; }
+    .page-title h1 { font-size: var(--fs-h1); }
+    .page-title p { font-size: 15px; }
+    .card { padding: 20px; }
+    .item { padding: 16px 18px; }
+    .item .title { font-size: 19px; }
+    .tag { font-size: 13px; padding: 4px 9px; }
+    .chip { font-size: 15px; padding: 9px 16px; min-height: 44px; }
+
+    /* 底部导航：5 个 tab 要塞得下 */
+    body { padding-bottom: 170px; }
+    .tabbar { gap: 4px; padding: 8px; }
+    .tabbar a {
+        min-width: 112px;
+        padding: 13px 16px;
+        gap: 8px;
+        font-size: 16px;
+    }
+    .tabbar svg { width: 24px; height: 24px; }
+
+    /* 首页：两栏，倒计时数字收小才不会溢出 */
+    body[data-page="index"] .countdown { padding: 22px 22px 20px; }
+    body[data-page="index"] .cd-nums .big { font-size: 88px; }
+    body[data-page="index"] .cd-nums .unit { font-size: 18px; padding-bottom: 10px; margin-right: 10px; }
+    body[data-page="index"] .cd-pending { font-size: 34px; }
+    body[data-page="index"] .cd-label { font-size: 15px; }
+    body[data-page="index"] .cd-sub { font-size: 14px; }
+    body[data-page="index"] .cd-fact { padding: 12px 14px; border-radius: 10px; min-width: 0; }
+    body[data-page="index"] .cd-fact b { font-size: 12px; }
+    body[data-page="index"] .cd-fact span { font-size: 15px; }
+    body[data-page="index"] .cd-fact-sub { font-size: 12px; }
+    body[data-page="index"] .chips .chip { font-size: 14px; padding: 7px 12px; min-height: 38px; }
+
+    body[data-page="index"] .row { padding: 14px 16px; border-radius: 12px; }
+    body[data-page="index"] .row .txt { font-size: 16px; }
+    body[data-page="index"] .row .txt small { font-size: 13px; }
+    body[data-page="index"] .row .end { font-size: 13px; }
+    body[data-page="index"] .row .tag { font-size: 12.5px; padding: 3px 8px; }
+
+    body[data-page="index"] .grid { gap: 10px; }
+    body[data-page="index"] .tile { padding: 18px 6px 16px; font-size: 15px; }
+    body[data-page="index"] .tile svg { width: 24px; height: 24px; margin-bottom: 8px; }
+
+    body[data-page="index"] .wx-tip { font-size: 14px; margin-top: 12px; gap: 8px; }
+    body[data-page="index"] .wx-tip em { font-size: 15px; }
+    body[data-page="index"] .wx-title, body[data-page="index"] .wx-compare { font-size: 13px; }
+
+    /* 通知 / 资料 / 失物 / 搜索：两栏已经由大屏档给到，这里只收紧内边距 */
+    body[data-page="notices"] .group-head { font-size: 13px; }
+    body[data-page="notices"] .notice-head { padding: 16px 18px; }
+    body[data-page="notices"] .notice-head .title { font-size: 19px; }
+    body[data-page="notices"] .notice-body p { font-size: 16px; padding: 0 18px 16px; }
+    body[data-page="notices"] .notice-head .meta { font-size: 13px; }
+    body[data-page="notices"] .notice-link { font-size: 15px; margin: 0 18px 16px; }
+
+    body[data-page="search"] .search-box { margin-top: 8vh; padding: 16px 18px; }
+    body[data-page="search"] .search-box input { font-size: 18px; }
+
+    body[data-page="timetable"] .cls-btn { font-size: 17px; padding: 12px 16px; }
+    body[data-page="timetable"] table { font-size: 16px; }
+    body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 10px 8px; }
+    body[data-page="timetable"] th { font-size: 14px; }
 }
