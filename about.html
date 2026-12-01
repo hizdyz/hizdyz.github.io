@@ -197,6 +197,28 @@
             line-height: 1.8;
         }
 
+        .credit-row {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .credit-row em {
+            display: inline-block;
+            min-width: 38px;
+            margin-right: 8px;
+            font-style: normal;
+            font-size: 11px;
+            letter-spacing: .08em;
+            color: var(--muted);
+        }
+
+        .credit-foot {
+            display: block;
+            margin-top: 10px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
         .credit b {
             color: var(--ink);
             font-weight: 600;
@@ -295,8 +317,9 @@
         </section>
 
         <div class="credit">
-            本站页面由 <b>DeepSeek V4.1 Flash 1017</b> 强势构建<br>
-            Built with DeepSeek · Maintained by students
+            <span class="credit-row"><em>构建</em><b>DeepSeek V4.1 Flash 1017</b></span>
+            <span class="credit-row"><em>评审</em><b>ChatGPT</b> · <b>Claude</b></span>
+            <span class="credit-foot">Built with DeepSeek · Maintained by students</span>
         </div>
 
         <footer>
