@@ -189,6 +189,13 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .layout-note {
+            margin-top: 8px;
+            font-size: 11.5px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
         .repo {
             display: inline-block;
             margin-top: 8px;
@@ -339,7 +346,9 @@
                 <div class="theme-row" id="themeRow">
                     <button type="button" data-theme="default">默认</button>
                     <button type="button" data-theme="ink">纸感</button>
+                    <button type="button" id="layoutBtn" aria-pressed="false">桌面版</button>
                 </div>
+                <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
                 <p class="theme-hint">选完立即生效，会记在这台设备上，全站通用。</p>
             </div>
         </section>
@@ -431,6 +440,28 @@
                 .catch(() => local().then(render).catch(() => {
                     list.innerHTML = '<li class="log-empty">更新日志暂时拉不到，点下面去 GitHub 看。</li>';
                 }));
+        })();
+
+        /* 强制桌面版开关 */
+        (function () {
+            const btn = document.getElementById('layoutBtn');
+            const note = document.getElementById('layoutNote');
+            if (!btn || !window.zdyzLayout) return;
+
+            function paint() {
+                const on = window.zdyzLayout.forced;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                note.textContent = on
+                    ? '现在是桌面版布局，页面会被缩小显示。再点一次恢复。'
+                    : '手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。';
+            }
+
+            btn.addEventListener('click', () => {
+                window.zdyzLayout.set(!window.zdyzLayout.forced);
+                paint();
+            });
+            paint();
         })();
 
         /* 余额快照：GitHub Actions 定时抓，页面只读结果，key 不进前端 */

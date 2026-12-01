@@ -6,10 +6,39 @@
     var ORDER = ['index.html', 'timetable.html', 'materials.html', 'lost.html', 'search.html'];
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ---------- 强制桌面版 ----------
+       把 viewport 钉成 1280，浏览器就会按桌面布局渲染再缩放，
+       媒体查询自然命中大屏那套规则。关掉时恢复原来的 viewport。 */
+    var FORCE_KEY = 'zdyz.forceDesktop';
+    var viewportMeta = document.querySelector('meta[name="viewport"]');
+    var originalViewport = viewportMeta ? viewportMeta.getAttribute('content') : '';
+
+    function applyForceDesktop(on) {
+        root.classList.toggle('force-desktop', !!on);
+        if (!viewportMeta) return;
+        if (on) viewportMeta.setAttribute('content', 'width=1280');
+        else viewportMeta.setAttribute('content', originalViewport);
+    }
+
+    var forced = false;
+    try { forced = localStorage.getItem(FORCE_KEY) === '1'; } catch (e) { }
+    applyForceDesktop(forced);
+
+    window.zdyzLayout = {
+        get forced() { return forced; },
+        set: function (on) {
+            forced = !!on;
+            try { localStorage.setItem(FORCE_KEY, forced ? '1' : '0'); } catch (e) { }
+            applyForceDesktop(forced);
+        }
+    };
+
     /* 手机开「桌面模式」时视口会被撑宽，但物理屏还是窄的。
-       标记一下，让 CSS 退回手机式的窄栏排版。 */
+       标记一下，让 CSS 退回手机式的窄栏排版。
+       注意：用户主动开了强制桌面版时不做这个兜底。 */
     (function () {
         try {
+            if (forced) return;
             var physical = Math.min(screen.width || 9999, screen.height || 9999);
             if (physical < 600 && window.matchMedia('(min-width: 900px)').matches) {
                 root.classList.add('phone-shell');
