@@ -252,6 +252,21 @@
         const hasAnchor = Boolean(model.anchor && typeof model.anchor.set === 'function');
         if (hasAnchor) model.anchor.set(0.5, 1);
 
+        let baseScale = 1;
+        let zoom = 1;
+        let panX = 0;
+        let panY = 0;
+
+        function applyZoom() {
+            const W = el.clientWidth || 1;
+            const H = el.clientHeight || 1;
+            model.scale.set(baseScale * zoom);
+            if (hasAnchor) {
+                model.x = W / 2 + panX;
+                model.y = H * 0.98 + panY;
+            }
+        }
+
         function layout() {
             const W = el.clientWidth || 1;
             const H = el.clientHeight || 1;
@@ -269,7 +284,8 @@
             const baseH = model.height || 1;
 
             const scale = Math.min((H * 0.94) / baseH, (W * 0.96) / baseW);
-            model.scale.set(scale);
+            baseScale = scale;
+            applyZoom();
 
             if (hasAnchor) {
                 model.x = W / 2;
@@ -306,6 +322,8 @@
             lastX = e.clientX; lastY = e.clientY;
             model.x = e.clientX + dx;
             model.y = e.clientY + dy;
+            panX = model.x - (el.clientWidth / 2);
+            panY = model.y - (el.clientHeight * 0.98);
         });
 
         cv.addEventListener('pointerup', (e) => {
@@ -321,7 +339,59 @@
         });
 
         cv.addEventListener('pointercancel', () => { dragging = false; });
-        if (dragEnabled) cv.addEventListener('dblclick', layout);
+
+        // ---- 放大：双指捏合 / 滚轮 ----
+        if (!o.dock) {
+            const pointers = new Map();
+            let pinchStart = 0;
+            let zoomStart = 1;
+
+            const dist = () => {
+                const [a, b] = [...pointers.values()];
+                return Math.hypot(a.x - b.x, a.y - b.y);
+            };
+
+            cv.addEventListener('pointerdown', (e) => {
+                pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pointers.size === 2) {
+                    pinchStart = dist();
+                    zoomStart = zoom;
+                    dragging = false;
+                }
+            });
+
+            cv.addEventListener('pointermove', (e) => {
+                if (!pointers.has(e.pointerId)) return;
+                pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pointers.size === 2 && pinchStart > 0) {
+                    const k = dist() / pinchStart;
+                    zoom = Math.min(4, Math.max(1, zoomStart * k));
+                    applyZoom();
+                }
+            });
+
+            const drop = (e) => {
+                pointers.delete(e.pointerId);
+                if (pointers.size < 2) pinchStart = 0;
+            };
+            cv.addEventListener('pointerup', drop);
+            cv.addEventListener('pointercancel', drop);
+
+            cv.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                zoom = Math.min(4, Math.max(1, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+                applyZoom();
+            }, { passive: false });
+
+            // 双击复位：缩放和位移一起回正
+            cv.addEventListener('dblclick', () => {
+                zoom = 1;
+                panX = 0;
+                panY = 0;
+                layout();
+            });
+        }
+
         window.addEventListener('pointermove', (e) => { if (!dragging) model.focus(e.clientX, e.clientY); });
         window.addEventListener('resize', layout);
 

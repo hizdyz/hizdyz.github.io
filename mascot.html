@@ -186,7 +186,7 @@
             tip.textContent = '加载中…（模型 6.6MB）';
             try {
                 await window.mascot.mount(stage, { model: cfg.model, cdn: cfg.cdn || '' });
-                tip.textContent = '拖得动 · 点一下播动作 · 双击复位';
+                tip.textContent = '拖得动 · 双指放大 · 点一下播动作 · 双击复位';
             } catch (e) {
                 console.error('[mascot] mount failed ' + (e && e.stack || e));
                 fail('加载失败：' + e.message);
