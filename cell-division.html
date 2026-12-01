@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>细胞分裂动态演示 · 站长的神秘资料</title>
+<style>
+  :root{
+    --red:#d64545; --blue:#3b7dd8; --ink:#1f2933; --sub:#6b7785;
+    --line:#e3e8ee; --bg:#f7f9fb; --accent:#0b7285;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+  .app{max-width:1080px;margin:0 auto;padding:10px 12px 20px}
+  header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px 10px}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.5px}
+  h1 small{font-weight:400;color:var(--sub);font-size:11px;margin-left:6px}
+  .byline{font-size:11px;color:var(--sub);border:1px solid var(--line);background:#fff;
+    padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+  .modes{display:flex;gap:6px;margin-left:auto}
+  .modes button{border:1px solid var(--line);background:#fff;color:var(--sub);
+    padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600}
+  .modes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{display:grid;grid-template-columns:1fr 250px;gap:12px;align-items:start}
+  @media (max-width:760px){ main{grid-template-columns:1fr} }
+  .stage{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
+  #cv{display:block;touch-action:none;border-radius:10px;max-width:100%;height:auto}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .phaseRow{display:flex;align-items:baseline;gap:8px}
+  .phaseRow .idx{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .phaseRow .name{font-size:15px;font-weight:700}
+  .desc{font-size:12px;line-height:1.65;color:var(--sub);margin:6px 0 12px;min-height:34px}
+  .counters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ctr{background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+  .ctr .k{font-size:10.5px;color:var(--sub);letter-spacing:.3px}
+  .ctr .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+  .ctr .v em{font-style:normal;font-size:11px;color:var(--sub);font-weight:500;margin-left:2px}
+  .ctr.bump{animation:bump .45s ease}
+  @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.09);
+    border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,114,133,.10)}100%{transform:scale(1)}}
+  .ctr.wide{grid-column:span 2}
+  .diff{margin-top:10px;font-size:11.5px;color:#0b7285;background:#eef7f8;
+    border:1px solid #d5ecef;border-radius:9px;padding:7px 9px;line-height:1.65}
+  footer{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .controls button{border:1px solid var(--line);background:#fff;border-radius:10px;
+    width:38px;height:34px;font-size:14px;color:var(--ink)}
+  .controls button:active{background:#eef1f4}
+  #play{width:52px;background:var(--ink);color:#fff;border-color:var(--ink)}
+  input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+  .controls label{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:4px}
+  select{border:1px solid var(--line);border-radius:8px;padding:5px 6px;font-size:12px;background:#fff;color:var(--ink)}
+  .dots{display:flex;gap:4px;margin-top:9px;overflow-x:auto;padding-bottom:2px}
+  .dots span{flex:0 0 auto;font-size:10.5px;color:var(--sub);border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px;background:#fbfcfd;white-space:nowrap}
+  .dots span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .hint{font-size:11px;color:#9aa5b1;margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>细胞分裂 · 数字是怎么变的<small>拖动 / 播放，注释跟着走</small></h1>
+    <span class="byline">站长的神秘资料</span>
+    <div class="modes">
+      <button data-mode="mitosis" class="on">有丝分裂</button>
+      <button data-mode="meiosis">减数分裂</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage"><canvas id="cv"></canvas></div>
+    <aside class="panel">
+      <div class="phaseRow"><span class="idx" id="pIdx">1/7</span><span class="name" id="pName">间期</span></div>
+      <p class="desc" id="pDesc"></p>
+      <div class="counters" id="counters"></div>
+      <div class="diff" id="diff"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="controls">
+      <button id="prev" title="上一阶段">◀</button>
+      <button id="play" title="播放/暂停">▶</button>
+      <button id="next" title="下一阶段">▶❙</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <label><input type="checkbox" id="annots" checked> 注释</label>
+      <select id="speed">
+        <option value="0.6">0.6×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.6">1.6×</option>
+      </select>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="hint">红色＝父方染色体（带 A、B），蓝色＝母方染色体（带 a、b）· 圆圈里就是基因。数字面板闪一下＝这个阶段真的变了数。</div>
+  </footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ================= 基础设置 ================= */
+const V = {w: 1000, h: 620};
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const RED = '#d64545', BLUE = '#3b7dd8';
+const CEN = '#2b3a42';
+
+function resize(){
+  const stage = cv.parentElement;
+  /* 先把画布宽度清零，stage 的宽度才不会被上一次的尺寸撑住 */
+  cv.style.width = '0px';
+  const availW = Math.max(200, stage.clientWidth - 20);
+  const maxH = Math.min((window.innerHeight || 800) * 0.52, 600);
+  const k = Math.min(availW / V.w, maxH / V.h);
+  cv.style.width  = Math.round(V.w * k) + 'px';
+  cv.style.height = Math.round(V.h * k) + 'px';
+  const cssW = V.w * k;
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2600 / cssW));
+  cv.width  = Math.round(V.w * k * dpr);
+  cv.height = Math.round(V.h * k * dpr);
+  const s = cv.width / V.w;
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+}
+window.addEventListener('resize', resize);
+
+/* ================= 场景数据 =================
+   每条染色单体: [x, y, ang, theta, len]
+   ang: 整体倾角(0=竖直)；theta: 相对倾角，两条同源单体取 ±theta 形成 X
+============================================= */
+const L_A = 104, L_B = 68;
+
+function pair(id, x, y, ang, t, len, bend){
+  return {
+    [id+'-1']: [x, y, ang,  t, len, bend || 0],
+    [id+'-2']: [x, y, ang, -t, len, bend || 0]
+  };
+}
+function split(id, x1, y1, x2, y2, ang, t, len, bend){
+  return {
+    [id+'-1']: [x1, y1, ang,  t, len, bend || 0],
+    [id+'-2']: [x2, y2, ang, -t, len, bend || 0]
+  };
+}
+
+/* ---------- 有丝分裂 ---------- */
+const MITOSIS = [
+  { name:'间期（复制前）', desc:'染色体呈细长的染色质丝，每条只含 1 个 DNA。',
+    ctr:{chr:4, dna:4, sid:0, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:610,y:310,rx:150,ry:178,a:0}],
+    ch:{...pair('A',415,235,-0.55,0,L_A), ...pair('a',578,245,0.50,0,L_A),
+        ...pair('B',448,388,0.35,0,L_B), ...pair('b',588,376,-0.50,0,L_B)},
+    ann:[{t:'复制前：1条染色体 = 1个DNA', ax:415, ay:235, lx:150, ly:105}] },
+
+  { name:'间期（复制后）', desc:'DNA 复制完成。染色体数目没变，但每条多了 2 条姐妹染色单体。',
+    ctr:{chr:4, dna:8, sid:8, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:610,y:310,rx:150,ry:178,a:0}],
+    ch:{...pair('A',415,235,-0.55,0.30,L_A), ...pair('a',578,245,0.50,0.30,L_A),
+        ...pair('B',448,388,0.35,0.30,L_B), ...pair('b',588,376,-0.50,0.30,L_B)},
+    ann:[{t:'姐妹染色单体出现（同一个着丝粒）', ax:415, ay:235, lx:132, ly:100}] },
+
+  { name:'前期', desc:'染色体缩短变粗，核膜解体，纺锤体形成。',
+    ctr:{chr:4, dna:8, sid:8, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:610,y:310,rx:150,ry:178,a:0}],
+    ch:{...pair('A',432,226,-0.22,0.32,L_A), ...pair('a',566,240,0.26,0.32,L_A),
+        ...pair('B',458,392,0.18,0.32,L_B), ...pair('b',574,382,-0.22,0.32,L_B)},
+    ann:[{t:'没有联会，同源染色体不配对', ax:432, ay:226, lx:140, ly:100}] },
+
+  { name:'中期', desc:'着丝粒整齐排在赤道板上，是观察染色体形态的最佳时期。',
+    ctr:{chr:4, dna:8, sid:8, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:610,y:310,rx:150,ry:178,a:0}],
+    ch:{...pair('A',500,205,0,0.30,L_A), ...pair('a',500,312,0,0.30,L_A),
+        ...pair('B',500,404,0,0.30,L_B), ...pair('b',500,478,0,0.30,L_B)},
+    ann:[{t:'着丝粒排成一排 = 赤道板', ax:500, ay:312, lx:770, ly:140}] },
+
+  { name:'后期', desc:'着丝粒一分为二，姐妹染色单体分开，染色体数瞬间翻倍，单体归零。',
+    ctr:{chr:8, dna:8, sid:0, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:256,ry:206,a:1},{id:'c2',x:610,y:310,rx:150,ry:178,a:0}],
+    ch:{...split('A',398,205,602,205,0,0.10,L_A), ...split('a',398,312,602,312,0,0.10,L_A),
+        ...split('B',398,404,602,404,0,0.10,L_B), ...split('b',398,478,602,478,0,0.10,L_B)},
+    ann:[{t:'着丝粒分裂：染色体 4→8，单体 8→0', ax:602, ay:320, lx:760, ly:120}] },
+
+  { name:'末期', desc:'染色体到达两极，细胞质开始分裂，细胞膜从中间缢裂。',
+    ctr:{chr:8, dna:8, sid:0, tet:0},
+    cells:[{id:'c1',x:392,y:310,rx:152,ry:180,a:1},{id:'c2',x:608,y:310,rx:152,ry:180,a:1}],
+    ch:{...split('A',352,205,648,205,0,0.12,L_A), ...split('a',352,312,648,312,0,0.12,L_A),
+        ...split('B',352,404,648,404,0,0.12,L_B), ...split('b',352,478,648,478,0,0.12,L_B)},
+    ann:[{t:'一分为二', ax:500, ay:520, lx:500, ly:585}] },
+
+  { name:'子细胞', desc:'两个子细胞染色体数与母细胞完全相同，遗传物质不变。',
+    ctr:{chr:4, dna:4, sid:0, tet:0},
+    cells:[{id:'c1',x:340,y:310,rx:140,ry:172,a:1},{id:'c2',x:660,y:310,rx:140,ry:172,a:1}],
+    ch:{...split('A',340,205,660,205,0,0.12,L_A), ...split('a',340,320,660,320,0,0.12,L_A),
+        ...split('B',340,400,660,400,0,0.12,L_B), ...split('b',340,465,660,465,0,0.12,L_B)},
+    geno:[{x:340, y:430, t:'AaBb'}, {x:660, y:430, t:'AaBb'}],
+    ann:[{t:'子细胞基因型与母细胞完全相同', ax:340, ay:205, lx:160, ly:110}] }
+];
+
+/* ---------- 减数分裂 ---------- */
+const MEIOSIS = [
+  { name:'间期（复制前）', desc:'与有丝分裂起点一样：2 对同源染色体，每条 1 个 DNA。',
+    ctr:{chr:4, dna:4, sid:0, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:145,ry:180,a:0},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',415,235,-0.55,0,L_A), ...pair('a',578,245,0.50,0,L_A),
+        ...pair('B',448,388,0.35,0,L_B), ...pair('b',588,376,-0.50,0,L_B)},
+    ann:[{t:'红色来自父方，蓝色来自母方', ax:415, ay:235, lx:150, ly:105}] },
+
+  { name:'间期（复制后）', desc:'DNA 复制，姐妹染色单体形成，为联会做准备。',
+    ctr:{chr:4, dna:8, sid:8, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:145,ry:180,a:0},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',415,235,-0.55,0.30,L_A), ...pair('a',578,245,0.50,0.30,L_A),
+        ...pair('B',448,388,0.35,0.30,L_B), ...pair('b',588,376,-0.50,0.30,L_B)},
+    ann:[{t:'姐妹染色单体上是相同的基因：A 与 A', ax:415, ay:235, lx:132, ly:100}] },
+
+  { name:'减Ⅰ前期 · 联会', desc:'同源染色体两两配对，形成 2 个四分体；非姐妹染色单体之间可能交叉互换。',
+    ctr:{chr:4, dna:8, sid:8, tet:2},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:145,ry:180,a:0},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',452,222,0,0.30,L_A), ...pair('a',528,222,0,0.30,L_A),
+        ...pair('B',452,392,0,0.30,L_B), ...pair('b',528,392,0,0.30,L_B)},
+    ann:[{t:'四分体 = 1对同源 = 2条染色体 = 4条单体', ax:490, ay:222, lx:120, ly:96},
+         {t:'同源染色体的相同位置才是等位基因 A 与 a', ax:490, ay:330, lx:120, ly:575}] },
+
+  { name:'减Ⅰ中期', desc:'同源染色体成对排列在赤道板两侧，着丝粒不分裂。',
+    ctr:{chr:4, dna:8, sid:8, tet:2},
+    cells:[{id:'c1',x:500,y:310,rx:248,ry:206,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:145,ry:180,a:0},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',458,222,0,0.30,L_A), ...pair('a',542,222,0,0.30,L_A),
+        ...pair('B',458,392,0,0.30,L_B), ...pair('b',542,392,0,0.30,L_B)},
+    ann:[{t:'同源染色体分列赤道板两侧', ax:500, ay:222, lx:800, ly:130}] },
+
+  { name:'减Ⅰ后期', desc:'同源染色体分离移向两极，但着丝粒没有分裂——染色体数仍是 4。',
+    ctr:{chr:4, dna:8, sid:8, tet:0},
+    cells:[{id:'c1',x:500,y:310,rx:256,ry:206,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:145,ry:180,a:0},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',352,270,-0.10,0.28,L_A), ...pair('a',650,270,0.10,0.28,L_A),
+        ...pair('B',352,405,0.10,0.28,L_B), ...pair('b',650,405,-0.10,0.28,L_B)},
+    ann:[{t:'同源分离，着丝粒不分裂 → 4 条仍是 4 条', ax:650, ay:270, lx:760, ly:110}] },
+
+  { name:'减Ⅰ末期', desc:'细胞一分为二，形成两个次级细胞，染色体数减半（2N→N）。',
+    ctr:{chr:2, dna:4, sid:4, tet:0},
+    cells:[{id:'c1',x:330,y:310,rx:148,ry:182,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:148,ry:182,a:1},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',330,258,-0.05,0.28,100), ...pair('a',670,258,0.05,0.28,100),
+        ...pair('B',330,392,0.05,0.28,66), ...pair('b',670,392,-0.05,0.28,66)},
+    ann:[{t:'染色体数减半：4 → 2（每个细胞）', ax:330, ay:258, lx:150, ly:100}] },
+
+  { name:'减Ⅱ中期', desc:'次级细胞里已经没有同源染色体了，着丝粒排在各自的赤道板上。',
+    ctr:{chr:2, dna:4, sid:4, tet:0},
+    cells:[{id:'c1',x:330,y:310,rx:148,ry:182,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:148,ry:182,a:1},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...pair('A',330,246,0,0.28,100), ...pair('a',670,246,0,0.28,100),
+        ...pair('B',330,400,0,0.28,66), ...pair('b',670,400,0,0.28,66)},
+    ann:[{t:'没有同源染色体，只剩 2 条', ax:330, ay:246, lx:150, ly:100}] },
+
+  { name:'减Ⅱ后期', desc:'着丝粒分裂，姐妹染色单体分开，染色体数短暂回到 2N。',
+    ctr:{chr:4, dna:4, sid:0, tet:0},
+    cells:[{id:'c1',x:330,y:310,rx:148,ry:182,a:1},{id:'c2',x:400,y:310,rx:82,ry:150,a:0},{id:'c3',x:670,y:310,rx:148,ry:182,a:1},{id:'c4',x:800,y:310,rx:82,ry:150,a:0}],
+    ch:{...split('A',280,246,380,246,0,0.10,100), ...split('a',620,246,720,246,0,0.10,100),
+        ...split('B',280,400,380,400,0,0.10,66), ...split('b',620,400,720,400,0,0.10,66)},
+    ann:[{t:'着丝粒分裂 → 每个细胞 2→4 条', ax:380, ay:246, lx:830, ly:110}] },
+
+  { name:'减Ⅱ末期', desc:'形成 4 个配子，染色体数是体细胞的一半。若 B/b 的取向相反，则会得到 2个Ab + 2个aB；大量精原细胞才有 AB、Ab、aB、ab 四种 1:1:1:1。',
+    ctr:{chr:2, dna:2, sid:0, tet:0},
+    cells:[{id:'c1',x:200,y:310,rx:84,ry:152,a:1},{id:'c2',x:400,y:310,rx:84,ry:152,a:1},
+           {id:'c3',x:600,y:310,rx:84,ry:152,a:1},{id:'c4',x:800,y:310,rx:84,ry:152,a:1}],
+    ch:{...split('A',200,282,400,282,0,0.09,86), ...split('a',600,282,800,282,0,0.09,86),
+        ...split('B',200,352,400,352,0,0.09,56), ...split('b',600,352,800,352,0,0.09,56)},
+    geno:[{x:200, y:430, t:'AB'}, {x:400, y:430, t:'AB'},
+          {x:600, y:430, t:'ab'}, {x:800, y:430, t:'ab'}],
+    ann:[{t:'4个配子，染色体数是体细胞的一半', ax:200, ay:282, lx:110, ly:105},
+         {t:'一个精原细胞只产生 2 种配子：2个AB + 2个ab', ax:400, ay:456, lx:250, ly:560}] }
+];
+
+const MODES = {mitosis: MITOSIS, meiosis: MEIOSIS};
+
+/* ================= 状态 ================= */
+const state = {
+  mode: 'mitosis',
+  scenes: MITOSIS,
+  phase: 0,
+  p: 0,                 // 当前阶段 → 下一阶段的进度 0..1
+  playing: false,
+  speed: 1,
+  showAnnots: true,
+  last: 0
+};
+const PHASE_MS = 2100;  // 每个阶段停留时长（含过渡）
+
+/* ================= 渲染 ================= */
+function lerp(a, b, t){ return a + (b - a) * t; }
+function ease(t){ return t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+
+function getChrom(scene, id){ return scene.ch[id]; }
+
+function render(){
+  const {scenes, phase, p} = state;
+  const s0 = scenes[phase];
+  const s1 = scenes[Math.min(phase + 1, scenes.length - 1)];
+  const t = ease(p);
+
+  ctx.clearRect(0, 0, V.w, V.h);
+
+  /* 细胞 */
+  const cellIds = new Set([...s0.cells.map(c => c.id), ...s1.cells.map(c => c.id)]);
+  cellIds.forEach(id => {
+    const a = s0.cells.find(c => c.id === id);
+    const b = s1.cells.find(c => c.id === id) || a;
+    if (!a || !b) return;
+    const al = lerp(a.a, b.a, t);
+    if (al <= 0.01) return;
+    const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t);
+    const rx = lerp(a.rx, b.rx, t), ry = lerp(a.ry, b.ry, t);
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#f2f7ff'; ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = '#c3d3ea'; ctx.stroke();
+    ctx.restore();
+  });
+
+  /* 染色单体 */
+  const ids = Object.keys(s0.ch);
+  ids.forEach(id => {
+    const A = s0.ch[id], B = s1.ch[id] || A;
+    const x = lerp(A[0], B[0], t), y = lerp(A[1], B[1], t);
+    const ang = lerp(A[2], B[2], t);
+    const th = lerp(A[3], B[3], t);
+    const len = lerp(A[4], B[4], t);
+    const color = (id[0] === 'A' || id[0] === 'B') ? RED : BLUE;
+    const a2 = ang + th;
+    const dx = Math.sin(a2) * len / 2, dy = Math.cos(a2) * len / 2;
+    /* 未复制时两条单体标记重合（看起来只有一个），复制后自动分到两端 */
+    const tAbs = Math.min(1, Math.abs(th) / 0.25);
+    /* th 大 = 两条单体还并着（X）；th 小 = 已经分开，标记各回各的臂 */
+    const splitness = Math.max(0, Math.min(1, (0.22 - Math.abs(th)) / 0.12));
+    const ppJoin = 0.42 * (1 - 2 * tAbs);
+    const pp = id.endsWith('-1') ? 0.42 : lerp(ppJoin, 0.42, splitness);
+    drawChromatid(x, y, a2, len, color);
+    drawAllele(x - dx * pp, y - dy * pp, id[0], color);
+  });
+
+  /* 基因型标注 */
+  if (state.showAnnots && s0.geno){
+    const ga = Math.min(1, p < 0.6 ? 1 - p / 0.6 : 0);
+    if (ga > 0.02){
+      ctx.save();
+      ctx.globalAlpha = ga;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      s0.geno.forEach(g => {
+        ctx.font = '700 24px -apple-system,"Noto Sans CJK SC",sans-serif';
+        const w = ctx.measureText(g.t).width + 26;
+        roundRect(g.x - w/2, g.y - 21, w, 42, 12);
+        ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
+        ctx.strokeStyle = '#e3e8ee'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#1f2933';
+        ctx.fillText(g.t, g.x, g.y + 1);
+      });
+      ctx.restore();
+    }
+  }
+
+  /* 注释 */
+  if (state.showAnnots && s0.ann){
+    const fade = Math.min(1, p < 0.55 ? 1 - p / 0.55 : 0);
+    if (fade > 0.02) s0.ann.forEach(a => drawAnnot(a, fade));
+  }
+}
+
+function drawAllele(x, y, ch, color){
+  const r = 13.5;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,.97)'; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = color; ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.font = '700 18px -apple-system,"Noto Sans CJK SC",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ch, x, y + 1);
+  ctx.restore();
+}
+
+function drawChromatid(x, y, ang, len, color){
+  const dx = Math.sin(ang) * len / 2;
+  const dy = Math.cos(ang) * len / 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy);
+  ctx.lineWidth = 13; ctx.strokeStyle = color; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - dx * .93, y - dy * .93); ctx.lineTo(x + dx * .93, y + dy * .93);
+  ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.stroke();
+  /* 着丝粒 */
+  ctx.beginPath(); ctx.arc(x, y, 4.6, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = CEN; ctx.stroke();
+}
+
+function drawAnnot(a, alpha){
+  const ax = a.ax, ay = a.ay;
+  const lx = a.lx, ly = a.ly;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  /* 引线 */
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  const mx = lx + (ax > lx ? 26 : -26);
+  ctx.lineTo(mx, ly + 10);
+  ctx.lineTo(lx, ly + 10);
+  ctx.strokeStyle = '#9aa5b1'; ctx.lineWidth = 1.4; ctx.stroke();
+  /* 锚点 */
+  ctx.beginPath(); ctx.arc(ax, ay, 5.5, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = '#0b7285'; ctx.stroke();
+  /* 文字 */
+  ctx.font = '600 17px -apple-system,"Noto Sans CJK SC",sans-serif';
+  const w = ctx.measureText(a.t).width;
+  const left = (ax > lx) ? lx : lx - w;
+  const bx = left - 10, by = ly - 10;
+  roundRect(bx, by, w + 20, 34, 8);
+  ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fill();
+  ctx.strokeStyle = '#e3e8ee'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#1f2933';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(a.t, left, ly + 7);
+  ctx.restore();
+}
+
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ================= 计数面板 ================= */
+const CTR_META = [
+  {k:'chr', label:'染色体数'},
+  {k:'dna', label:'DNA 分子数'},
+  {k:'sid', label:'染色单体数'},
+  {k:'tet', label:'四分体数'}
+];
+const ctrEls = {};
+const countersBox = document.getElementById('counters');
+CTR_META.forEach(m => {
+  const d = document.createElement('div');
+  d.className = 'ctr';
+  d.innerHTML = `<div class="k">${m.label}</div><div class="v">–</div>`;
+  countersBox.appendChild(d);
+  ctrEls[m.k] = d;
+});
+
+const NAMES = {chr:'染色体', dna:'DNA', sid:'染色单体', tet:'四分体'};
+
+function updateCounters(){
+  const c = state.scenes[state.phase].ctr;
+  const diffEl = document.getElementById('diff');
+  if (state.phase === 0){
+    diffEl.textContent = '起点：' + Object.keys(NAMES)
+      .filter(k => c[k] > 0).map(k => NAMES[k] + ' ' + c[k]).join(' · ');
+  } else {
+    const p = state.scenes[state.phase - 1].ctr;
+    const parts = Object.keys(NAMES)
+      .filter(k => p[k] !== c[k])
+      .map(k => `${NAMES[k]} ${p[k]}→${c[k]}`);
+    diffEl.textContent = parts.length
+      ? '本阶段变化：' + parts.join('，')
+      : '三量都没变——这一阶段只是位置和形态在动';
+  }
+  CTR_META.forEach(m => {
+    const el = ctrEls[m.k];
+    const v = c[m.k];
+    const txt = v === 0 ? '0' : String(v);
+    const prev = el.dataset.v;
+    el.querySelector('.v').textContent = txt;
+    if (prev !== undefined && prev !== txt){
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    }
+    el.dataset.v = txt;
+  });
+}
+
+/* ================= UI ================= */
+const pName = document.getElementById('pName');
+const pDesc = document.getElementById('pDesc');
+const pIdx  = document.getElementById('pIdx');
+const dots  = document.getElementById('dots');
+const scrub = document.getElementById('scrub');
+const playBtn = document.getElementById('play');
+
+function rebuildDots(){
+  dots.innerHTML = '';
+  state.scenes.forEach((s, i) => {
+    const sp = document.createElement('span');
+    sp.textContent = s.name;
+    sp.onclick = () => { state.phase = i; state.p = 0; state.playing = false; playBtn.textContent = '▶'; syncUI(); };
+    dots.appendChild(sp);
+  });
+}
+
+function syncPhaseUI(){
+  const s = state.scenes[state.phase];
+  pName.textContent = s.name;
+  pDesc.textContent = s.desc;
+  pIdx.textContent = (state.phase + 1) + '/' + state.scenes.length;
+  updateCounters();
+  [...dots.children].forEach((d, i) => d.classList.toggle('on', i === state.phase));
+  const cur = dots.children[state.phase];
+  if (cur){
+    dots.scrollLeft = cur.offsetLeft - dots.clientWidth / 2 + cur.offsetWidth / 2;
+  }
+}
+
+function syncUI(){
+  syncPhaseUI();
+  scrub.value = String(Math.round(state.phase * 1000 / Math.max(1, state.scenes.length - 1)));
+}
+
+playBtn.onclick = () => {
+  if (state.phase >= state.scenes.length - 1 && state.p >= 0.999){
+    state.phase = 0; state.p = 0;
+  }
+  state.playing = !state.playing;
+  playBtn.textContent = state.playing ? '❚❚' : '▶';
+  syncUI();
+};
+document.getElementById('prev').onclick = () => {
+  state.phase = Math.max(0, state.phase - 1); state.p = 0; state.playing = false; playBtn.textContent = '▶'; syncUI();
+};
+document.getElementById('next').onclick = () => {
+  state.phase = Math.min(state.scenes.length - 1, state.phase + 1); state.p = 0;
+  state.playing = false; playBtn.textContent = '▶'; syncUI();
+};
+scrub.oninput = () => {
+  const n = state.scenes.length - 1;
+  const v = (+scrub.value) / 1000 * n;
+  state.phase = Math.floor(v);
+  state.p = v - state.phase;
+  syncPhaseUI();
+};
+document.getElementById('annots').onchange = e => { state.showAnnots = e.target.checked; };
+document.getElementById('speed').onchange = e => { state.speed = +e.target.value; };
+
+document.querySelectorAll('.modes button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.modes button').forEach(x => x.classList.toggle('on', x === b));
+    state.mode = b.dataset.mode;
+    state.scenes = MODES[state.mode];
+    state.phase = 0; state.p = 0; state.playing = false;
+    playBtn.textContent = '▶';
+    rebuildDots(); syncUI();
+  };
+});
+
+/* ================= 主循环 ================= */
+function tick(now){
+  if (!state.last) state.last = now;
+  const dt = Math.min(now - state.last, 60);
+  state.last = now;
+
+  if (state.playing){
+    state.p += (dt / PHASE_MS) * state.speed;
+    while (state.p >= 1){
+      if (state.phase >= state.scenes.length - 1){
+        state.p = 1; state.playing = false; playBtn.textContent = '▶';
+        break;
+      }
+      state.p -= 1;
+      state.phase++;
+      updateCounters();
+      [...dots.children].forEach((d, i) => d.classList.toggle('on', i === state.phase));
+      pIdx.textContent = (state.phase + 1) + '/' + state.scenes.length;
+      pName.textContent = state.scenes[state.phase].name;
+      pDesc.textContent = state.scenes[state.phase].desc;
+      scrub.value = String(Math.round(state.phase * 1000 / Math.max(1, state.scenes.length - 1)));
+    }
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+
+/* ================= 启动 ================= */
+/* 支持 ?m=meiosis&p=3 直接定位到某个阶段 */
+(function initFromQuery(){
+  const q = new URLSearchParams(location.search);
+  const m = q.get('m');
+  if (m && MODES[m]){
+    state.mode = m;
+    state.scenes = MODES[m];
+    document.querySelectorAll('.modes button').forEach(b =>
+      b.classList.toggle('on', b.dataset.mode === m));
+  }
+  const n = parseInt(q.get('p') || '0', 10);
+  if (!isNaN(n) && n > 0){
+    state.phase = Math.max(0, Math.min(state.scenes.length - 1, n - 1));
+  }
+})();
+
+resize();
+rebuildDots();
+syncUI();
+requestAnimationFrame(tick);
+
+/* 点画布也能切换：左半屏上一阶段，右半屏下一阶段 */
+cv.addEventListener('click', ev => {
+  const r = cv.getBoundingClientRect();
+  const rel = (ev.clientX - r.left) / r.width;
+  if (rel < 0.5) document.getElementById('prev').click();
+  else document.getElementById('next').click();
+});
+})();
+</script>
+</body>
+</html>
