@@ -33,7 +33,7 @@ const problems = [];
 /* 这两个页面故意自带一套样式，不参与归属检查：
    poster.html   截图用海报
    cell-division.html  独立的 Canvas 演示，不跟随站点主题 */
-const STANDALONE = new Set(['poster.html', 'cell-division.html']);
+const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html']);
 
 for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
     if (STANDALONE.has(file)) continue;
