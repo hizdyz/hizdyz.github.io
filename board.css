@@ -213,16 +213,23 @@
     .copyright, .note, .tips { font-size: 16px; line-height: 1.8; }
 
     /* ---------- 通知 ---------- */
-    body[data-page="notices"] #list {
+    /* 两栏各自成列：展开只影响本栏，邻栏不会被拉高留白 */
+    body[data-page="notices"] .notice-cols {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 16px;
-        align-items: stretch;
+        align-items: start;
+    }
+
+    body[data-page="notices"] .notice-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
     }
 
     body[data-page="notices"] .notice {
         margin-bottom: 0;
-        height: 100%;
         display: flex;
         flex-direction: column;
     }
@@ -470,7 +477,8 @@
     body[data-page="index"] .wx-title, body[data-page="index"] .wx-compare { font-size: 13px; }
 
     /* 通知 / 资料 / 失物 / 搜索：两栏已经由大屏档给到，这里只收紧内边距 */
-    body[data-page="notices"] .group-head { font-size: 13px; }
+    body[data-page="notices"] .group { margin-bottom: 20px; }
+    body[data-page="notices"] .group-head { font-size: 13px; margin-bottom: 10px; }
     body[data-page="notices"] .notice-head { padding: 16px 18px; }
     body[data-page="notices"] .notice-head .title { font-size: 19px; }
     body[data-page="notices"] .notice-body p { font-size: 16px; padding: 0 18px 16px; }
