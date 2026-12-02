@@ -531,13 +531,16 @@
                 try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
             }
 
+            // 只认带 data-theme 的按钮；「桌面版」在同一个行里，不能混进来
+            const themeBtns = row.querySelectorAll('button[data-theme]');
+
             function paint(name) {
-                row.querySelectorAll('button').forEach((b) => {
+                themeBtns.forEach((b) => {
                     b.classList.toggle('active', b.dataset.theme === name);
                 });
             }
 
-            row.querySelectorAll('button').forEach((b) => {
+            themeBtns.forEach((b) => {
                 b.addEventListener('click', () => {
                     const name = b.dataset.theme;
                     if (name === 'default') root.removeAttribute('data-theme');
