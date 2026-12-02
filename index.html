@@ -221,6 +221,9 @@
             margin-right: 10px;
         }
 
+        .cd-nums.single #cdHour,
+        .cd-nums.single #cdHour + .unit { display: none; }
+
         .cd-sub {
             margin-top: 10px;
             font-size: 12px;
@@ -763,8 +766,22 @@
                 const startTs = new Date(cfg.holidayStart).getTime();
                 const backTs = cfg.returnAt ? new Date(cfg.returnAt).getTime() : 0;
 
+                const cdNums = document.querySelector('#cdLive .cd-nums');
+
                 const tick = () => {
                     const nowTs = Date.now();
+
+                    /* 假期结束、已返校：显示这学期上了多少天，不再倒数 */
+                    if (backTs && nowTs >= backTs) {
+                        const n = Math.floor((nowTs - backTs) / 86400000) + 1;
+                        if (currentGrade === 'g3') cdName.textContent = '已上课';
+                        cdNums.classList.add('single');
+                        cdDay.textContent = n;
+                        cdSub.textContent = `返校后第 ${n} 天 · 下次放假等通知`;
+                        return;
+                    }
+                    cdNums.classList.remove('single');
+
                     const onBreak = nowTs >= startTs;
                     const back = backTs && nowTs < backTs;
 
