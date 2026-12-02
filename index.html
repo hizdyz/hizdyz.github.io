@@ -629,6 +629,9 @@
             let cfg = {
                 holidayName: '放假',
                 holidayStart: '',
+                holidayConfidence: 'official',
+                holidaySource: '学校通知',
+                holidayUpdated: '',
                 returnAt: '',
                 termStart: '',
                 grades: [
@@ -657,6 +660,9 @@
                     cfg.holidayStart = site.holiday.start || '';
                     cfg.termStart = site.holiday.termStart || '';
                     cfg.returnAt = site.holiday.return || '';
+                    cfg.holidayConfidence = site.holiday.confidence || 'official';
+                    cfg.holidaySource = site.holiday.source || '学校通知';
+                    cfg.holidayUpdated = site.holiday.updated || '';
                 }
                 if (site.contact && site.contact.mail) cfg.mail = site.contact.mail;
                 if (Array.isArray(site.grades) && site.grades.length) cfg.grades = site.grades;
@@ -693,7 +699,8 @@
             const cdDay = $('cdDay');
             const cdHour = $('cdHour');
             const cdSub = $('cdSub');
-            const hasOfficial = !!cfg.holidayStart;
+            /* 传闻（guess）不参与倒计时，只留在「小道消息」里 */
+            const hasOfficial = !!cfg.holidayStart && cfg.holidayConfidence !== 'guess';
 
             const panes = {
                 g1: $('paneG1'),
@@ -760,6 +767,12 @@
             if (!hasOfficial) {
                 cdName.textContent = '放假安排';
                 cdPending.hidden = false;
+                const tip = document.querySelector('#cdPending .cd-sub');
+                if (tip) {
+                    tip.textContent = cfg.holidayConfidence === 'guess'
+                        ? '目前只有传闻，没有确切安排'
+                        : '有确切消息会第一时间更新';
+                }
             } else {
                 cdLive.hidden = false;
 
@@ -787,9 +800,10 @@
 
                     const target = onBreak ? backTs : startTs;
                     if (currentGrade === 'g3') {
+                        const pre = cfg.holidayConfidence === 'verbal' ? '预计' : '';
                         cdName.textContent = onBreak
-                            ? (back ? '距离返校' : `已经${cfg.holidayName}`)
-                            : `距离${cfg.holidayName}`;
+                            ? (back ? `距离返校` : `已经${cfg.holidayName}`)
+                            : `${pre}距离${cfg.holidayName}`;
                     }
 
                     const diff = target - nowTs;
@@ -803,11 +817,22 @@
                     const d = Math.floor(diff / 86400000);
                     const h = Math.floor((diff % 86400000) / 3600000);
                     const m = Math.floor((diff % 3600000) / 60000);
+
+                    /* 超过一天就只给天数：分钟级的精确感是假象，学校随时可能改 */
+                    const loose = d >= 1;
+                    cdNums.classList.toggle('single', loose);
                     cdDay.textContent = d;
                     cdHour.textContent = pad(h);
-                    cdSub.textContent = onBreak
-                        ? `${fmtTime(cfg.returnAt)} 前返校 · ${d} 天 ${pad(h)} 小时 ${pad(m)} 分`
-                        : `${fmtTime(cfg.holidayStart)} 放假 · ${d} 天 ${pad(h)} 小时`;
+
+                    const when = fmtTime(onBreak ? cfg.returnAt : cfg.holidayStart);
+                    const verb = onBreak ? '前返校' : '放假';
+                    const tail = loose
+                        ? `还剩约 ${d} 天`
+                        : `${pad(h)} 小时 ${pad(m)} 分`;
+                    const soft = cfg.holidayConfidence === 'verbal'
+                        ? `据${cfg.holidaySource}，预计 `
+                        : '';
+                    cdSub.textContent = `${soft}${when} ${verb} · ${tail}`;
                 };
 
                 tick();

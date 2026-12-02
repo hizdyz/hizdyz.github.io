@@ -12,7 +12,10 @@
     "name": "月休",
     "start": "2026-11-30T10:45:00+08:00",
     "return": "2026-12-02T12:30:00+08:00",
-    "termStart": "2026-09-01T08:00:00+08:00"
+    "termStart": "2026-09-01T08:00:00+08:00",
+    "confidence": "official",
+    "source": "学校通知",
+    "updated": "11-30"
   },
   "grades": [
     {
@@ -20,7 +23,9 @@
       "name": "高一",
       "holiday": {
         "text": "12 月 12–13 日",
-        "start": "2026-12-12"
+        "start": "2026-12-12",
+        "confidence": "official",
+        "updated": "11-30"
       }
     },
     {
@@ -28,7 +33,9 @@
       "name": "高二",
       "holiday": {
         "text": "12 月 12–13 日",
-        "start": "2026-12-12"
+        "start": "2026-12-12",
+        "confidence": "official",
+        "updated": "11-30"
       }
     },
     {

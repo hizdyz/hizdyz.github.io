@@ -49,6 +49,22 @@ try {
     if (h[k] && !ISO_CN.test(h[k])) err(`site.holiday.${k} 需要是 2026-11-30T10:45:00+08:00 这种格式`);
   }
   (site.grades || []).forEach((g, i) => {
+    // 假期可信度：official（正式）/ verbal（口头）/ guess（传闻）
+    const CONF = ['official', 'verbal', 'guess'];
+    const CONF_ALL = ['official', 'verbal', 'guess'];
+    if (h.confidence && !CONF_ALL.includes(h.confidence)) {
+      err(`site.holiday.confidence 只能是 ${CONF_ALL.join(' / ')}`);
+    }
+    if (h.confidence === 'verbal' && !h.source) {
+      err('口头通知（verbal）必须写 site.holiday.source，例如「班主任」「年级组」');
+    }
+    if (h.confidence === 'guess' && h.start) {
+      warn('传闻（guess）不要写具体 start，界面不会用它倒计时');
+    }
+
+    if (g.holiday && g.holiday.confidence && !CONF.includes(g.holiday.confidence)) {
+      err(`site.grades[${i}].holiday.confidence 只能是 ${CONF.join(' / ')}`);
+    }
     if (g.holiday && g.holiday.start && !YMD.test(g.holiday.start)) {
       err(`site.grades[${i}].holiday.start 需要 YYYY-MM-DD`);
     }
