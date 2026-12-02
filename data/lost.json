@@ -3,6 +3,42 @@
   "items": [
     {
       "kind": "拾到",
+      "title": "电话卡（Hello Kitty 卡套）",
+      "place": "高一(12)班",
+      "date": "12-01",
+      "contact": "高一(12)班讲台上自取",
+      "status": "待认领",
+      "imgs": [
+        "assets/lost/1201-sim.jpg"
+      ],
+      "note": "卡套下还挂着一个黑白毛绒小挂件"
+    },
+    {
+      "kind": "拾到",
+      "title": "饭卡（黑色动漫挂绳）",
+      "place": "凤鸣楼楼下垃圾桶旁",
+      "date": "12-01",
+      "contact": "到高一(1)班找",
+      "status": "待认领",
+      "imgs": [
+        "assets/lost/1201-campuscard-black.jpg"
+      ],
+      "note": "无人认领会交到学校"
+    },
+    {
+      "kind": "拾到",
+      "title": "饭卡（蓝色新开普卡）",
+      "place": "图书馆二楼礼堂门口",
+      "date": "12-01",
+      "contact": "到高二(7)班找",
+      "status": "待认领",
+      "imgs": [
+        "assets/lost/1201-campuscard-blue.jpg"
+      ],
+      "note": "同一次还捡到一张带文字的卡，认领时请说明卡面特征"
+    },
+    {
+      "kind": "拾到",
       "title": "饭卡一张（宿舍电话亭捡到）",
       "place": "宿舍电话亭",
       "date": "11-30",
