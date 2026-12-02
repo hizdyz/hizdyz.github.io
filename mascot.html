@@ -147,8 +147,8 @@
             <div class="mascot-tip" id="tip">加载中…</div>
 
             <div class="mascot-ask" id="ask" hidden>
-                <h1>要下载一个 8MB 的模型</h1>
-                <p>这是个 Live2D 小人，模型比较大。用流量的话可以不吃这个亏，看个热闹就行。</p>
+                <h1>要下载一个 14MB 的模型</h1>
+                <p>这是恶之果那套 Live2D，模型挺大（14MB）。用流量的话可以不吃这个亏，看个热闹就行。</p>
                 <button id="go" type="button">仍然加载</button>
                 <button class="skip" id="skip" type="button">算了</button>
             </div>
@@ -212,7 +212,7 @@
             if (mounted) return;
             mounted = true;
             ask.hidden = true;
-            tip.textContent = '加载中…（模型 8MB）';
+            tip.textContent = '加载中…（模型 14MB）';
             try {
                 const inst = await window.mascot.mount(stage, { model: cfg.model, cdn: cfg.cdn || '' });
                 tip.textContent = '拖得动 · 双指放大 · 点一下播动作 · 双击复位';
