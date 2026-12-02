@@ -506,7 +506,8 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | 项 | 说明 |
 |---|---|
 | `assets/mascot/vendor/` | Cubism Core + Pixi 6.5.10 + pixi-live2d-display 0.4.0，共 771KB |
-| `assets/mascot/314701/` | 模型本体 6.6MB（moc3 + webp 贴图 + 24 个动作） |
+| `assets/mascot/520101/` | 当前在用的模型（Anjo Nala）8.1MB；换模型改 `site.json` 的 `mascot.model`，目录名要一致 |
+| `assets/mascot/314701/` | 之前那个，留着备用 |
 | `mascot.js` | 加载器，暴露 `mascot.mount(el, {model})` |
 | `data/site.json` 的 `mascot` | `enabled` / `model` / `credit`，关掉改 false |
 
