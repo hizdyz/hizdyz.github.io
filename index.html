@@ -871,8 +871,73 @@
                 lat: 31.7195,      // 曾都一中（青年西路）
                 lon: 113.3443,
                 city: '曾都',
-                key: 'zdyz.wx.v3'
+                key: 'zdyz.wx.v4',
+                // 和风天气：优先用它（本地数据更准），失败自动退回 Open-Meteo
+                qwHost: 'm665nrfr74.re.qweatherapi.com',
+                qwKey: '47c628984a5e437f8ae8999b6cfe2cb0',
+                qwCity: '随州',
+                locKey: 'zdyz.wx.loc'
             };
+
+            /* 和风图标码 → 我们自己的天气类型码（沿用 Open-Meteo 的 WMO 数值） */
+            function qwCodeToWmo(icon) {
+                const n = Number(icon);
+                if (n === 100 || n === 150) return 0;                 // 晴
+                if (n >= 101 && n <= 103) return 2;                    // 多云
+                if (n === 104) return 3;                               // 阴
+                if (n >= 300 && n <= 399) return 61;                   // 雨
+                if (n >= 400 && n <= 499) return 71;                   // 雪
+                if (n >= 500 && n <= 515) return 45;                   // 雾霾
+                return 2;
+            }
+
+            /* 先用 GeoAPI 把「随州」换成 location id，缓存起来 */
+            async function qwLocation() {
+                try {
+                    const cached = localStorage.getItem(WX.locKey);
+                    if (cached) return cached;
+                } catch (e) { }
+                const u = `https://${WX.qwHost}/geo/v2/city/lookup?location=${encodeURIComponent(WX.qwCity)}&key=${WX.qwKey}`;
+                const r = await fetch(u, { cache: 'no-store' });
+                const j = await r.json();
+                const id = j && j.location && j.location[0] && j.location[0].id;
+                if (!id) throw new Error('和风定位失败');
+                try { localStorage.setItem(WX.locKey, id); } catch (e) { }
+                return id;
+            }
+
+            async function loadQWeather() {
+                const id = await qwLocation();
+                const base = `https://${WX.qwHost}/v7/weather`;
+                const [nowRes, d3Res] = await Promise.all([
+                    fetch(`${base}/now?location=${id}&key=${WX.qwKey}`, { cache: 'no-store' }).then((r) => r.json()),
+                    fetch(`${base}/3d?location=${id}&key=${WX.qwKey}`, { cache: 'no-store' }).then((r) => r.json())
+                ]);
+                if (nowRes.error || d3Res.error || !d3Res.daily) throw new Error('和风返回异常');
+
+                const days = d3Res.daily.slice(0, 3).map((d) => ({
+                    date: d.fxDate,
+                    code: qwCodeToWmo(d.iconDay),
+                    max: Number(d.tempMax),
+                    min: Number(d.tempMin),
+                    feelsMax: null,
+                    rain: Number(d.precip) || 0,
+                    text: d.textDay
+                }));
+
+                return {
+                    t: Date.now(),
+                    src: 'qweather',
+                    yest: null,
+                    now: {
+                        temp: Number(nowRes.now.temp),
+                        feels: Number(nowRes.now.feelsLike),
+                        text: nowRes.now.text,
+                        code: qwCodeToWmo(nowRes.now.icon)
+                    },
+                    days
+                };
+            }
 
             const WX_ICON = {
                 sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>',
@@ -922,7 +987,7 @@
                     </div>`;
                 }).join('');
 
-                // 和昨天比
+                // 和昨天比（和风没有历史数据，yest 为 null 时跳过）
                 let cmp = '';
                 if (yest) {
                     const diff = Math.round(days[0].max - yest.max);
@@ -971,6 +1036,15 @@
                     const cached = JSON.parse(localStorage.getItem(WX.key) || 'null');
                     if (cached && Date.now() - cached.t < 3600 * 1000) return cached;
                 } catch (e) { }
+
+                /* 先试和风，成功就用它 */
+                try {
+                    const qw = await loadQWeather();
+                    try { localStorage.setItem(WX.key, JSON.stringify(qw)); } catch (e) { }
+                    return qw;
+                } catch (e) {
+                    console.info('和风不可用，改用 Open-Meteo：', e.message);
+                }
 
                 const url = 'https://api.open-meteo.com/v1/forecast' +
                     `?latitude=${WX.lat}&longitude=${WX.lon}` +
