@@ -868,10 +868,10 @@
 
             /* ---------- 天气：体感温度 + 和昨天比较 ---------- */
             const WX = {
-                lat: 31.69,
-                lon: 113.38,
+                lat: 31.7195,      // 曾都一中（青年西路）
+                lon: 113.3443,
                 city: '曾都',
-                key: 'zdyz.wx.v2'
+                key: 'zdyz.wx.v3'
             };
 
             const WX_ICON = {
@@ -930,6 +930,14 @@
                     $('wxCompare').textContent = cmp;
                 }
 
+                /* 体感比气温差得多的时候单独提一句，避免「报的温度和身上感觉不一样」 */
+                const feels = days[0] && days[0].feelsMax != null
+                    ? Math.round(days[0].feelsMax - days[0].max) : 0;
+                if (Math.abs(feels) >= 3) {
+                    $('wxCompare').textContent = (cmp ? cmp + ' · ' : '') +
+                        `体感${feels > 0 ? '偏热' : '偏冷'} ${Math.abs(feels)}°`;
+                }
+
                 const tips = [];
                 days.forEach((d) => wxAdvice(d).forEach((t) => { if (tips.indexOf(t) < 0) tips.push(t); }));
                 if (!tips.length) tips.push('天气平稳，正常出行');
@@ -966,7 +974,8 @@
 
                 const url = 'https://api.open-meteo.com/v1/forecast' +
                     `?latitude=${WX.lat}&longitude=${WX.lon}` +
-                    '&daily=weather_code,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max' +
+                    '&daily=weather_code,temperature_2m_max,temperature_2m_min,' +
+                    'apparent_temperature_max,apparent_temperature_min,precipitation_probability_max' +
                     '&past_days=1&forecast_days=3&timezone=Asia%2FShanghai';
 
                 const res = await fetch(url, { cache: 'no-store' });
@@ -976,8 +985,10 @@
                 const all = d.time.map((date, i) => ({
                     date,
                     code: d.weather_code[i],
-                    max: d.apparent_temperature_max[i],
-                    min: d.apparent_temperature_min[i],
+                    max: d.temperature_2m_max[i],          // 实际气温，不是体感
+                    min: d.temperature_2m_min[i],
+                    feelsMax: d.apparent_temperature_max[i],
+                    feelsMin: d.apparent_temperature_min[i],
                     rain: d.precipitation_probability_max[i] || 0
                 }));
 
