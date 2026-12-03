@@ -866,6 +866,15 @@
                 factsEl.innerHTML = parts.join('');
             }
 
+            /* ---------- 访问计数：1×1 像素，只数次数，不收集任何信息 ---------- */
+            (function () {
+                try {
+                    const px = new Image();
+                    px.referrerPolicy = 'no-referrer';
+                    px.src = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/assets/px/index.gif?t=' + Date.now();
+                } catch (e) { }
+            })();
+
             /* ---------- 天气：体感温度 + 和昨天比较 ---------- */
             const WX = {
                 lat: 31.7195,      // 曾都一中（青年西路）

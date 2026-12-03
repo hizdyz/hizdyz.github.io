@@ -1,0 +1,32 @@
+name: 访问统计
+
+on:
+  schedule:
+    - cron: '30 18 * * *'   # 每天 UTC 18:30 = 北京时间 02:30，统计昨天
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  views:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 数像素请求
+        env:
+          OSS_AK: ${{ secrets.OSS_AK }}
+          OSS_SK: ${{ secrets.OSS_SK }}
+        run: node scripts/oss-views.mjs
+
+      - name: 提交结果
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/views.json
+          git diff --cached --quiet || git commit -m "chore: 更新访问统计 [skip ci]"
+          git push

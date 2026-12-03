@@ -288,6 +288,7 @@
                 <p style="margin-top:10px">不投广告，不收会员费。如果这个站帮到了你，转发给同学、投一条准确的消息、或者指出一个错误，就是最好的支持。</p>
                 <p style="margin-top:10px">愿意赞助或者有别的想法，邮件聊。</p>
                 <p class="balance" id="balance" hidden></p>
+                <p class="balance" id="views" hidden></p>
             </div>
 
             <div class="card">
@@ -441,6 +442,20 @@
                     list.innerHTML = '<li class="log-empty">更新日志暂时拉不到，点下面去 GitHub 看。</li>';
                 }));
         })();
+
+        /* 访问统计：每天由 Actions 数 OSS 日志里的像素请求 */
+        fetch('data/views.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+            .then((list) => {
+                if (!Array.isArray(list) || !list.length) return;
+                const last = list[list.length - 1];
+                const week = list.slice(-7).reduce((a, b) => a + (b.views || 0), 0);
+                const el = document.getElementById('views');
+                el.innerHTML = `访问 · 昨天约 <b>${last.views}</b> 次，近 7 天约 <b>${week}</b> 次` +
+                    `<br>只计次数，不记录任何个人信息`;
+                el.hidden = false;
+            })
+            .catch(() => { });
 
         /* 强制桌面版开关 */
         (function () {
