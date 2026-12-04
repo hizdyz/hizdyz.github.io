@@ -884,8 +884,7 @@
                 // 和风天气：优先用它（本地数据更准），失败自动退回 Open-Meteo
                 qwHost: 'm665nrfr74.re.qweatherapi.com',
                 qwKey: '47c628984a5e437f8ae8999b6cfe2cb0',
-                qwCity: '随州',
-                locKey: 'zdyz.wx.loc'
+                qwLoc: '113.3443,31.7195'   // 直接给经纬度，和风会匹配到最近的站
             };
 
             /* 和风图标码 → 我们自己的天气类型码（沿用 Open-Meteo 的 WMO 数值） */
@@ -900,23 +899,8 @@
                 return 2;
             }
 
-            /* 先用 GeoAPI 把「随州」换成 location id，缓存起来 */
-            async function qwLocation() {
-                try {
-                    const cached = localStorage.getItem(WX.locKey);
-                    if (cached) return cached;
-                } catch (e) { }
-                const u = `https://${WX.qwHost}/geo/v2/city/lookup?location=${encodeURIComponent(WX.qwCity)}&key=${WX.qwKey}`;
-                const r = await fetch(u, { cache: 'no-store' });
-                const j = await r.json();
-                const id = j && j.location && j.location[0] && j.location[0].id;
-                if (!id) throw new Error('和风定位失败');
-                try { localStorage.setItem(WX.locKey, id); } catch (e) { }
-                return id;
-            }
-
             async function loadQWeather() {
-                const id = await qwLocation();
+                const id = WX.qwLoc;
                 const base = `https://${WX.qwHost}/v7/weather`;
                 const [nowRes, d3Res] = await Promise.all([
                     fetch(`${base}/now?location=${id}&key=${WX.qwKey}`, { cache: 'no-store' }).then((r) => r.json()),
