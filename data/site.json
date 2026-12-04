@@ -50,7 +50,7 @@
     "repo": "https://github.com/hizdyz/hizdyz.github.io"
   },
   "mascot": {
-    "enabled": true,
+    "enabled": false,
     "model": "310003",
     "cdn": "https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/",
     "credit": "素材来源 UTTU · Live2D"
