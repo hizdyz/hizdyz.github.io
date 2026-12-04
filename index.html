@@ -134,13 +134,6 @@
             gap: 8px;
         }
 
-        .wx-debug {
-            margin-top: 10px;
-            font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: var(--muted);
-            word-break: break-all;
-        }
-
         .wx-tip em {
             font-style: normal;
             font-size: 14px;
@@ -575,7 +568,6 @@
                 <p class="wx-line" id="wxLine"></p>
                 <div class="wx-days" id="wxDays"></div>
                 <div class="wx-tip" id="wxTip"></div>
-                <p class="wx-debug" id="wxDebug"></p>
             </div>
         </div>
 
@@ -1009,28 +1001,16 @@
                 if (!tips.length) tips.push('天气平稳，正常出行');
                 $('wxTip').innerHTML = tips.map((t) => `<em>${t}</em>`).join('<span class="dot">·</span>');
 
-                /* 临时调试：把数据来源和参与计算的原始数字摊开 */
-                const dbg = document.getElementById('wxDebug');
-                if (dbg) {
-                    const srcName = window.__wxSrc === 'qweather' ? '和风天气' : 'Open-Meteo';
-                    const t0d = days[0] || {};
-                    const parts = [
-                        '源 ' + srcName,
-                        '今 ' + Math.round(t0d.max) + '/' + Math.round(t0d.min),
-                        yest ? '昨 ' + Math.round(yest.max) : '昨 —',
-                        yest ? '差 ' + (Math.round(t0d.max - yest.max) > 0 ? '+' : '') + Math.round(t0d.max - yest.max) : '差 —'
-                    ];
-                    dbg.textContent = parts.join(' · ');
-                }
-
                 /* 手机上一句话就够，三天的图留在大屏 */
                 const t0 = days[0];
                 const k0 = wxKind(t0.code);
                 /* 「和昨天差不多」信息量低，手机那句里省掉 */
                 const cmpShort = cmp && cmp !== '和昨天差不多' ? cmp : '';
+                /* 和风用「·」，Open-Meteo 用「 - 」——一眼能看出这次的数来自哪 */
+                const sep = window.__wxSrc === 'qweather' ? ' · ' : ' - ';
                 $('wxLine').innerHTML = `今天 ${k0.t} ${Math.round(t0.max)}°/${Math.round(t0.min)}°` +
-                    (cmpShort ? ` · ${cmpShort}` : '') +
-                    (tips.length && tips[0] !== '天气平稳，正常出行' ? ` · ${tips[0]}` : '');
+                    (cmpShort ? sep + cmpShort : '') +
+                    (tips.length && tips[0] !== '天气平稳，正常出行' ? sep + tips[0] : '');
 
                 // 返校那天正好在预报里，就把当天的天气挂到返校时间上
                 if (cfg.returnAt) {
