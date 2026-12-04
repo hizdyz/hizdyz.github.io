@@ -573,7 +573,7 @@
 
         <section>
             <div class="sec-head">
-                <h2>今天</h2>
+                <h2>近两天</h2>
             </div>
             <ul id="todayList" class="stagger"><li class="sk"></li><li class="sk"></li></ul>
         </section>
@@ -1096,7 +1096,18 @@
             /* 「今天」首屏条数固定，避免内容一多就把别的模块顶下去 */
             /* 5 条以内全显示；再多就收在「还有 N 条」里，高度不会无限长 */
             const TODAY_MAX = 5;
-            const todayAll = notices.today;
+            /* 只留「近两天」还相关的：没写 until 的常驻，写了的不早于昨天 */
+            const bjToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+            const bjCut = new Date(Date.now() + 8 * 3600 * 1000 - 86400000).toISOString().slice(0, 10);
+            const todayAll = (notices.today || []).filter((it) => {
+                if (!it.until) return true;
+                const raw = String(it.until).trim();
+                let ymd = raw;
+                if (/^\d{2}-\d{2}$/.test(raw)) ymd = bjToday.slice(0, 4) + '-' + raw;
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return true;   // 格式看不懂就照常显示
+                return ymd >= bjCut;
+            });
+
             const todayList = $('todayList');
             if (dataFailed) {
                 todayList.innerHTML = failRow('数据没加载出来');
