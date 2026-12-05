@@ -188,9 +188,10 @@
     body[data-page="index"] section { margin-top: 0; margin-bottom: 26px; }
     body[data-page="index"] header { grid-row: 1; }
     body[data-page="index"] .countdown { grid-row: 2; }
-    body[data-page="index"] section:nth-of-type(1) { grid-column: 2 / 3; grid-row: 2; }
-    body[data-page="index"] section:nth-of-type(2) { grid-column: 2 / 3; grid-row: 3; }
-    body[data-page="index"] section:nth-of-type(3) { grid-column: 1 / 2; grid-row: 3; }
+    /* 用类名定位，不依赖第几个 section——以后加减模块不会错位 */
+    body[data-page="index"] .sec-news { grid-column: 2 / 3; grid-row: 2; }
+    body[data-page="index"] .sec-talk { grid-column: 2 / 3; grid-row: 3; }
+    body[data-page="index"] .sec-go { grid-column: 1 / 2; grid-row: 3; }
 
     body[data-page="index"] .row { padding: 20px 24px; border-radius: 16px; }
     body[data-page="index"] .row .txt { font-size: 22px; }

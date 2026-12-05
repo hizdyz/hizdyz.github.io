@@ -570,7 +570,7 @@
             </div>
         </div>
 
-        <section>
+        <section class="sec-news">
             <div class="sec-head">
                 <h2>最新通知</h2>
                 <a href="notices.html">全部 →</a>
@@ -578,14 +578,14 @@
             <ul id="newsList" class="stagger"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
         </section>
 
-        <section>
+        <section class="sec-talk">
             <div class="sec-head">
                 <h2>杂谈</h2>
             </div>
             <ul id="talkList"><li class="sk"></li></ul>
         </section>
 
-        <section>
+        <section class="sec-go">
             <div class="sec-head">
                 <h2>去看看</h2>
             </div>
@@ -641,7 +641,7 @@
                 ],
                 mail: 'suyulin1596@gmail.com'
             };
-            let notices = { today: [], news: [], rumors: [] };
+            let notices = { news: [], essays: [], rumors: [] };
 
             /* 两个文件各自成败：一个坏了不影响另一个 */
             let dataFailed = false;
@@ -668,8 +668,8 @@
                 if (Array.isArray(site.grades) && site.grades.length) cfg.grades = site.grades;
                 if (site.mascot) cfg.mascot = site.mascot;
                 notices = {
-                    today: nt.today || [],
                     news: nt.news || [],
+                    essays: nt.essays || [],
                     rumors: nt.rumors || []
                 };
             } catch (e) {
@@ -1091,10 +1091,10 @@
                 talkList.innerHTML = talks.length
                     ? talks.map((t, i) => `
                         <li class="news-item" style="--i:${i}">
-                            <a class="row" href="notices.html#${t.id || ''}">
+                            <div class="row">
                                 <span class="tag">${t.tag || '杂谈'}</span>
                                 <span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>
-                            </a>
+                            </div>
                         </li>`).join('')
                     : '<li class="row"><span class="txt">还没有内容<small>以后会在这里写点别的</small></span></li>';
             }
@@ -1155,7 +1155,7 @@
                     <li class="news-item" style="--i:${i}">
                         <button class="row" type="button" aria-expanded="false">
                             <span class="tag">${n.tag}</span>
-                            <span class="txt">${n.title}<small>${n.source} · ${n.date}</small></span>
+                            <span class="txt">${n.title}<small>${n.source} · ${n.date}${n.time ? ' ' + n.time : ''}</small></span>
                             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6" />

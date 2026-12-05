@@ -319,7 +319,8 @@
                         `<span class="tag lv lv-${lv}">${LEVEL_TEXT[lv]}</span>`,
                         `<span>${n.source}</span>`,
                         `<span${n.updated && n.updated !== n.date ? ' class="upd"' : ''}>` +
-                            `${n.updated && n.updated !== n.date ? '更新 ' + n.updated : n.date}</span>`
+                            `${n.updated && n.updated !== n.date ? '更新 ' + n.updated : n.date}` +
+                            `${n.time ? ' ' + n.time : ''}</span>`
                     ];
                     if (versionOf(n) > 1) out.push(`<span class="ver">v${versionOf(n)}</span>`);
                     if (revoked(n)) out.push('<span class="pill rev">已作废</span>');
@@ -367,7 +368,9 @@
 
                     /* 有效的排前面，失效的沉底；同组内按日期倒序 */
                     const sorted = list.slice().sort((a, b) =>
-                        stateRank(a) - stateRank(b) || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+                        stateRank(a) - stateRank(b) ||
+                        (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) ||
+                        ((b.time || '') > (a.time || '') ? 1 : (b.time || '') < (a.time || '') ? -1 : 0));
 
                     const fresh = sorted.filter((n) => daysAgo(n.date) <= 7);
                     const older = sorted.filter((n) => daysAgo(n.date) > 7);
