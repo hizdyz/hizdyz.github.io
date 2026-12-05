@@ -48,11 +48,22 @@ async function ossGet(key, query) {
     return r.text();
 }
 
-const xml = await ossGet('', `prefix=logs/${date}/&max-keys=1000`);
-const keys = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+/* 日志是扁平命名，而且前面带桶名：logs/zdy-zmodel2026-12-05-00-00-00-xxxx
+   所以先按 logs/ 列出来，再挑包含当天日期的 */
+let keys = [];
+let marker = '';
+for (let page = 0; page < 20; page += 1) {
+    const q = `prefix=logs/&max-keys=1000${marker ? '&marker=' + encodeURIComponent(marker) : ''}`;
+    const xml = await ossGet('', q);
+    const batch = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+    keys = keys.concat(batch.filter((k) => k.includes(date)));
+    const next = (xml.match(/<NextMarker>([^<]+)<\/NextMarker>/) || [])[1];
+    if (!/<IsTruncated>true/.test(xml) || !next) break;
+    marker = next;
+}
 
 if (!keys.length) {
-    console.log(`logs/${date}/ 下还没有日志（日志每小时生成一次，昨天之后才完整）`);
+    console.log(`logs/${date}* 下还没有日志（日志每小时生成一次，昨天之后才完整）`);
     process.exit(0);
 }
 
