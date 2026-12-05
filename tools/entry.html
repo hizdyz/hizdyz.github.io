@@ -328,9 +328,12 @@
         const { obj, problems, warns } = build();
         const empty = Object.keys(obj).length === 0;
 
+        const RULES = '允许在不改动事实、时间、来源、联系方式和年级范围的前提下润色文案；' +
+            '不要新增我没提供的信息，也不要删掉我填的关键细节。';
+
         outEl.textContent = empty
             ? '填完上面的字段，这里会显示要提交的内容。'
-            : `${sc.intro}\n\n${JSON.stringify(obj, null, 2)}`;
+            : `${sc.intro}\n\n${JSON.stringify(obj, null, 2)}\n\n${RULES}`;
 
         msgEl.className = 'msg';
         if (problems.length) {
