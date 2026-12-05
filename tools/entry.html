@@ -9,7 +9,18 @@
         --ink: #14161a; --ink-soft: #3d424b; --muted: #6f6a60;
         --bg: #f7f7f4; --card: #fff; --line: #e2ded4; --accent: #255de0;
         --ok: #146c34; --warn: #a34a08; --err: #b3261e;
+        --field: #fff; --code-bg: #14161a; --code-ink: #e8e6e0;
         --radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --ink: #ecebe6; --ink-soft: #c8c5bc; --muted: #9b978d;
+            --bg: #14151a; --card: #1c1e24; --line: #2e3138;
+            --accent: #7ea2ff;
+            --ok: #6fcf97; --warn: #f0b46a; --err: #ff8a80;
+            --field: #22252c; --code-bg: #0d0e12; --code-ink: #d9d6cf;
+        }
     }
     * { box-sizing: border-box; }
     body {
@@ -25,26 +36,32 @@
         font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px;
         border: 1px solid var(--line); background: var(--card); color: var(--ink-soft); cursor: pointer;
     }
-    .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
     label { display: block; font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 5px; }
     label:first-child { margin-top: 0; }
     label .req { color: var(--err); }
     input, select, textarea {
         width: 100%; font: inherit; font-size: 14px; padding: 9px 11px;
-        border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+        border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink);
     }
     textarea { min-height: 90px; resize: vertical; }
     .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .idrow { display: flex; gap: 8px; }
+    .idrow input { flex: 1; }
+    .idbtn {
+        font: inherit; font-size: 12.5px; padding: 0 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--field); color: var(--ink-soft); cursor: pointer;
+    }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .actions button {
         font: inherit; font-size: 13px; padding: 9px 16px; border-radius: 999px;
         border: 1px solid var(--line); background: #fff; cursor: pointer;
     }
-    .actions button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .actions button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
     pre {
-        margin: 0; padding: 12px; border-radius: 10px; background: #14161a; color: #e8e6e0;
+        margin: 0; padding: 12px; border-radius: 10px; background: var(--code-bg); color: var(--code-ink);
         font: 12px/1.6 ui-monospace, Menlo, monospace; overflow: auto; max-height: 340px; white-space: pre-wrap;
         word-break: break-word;
     }
@@ -202,9 +219,10 @@
     }
 
     /* 尽量自动填一个不重复的 id（要从仓库里读，file:// 下会失败，失败就算了） */
-    async function suggestId() {
+    async function suggestId(force) {
         const el = document.getElementById('f_id');
-        if (!el || el.value) return;
+        if (!el) return;
+        if (el.value && !force) return;
         try {
             const d = await (await fetch('../data/notices.json')).json();
             if (current === 'essay') {
@@ -215,7 +233,14 @@
                 el.value = 'n' + String(Math.max(...nums, 0) + 1).padStart(2, '0');
             }
             update();
-        } catch (e) { }
+        } catch (e) {
+            /* 打不开仓库文件（file://）时，用本地计数器凑一个 */
+            const key = 'zdyz.entry.seq.' + current;
+            const n = Number(localStorage.getItem(key) || 0) + 1;
+            try { localStorage.setItem(key, String(n)); } catch (err) { }
+            el.value = (current === 'essay' ? 'e' : 'n') + String(n).padStart(2, '0');
+            update();
+        }
     }
 
     function renderForm() {
@@ -233,9 +258,15 @@
             } else {
                 input = `<input id="${id}" placeholder="${f.ph || ''}">`;
             }
+            if (f.k === 'id') {
+                input = `<div class="idrow">${input}<button type="button" class="idbtn" data-autoid>自动</button></div>`;
+            }
             return `<label for="${id}">${f.label}${req}</label>${input}` +
                 (f.hint ? `<div class="hint">${f.hint}</div>` : '');
         }).join('');
+        formEl.querySelectorAll('[data-autoid]').forEach((b) => {
+            b.addEventListener('click', () => { const el = document.getElementById('f_id'); if (el) el.value = ''; suggestId(true); });
+        });
         formEl.querySelectorAll('input,select,textarea').forEach((el) => {
             el.addEventListener('input', update);
             el.addEventListener('change', update);
