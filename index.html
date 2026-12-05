@@ -358,7 +358,6 @@
             text-decoration: none;
         }
 
-        #todayList { padding-bottom: 6px; }
 
         /* 通知行：可点开看摘要 */
         .news-item {
@@ -573,17 +572,17 @@
 
         <section>
             <div class="sec-head">
-                <h2>近两天</h2>
-            </div>
-            <ul id="todayList" class="stagger"><li class="sk"></li><li class="sk"></li></ul>
-        </section>
-
-        <section>
-            <div class="sec-head">
                 <h2>最新通知</h2>
                 <a href="notices.html">全部 →</a>
             </div>
             <ul id="newsList" class="stagger"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
+        </section>
+
+        <section>
+            <div class="sec-head">
+                <h2>杂谈</h2>
+            </div>
+            <ul id="talkList"><li class="sk"></li></ul>
         </section>
 
         <section>
@@ -620,9 +619,11 @@
                 return `${+m[2]} 月 ${+m[3]} 日 ${m[4]}:${m[5]}`;
             };
             const now = new Date();
+            /* 日期按北京时间显示，不跟访客时区跑 */
+            const nowBJ = new Date(Date.now() + 8 * 3600 * 1000);
 
             $('today').textContent =
-                `${now.getMonth() + 1}月${now.getDate()}日 周${'日一二三四五六'[now.getDay()]}`;
+                `${nowBJ.getUTCMonth() + 1}月${nowBJ.getUTCDate()}日 周${'日一二三四五六'[nowBJ.getUTCDay()]}`;
 
             /* ---------- 先拿配置和内容 ---------- */
             let cfg = {
@@ -1082,32 +1083,20 @@
             /* 「今天」首屏条数固定，避免内容一多就把别的模块顶下去 */
             /* 5 条以内全显示；再多就收在「还有 N 条」里，高度不会无限长 */
             const TODAY_MAX = 5;
-            /* 只留「近两天」还相关的：没写 until 的常驻，写了的不早于昨天 */
-            const bjToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-            const bjCut = new Date(Date.now() + 8 * 3600 * 1000 - 86400000).toISOString().slice(0, 10);
-            const todayAll = (notices.today || []).filter((it) => {
-                if (!it.until) return true;
-                const raw = String(it.until).trim();
-                let ymd = raw;
-                if (/^\d{2}-\d{2}$/.test(raw)) ymd = bjToday.slice(0, 4) + '-' + raw;
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return true;   // 格式看不懂就照常显示
-                return ymd >= bjCut;
-            });
-
-            const todayList = $('todayList');
-            if (dataFailed) {
-                todayList.innerHTML = failRow('数据没加载出来');
-                $('newsList').innerHTML = failRow('数据没加载出来');
-            } else {
-                renderList(todayList, todayAll.slice(0, TODAY_MAX));
-
-            }
-
-            if (!dataFailed && todayAll.length > TODAY_MAX) {
-                const more = document.createElement('li');
-                more.className = 'row more';
-                more.innerHTML = `<a href="notices.html">还有 ${todayAll.length - TODAY_MAX} 条 →</a>`;
-                todayList.appendChild(more);
+            /* 杂谈：内容先空着，有内容再填 */
+            const talks = Array.isArray(notices.essays) ? notices.essays : [];
+            const talkList = $('talkList');
+            if (talkList) {
+                talkList.className = talks.length ? 'stagger' : '';
+                talkList.innerHTML = talks.length
+                    ? talks.map((t, i) => `
+                        <li class="news-item" style="--i:${i}">
+                            <a class="row" href="notices.html#${t.id || ''}">
+                                <span class="tag">${t.tag || '杂谈'}</span>
+                                <span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>
+                            </a>
+                        </li>`).join('')
+                    : '<li class="row"><span class="txt">还没有内容<small>以后会在这里写点别的</small></span></li>';
             }
 
             /* 首页只放 7 天内的，更早的去通知页看 */

@@ -56,7 +56,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 
 | 文件 | 页面 | 数据来源 |
 |---|---|---|
-| `index.html` | 首页：放假倒计时 + 天气 + 今天 + 最新通知 | `site.json`、`notices.json` |
+| `index.html` | 首页：状态卡 + 最新通知 + 杂谈 + 去看看 | `site.json`、`notices.json` |
 | `notices.html` | 通知（可按年级筛、可展开、可复制永久链接） | `notices.json` |
 | `timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
 | `materials.html` | 资料（按科目筛） | `materials.json` |
@@ -176,6 +176,19 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `changes` | ❌ | 每次改时间/安排就追一条 `{date, text}`，版本号自动算 |
 | `summary` | ✅ | 保留原文条目结构，用 `\n` 换行 |
 | `link` | ❌ | 原文链接，展开后显示「查看原文」 |
+
+### 4.3 `notices.json` → `today` / `essays` / `rumors`
+
+> 注：`today` 已从首页撤下（2026-12），目前只保留数据、不在页面渲染；
+> 时间敏感的事项直接写进 `news`，首页「最新通知」按日期显示。
+
+`essays` 是「杂谈」，首页单独一块，先留空：
+
+```json
+"essays": []
+```
+
+有内容时写成 `{ "id": "e1", "tag": "杂谈", "title": "…", "note": "…" }`。
 
 ### 4.3 `notices.json` → `today` / `rumors`
 
