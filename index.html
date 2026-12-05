@@ -221,9 +221,6 @@
             margin-right: 10px;
         }
 
-        .cd-nums.single #cdHour,
-        .cd-nums.single #cdHour + .unit { display: none; }
-
         .cd-sub {
             margin-top: 10px;
             font-size: 12px;
@@ -513,22 +510,9 @@
                 <div class="chips" id="gradeChips" role="tablist" aria-label="年级"></div>
             </div>
 
-            <div id="paneG3">
-                <div id="cdLive" hidden>
-                    <div class="cd-nums">
-                        <span class="big" id="cdDay">--</span><span class="unit">天</span>
-                        <span class="big" id="cdHour">--</span><span class="unit">小时</span>
-                    </div>
-                    <div class="cd-sub" id="cdSub">——</div>
-                    <div class="cd-facts" id="cdFacts"></div>
-                </div>
+            <div id="cdBody"></div>
 
-                <div id="cdPending" hidden>
-                    <p class="cd-pending">未得到放假通知</p>
-                    <p class="cd-sub">有确切消息会第一时间更新</p>
-                </div>
-
-                <div id="rumorBox" hidden>
+            <div id="rumorBox" hidden>
                 <button class="rumor-btn" id="rumorBtn" type="button" aria-expanded="false"
                     aria-controls="rumorList">
                     <span>小道消息 · <b id="rumorCount">0</b> 条</span>
@@ -537,26 +521,7 @@
                         <path d="m6 9 6 6 6-6" />
                     </svg>
                 </button>
-                    <ul class="rumor-list" id="rumorList"></ul>
-                </div>
-            </div>
-
-            <div id="paneG1" hidden>
-                <div class="cd-nums" id="g1Nums" hidden>
-                    <span class="big" id="g1Day">--</span><span class="unit">天</span>
-                </div>
-                <p class="cd-sub" id="g1Sub" hidden></p>
-                <p class="cd-pending" id="g1Pending">暂无消息</p>
-                <p class="cd-sub" id="g1Hint">高一的放假安排还没拿到，有了会补上</p>
-            </div>
-
-            <div id="paneG2" hidden>
-                <div class="cd-nums" id="g2Nums" hidden>
-                    <span class="big" id="g2Day">--</span><span class="unit">天</span>
-                </div>
-                <p class="cd-sub" id="g2Sub" hidden></p>
-                <p class="cd-pending" id="g2Pending">暂无消息</p>
-                <p class="cd-sub" id="g2Hint">高二的放假安排还没拿到，有了会补上</p>
+                <ul class="rumor-list" id="rumorList"></ul>
             </div>
 
             <div id="cdWeather" hidden>
@@ -692,22 +657,66 @@
                 if (days >= 0) weekText = `本学期第 ${Math.floor(days / 7) + 1} 周`;
             }
 
-            /* ---------- 放假状态 ---------- */
+            /* ---------- 放假状态（三个年级共用一套状态机） ---------- */
             const cdName = $('cdName');
-            const cdLive = $('cdLive');
-            const cdPending = $('cdPending');
-            const cdDay = $('cdDay');
-            const cdHour = $('cdHour');
-            const cdSub = $('cdSub');
-            /* 传闻（guess）不参与倒计时，只留在「小道消息」里 */
-            const hasOfficial = !!cfg.holidayStart && cfg.holidayConfidence !== 'guess';
+            const cdBody = $('cdBody');
+            const rumorBox = $('rumorBox');
 
-            const panes = {
-                g1: $('paneG1'),
-                g2: $('paneG2'),
-                g3: $('paneG3')
-            };
-            const usableGrades = cfg.grades.filter((g) => panes[g.id]);
+            /* 把全局假期和年级假期统一成同一种形状 */
+            function holidayOf(g) {
+                const h = g && g.holiday;
+                if (h) {
+                    return {
+                        start: h.start || '',
+                        back: h.return || '',
+                        text: h.text || '',
+                        name: h.name || cfg.holidayName,
+                        confidence: h.confidence || 'official',
+                        source: h.source || ''
+                    };
+                }
+                if (g.id === 'g3') {
+                    return {
+                        start: cfg.holidayStart,
+                        back: cfg.returnAt,
+                        text: '',
+                        name: cfg.holidayName,
+                        confidence: cfg.holidayConfidence,
+                        source: cfg.holidaySource
+                    };
+                }
+                return null;
+            }
+
+            function tsOf(v) {
+                if (!v) return 0;
+                // 纯日期按当天 0 点（东八区）算
+                const iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T00:00:00+08:00' : v;
+                const t = new Date(iso).getTime();
+                return Number.isFinite(t) ? t : 0;
+            }
+
+            /* 由时间推断当前处于哪一段 */
+            function phaseOf(h) {
+                if (!h || !h.start) return 'none';
+                if (h.confidence === 'guess') return 'none';
+                const now = Date.now();
+                const startTs = tsOf(h.start);
+                const backTs = tsOf(h.back);
+                if (now < startTs) return 'before';
+                if (backTs && now >= backTs) return 'after';
+                if (backTs && now < backTs) return 'on';
+                return 'ongoing';            // 已开始，但没有返校时间
+            }
+
+            function fmtTimeOf(v) {
+                if (!v) return '';
+                const m = String(v).match(/^\d{4}-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+                if (!m) return v;
+                return `${+m[1]} 月 ${+m[2]} 日${m[3] ? ' ' + m[3] + ':' + m[4] : ''}`;
+            }
+
+            const usableGrades = cfg.grades.filter((g) => g && g.id);
             let currentGrade = (usableGrades.find((g) => g.default) || usableGrades[0] || {}).id || 'g3';
 
             /* ---------- 年级切换 ---------- */
@@ -721,18 +730,16 @@
                     c.addEventListener('click', () => {
                         currentGrade = c.dataset.grade;
                         renderChips();
-                        applyGrade();
+                        paintCd();
                     });
                 });
             }
 
-            function applyGrade() {
-                Object.keys(panes).forEach((k) => { panes[k].hidden = k !== currentGrade; });
-                if (currentGrade !== 'g3') cdName.textContent = '放假安排';
+            function gradeObj() {
+                return usableGrades.find((g) => g.id === currentGrade) || { id: 'g3', name: '高三' };
             }
 
             /* ---------- 小道消息 ---------- */
-            const rumorBox = $('rumorBox');
             const rumorBtn = $('rumorBtn');
             const rumorList = $('rumorList');
             let rumorOpen = false;
@@ -749,7 +756,11 @@
             });
 
             function renderRumors() {
-                if (hasOfficial || !notices.rumors.length) {
+                const anyOfficial = usableGrades.some((g) => {
+                    const ph = phaseOf(holidayOf(g));
+                    return ph !== 'none';
+                });
+                if (anyOfficial || !notices.rumors.length) {
                     rumorBox.hidden = true;
                     return;
                 }
@@ -763,81 +774,117 @@
                     '<li class="rumor-note">以上均未经证实，仅供参考</li>';
             }
 
-            /* ---------- 倒计时 / 待通知 ---------- */
-            if (!hasOfficial) {
-                cdName.textContent = '放假安排';
-                cdPending.hidden = false;
-                const tip = document.querySelector('#cdPending .cd-sub');
-                if (tip) {
-                    tip.textContent = cfg.holidayConfidence === 'guess'
-                        ? '目前只有传闻，没有确切安排'
-                        : '有确切消息会第一时间更新';
+            /* ---------- 渲染 ----------
+               结构只在「年级 / 阶段」变化时重建，其他时间只改数字，
+               否则每秒重建会把天气挂到返校时间上的节点冲掉。 */
+            let cdKey = '';
+
+            function factsHtml(h) {
+                const parts = [];
+                if (h.start) parts.push(`<div class="cd-fact"><b>放假</b><span>${fmtTimeOf(h.start)}</span></div>`);
+                if (h.back) {
+                    parts.push(`<div class="cd-fact"><b>返校</b><span>${fmtTimeOf(h.back)}</span>` +
+                        `<em class="cd-fact-sub" id="backWx" hidden></em></div>`);
                 }
-            } else {
-                cdLive.hidden = false;
-
-                const startTs = new Date(cfg.holidayStart).getTime();
-                const backTs = cfg.returnAt ? new Date(cfg.returnAt).getTime() : 0;
-
-                const cdNums = document.querySelector('#cdLive .cd-nums');
-
-                const tick = () => {
-                    const nowTs = Date.now();
-
-                    /* 假期结束、已返校：显示这学期上了多少天，不再倒数 */
-                    if (backTs && nowTs >= backTs) {
-                        const n = Math.floor((nowTs - backTs) / 86400000) + 1;
-                        if (currentGrade === 'g3') cdName.textContent = '已上课';
-                        cdNums.classList.add('single');
-                        cdDay.textContent = n;
-                        cdSub.textContent = `返校后第 ${n} 天 · 下次放假等通知`;
-                        return;
-                    }
-                    cdNums.classList.remove('single');
-
-                    const onBreak = nowTs >= startTs;
-                    const back = backTs && nowTs < backTs;
-
-                    const target = onBreak ? backTs : startTs;
-                    if (currentGrade === 'g3') {
-                        const pre = cfg.holidayConfidence === 'verbal' ? '预计' : '';
-                        cdName.textContent = onBreak
-                            ? (back ? `距离返校` : `已经${cfg.holidayName}`)
-                            : `${pre}距离${cfg.holidayName}`;
-                    }
-
-                    const diff = target - nowTs;
-                    if (diff <= 0) {
-                        cdDay.textContent = '0';
-                        cdHour.textContent = '0';
-                        cdSub.textContent = onBreak ? '已返校，按课表上课' : '好好休息';
-                        return;
-                    }
-
-                    const d = Math.floor(diff / 86400000);
-                    const h = Math.floor((diff % 86400000) / 3600000);
-                    const m = Math.floor((diff % 3600000) / 60000);
-
-                    /* 超过一天就只给天数：分钟级的精确感是假象，学校随时可能改 */
-                    const loose = d >= 1;
-                    cdNums.classList.toggle('single', loose);
-                    cdDay.textContent = d;
-                    cdHour.textContent = pad(h);
-
-                    const when = fmtTime(onBreak ? cfg.returnAt : cfg.holidayStart);
-                    const verb = onBreak ? '前返校' : '放假';
-                    const tail = loose
-                        ? `还剩约 ${d} 天`
-                        : `${pad(h)} 小时 ${pad(m)} 分`;
-                    const soft = cfg.holidayConfidence === 'verbal'
-                        ? `据${cfg.holidaySource}，预计 `
-                        : '';
-                    cdSub.textContent = `${soft}${when} ${verb} · ${tail}`;
-                };
-
-                tick();
-                setInterval(tick, 1000);
+                return parts.length ? `<div class="cd-facts">${parts.join('')}</div>` : '';
             }
+
+            function buildCd() {
+                const g = gradeObj();
+                const h = holidayOf(g);
+                const ph = phaseOf(h);
+                cdKey = g.id + ':' + ph;
+
+                if (ph === 'none') {
+                    const tip = h && h.confidence === 'guess'
+                        ? '目前只有传闻，没有确切安排'
+                        : (h && h.text ? h.text : '有确切消息会第一时间更新');
+                    cdName.textContent = '放假安排';
+                    cdBody.innerHTML = `<p class="cd-pending">未得到放假通知</p><p class="cd-sub">${tip}</p>`;
+                    return;
+                }
+
+                if (ph === 'after') {
+                    cdName.textContent = '已上课';
+                    cdBody.innerHTML = `
+                        <div class="cd-nums"><span class="big" id="cdDay">--</span><span class="unit">天</span></div>
+                        <p class="cd-sub" id="cdSub"></p>${factsHtml(h)}`;
+                    return;
+                }
+
+                if (ph === 'ongoing') {
+                    cdName.textContent = `已${h.name}`;
+                    cdBody.innerHTML = `
+                        <p class="cd-pending">${h.text || '已放假'}</p>
+                        <p class="cd-sub">返校时间还没拿到，等通知</p>${factsHtml(h)}`;
+                    return;
+                }
+
+                cdName.textContent = ph === 'on' ? '距离返校' : `${h.confidence === 'verbal' ? '预计' : ''}距离${h.name}`;
+                cdBody.innerHTML = `
+                    <div class="cd-nums">
+                        <span class="big" id="cdDay">--</span><span class="unit">天</span>
+                        <span class="big" id="cdHour">--</span><span class="unit">小时</span>
+                    </div>
+                    <p class="cd-sub" id="cdSub"></p>${factsHtml(h)}`;
+            }
+
+            function updateCd() {
+                const g = gradeObj();
+                const h = holidayOf(g);
+                const ph = phaseOf(h);
+                if (g.id + ':' + ph !== cdKey) { buildCd(); reattachWx(); return; }
+
+                const nowTs = Date.now();
+                if (ph === 'after') {
+                    const n = Math.floor((nowTs - tsOf(h.back)) / 86400000) + 1;
+                    const d = document.getElementById('cdDay');
+                    const sub = document.getElementById('cdSub');
+                    if (d) d.textContent = n;
+                    if (sub) sub.textContent = `返校后第 ${n} 天 · 下次放假等通知`;
+                    return;
+                }
+                if (ph !== 'before' && ph !== 'on') return;
+
+                const target = ph === 'on' ? tsOf(h.back) : tsOf(h.start);
+                const diff = Math.max(0, target - nowTs);
+                const days = Math.floor(diff / 86400000);
+                const hh = Math.floor((diff % 86400000) / 3600000);
+                const mm = Math.floor((diff % 3600000) / 60000);
+                const loose = days >= 1;
+                const dayEl = document.getElementById('cdDay');
+                const hourEl = document.getElementById('cdHour');
+                const subEl = document.getElementById('cdSub');
+                if (dayEl) dayEl.textContent = days;
+                if (hourEl) hourEl.textContent = loose ? '' : pad(hh);
+                if (hourEl) hourEl.style.display = loose ? 'none' : '';
+                if (hourEl && hourEl.nextElementSibling) hourEl.nextElementSibling.style.display = loose ? 'none' : '';
+                if (subEl) {
+                    const when = fmtTimeOf(ph === 'on' ? h.back : h.start);
+                    const verb = ph === 'on' ? '前返校' : '放假';
+                    const tail = loose ? `还剩约 ${days} 天` : `${pad(hh)} 小时 ${pad(mm)} 分`;
+                    const src = h.confidence === 'verbal' && h.source ? `据${h.source}，预计 ` : '';
+                    subEl.textContent = `${src}${when} ${verb} · ${tail}`;
+                }
+            }
+
+            function paintCd() {
+                if (!cdKey || gradeObj().id + ':' + phaseOf(holidayOf(gradeObj())) !== cdKey) {
+                    buildCd();
+                    reattachWx();
+                }
+                updateCd();
+            }
+
+            /* 天气那边如果已经拿到返校日预报，重建结构后要补回去 */
+            function reattachWx() {
+                if (typeof window.__applyBackWx === 'function') window.__applyBackWx();
+            }
+
+            renderChips();
+            renderRumors();
+            paintCd();
+            setInterval(paintCd, 1000);
 
             /* ---------- 列表 ---------- */
             function renderList(el, items) {
@@ -853,18 +900,6 @@
                     </li>`).join('');
             }
 
-
-            /* ---------- 放假/返校时间点 ---------- */
-            const factsEl = $('cdFacts');
-            if (hasOfficial && factsEl) {
-                const parts = [];
-                parts.push(`<div class="cd-fact"><b>放假</b><span>${fmtTime(cfg.holidayStart)}</span></div>`);
-                if (cfg.returnAt) {
-                    parts.push(`<div class="cd-fact"><b>返校</b><span>${fmtTime(cfg.returnAt)}</span>` +
-                        `<em class="cd-fact-sub" id="backWx" hidden></em></div>`);
-                }
-                factsEl.innerHTML = parts.join('');
-            }
 
             /* ---------- 访问计数：1×1 像素，只数次数，不收集任何信息 ---------- */
             (function () {
@@ -1013,8 +1048,12 @@
                     (tips.length && tips[0] !== '天气平稳，正常出行' ? sep + tips[0] : '');
 
                 // 返校那天正好在预报里，就把当天的天气挂到返校时间上
-                if (cfg.returnAt) {
-                    const backDate = (cfg.returnAt.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1];
+                function applyBackWx() {
+                    const g = gradeObj();
+                    const h = holidayOf(g);
+                    const backAt = h && h.back;
+                    if (!backAt) return;
+                    const backDate = (String(backAt).match(/^(\d{4}-\d{2}-\d{2})/) || [])[1];
                     const hit = days.find((d) => d.date === backDate);
                     const sub = document.getElementById('backWx');
                     if (hit && sub) {
@@ -1024,6 +1063,8 @@
                         sub.hidden = false;
                     }
                 }
+                window.__applyBackWx = applyBackWx;
+                applyBackWx();
             }
 
             async function loadWeather() {
@@ -1111,29 +1152,6 @@
             }
 
 
-            /* ---------- 高一 / 高二：有确定日期就显示倒计时 ---------- */
-            function renderGradeHoliday(g) {
-                const cfgH = (cfg.grades.find((x) => x.id === g.id) || {}).holiday;
-                const nums = $(g.id + 'Nums');
-                const sub = $(g.id + 'Sub');
-                const pending = $(g.id + 'Pending');
-                const hint = $(g.id + 'Hint');
-                if (!nums) return;
-
-                if (!cfgH) return;
-
-                const start = new Date(cfgH.start + 'T00:00:00+08:00').getTime();
-                const days = Math.max(0, Math.ceil((start - Date.now()) / 86400000));
-
-                pending.hidden = true;
-                hint.hidden = true;
-                nums.hidden = false;
-                sub.hidden = false;
-                $(g.id + 'Day').textContent = days;
-                sub.textContent = days > 0 ? `距离放假 · ${cfgH.text}` : cfgH.text;
-            }
-
-            [ { id: 'g1' }, { id: 'g2' } ].forEach(renderGradeHoliday);
 
             /* 作废和过期的都不进首页，避免旧安排被当成当前安排 */
             const isDead = (n) => n.status === 'revoked' ||
@@ -1184,7 +1202,7 @@
             }
 
             renderChips();
-            applyGrade();
+            paintCd();
             renderRumors();
 
             /* ---------- 投稿：走统一的邮箱引导 ---------- */
