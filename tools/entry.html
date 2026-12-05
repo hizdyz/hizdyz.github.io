@@ -347,15 +347,46 @@
         }
     }
 
-    $('#copyAll').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(outEl.textContent); msgEl.className = 'msg ok'; msgEl.textContent = '已复制提交指令'; }
-        catch (e) { msgEl.className = 'msg err'; msgEl.textContent = '复制失败，手动选中吧'; }
-    });
+    /* 复制：先走 clipboard API，不行就退回 execCommand，再不行就选中让用户长按 */
+    async function copyText(text, okMsg) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                msgEl.className = 'msg ok'; msgEl.textContent = okMsg;
+                return;
+            } catch (e) { /* 继续往下试 */ }
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            const ok = document.execCommand('copy');
+            ta.remove();
+            if (ok) {
+                msgEl.className = 'msg ok'; msgEl.textContent = okMsg;
+                return;
+            }
+        } catch (e) { /* 继续 */ }
 
-    $('#copyJson').addEventListener('click', async () => {
+        /* 最后兜底：把内容选中，提示手动复制 */
+        const range = document.createRange();
+        range.selectNodeContents(outEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        msgEl.className = 'msg warn';
+        msgEl.textContent = '浏览器不让自动复制，已帮你选中，长按复制即可';
+    }
+
+    $('#copyAll').addEventListener('click', () => copyText(outEl.textContent, '已复制提交指令'));
+
+    $('#copyJson').addEventListener('click', () => {
         const { obj } = build();
-        try { await navigator.clipboard.writeText(JSON.stringify(obj, null, 2)); msgEl.className = 'msg ok'; msgEl.textContent = '已复制 JSON'; }
-        catch (e) { msgEl.className = 'msg err'; msgEl.textContent = '复制失败，手动选中吧'; }
+        copyText(JSON.stringify(obj, null, 2), '已复制 JSON');
     });
 
     $('#reset').addEventListener('click', () => { renderForm(); });
