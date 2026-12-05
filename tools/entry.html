@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据录入 · ZDYZ Unofficial</title>
+<style>
+    :root {
+        --ink: #14161a; --ink-soft: #3d424b; --muted: #6f6a60;
+        --bg: #f7f7f4; --card: #fff; --line: #e2ded4; --accent: #255de0;
+        --ok: #146c34; --warn: #a34a08; --err: #b3261e;
+        --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        padding: 16px 14px 60px;
+    }
+    .app { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 16px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tabs button {
+        font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-soft); cursor: pointer;
+    }
+    .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 5px; }
+    label:first-child { margin-top: 0; }
+    label .req { color: var(--err); }
+    input, select, textarea {
+        width: 100%; font: inherit; font-size: 14px; padding: 9px 11px;
+        border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .actions button {
+        font: inherit; font-size: 13px; padding: 9px 16px; border-radius: 999px;
+        border: 1px solid var(--line); background: #fff; cursor: pointer;
+    }
+    .actions button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    pre {
+        margin: 0; padding: 12px; border-radius: 10px; background: #14161a; color: #e8e6e0;
+        font: 12px/1.6 ui-monospace, Menlo, monospace; overflow: auto; max-height: 340px; white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .msg { font-size: 12.5px; margin: 8px 0 0; }
+    .msg.err { color: var(--err); }
+    .msg.ok { color: var(--ok); }
+    .msg.warn { color: var(--warn); }
+    .out-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .out-head b { font-size: 13px; }
+    .out-head span { font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+    <h1>数据录入</h1>
+    <p class="sub">填表 → 生成规范的 JSON 和提交指令 → 复制给 AI 或直接贴进仓库。</p>
+
+    <div class="tabs" id="tabs"></div>
+
+    <form class="card" id="form" autocomplete="off"></form>
+
+    <div class="card">
+        <div class="out-head">
+            <b>生成结果</b>
+            <span id="where"></span>
+        </div>
+        <pre id="out">填完上面的字段，这里会显示要提交的内容。</pre>
+        <p class="msg" id="msg"></p>
+        <div class="actions">
+            <button type="button" class="primary" id="copyAll">复制提交指令</button>
+            <button type="button" id="copyJson">只复制 JSON</button>
+            <button type="button" id="reset">清空</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    const TAGS = ['校方', '教务', '德育', '校园', '校庆', '站点', '放假', '返校', '调课', '考试', '截止', '活动', '上线'];
+
+    /* ---------- 各类型的字段定义 ---------- */
+    const SCHEMAS = {
+        news: {
+            label: '通知',
+            where: 'data/notices.json → news 数组最前面',
+            intro: '把下面这个对象插入 data/notices.json 的 news 数组最前面：',
+            autoId: 'news',
+            fields: [
+                { k: 'id', label: 'id', req: true, hint: '全文件唯一，如 n09' },
+                { k: 'tag', label: 'tag', type: 'select', options: TAGS, req: true },
+                { k: 'title', label: 'title', req: true, hint: '写清「什么事 + 什么时候」，不要「关于…的通知」' },
+                { k: 'source', label: '来源 source', req: true, hint: '学校 / 教务处 / 年级组 / 班主任 / 本站' },
+                { k: 'date', label: '日期 date', req: true, ph: '12-05', hint: 'MM-DD' },
+                { k: 'time', label: '时刻 time', ph: '10:45', hint: '选填。同一天要区分先后时写，如「今天 10:45 走」' },
+                { k: 'grade', label: '年级 grade', ph: '高三 / 高一高二（留空 = 全校）' },
+                { k: 'summary', label: '正文 summary', type: 'textarea', req: true, hint: '保留原文条目结构，换行直接回车' },
+                { k: 'until', label: '过期 until', ph: '2026-12-08', hint: '选填，YYYY-MM-DD。过期后打灰标、不进首页' },
+                { k: 'link', label: '原文链接 link', ph: 'https://mp.weixin.qq.com/…' },
+                { k: 'level', label: '来源等级 level', type: 'select', options: ['', '0 本站', '1 官方', '2 老师', '3 投稿'], hint: '选填，不写按 source 推断' }
+            ]
+        },
+        lost: {
+            label: '失物',
+            where: 'data/lost.json → items 数组最前面',
+            intro: '把下面这个对象插入 data/lost.json 的 items 数组最前面：',
+            fields: [
+                { k: 'kind', label: '类型 kind', type: 'select', options: ['寻找', '拾到'], req: true },
+                { k: 'title', label: '物品 title', req: true, ph: '黑色保温杯' },
+                { k: 'place', label: '地点 place', req: true, ph: '图书馆三楼' },
+                { k: 'date', label: '日期 date', req: true, ph: '12-05', hint: 'MM-DD，7 天后自动隐藏' },
+                { k: 'contact', label: '联系方式 contact', req: true, hint: '只写班级或「送到某处」，不要手机号' },
+                { k: 'status', label: '状态 status', type: 'select', options: ['进行中', '待认领', '已找回', '已上交'], req: true },
+                { k: 'note', label: '补充 note', ph: '原主已回武汉，回校再取' },
+                { k: 'imgs', label: '图片 imgs', type: 'textarea', ph: 'assets/lost/1205-cup.jpg', hint: '一行一张，路径相对仓库根目录' }
+            ]
+        },
+        materials: {
+            label: '资料',
+            where: 'data/materials.json → items 数组最前面',
+            intro: '把下面这个对象插入 data/materials.json 的 items 数组最前面：',
+            fields: [
+                { k: 'title', label: '标题 title', req: true },
+                { k: 'subject', label: '科目 subject', req: true, ph: '数学 / 英语 / 物理…' },
+                { k: 'grade', label: '年级 grade', req: true, ph: '高一 / 高二 / 高三' },
+                { k: 'type', label: '类型 type', req: true, ph: '讲义 / 试卷 / 演示' },
+                { k: 'size', label: '大小 size', ph: 'PDF · 3.2MB' },
+                { k: 'date', label: '日期 date', req: true, ph: '12-05' },
+                { k: 'url', label: '链接 url', req: true, ph: 'https://… 或页面路径' }
+            ]
+        },
+        holiday: {
+            label: '假期',
+            where: 'data/site.json → holiday',
+            intro: '把 site.json 里的 holiday 换成下面这个：',
+            fields: [
+                { k: 'name', label: '名称 name', req: true, ph: '月休' },
+                { k: 'start', label: '放假开始 start', req: true, ph: '2026-12-26T10:45:00+08:00', hint: '带时区，没确认就留空整段别录' },
+                { k: 'return', label: '返校 return', ph: '2026-12-28T12:30:00+08:00', hint: '不知道就留空，卡片只显示「距离放假」' },
+                { k: 'confidence', label: '可信度 confidence', type: 'select', options: ['official 正式', 'verbal 口头', 'guess 传闻'], req: true },
+                { k: 'source', label: '来源 source', ph: '学校通知 / 班主任', hint: '口头通知必填' },
+                { k: 'updated', label: '最后确认 updated', ph: '12-05' },
+                { k: 'termStart', label: '学期开始 termStart', ph: '2026-09-01T08:00:00+08:00' }
+            ]
+        },
+        grade: {
+            label: '年级假期',
+            where: 'data/site.json → grades[].holiday',
+            intro: '把下面这个对象加到 site.json 对应年级的 holiday 字段：',
+            fields: [
+                { k: 'id', label: '哪个年级', type: 'select', options: ['g1 高一', 'g2 高二'], req: true },
+                { k: 'start', label: '放假开始 start', req: true, ph: '2026-12-12', hint: '可以只到日' },
+                { k: 'return', label: '返校 return', ph: '2026-12-13T17:00:00+08:00', hint: '不知道就留空' },
+                { k: 'text', label: '卡片文案 text', ph: '12 月 12–13 日' },
+                { k: 'confidence', label: '可信度 confidence', type: 'select', options: ['official 正式', 'verbal 口头'], req: true },
+                { k: 'source', label: '来源 source', ph: '年级组' }
+            ]
+        },
+        essay: {
+            label: '杂谈',
+            where: 'data/notices.json → essays 数组前面',
+            intro: '把下面这个对象插入 data/notices.json 的 essays 数组最前面：',
+            fields: [
+                { k: 'id', label: 'id', req: true, ph: 'e1' },
+                { k: 'title', label: '标题 title', req: true },
+                { k: 'note', label: '副标题 note', ph: '随手写的' },
+                { k: 'tag', label: 'tag', ph: '杂谈（留空默认杂谈）' }
+            ]
+        }
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const tabsEl = $('#tabs');
+    const formEl = $('#form');
+    const outEl = $('#out');
+    const msgEl = $('#msg');
+    const whereEl = $('#where');
+
+    let current = 'news';
+
+    const MM_DD = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+    const YMD = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+    const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?\+08:00$/;
+    const PHONE = /\b1[3-9]\d{9}\b/;
+    const IDCARD = /\b\d{17}[\dXx]\b/;
+
+    function renderTabs() {
+        tabsEl.innerHTML = Object.entries(SCHEMAS).map(([k, v]) =>
+            `<button type="button" data-type="${k}" class="${k === current ? 'on' : ''}">${v.label}</button>`
+        ).join('');
+        tabsEl.querySelectorAll('button').forEach((b) => {
+            b.addEventListener('click', () => { current = b.dataset.type; renderTabs(); renderForm(); });
+        });
+    }
+
+    /* 尽量自动填一个不重复的 id（要从仓库里读，file:// 下会失败，失败就算了） */
+    async function suggestId() {
+        const el = document.getElementById('f_id');
+        if (!el || el.value) return;
+        try {
+            const d = await (await fetch('../data/notices.json')).json();
+            if (current === 'essay') {
+                const nums = (d.essays || []).map((x) => parseInt(String(x.id).replace(/\D/g, ''), 10) || 0);
+                el.value = 'e' + (Math.max(...nums, 0) + 1);
+            } else {
+                const nums = (d.news || []).map((x) => parseInt(String(x.id).replace(/\D/g, ''), 10) || 0);
+                el.value = 'n' + String(Math.max(...nums, 0) + 1).padStart(2, '0');
+            }
+            update();
+        } catch (e) { }
+    }
+
+    function renderForm() {
+        const sc = SCHEMAS[current];
+        whereEl.textContent = sc.where;
+        formEl.innerHTML = sc.fields.map((f) => {
+            const id = 'f_' + f.k;
+            const req = f.req ? '<span class="req"> *</span>' : '';
+            let input;
+            if (f.type === 'select') {
+                input = `<select id="${id}"><option value=""></option>` +
+                    f.options.map((o) => `<option value="${o.split(' ')[0]}">${o}</option>`).join('') + '</select>';
+            } else if (f.type === 'textarea') {
+                input = `<textarea id="${id}" placeholder="${f.ph || ''}"></textarea>`;
+            } else {
+                input = `<input id="${id}" placeholder="${f.ph || ''}">`;
+            }
+            return `<label for="${id}">${f.label}${req}</label>${input}` +
+                (f.hint ? `<div class="hint">${f.hint}</div>` : '');
+        }).join('');
+        formEl.querySelectorAll('input,select,textarea').forEach((el) => {
+            el.addEventListener('input', update);
+            el.addEventListener('change', update);
+        });
+        update();
+        suggestId();
+    }
+
+    function value(f) {
+        const el = document.getElementById('f_' + f.k);
+        if (!el) return '';
+        let v = el.value.trim();
+        if (!v) return '';
+        if (f.k === 'level' || f.k === 'id' && current === 'grade') {
+            v = String(parseInt(v, 10) || '');
+        }
+        return v;
+    }
+
+    function build() {
+        const sc = SCHEMAS[current];
+        const obj = {};
+        const problems = [];
+        const warns = [];
+
+        sc.fields.forEach((f) => {
+            const v = value(f);
+            if (!v) {
+                if (f.req) problems.push(`缺 ${f.label}`);
+                return;
+            }
+            if (f.k === 'imgs') {
+                obj.imgs = v.split('\n').map((s) => s.trim()).filter(Boolean);
+                return;
+            }
+            if (f.k === 'level') { obj.level = Number(v); return; }
+            obj[f.k] = v;
+        });
+
+        /* 校验：照 README 的规则来 */
+        if (obj.date && !MM_DD.test(obj.date)) problems.push('date 要写成 12-05 这种 MM-DD');
+        if (obj.until && !YMD.test(obj.until)) problems.push('until 要写成 2026-12-08 这种 YYYY-MM-DD');
+        if (obj.start && current === 'holiday' && !ISO.test(obj.start)) problems.push('假期 start 要带时区，如 2026-12-26T10:45:00+08:00');
+        if (obj.return && current === 'holiday' && !ISO.test(obj.return)) problems.push('假期 return 要带时区');
+        if (obj.start && current === 'grade' && !YMD.test(obj.start)) problems.push('年级 start 用 YYYY-MM-DD');
+        if (obj.tag && !TAGS.includes(obj.tag)) problems.push(`tag「${obj.tag}」不在词表里`);
+
+        const text = JSON.stringify(obj);
+        if (PHONE.test(text)) problems.push('出现手机号，联系方式只写班级或姓名');
+        if (IDCARD.test(text)) problems.push('出现身份证号');
+        if (obj.confidence === 'verbal' && !obj.source) problems.push('口头通知必须写来源');
+        if (obj.confidence === 'guess') warns.push('传闻不会进倒计时，只会出现在「小道消息」');
+
+        return { obj, problems, warns };
+    }
+
+    function update() {
+        const sc = SCHEMAS[current];
+        const { obj, problems, warns } = build();
+        const empty = Object.keys(obj).length === 0;
+
+        outEl.textContent = empty
+            ? '填完上面的字段，这里会显示要提交的内容。'
+            : `${sc.intro}\n\n${JSON.stringify(obj, null, 2)}`;
+
+        msgEl.className = 'msg';
+        if (problems.length) {
+            msgEl.classList.add('err');
+            msgEl.textContent = '还差：' + problems.join('；');
+        } else if (warns.length) {
+            msgEl.classList.add('warn');
+            msgEl.textContent = warns.join('；');
+        } else if (!empty) {
+            msgEl.classList.add('ok');
+            msgEl.textContent = '看起来没问题，可以复制。';
+        } else {
+            msgEl.textContent = '';
+        }
+    }
+
+    $('#copyAll').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(outEl.textContent); msgEl.className = 'msg ok'; msgEl.textContent = '已复制提交指令'; }
+        catch (e) { msgEl.className = 'msg err'; msgEl.textContent = '复制失败，手动选中吧'; }
+    });
+
+    $('#copyJson').addEventListener('click', async () => {
+        const { obj } = build();
+        try { await navigator.clipboard.writeText(JSON.stringify(obj, null, 2)); msgEl.className = 'msg ok'; msgEl.textContent = '已复制 JSON'; }
+        catch (e) { msgEl.className = 'msg err'; msgEl.textContent = '复制失败，手动选中吧'; }
+    });
+
+    $('#reset').addEventListener('click', () => { renderForm(); });
+
+    renderTabs();
+    renderForm();
+})();
+</script>
+</body>
+</html>
