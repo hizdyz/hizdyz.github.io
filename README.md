@@ -138,7 +138,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `holiday.confidence` | `official` / `verbal` / `guess`，见「假期信息录入标准」 |
 | `holiday.source` | 消息来源，如「学校通知」「班主任」；`verbal` 必填 |
 | `holiday.updated` | 最后确认日期 `MM-DD` |
-| `grades[].holiday` | 某年级单独放假；`start` 只到日（`YYYY-MM-DD`），`text` 是卡片上那句话 |
+| `grades[].holiday` | 某年级单独放假，字段与顶层 `holiday` 一致：`start` / `return` / `text` / `confidence` / `source` / `updated`。不写 `return` 就只能显示「距离放假」 |
 | 时间显示 | 页面直接读字面时间，写 `10:45` 就显示 10:45，不随访客时区变 |
 
 ### 4.2 `notices.json` → `news`（通知）
@@ -348,6 +348,10 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 `rows` 行数不能超过 `periods` 长度，每行必须正好 5 格。
 
 ---
+
+### 三个年级共用一套状态机
+
+没消息 → 距离放假 → 假期中 → 已返校（已上课 N 天）。年级之间唯一的差别是数据完整度——缺 `return` 就停在「距离放假」，不会自动升级。
 
 ## 5.10 假期信息录入标准
 
