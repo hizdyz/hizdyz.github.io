@@ -2,6 +2,18 @@
   "note": "定期同步校园墙（墙墙）· 也接受邮件投稿",
   "items": [
     {
+      "kind": "寻找",
+      "title": "绿兔子的拼豆（钥匙扣）",
+      "place": "食堂",
+      "date": "12-06",
+      "contact": "拾到请联系墙墙转达",
+      "status": "进行中",
+      "imgs": [
+        "assets/lost/1206-rabbit.jpg"
+      ],
+      "note": "12 月 6 日晚饭时间丢的，原主说愿付 15 元酬谢"
+    },
+    {
       "kind": "拾到",
       "title": "电话卡（Hello Kitty 卡套）",
       "place": "高一(12)班",
