@@ -490,11 +490,21 @@
             .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
             .then((list) => {
                 if (!Array.isArray(list) || !list.length) return;
+                const el = document.getElementById('views');
                 const last = list[list.length - 1];
                 const week = list.slice(-7).reduce((a, b) => a + (b.views || 0), 0);
-                const el = document.getElementById('views');
-                el.innerHTML = `访问 · 昨天约 <b>${last.views}</b> 次，近 7 天约 <b>${week}</b> 次` +
-                    `<br>只计次数，不记录任何个人信息`;
+
+                /* 北京时间算「距离最后一条数据过了几天」，超过 2 天就认为统计停了 */
+                const bjToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+                const gap = Math.round((new Date(bjToday) - new Date(last.date)) / 86400000);
+
+                if (gap > 2) {
+                    el.innerHTML = `访问统计已停更 · 最后一条是 ${last.date}<br>` +
+                        `可能是定时任务挂了，去仓库 Actions 看一眼`;
+                } else {
+                    el.innerHTML = `访问 · 昨天约 <b>${last.views}</b> 次，近 7 天约 <b>${week}</b> 次` +
+                        `<br>只计次数，不记录任何个人信息`;
+                }
                 el.hidden = false;
             })
             .catch(() => { });
