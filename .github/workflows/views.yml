@@ -17,6 +17,17 @@ jobs:
         with:
           node-version: '20'
 
+      - name: 检查密钥
+        env:
+          OSS_AK: ${{ secrets.OSS_AK }}
+          OSS_SK: ${{ secrets.OSS_SK }}
+        run: |
+          if [ -z "$OSS_AK" ] || [ -z "$OSS_SK" ]; then
+            echo "::error::缺少 OSS_AK / OSS_SK。去仓库 Settings → Secrets and variables → Actions 添加，名字必须完全一致。"
+            exit 1
+          fi
+          echo "密钥已配置（长度 AK=${#OSS_AK} / SK=${#OSS_SK}）"
+
       - name: 数像素请求
         env:
           OSS_AK: ${{ secrets.OSS_AK }}
@@ -28,5 +39,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/views.json
-          git diff --cached --quiet || git commit -m "chore: 更新访问统计 [skip ci]"
-          git push
+          if git diff --cached --quiet; then
+            echo "今天没有新数据，跳过提交"
+          else
+            git commit -m "chore: 更新访问统计 [skip ci]"
+            git push
+          fi
