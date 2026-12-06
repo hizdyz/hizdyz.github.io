@@ -469,14 +469,20 @@
                 }
             } catch (e) { }
 
-            fetch(`https://api.github.com/repos/${REPO}/commits?per_page=8`, { cache: 'no-store' })
+            /* 多取一些，再滤掉机器人提交（余额快照每 6 小时一次，会把日志刷满） */
+            const NOISE = /\[skip ci\]|更新余额快照|更新访问统计/;
+
+            fetch(`https://api.github.com/repos/${REPO}/commits?per_page=30`, { cache: 'no-store' })
                 .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
                 .then((data) => {
-                    const rows = data.map((c) => ({
-                        id: c.sha.slice(0, 7),
-                        date: (c.commit.author.date || '').slice(0, 10),
-                        msg: (c.commit.message || '').split('\n')[0]
-                    }));
+                    const rows = data
+                        .map((c) => ({
+                            id: c.sha.slice(0, 7),
+                            date: (c.commit.author.date || '').slice(0, 10),
+                            msg: (c.commit.message || '').split('\n')[0]
+                        }))
+                        .filter((r) => !NOISE.test(r.msg))
+                        .slice(0, 8);
                     render(rows);
                     try { localStorage.setItem('zdyz.log', JSON.stringify({ t: Date.now(), rows })); } catch (e) { }
                 })
