@@ -3596,14 +3596,10 @@ var App = class {
     if (H <= g.vh * 1.25) return;
     this.view.frozen = { ...this.view.vp };
     const steps = Math.min(28, Math.ceil(H / (g.vh * 0.85)));
-    /* 本站改动：截取阶段的滚动原来是匀速，看着像机器拖页。
-       改成 easeInOutCubic + 慢起慢停，观感更接近人手动滚。 */
-    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     for (let i = 1; i <= steps && !this.dead; i++) {
-      const t = i / steps;
-      env.scrollTo(Math.min(H, H * easeInOut(t)));
+      env.scrollTo(Math.min(H, H / steps * i));
       await nextFrame();
-      await sleep(18 + 34 * Math.sin(Math.PI * t));
+      await sleep(30);
     }
     env.scrollTo(g.sy, g.sx);
     await nextFrame();
@@ -3718,19 +3714,8 @@ var App = class {
     }
     const crew = Math.max(MIN_AGENTS, E.cursors.filter((c) => !c.leaving).length);
     const backlog = E.backlog();
-    /* 本站改动：原来达到目标速度后就一直匀速，看起来像机器在拖。
-       叠一层缓慢的呼吸曲线，让推进有快有慢。 */
-    this._wave = (this._wave || 0) + dt;
-    /* 本站改动：速度在 55%–100% 之间缓慢起伏（周期约 7.8 秒）。
-       下限别压太低，否则画面会周期性“停住再冲”，看着像卡顿。 */
-    const wave = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(this._wave * 0.8));
-    const base = backlog <= Math.max(4, crew * 0.6) ? 280 : backlog <= crew * 1.5 ? 110 : 0;
-    /* 快结束时逐渐减速，别在最后一刻戛然而止 */
-    const total = Math.max(1, E.tasks.length);
-    const left = Math.max(0, total - E.doneCount);
-    const tail = Math.min(1, left / Math.max(8, total * 0.15));
-    const target = base * wave * (0.1 + 0.9 * tail);
-    this.tourV += (target - this.tourV) * Math.min(1, dt * 2.2);
+    const target = backlog <= Math.max(4, crew * 0.6) ? 230 : backlog <= crew * 1.5 ? 80 : 0;
+    this.tourV += (target - this.tourV) * Math.min(1, dt * 2.5);
     this.tourAcc += this.tourV * dt;
     if (this.tourAcc >= 1) {
       const d = Math.floor(this.tourAcc);
