@@ -591,6 +591,22 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 - **录入辅助页**：填表生成合规 JSON 片段，等有第二个维护者再做
 - **iPad 竖屏（768–899）**：仍是单列 560px，使用概率低，暂缓
 
+## 11.5 备查：Bing 每日壁纸
+
+先记着，暂时没用。
+
+```text
+接口  https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN
+图片  https://www.bing.com + images[].urlbase + _UHD.jpg        （约 3840×2160）
+      https://www.bing.com + images[].urlbase + _1920x1080.jpg  （1080p）
+```
+
+- 免密钥；`idx` 0=今天，最多到 7；`n` 最多 8
+- 返回里有 `title` 和 `copyright`，用的话一起显示
+- **CORS**：浏览器直接 fetch 这个 JSON 会被拦；图片可以用 `<img src>` 直接显示
+- 要用就每天 Actions 拉一次存成 `data/bing.json`，页面读本地，别每次打开都请求微软
+- 版权：当背景没问题，别印到海报上或商用
+
 ## 12. 已知问题
 
 - GitHub Pages 在国内时快时慢，偶尔打不开，属于线路问题；备用托管（腾讯 EdgeOne Pages）在准备中
