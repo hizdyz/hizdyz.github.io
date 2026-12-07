@@ -3721,10 +3721,12 @@ var App = class {
     /* 本站改动：原来达到目标速度后就一直匀速，看起来像机器在拖。
        叠一层缓慢的呼吸曲线，让推进有快有慢。 */
     this._wave = (this._wave || 0) + dt;
-    const wave = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(this._wave * 0.85));
-    const base = backlog <= Math.max(4, crew * 0.6) ? 240 : backlog <= crew * 1.5 ? 90 : 0;
+    /* 0.15–1.0 的起伏，周期约 3.9 秒：冲一段、缓一段，偶尔几乎停住 */
+    const wave = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(this._wave * 1.6));
+    const base = backlog <= Math.max(4, crew * 0.6) ? 300 : backlog <= crew * 1.5 ? 110 : 0;
     const target = base * wave;
-    this.tourV += (target - this.tourV) * Math.min(1, dt * 1.8);
+    /* 跟得比之前快，起伏才看得见 */
+    this.tourV += (target - this.tourV) * Math.min(1, dt * 3.2);
     this.tourAcc += this.tourV * dt;
     if (this.tourAcc >= 1) {
       const d = Math.floor(this.tourAcc);
