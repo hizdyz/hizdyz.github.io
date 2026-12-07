@@ -3596,10 +3596,14 @@ var App = class {
     if (H <= g.vh * 1.25) return;
     this.view.frozen = { ...this.view.vp };
     const steps = Math.min(28, Math.ceil(H / (g.vh * 0.85)));
+    /* 本站改动：截取阶段的滚动原来是匀速，看着像机器拖页。
+       改成 easeInOutCubic + 慢起慢停，观感更接近人手动滚。 */
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     for (let i = 1; i <= steps && !this.dead; i++) {
-      env.scrollTo(Math.min(H, H / steps * i));
+      const t = i / steps;
+      env.scrollTo(Math.min(H, H * easeInOut(t)));
       await nextFrame();
-      await sleep(30);
+      await sleep(18 + 34 * Math.sin(Math.PI * t));
     }
     env.scrollTo(g.sy, g.sx);
     await nextFrame();

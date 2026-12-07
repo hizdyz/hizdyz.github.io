@@ -607,6 +607,14 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 - 要用就每天 Actions 拉一次存成 `data/bing.json`，页面读本地，别每次打开都请求微软
 - 版权：当背景没问题，别印到海报上或商用
 
+## 11.6 海报页的「光标重建」动画
+
+`poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
+
+- 文件在 `assets/vendor/swarm-rebuild.js`，**已经改过一处**：截取阶段的滚动从匀速改成了 easeInOutCubic（搜索“本站改动”）。升级库时注意别覆盖掉
+- 链接加 `?swarm=0` 关掉动画（截图用）；系统开了「减少动态效果」会自动跳过
+- 速度在 `poster.html` 里调 `speed`，1 是原速
+
 ## 12. 已知问题
 
 - GitHub Pages 在国内时快时慢，偶尔打不开，属于线路问题；备用托管（腾讯 EdgeOne Pages）在准备中
