@@ -3724,7 +3724,11 @@ var App = class {
     /* 0.15–1.0 的起伏，周期约 3.9 秒：冲一段、缓一段，偶尔几乎停住 */
     const wave = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(this._wave * 1.6));
     const base = backlog <= Math.max(4, crew * 0.6) ? 300 : backlog <= crew * 1.5 ? 110 : 0;
-    const target = base * wave;
+    /* 本站改动：快结束时逐渐减速，别在最后一刻戛然而止 */
+    const total = Math.max(1, E.tasks.length);
+    const left = Math.max(0, total - E.doneCount);
+    const tail = Math.min(1, left / Math.max(8, total * 0.15));
+    const target = base * wave * (0.1 + 0.9 * tail);
     /* 跟得比之前快，起伏才看得见 */
     this.tourV += (target - this.tourV) * Math.min(1, dt * 3.2);
     this.tourAcc += this.tourV * dt;
