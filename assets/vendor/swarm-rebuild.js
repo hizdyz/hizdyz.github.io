@@ -3718,8 +3718,13 @@ var App = class {
     }
     const crew = Math.max(MIN_AGENTS, E.cursors.filter((c) => !c.leaving).length);
     const backlog = E.backlog();
-    const target = backlog <= Math.max(4, crew * 0.6) ? 230 : backlog <= crew * 1.5 ? 80 : 0;
-    this.tourV += (target - this.tourV) * Math.min(1, dt * 2.5);
+    /* 本站改动：原来达到目标速度后就一直匀速，看起来像机器在拖。
+       叠一层缓慢的呼吸曲线，让推进有快有慢。 */
+    this._wave = (this._wave || 0) + dt;
+    const wave = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(this._wave * 0.85));
+    const base = backlog <= Math.max(4, crew * 0.6) ? 240 : backlog <= crew * 1.5 ? 90 : 0;
+    const target = base * wave;
+    this.tourV += (target - this.tourV) * Math.min(1, dt * 1.8);
     this.tourAcc += this.tourV * dt;
     if (this.tourAcc >= 1) {
       const d = Math.floor(this.tourAcc);
