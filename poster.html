@@ -360,6 +360,33 @@
             .catch(() => { });
     </script>
 
+
+    <script type="module">
+        /* Swarm Rebuild：一群光标把海报页重新搭一遍。
+           截图时加 ?swarm=0 关掉；系统开了「减少动态效果」也会跳过。 */
+        (async () => {
+            const q = new URLSearchParams(location.search);
+            if (q.get('swarm') === '0') return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            try {
+                const { createSwarm } = await import('./assets/vendor/swarm-rebuild.js');
+                document.documentElement.classList.add('swarm-on');
+                createSwarm({
+                    trigger: 'load',
+                    autoScroll: true,
+                    speed: 1.6,
+                    onComplete: () => document.documentElement.classList.add('swarm-done'),
+                    onDestroy: () => document.documentElement.classList.add('swarm-done')
+                });
+            } catch (e) {
+                /* 拿不到库就当没这回事，页面照常显示 */
+                document.documentElement.classList.remove('swarm-on');
+                console.warn('swarm 没跑起来', e);
+            }
+        })();
+    </script>
+
     <div class="foot">
         非官方 · 学生自发维护 · 不收集任何个人信息<br>
         投稿或纠错：<b>suyulin1596@gmail.com</b>
