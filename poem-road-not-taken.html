@@ -14,47 +14,155 @@
     <span>杂谈</span>
 </div>
 
-<div class="book">
-    <article class="piece">
-        <h1>未选择的路</h1>
-        <p class="byline">弗罗斯特 著 · 顾子欣 译</p>
-        <div class="rule"></div>
+<main class="reader">
+    <div class="sheet" id="sheet">
+        <div class="sheet-inner" id="sheetInner"></div>
+        <div class="sheet-num" id="sheetNum">1</div>
+    </div>
 
-        <div class="stanza">
-            <p>黄色的树林里分出两条路，</p>
-            <p>可惜我不能同时去涉足，</p>
-            <p>我在那路口久久伫立，</p>
-            <p>我向着一条路极目望去，</p>
-            <p>直到它消失在丛林深处。</p>
-        </div>
+    <div class="pager" id="pager" hidden>
+        <button type="button" id="prev" aria-label="上一页">‹</button>
+        <span id="count">1 / 1</span>
+        <button type="button" id="next" aria-label="下一页">›</button>
+    </div>
+</main>
 
-        <div class="stanza">
-            <p>但我却选了另外一条路，</p>
-            <p>它荒草萋萋，十分幽寂，</p>
-            <p>显得更诱人、更美丽；</p>
-            <p>虽然在这两条小路上，</p>
-            <p>都很少留下旅人的足迹。</p>
-        </div>
+<!-- 原始内容只作为数据源，JS 会按纸页高度重新分页 -->
+<template id="content">
+    <h1>未选择的路</h1>
+    <p class="byline">弗罗斯特 著 · 顾子欣 译</p>
+    <div class="rule"></div>
 
-        <div class="stanza">
-            <p>虽然那天清晨落叶满地，</p>
-            <p>两条路都未经脚印污染。</p>
-            <p>啊，留下一条路等改日再见！</p>
-            <p>但我知道路径延绵无尽头，</p>
-            <p>恐怕我难以再回返。</p>
-        </div>
+    <div class="stanza">
+        <p>黄色的树林里分出两条路，</p>
+        <p>可惜我不能同时去涉足，</p>
+        <p>我在那路口久久伫立，</p>
+        <p>我向着一条路极目望去，</p>
+        <p>直到它消失在丛林深处。</p>
+    </div>
 
-        <div class="stanza">
-            <p>也许多少年后在某个地方，</p>
-            <p>我将轻声叹息将往事回顾：</p>
-            <p>一片树林里分出两条路——</p>
-            <p>而我选择了人迹更少的一条，</p>
-            <p>从此决定了我一生的道路。</p>
-        </div>
+    <div class="stanza">
+        <p>但我却选了另外一条路，</p>
+        <p>它荒草萋萋，十分幽寂，</p>
+        <p>显得更诱人、更美丽；</p>
+        <p>虽然在这两条小路上，</p>
+        <p>都很少留下旅人的足迹。</p>
+    </div>
 
-        <p class="source">选自《弗罗斯特诗选》· 顾子欣 译<br>收入人教版语文七年级下册</p>
-    </article>
-</div>
+    <div class="stanza">
+        <p>虽然那天清晨落叶满地，</p>
+        <p>两条路都未经脚印污染。</p>
+        <p>啊，留下一条路等改日再见！</p>
+        <p>但我知道路径延绵无尽头，</p>
+        <p>恐怕我难以再回返。</p>
+    </div>
+
+    <div class="stanza">
+        <p>也许多少年后在某个地方，</p>
+        <p>我将轻声叹息将往事回顾：</p>
+        <p>一片树林里分出两条路——</p>
+        <p>而我选择了人迹更少的一条，</p>
+        <p>从此决定了我一生的道路。</p>
+    </div>
+
+    <p class="source">选自《弗罗斯特诗选》· 顾子欣 译<br>收入人教版语文七年级下册</p>
+</template>
+
+<script>
+    (function () {
+        'use strict';
+
+        const sheet = document.getElementById('sheet');
+        const inner = document.getElementById('sheetInner');
+        const numEl = document.getElementById('sheetNum');
+        const pager = document.getElementById('pager');
+        const countEl = document.getElementById('count');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+
+        const blocks = [...document.getElementById('content').content.children]
+            .map((el) => el.cloneNode(true));
+
+        let pages = [];
+        let index = 0;
+
+        /* 把块依次塞进纸页，装不下就换一页 */
+        function paginate() {
+            pages = [[]];
+            inner.replaceChildren();
+
+            for (const block of blocks) {
+                const node = block.cloneNode(true);
+                inner.appendChild(node);
+
+                /* 内容区被撑出可视高度 → 这一块归下一页 */
+                if (inner.scrollHeight > inner.clientHeight + 1) {
+                    inner.removeChild(node);
+                    pages.push([node]);
+                } else {
+                    pages[pages.length - 1].push(node);
+                }
+            }
+
+            /* 去掉末尾可能的空页 */
+            if (pages.length > 1 && pages[pages.length - 1].length === 0) pages.pop();
+
+            index = Math.min(index, pages.length - 1);
+            render();
+        }
+
+        function render() {
+            inner.replaceChildren(...pages[index].map((n) => n.cloneNode(true)));
+            numEl.textContent = pages.length > 1 ? `${index + 1}` : '';
+            countEl.textContent = `${index + 1} / ${pages.length}`;
+            pager.hidden = pages.length <= 1;
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === pages.length - 1;
+
+            /* 翻页时淡入，别硬切 */
+            inner.animate(
+                [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+                { duration: 240, easing: 'ease-out' }
+            );
+        }
+
+        function go(delta) {
+            const next = index + delta;
+            if (next < 0 || next >= pages.length) return;
+            index = next;
+            render();
+        }
+
+        prevBtn.addEventListener('click', () => go(-1));
+        nextBtn.addEventListener('click', () => go(1));
+
+        /* 键盘左右翻页 */
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') go(-1);
+            if (e.key === 'ArrowRight') go(1);
+        });
+
+        /* 手机上左右滑 */
+        let touchX = null;
+        sheet.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+        sheet.addEventListener('touchend', (e) => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            touchX = null;
+            if (Math.abs(dx) < 45) return;
+            go(dx < 0 ? 1 : -1);
+        }, { passive: true });
+
+        /* 字号或窗口变了就重新分页 */
+        let timer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(timer);
+            timer = setTimeout(paginate, 180);
+        });
+
+        paginate();
+    })();
+</script>
 
 </body>
 </html>
