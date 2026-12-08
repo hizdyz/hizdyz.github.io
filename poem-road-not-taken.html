@@ -86,26 +86,62 @@
         let pages = [];
         let index = 0;
 
-        /* 把块依次塞进纸页，装不下就换一页 */
+        /* 分页：优先整段放，放不下就按行拆，尽量少留空白 */
         function paginate() {
-            pages = [[]];
+            pages = [];
+            let buf = [];
             inner.replaceChildren();
 
-            for (const block of blocks) {
-                const node = block.cloneNode(true);
-                inner.appendChild(node);
+            const over = () => inner.scrollHeight > inner.clientHeight + 1;
 
-                /* 内容区被撑出可视高度 → 这一块归下一页 */
-                if (inner.scrollHeight > inner.clientHeight + 1) {
-                    inner.removeChild(node);
-                    pages.push([node]);
-                } else {
-                    pages[pages.length - 1].push(node);
+            const flush = () => {
+                if (buf.length) pages.push(buf);
+                buf = [];
+                inner.replaceChildren();
+            };
+
+            for (const src of blocks) {
+                if (src.classList && src.classList.contains('stanza')) {
+                    const whole = src.cloneNode(true);
+                    inner.appendChild(whole);
+                    if (!over()) { buf.push(whole); continue; }
+                    inner.removeChild(whole);
+
+                    /* 整段放不下：逐行铺，铺到哪算哪 */
+                    let stanza = document.createElement('div');
+                    stanza.className = 'stanza';
+                    inner.appendChild(stanza);
+
+                    for (const lineSrc of src.children) {
+                        const line = lineSrc.cloneNode(true);
+                        stanza.appendChild(line);
+                        if (!over()) continue;
+
+                        stanza.removeChild(line);
+                        if (stanza.children.length) buf.push(stanza);
+                        flush();
+
+                        stanza = document.createElement('div');
+                        stanza.className = 'stanza';
+                        stanza.appendChild(line);
+                        inner.appendChild(stanza);
+                    }
+                    if (stanza.children.length) buf.push(stanza);
+                    continue;
                 }
+
+                const node = src.cloneNode(true);
+                inner.appendChild(node);
+                if (over()) {
+                    inner.removeChild(node);
+                    flush();
+                    inner.appendChild(node);
+                }
+                buf.push(node);
             }
 
-            /* 去掉末尾可能的空页 */
-            if (pages.length > 1 && pages[pages.length - 1].length === 0) pages.pop();
+            if (buf.length) pages.push(buf);
+            if (!pages.length) pages = [[]];
 
             index = Math.min(index, pages.length - 1);
             paint();

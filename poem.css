@@ -55,7 +55,7 @@ body {
 .sheet {
     position: relative;
     width: min(100%, 360px);
-    aspect-ratio: 1 / 1.414;
+    aspect-ratio: 1 / 1.5;
     padding: 46px 38px 54px;
     background: var(--paper);
     border: 1px solid var(--edge);
