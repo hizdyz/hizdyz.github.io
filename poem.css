@@ -18,8 +18,8 @@ body {
     background: var(--paper);
     color: var(--ink);
     font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
-    font-size: 18px;
-    line-height: 2;
+    font-size: 17px;
+    line-height: 2.05;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -124,7 +124,7 @@ body {
 
 /* ---------- 小屏 ---------- */
 @media (max-width: 480px) {
-    body { font-size: 17px; line-height: 1.95; padding-bottom: 72px; }
+    body { font-size: 16px; line-height: 2; padding-bottom: 72px; }
     .book { padding: 40px 26px 0; }
     .piece h1 { font-size: 21px; letter-spacing: .18em; text-indent: .18em; }
     .piece .byline { margin-bottom: 32px; }
