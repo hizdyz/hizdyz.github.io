@@ -151,20 +151,21 @@
             index = nextIndex;
             paint();
 
-            /* 旧页整张划走，新页从相反方向轻轻跟上一点 */
-            const out = dir > 0 ? '-102%' : '102%';
-            const from = dir > 0 ? '16px' : '-16px';
-            const ease = 'cubic-bezier(.4, 0, .2, 1)';
+            /* 两页同步平移：旧页划出去，新页从另一侧补进来。
+               方向一致，来回都对称。 */
+            const out = dir > 0 ? '-100%' : '100%';
+            const from = dir > 0 ? '100%' : '-100%';
+            const ease = 'cubic-bezier(.36, .1, .25, 1)';
 
             const slide = layer.animate([
                 { transform: 'translateX(0)' },
                 { transform: `translateX(${out})` }
-            ], { duration: 380, easing: ease, fill: 'forwards' });
+            ], { duration: 360, easing: ease, fill: 'forwards' });
 
             inner.animate([
                 { transform: `translateX(${from})` },
                 { transform: 'translateX(0)' }
-            ], { duration: 380, easing: ease });
+            ], { duration: 360, easing: ease, fill: 'forwards' });
 
             slide.onfinish = () => {
                 layer.remove();
