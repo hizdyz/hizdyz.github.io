@@ -417,6 +417,23 @@
         .row .txt small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
         .row .end { margin-left: auto; font-size: 12px; color: var(--muted); flex: 0 0 auto; }
 
+        .talk { padding: 0; }
+        .talk > summary {
+            list-style: none;
+            cursor: pointer;
+        }
+        .talk > summary::-webkit-details-marker { display: none; }
+        .talk[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+        .talk-body {
+            padding: 4px 16px 18px;
+            font-size: 14px;
+            line-height: 2;
+            color: var(--ink-soft);
+        }
+
+        .talk-body p { margin: 0; }
+
         .tile-link {
             display: inline-block;
             margin-top: 10px;
@@ -1130,13 +1147,17 @@
             if (talkList) {
                 talkList.className = talks.length ? 'stagger' : '';
                 talkList.innerHTML = talks.length
-                    ? talks.map((t, i) => `
-                        <li class="news-item" style="--i:${i}">
-                            <div class="row">
-                                <span class="tag">${t.tag || '杂谈'}</span>
-                                <span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>
-                            </div>
-                        </li>`).join('')
+                    ? talks.map((t, i) => {
+                        const head = `<span class="tag">${t.tag || '杂谈'}</span>` +
+                            `<span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>`;
+                        if (!t.body) return `<li class="news-item" style="--i:${i}"><div class="row">${head}</div></li>`;
+                        return `<li class="news-item" style="--i:${i}">
+                            <details class="talk">
+                                <summary class="row">${head}</summary>
+                                <div class="talk-body">${String(t.body).split('\n').filter(Boolean).map((line) => `<p>${line}</p>`).join('')}</div>
+                            </details>
+                        </li>`;
+                    }).join('')
                     : '<li class="row"><span class="txt">还没有内容<small>以后会在这里写点别的</small></span></li>';
             }
 
