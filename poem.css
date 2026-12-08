@@ -64,6 +64,29 @@ body {
         0 1px 0 rgba(0, 0, 0, .03),
         0 18px 40px -24px rgba(60, 50, 30, .35);
     overflow: hidden;
+    perspective: 1600px;
+}
+
+/* 翻页时盖在纸上的那一层：内容和旧页一样，绕书脊转出去 */
+.flip-layer {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    background: var(--paper);
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform;
+    overflow: hidden;
+    z-index: 3;
+}
+
+/* 转动时压一层阴影，纸才不会像塑料片 */
+.flip-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(60, 46, 20, .34), rgba(60, 46, 20, 0) 62%);
+    opacity: 0;
 }
 
 /* 装内容的区域，JS 用它的高度做分页判断 */

@@ -108,29 +108,83 @@
             if (pages.length > 1 && pages[pages.length - 1].length === 0) pages.pop();
 
             index = Math.min(index, pages.length - 1);
-            render();
+            paint();
         }
 
-        function render() {
+        let animating = false;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function paint() {
             inner.replaceChildren(...pages[index].map((n) => n.cloneNode(true)));
             numEl.textContent = pages.length > 1 ? `${index + 1}` : '';
             countEl.textContent = `${index + 1} / ${pages.length}`;
             pager.hidden = pages.length <= 1;
-            prevBtn.disabled = index === 0;
-            nextBtn.disabled = index === pages.length - 1;
+            prevBtn.disabled = index === 0 || animating;
+            nextBtn.disabled = index === pages.length - 1 || animating;
+        }
 
-            /* 翻页时淡入，别硬切 */
-            inner.animate(
-                [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 240, easing: 'ease-out' }
-            );
+        /* 翻页：旧页绕书脊转出去，新页在下面已经铺好 */
+        function flipTo(nextIndex, dir) {
+            if (animating || nextIndex === index) return;
+
+            if (reduceMotion.matches) {
+                index = nextIndex;
+                paint();
+                return;
+            }
+
+            animating = true;
+            prevBtn.disabled = true;
+            nextBtn.disabled = true;
+
+            const layer = document.createElement('div');
+            layer.className = 'flip-layer';
+            layer.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
+
+            const clone = document.createElement('div');
+            clone.className = 'sheet-inner';
+            clone.replaceChildren(...pages[index].map((n) => n.cloneNode(true)));
+            layer.appendChild(clone);
+
+            const shade = document.createElement('div');
+            shade.className = 'flip-shade';
+            if (dir < 0) shade.style.transform = 'scaleX(-1)';
+            layer.appendChild(shade);
+
+            sheet.appendChild(layer);
+
+            index = nextIndex;
+            paint();
+
+            const angle = dir > 0 ? -112 : 112;
+            const spin = layer.animate([
+                { transform: 'rotateY(0deg)' },
+                { transform: `rotateY(${angle * 0.5}deg)`, offset: 0.55 },
+                { transform: `rotateY(${angle}deg)` }
+            ], {
+                duration: 520,
+                easing: 'cubic-bezier(.32, .66, .3, 1)',
+                fill: 'forwards'
+            });
+
+            shade.animate([
+                { opacity: 0 },
+                { opacity: .85, offset: 0.5 },
+                { opacity: .2 }
+            ], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+
+            spin.onfinish = () => {
+                layer.remove();
+                animating = false;
+                paint();
+            };
         }
 
         function go(delta) {
             const next = index + delta;
             if (next < 0 || next >= pages.length) return;
-            index = next;
-            render();
+            flipTo(next, delta);
         }
 
         prevBtn.addEventListener('click', () => go(-1));
