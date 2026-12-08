@@ -124,8 +124,8 @@
             nextBtn.disabled = index === pages.length - 1 || animating;
         }
 
-        /* 翻页：旧页绕书脊转出去，新页在下面已经铺好 */
-        function flipTo(nextIndex, dir) {
+        /* 翻页：旧页整张横向划走，新页在下面 */
+        function slideTo(nextIndex, dir) {
             if (animating || nextIndex === index) return;
 
             if (reduceMotion.matches) {
@@ -139,42 +139,34 @@
             nextBtn.disabled = true;
 
             const layer = document.createElement('div');
-            layer.className = 'flip-layer';
-            layer.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
+            layer.className = 'slide-layer';
 
             const clone = document.createElement('div');
             clone.className = 'sheet-inner';
             clone.replaceChildren(...pages[index].map((n) => n.cloneNode(true)));
             layer.appendChild(clone);
 
-            const shade = document.createElement('div');
-            shade.className = 'flip-shade';
-            if (dir < 0) shade.style.transform = 'scaleX(-1)';
-            layer.appendChild(shade);
-
             sheet.appendChild(layer);
 
             index = nextIndex;
             paint();
 
-            const angle = dir > 0 ? -112 : 112;
-            const spin = layer.animate([
-                { transform: 'rotateY(0deg)' },
-                { transform: `rotateY(${angle * 0.5}deg)`, offset: 0.55 },
-                { transform: `rotateY(${angle}deg)` }
-            ], {
-                duration: 520,
-                easing: 'cubic-bezier(.32, .66, .3, 1)',
-                fill: 'forwards'
-            });
+            /* 旧页整张划走，新页从相反方向轻轻跟上一点 */
+            const out = dir > 0 ? '-102%' : '102%';
+            const from = dir > 0 ? '16px' : '-16px';
+            const ease = 'cubic-bezier(.4, 0, .2, 1)';
 
-            shade.animate([
-                { opacity: 0 },
-                { opacity: .85, offset: 0.5 },
-                { opacity: .2 }
-            ], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+            const slide = layer.animate([
+                { transform: 'translateX(0)' },
+                { transform: `translateX(${out})` }
+            ], { duration: 380, easing: ease, fill: 'forwards' });
 
-            spin.onfinish = () => {
+            inner.animate([
+                { transform: `translateX(${from})` },
+                { transform: 'translateX(0)' }
+            ], { duration: 380, easing: ease });
+
+            slide.onfinish = () => {
                 layer.remove();
                 animating = false;
                 paint();
@@ -184,7 +176,7 @@
         function go(delta) {
             const next = index + delta;
             if (next < 0 || next >= pages.length) return;
-            flipTo(next, delta);
+            slideTo(next, delta);
         }
 
         prevBtn.addEventListener('click', () => go(-1));
