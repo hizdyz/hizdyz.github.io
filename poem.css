@@ -1,11 +1,11 @@
-/* 诗歌页专用：课本排版。和站里的 base.css 完全隔离，不要引进去。 */
+/* 诗歌页：简雅。留白多于装饰，只靠字距、行距和一道细线撑住。 */
 
 :root {
-    --paper: #f6f2e9;
-    --ink: #1f1c18;
-    --ink-soft: #4a443c;
-    --muted: #8a8378;
-    --rule: #d8cfc0;
+    --paper: #f8f4ec;
+    --ink: #262219;
+    --ink-soft: #453f34;
+    --muted: #8d867a;
+    --rule: #ddd4c4;
 }
 
 * { box-sizing: border-box; }
@@ -14,88 +14,132 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
     margin: 0;
-    padding: 0 0 72px;
+    padding: 0 0 96px;
     background: var(--paper);
     color: var(--ink);
     font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
     font-size: 18px;
-    line-height: 2.1;
+    line-height: 2;
+    -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- 页眉：只留一个回退入口 ---------- */
 .topbar {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 22px;
-    border-bottom: 1px solid var(--rule);
-    font-size: 13px;
+    gap: 12px;
+    padding: 18px 26px;
+    font-size: 12px;
     line-height: 1.6;
+    letter-spacing: .08em;
     color: var(--muted);
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 .topbar a {
-    color: var(--ink-soft);
+    color: var(--muted);
     text-decoration: none;
-    border-bottom: 1px solid var(--rule);
+    transition: color .2s;
 }
 
+.topbar a:hover { color: var(--ink-soft); }
+
+.topbar .sep { opacity: .5; }
+
+/* ---------- 正文区 ---------- */
 .book {
-    max-width: 33em;
+    max-width: 28em;
     margin: 0 auto;
-    padding: 44px 24px 0;
+    padding: 56px 32px 0;
 }
 
+/* 标题：字距拉开，不靠加粗压人 */
 .piece h1 {
-    margin: 0 0 6px;
-    font-size: 26px;
-    font-weight: 600;
-    letter-spacing: .06em;
+    margin: 0 0 16px;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: .22em;
+    /* 字距会在右侧多出一截，往左补回来保持视觉居中 */
+    text-indent: .22em;
     text-align: center;
 }
 
 .piece .byline {
-    margin: 0 0 34px;
+    margin: 0 auto 40px;
     text-align: center;
     font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
-    font-size: 15px;
+    font-size: 13px;
+    letter-spacing: .16em;
+    text-indent: .16em;
     color: var(--muted);
-    letter-spacing: .04em;
 }
 
-.piece p {
-    margin: 0 0 1em;
+/* 标题与诗之间一道短横线，像书页的装饰线 */
+.piece .rule {
+    width: 28px;
+    height: 1px;
+    margin: 0 auto 44px;
+    background: var(--rule);
+}
+
+/* ---------- 诗行 ---------- */
+.piece .stanza {
+    margin-bottom: 2.1em;
+}
+
+.piece .stanza:last-of-type { margin-bottom: 0; }
+
+.piece .stanza p {
+    margin: 0 0 .4em;
+    text-indent: 0;
+    text-align: center;
+    line-height: 2.15;
+    letter-spacing: .03em;
+    color: var(--ink-soft);
+}
+
+.piece .stanza p:last-child { margin-bottom: 0; }
+
+/* 散文式杂谈（以后可能用得上）：左对齐、首行缩进 */
+.piece.prose p {
+    margin: 0 0 1.15em;
     text-indent: 2em;
     text-align: justify;
+    line-height: 2.05;
+    color: var(--ink-soft);
 }
 
-.piece.verse p {
-    line-height: 2;
-    margin-bottom: .9em;
-}
-
+/* ---------- 出处 ---------- */
 .source {
-    margin-top: 34px;
-    padding-top: 14px;
+    margin: 56px 0 0;
+    padding: 18px 0 0;
     border-top: 1px solid var(--rule);
+    text-align: center;
     text-indent: 0;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.9;
+    letter-spacing: .06em;
     color: var(--muted);
 }
 
+/* ---------- 小屏 ---------- */
 @media (max-width: 480px) {
-    body { font-size: 17px; line-height: 2.05; }
-    .book { padding: 32px 22px 0; }
-    .piece h1 { font-size: 22px; }
+    body { font-size: 17px; line-height: 1.95; padding-bottom: 72px; }
+    .book { padding: 40px 26px 0; }
+    .piece h1 { font-size: 21px; letter-spacing: .18em; text-indent: .18em; }
+    .piece .byline { margin-bottom: 32px; }
+    .piece .rule { margin-bottom: 34px; }
+    .piece .stanza { margin-bottom: 1.8em; }
+    .source { margin-top: 44px; }
 }
 
+/* ---------- 深色 ---------- */
 @media (prefers-color-scheme: dark) {
     :root {
-        --paper: #171613;
-        --ink: #e8e2d6;
-        --ink-soft: #cfc7b8;
-        --muted: #948c7e;
-        --rule: #33302a;
+        --paper: #16150f;
+        --ink: #ece6d8;
+        --ink-soft: #d3ccbc;
+        --muted: #948c7d;
+        --rule: #322e26;
     }
 }
