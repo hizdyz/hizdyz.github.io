@@ -64,10 +64,6 @@ body {
         0 1px 0 rgba(0, 0, 0, .03),
         0 18px 40px -24px rgba(60, 50, 30, .35);
     overflow: hidden;
-    /* 横向手势交给我们，纵向留给页面滚动 */
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 /* 翻页时盖在纸上的旧页：整体横向划走 */
@@ -86,11 +82,7 @@ body {
 .sheet-inner {
     height: 100%;
     overflow: hidden;
-    will-change: transform;
 }
-
-/* 跟手拖动期间不要过渡，否则会黏 */
-.sheet.dragging .sheet-inner { transition: none; }
 
 /* 页码：压在纸的底部 */
 .sheet-num {
