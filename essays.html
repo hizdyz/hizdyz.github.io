@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>杂谈 · ZDYZ Unofficial</title>
+<style>
+    /* 这一页刻意不用站里的公共样式：排版要像课本，跟首页是两套视觉 */
+    :root {
+        --paper: #f6f2e9;
+        --ink: #1f1c18;
+        --ink-soft: #4a443c;
+        --muted: #8a8378;
+        --rule: #d8cfc0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+        margin: 0;
+        padding: 0 0 72px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+        font-size: 18px;
+        line-height: 2.1;
+    }
+
+    /* 顶部一条细线，像课本的页眉 */
+    .topbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--rule);
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--muted);
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .topbar a {
+        color: var(--ink-soft);
+        text-decoration: none;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .book {
+        max-width: 33em;
+        margin: 0 auto;
+        padding: 44px 24px 0;
+    }
+
+    /* 一篇课文 */
+    .piece { margin-bottom: 72px; }
+
+    .piece h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-align: center;
+    }
+
+    .piece .byline {
+        margin: 0 0 34px;
+        text-align: center;
+        font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+        font-size: 15px;
+        color: var(--muted);
+        letter-spacing: .04em;
+    }
+
+    .piece p {
+        margin: 0 0 1em;
+        text-indent: 2em;
+        text-align: justify;
+    }
+
+    /* 诗行的节奏：每段之间空一点，行距略收 */
+    .piece.verse p {
+        line-height: 2;
+        margin-bottom: .9em;
+    }
+
+    .source {
+        margin-top: 30px;
+        padding-top: 14px;
+        border-top: 1px solid var(--rule);
+        text-indent: 0;
+        font-size: 13px;
+        line-height: 1.9;
+        color: var(--muted);
+    }
+
+    .empty {
+        padding: 80px 24px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+        body { font-size: 17px; line-height: 2.05; }
+        .book { padding: 32px 22px 0; }
+        .piece h1 { font-size: 22px; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --paper: #171613;
+            --ink: #e8e2d6;
+            --ink-soft: #cfc7b8;
+            --muted: #948c7e;
+            --rule: #33302a;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <a href="index.html">← 首页</a>
+    <span>杂谈</span>
+</div>
+
+<div class="book" id="book">
+    <p class="empty">加载中…</p>
+</div>
+
+<script>
+    (function () {
+        'use strict';
+
+        const book = document.getElementById('book');
+
+        fetch('data/notices.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+            .then((d) => {
+                const items = Array.isArray(d.essays) ? d.essays : [];
+                if (!items.length) {
+                    book.innerHTML = '<p class="empty">还没有内容</p>';
+                    return;
+                }
+
+                book.innerHTML = items.map((it) => {
+                    const byline = it.note ? `<p class="byline">${it.note}</p>` : '';
+                    const body = String(it.body || '')
+                        .split('\n')
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line) => `<p>${line}</p>`)
+                        .join('');
+                    const source = it.source
+                        ? `<p class="source">${it.source}</p>`
+                        : '';
+
+                    return `<article class="piece${it.verse ? ' verse' : ''}" id="${it.id || ''}">
+                        <h1>${it.title || ''}</h1>${byline}${body}${source}
+                    </article>`;
+                }).join('');
+
+                /* 带锚点进来时滚到对应那篇 */
+                if (location.hash) {
+                    const el = document.querySelector(location.hash);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            })
+            .catch(() => {
+                book.innerHTML = '<p class="empty">内容没加载出来，刷新试试</p>';
+            });
+    })();
+</script>
+</body>
+</html>
