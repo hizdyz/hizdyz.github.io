@@ -332,6 +332,17 @@
 
         .row:last-child { margin-bottom: 0; }
 
+        /* 链接形态的 row：去掉默认下划线，和按钮 row 长得一样 */
+        a.row { color: inherit; text-decoration: none; }
+        a.row:active { background: var(--bg-soft); }
+
+        a.row .go {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 13px;
+            flex: 0 0 auto;
+        }
+
         .row .txt { font-size: 14px; line-height: 1.45; }
 
         .row.fail { background: transparent; border-style: dashed; }
@@ -1137,8 +1148,9 @@
                         const href = t.url || (t.body ? `essay.html?id=${t.id}` : '');
                         const tag = href ? 'a' : 'div';
                         const attr = href ? ` href="${href}"` : '';
+                        const go = href ? '<span class="go">→</span>' : '';
                         return `<li class="news-item" style="--i:${i}">` +
-                            `<${tag} class="row"${attr}>${head}</${tag}></li>`;
+                            `<${tag} class="row"${attr}>${head}${go}</${tag}></li>`;
                     }).join('')
                     : '<li class="row"><span class="txt">还没有内容<small>以后会在这里写点别的</small></span></li>';
             }
