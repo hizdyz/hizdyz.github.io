@@ -1130,13 +1130,15 @@
             if (talkList) {
                 talkList.className = talks.length ? 'stagger' : '';
                 talkList.innerHTML = talks.length
-                    ? talks.map((t, i) => `
-                        <li class="news-item" style="--i:${i}">
-                            <a class="row" href="essays.html#${t.id || ''}">
-                                <span class="tag">${t.tag || '杂谈'}</span>
-                                <span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>
-                            </a>
-                        </li>`).join('')
+                    ? talks.map((t, i) => {
+                        const head = `<span class="tag">${t.tag || '杂谈'}</span>` +
+                            `<span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>`;
+                        /* 有独立页面的才可点，没有就只是标题行 */
+                        const tag = t.url ? 'a' : 'div';
+                        const href = t.url ? ` href="${t.url}"` : '';
+                        return `<li class="news-item" style="--i:${i}">` +
+                            `<${tag} class="row"${href}>${head}</${tag}></li>`;
+                    }).join('')
                     : '<li class="row"><span class="txt">还没有内容<small>以后会在这里写点别的</small></span></li>';
             }
 

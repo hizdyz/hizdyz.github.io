@@ -1,0 +1,101 @@
+/* 诗歌页专用：课本排版。和站里的 base.css 完全隔离，不要引进去。 */
+
+:root {
+    --paper: #f6f2e9;
+    --ink: #1f1c18;
+    --ink-soft: #4a443c;
+    --muted: #8a8378;
+    --rule: #d8cfc0;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    padding: 0 0 72px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+    font-size: 18px;
+    line-height: 2.1;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.topbar a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+}
+
+.book {
+    max-width: 33em;
+    margin: 0 auto;
+    padding: 44px 24px 0;
+}
+
+.piece h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-align: center;
+}
+
+.piece .byline {
+    margin: 0 0 34px;
+    text-align: center;
+    font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-size: 15px;
+    color: var(--muted);
+    letter-spacing: .04em;
+}
+
+.piece p {
+    margin: 0 0 1em;
+    text-indent: 2em;
+    text-align: justify;
+}
+
+.piece.verse p {
+    line-height: 2;
+    margin-bottom: .9em;
+}
+
+.source {
+    margin-top: 34px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    text-indent: 0;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+@media (max-width: 480px) {
+    body { font-size: 17px; line-height: 2.05; }
+    .book { padding: 32px 22px 0; }
+    .piece h1 { font-size: 22px; }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #171613;
+        --ink: #e8e2d6;
+        --ink-soft: #cfc7b8;
+        --muted: #948c7e;
+        --rule: #33302a;
+    }
+}
