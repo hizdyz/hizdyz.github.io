@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>未选择的路 · 杂谈 · ZDYZ Unofficial</title>
-<link rel="stylesheet" href="poem.css">
+<link rel="stylesheet" href="poem.css?v=20261210">
 </head>
 <body>
 
@@ -15,215 +15,46 @@
 </div>
 
 <main class="reader">
-    <div class="book" id="book"></div>
-    <!-- page-flip 会把这些 page 搬进 .book，所以它们必须先在外面 -->
-    <div id="pagePool" aria-hidden="true" style="position:absolute;left:-9999px;top:0;"></div>
+    <article class="sheet">
+        <h1>未选择的路</h1>
+        <p class="byline">弗罗斯特 著 · 顾子欣 译</p>
+        <div class="rule"></div>
 
-    <div class="pager" id="pager" hidden>
-        <button type="button" id="prev" aria-label="上一页">‹</button>
-        <span id="count">1 / 1</span>
-        <button type="button" id="next" aria-label="下一页">›</button>
-    </div>
+        <div class="stanza">
+            <p>黄色的树林里分出两条路，</p>
+            <p>可惜我不能同时去涉足，</p>
+            <p>我在那路口久久伫立，</p>
+            <p>我向着一条路极目望去，</p>
+            <p>直到它消失在丛林深处。</p>
+        </div>
+
+        <div class="stanza">
+            <p>但我却选了另外一条路，</p>
+            <p>它荒草萋萋，十分幽寂，</p>
+            <p>显得更诱人、更美丽；</p>
+            <p>虽然在这两条小路上，</p>
+            <p>都很少留下旅人的足迹。</p>
+        </div>
+
+        <div class="stanza">
+            <p>虽然那天清晨落叶满地，</p>
+            <p>两条路都未经脚印污染。</p>
+            <p>啊，留下一条路等改日再见！</p>
+            <p>但我知道路径延绵无尽头，</p>
+            <p>恐怕我难以再回返。</p>
+        </div>
+
+        <div class="stanza">
+            <p>也许多少年后在某个地方，</p>
+            <p>我将轻声叹息将往事回顾：</p>
+            <p>一片树林里分出两条路——</p>
+            <p>而我选择了人迹更少的一条，</p>
+            <p>从此决定了我一生的道路。</p>
+        </div>
+
+        <p class="source">选自《弗罗斯特诗选》<br>顾子欣 译 · 人教版语文七年级下册</p>
+    </article>
 </main>
 
-<!-- 原始内容只作数据源，JS 按纸页大小重新分页 -->
-<template id="content">
-    <h1>未选择的路</h1>
-    <p class="byline">弗罗斯特 著 · 顾子欣 译</p>
-    <div class="rule"></div>
-
-    <div class="stanza">
-        <p>黄色的树林里分出两条路，</p>
-        <p>可惜我不能同时去涉足，</p>
-        <p>我在那路口久久伫立，</p>
-        <p>我向着一条路极目望去，</p>
-        <p>直到它消失在丛林深处。</p>
-    </div>
-
-    <div class="stanza">
-        <p>但我却选了另外一条路，</p>
-        <p>它荒草萋萋，十分幽寂，</p>
-        <p>显得更诱人、更美丽；</p>
-        <p>虽然在这两条小路上，</p>
-        <p>都很少留下旅人的足迹。</p>
-    </div>
-
-    <div class="stanza">
-        <p>虽然那天清晨落叶满地，</p>
-        <p>两条路都未经脚印污染。</p>
-        <p>啊，留下一条路等改日再见！</p>
-        <p>但我知道路径延绵无尽头，</p>
-        <p>恐怕我难以再回返。</p>
-    </div>
-
-    <div class="stanza">
-        <p>也许多少年后在某个地方，</p>
-        <p>我将轻声叹息将往事回顾：</p>
-        <p>一片树林里分出两条路——</p>
-        <p>而我选择了人迹更少的一条，</p>
-        <p>从此决定了我一生的道路。</p>
-    </div>
-
-    <p class="source">选自《弗罗斯特诗选》· 顾子欣 译<br>收入人教版语文七年级下册</p>
-</template>
-
-<script src="assets/vendor/page-flip.js"></script>
-<script>
-    (function () {
-        'use strict';
-
-        const RATIO = 1.5;          // 纸页高宽比
-        const PAD_X = 30;
-        const PAD_TOP = 40;
-        const PAD_BOTTOM = 46;
-
-        const bookEl = document.getElementById('book');
-        const pager = document.getElementById('pager');
-        const countEl = document.getElementById('count');
-        const prevBtn = document.getElementById('prev');
-        const nextBtn = document.getElementById('next');
-
-        const blocks = [...document.getElementById('content').content.children]
-            .map((el) => el.cloneNode(true));
-
-        let scrollEl = null;
-
-        function measureBox(w, h) {
-            const box = document.createElement('div');
-            box.style.cssText = `position:absolute;left:-9999px;top:0;width:${w}px;height:${h}px;` +
-                'overflow:hidden;visibility:hidden;';
-            box.className = 'sheet-inner';
-            document.body.appendChild(box);
-            return box;
-        }
-
-        /* 分页：优先整段，放不下按行拆 */
-        function paginate(w, h) {
-            const box = measureBox(w, h);
-            const pages = [];
-            let buf = [];
-            const over = () => box.scrollHeight > box.clientHeight + 1;
-            const flush = () => {
-                if (buf.length) pages.push(buf);
-                buf = [];
-                box.replaceChildren();
-            };
-
-            for (const src of blocks) {
-                if (src.classList && src.classList.contains('stanza')) {
-                    const whole = src.cloneNode(true);
-                    box.appendChild(whole);
-                    if (!over()) { buf.push(whole); continue; }
-                    box.removeChild(whole);
-
-                    let stanza = document.createElement('div');
-                    stanza.className = 'stanza';
-                    box.appendChild(stanza);
-
-                    for (const lineSrc of src.children) {
-                        const line = lineSrc.cloneNode(true);
-                        stanza.appendChild(line);
-                        if (!over()) continue;
-                        stanza.removeChild(line);
-                        if (stanza.children.length) buf.push(stanza);
-                        flush();
-                        stanza = document.createElement('div');
-                        stanza.className = 'stanza';
-                        stanza.appendChild(line);
-                        box.appendChild(stanza);
-                    }
-                    if (stanza.children.length) buf.push(stanza);
-                    continue;
-                }
-
-                const node = src.cloneNode(true);
-                box.appendChild(node);
-                if (over()) {
-                    box.removeChild(node);
-                    flush();
-                    box.appendChild(node);
-                }
-                buf.push(node);
-            }
-
-            if (buf.length) pages.push(buf);
-            box.remove();
-            return pages.length ? pages : [[]];
-        }
-
-        function pageWidth() {
-            return Math.max(260, Math.min(window.innerWidth - 32, 380));
-        }
-
-        function build() {
-            bookEl.replaceChildren();
-
-            const w = pageWidth();
-            const h = Math.round(w * RATIO);
-            bookEl.style.width = w + 'px';
-            bookEl.style.height = h + 'px';
-
-            const pages = paginate(w - PAD_X * 2, h - PAD_TOP - PAD_BOTTOM);
-
-            pages.forEach((nodes, i) => {
-                const page = document.createElement('div');
-                page.className = 'page';
-                page.dataset.index = String(i);
-                const inner = document.createElement('div');
-                inner.className = 'sheet-inner';
-                inner.replaceChildren(...nodes.map((n) => n.cloneNode(true)));
-                page.appendChild(inner);
-                bookEl.appendChild(page);
-            });
-
-            scrollEl = bookEl;
-            scrollEl.scrollLeft = 0;
-
-            const total = pages.length;
-            countEl.textContent = `1 / ${total}`;
-            pager.hidden = total <= 1;
-            prevBtn.disabled = true;
-            nextBtn.disabled = total <= 1;
-
-            scrollEl.addEventListener('scroll', () => {
-                clearTimeout(scrollEl._t);
-                scrollEl._t = setTimeout(() => {
-                    const i = Math.round(scrollEl.scrollLeft / w) + 1;
-                    countEl.textContent = `${i} / ${total}`;
-                    prevBtn.disabled = i <= 1;
-                    nextBtn.disabled = i >= total;
-                }, 90);
-            }, { passive: true });
-        }
-
-        function turn(delta) {
-            if (!scrollEl) return;
-            const w = scrollEl.clientWidth;
-            const i = Math.round(scrollEl.scrollLeft / w) + delta;
-            const max = scrollEl.children.length - 1;
-            const target = Math.max(0, Math.min(max, i));
-            scrollEl.scrollTo({ left: target * w, behavior: 'smooth' });
-        }
-
-        prevBtn.addEventListener('click', () => turn(-1));
-        nextBtn.addEventListener('click', () => turn(1));
-
-        /* 键盘左右翻页 */
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') turn(-1);
-            if (e.key === 'ArrowRight') turn(1);
-        });
-
-        let timer = null;
-        window.addEventListener('resize', () => {
-            clearTimeout(timer);
-            timer = setTimeout(build, 220);
-        });
-
-        build();
-    })();
-</script>
-
 </body>
-
 </html>
