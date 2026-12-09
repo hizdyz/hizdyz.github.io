@@ -56,5 +56,20 @@
     </article>
 </main>
 
+<script>
+    /* 只做两件事：给诗行编号（决定渐显顺序），再挂上动画类。
+       脚本挂了也不影响阅读——那时所有行直接显示。 */
+    (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const sheet = document.querySelector('.sheet');
+        const lines = sheet.querySelectorAll('.stanza p');
+        lines.forEach((el, i) => el.style.setProperty('--i', String(i)));
+
+        /* 下一帧再加类，避免和首屏渲染抢同一帧 */
+        requestAnimationFrame(() => sheet.classList.add('reveal'));
+    })();
+</script>
+
 </body>
 </html>

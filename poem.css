@@ -121,6 +121,59 @@ body {
     .sheet .stanza { margin-bottom: 1.6em; }
 }
 
+
+/* ---------- 进场：跨页面淡入 ---------- */
+/* Chrome 等支持 View Transition 的浏览器：从别的页面进来时整页淡入 */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) { animation: vt-out .22s ease both; }
+::view-transition-new(root) { animation: vt-in .38s cubic-bezier(.22,.61,.36,1) both; }
+
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 不支持 View Transition 的浏览器：靠 body 自己淡入 */
+@media (prefers-reduced-motion: no-preference) {
+    body { animation: page-in .45s ease both; }
+}
+
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 诗行：由模糊到清晰 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .sheet.reveal .stanza p {
+        animation: line-in .85s cubic-bezier(.22,.61,.36,1) both;
+        animation-delay: calc(var(--i, 0) * 55ms + 180ms);
+    }
+
+    .sheet.reveal h1,
+    .sheet.reveal .byline,
+    .sheet.reveal .rule {
+        animation: line-in .7s ease both;
+    }
+
+    .sheet.reveal .byline { animation-delay: 80ms; }
+    .sheet.reveal .rule { animation-delay: 140ms; }
+}
+
+@keyframes line-in {
+    from {
+        opacity: 0;
+        filter: blur(7px);
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: none;
+    }
+}
+
+/* 系统要求减少动态效果时：什么都不动 */
+@media (prefers-reduced-motion: reduce) {
+    body { animation: none; }
+}
+
 /* ---------- 深色 ---------- */
 @media (prefers-color-scheme: dark) {
     :root {
