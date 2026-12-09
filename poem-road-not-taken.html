@@ -86,7 +86,7 @@
         const blocks = [...document.getElementById('content').content.children]
             .map((el) => el.cloneNode(true));
 
-        let pageFlip = null;
+        let scrollEl = null;
 
         function measureBox(w, h) {
             const box = document.createElement('div');
@@ -152,18 +152,11 @@
         }
 
         function pageWidth() {
-            const avail = Math.min(window.innerWidth - 32, 380);
-            return Math.max(260, avail);
+            return Math.max(260, Math.min(window.innerWidth - 32, 380));
         }
 
         function build() {
-            if (pageFlip) {
-                try { pageFlip.destroy(); } catch (e) { }
-                pageFlip = null;
-            }
             bookEl.replaceChildren();
-            const pool = document.getElementById('pagePool');
-            pool.replaceChildren();
 
             const w = pageWidth();
             const h = Math.round(w * RATIO);
@@ -172,100 +165,53 @@
 
             const pages = paginate(w - PAD_X * 2, h - PAD_TOP - PAD_BOTTOM);
 
-            pages.forEach((nodes) => {
+            pages.forEach((nodes, i) => {
                 const page = document.createElement('div');
                 page.className = 'page';
-                page.style.width = w + 'px';
-                page.style.height = h + 'px';
+                page.dataset.index = String(i);
                 const inner = document.createElement('div');
                 inner.className = 'sheet-inner';
                 inner.replaceChildren(...nodes.map((n) => n.cloneNode(true)));
                 page.appendChild(inner);
-                pool.appendChild(page);
+                bookEl.appendChild(page);
             });
+
+            scrollEl = bookEl;
+            scrollEl.scrollLeft = 0;
 
             const total = pages.length;
             countEl.textContent = `1 / ${total}`;
             pager.hidden = total <= 1;
-
-            /* 这个库挂在 window.St.PageFlip 上（UMD 名是 St），不是 StPageFlip */
-            const PF = (window.St && window.St.PageFlip) || window.StPageFlip;
-            let ok = false;
-            if (PF && total > 1) {
-                try {
-                    pageFlip = new PF(bookEl, {
-                        width: w,
-                        height: h,
-                        size: 'fixed',
-                        usePortrait: true,
-                        showCover: false,
-                        drawShadow: false,          // 阴影用 canvas 画，某些设备会闪黑
-                        maxShadowOpacity: 0.2,
-                        flippingTime: 520,
-                        swipeDistance: 24,
-                        mobileScrollSupport: false,
-                        clickEventForward: false,
-                        disableFlipByClick: true,   // 点击翻页我们自己管，见下面
-                        showPageCorners: false,
-                        useMouseEvents: true,
-                        startZIndex: 0
-                    });
-
-                    pageFlip.loadFromHTML(pool.querySelectorAll('.page'));
-                    ok = true;
-
-                    pageFlip.on('flip', (e) => {
-                        const i = (e && typeof e.data === 'number' ? e.data : pageFlip.getCurrentPageIndex()) + 1;
-                        countEl.textContent = `${i} / ${total}`;
-                        prevBtn.disabled = i <= 1;
-                        nextBtn.disabled = i >= total;
-                    });
-                } catch (err) {
-                    console.warn('page-flip 初始化失败，退回纵向排列', err);
-                    ok = false;
-                }
-            }
-
-            if (!ok) {
-                /* 兜底：把页依次竖排，至少能读 */
-                bookEl.style.height = 'auto';
-                pool.style.position = 'static';
-                pool.style.left = '0';
-                while (pool.firstChild) bookEl.appendChild(pool.firstChild);
-                pager.hidden = true;
-            }
-
             prevBtn.disabled = true;
             nextBtn.disabled = total <= 1;
+
+            scrollEl.addEventListener('scroll', () => {
+                clearTimeout(scrollEl._t);
+                scrollEl._t = setTimeout(() => {
+                    const i = Math.round(scrollEl.scrollLeft / w) + 1;
+                    countEl.textContent = `${i} / ${total}`;
+                    prevBtn.disabled = i <= 1;
+                    nextBtn.disabled = i >= total;
+                }, 90);
+            }, { passive: true });
         }
 
-        /* 轻点翻页：点在右半边翻下一页，左半边翻上一页。
-           库本身的拖动要贴边才容易抓，点一下更省事。 */
-        let down = null;
-        bookEl.addEventListener('pointerdown', (e) => {
-            down = { x: e.clientX, y: e.clientY, t: Date.now() };
-        });
-        bookEl.addEventListener('pointerup', (e) => {
-            if (!down || !pageFlip) { down = null; return; }
-            const dx = Math.abs(e.clientX - down.x);
-            const dy = Math.abs(e.clientY - down.y);
-            const dt = Date.now() - down.t;
-            down = null;
-            if (dx > 10 || dy > 10 || dt > 600) return;   // 拖过或按太久不算点
+        function turn(delta) {
+            if (!scrollEl) return;
+            const w = scrollEl.clientWidth;
+            const i = Math.round(scrollEl.scrollLeft / w) + delta;
+            const max = scrollEl.children.length - 1;
+            const target = Math.max(0, Math.min(max, i));
+            scrollEl.scrollTo({ left: target * w, behavior: 'smooth' });
+        }
 
-            const rect = bookEl.getBoundingClientRect();
-            const right = e.clientX - rect.left > rect.width / 2;
-            if (right) pageFlip.flipNext();
-            else pageFlip.flipPrev();
-        });
+        prevBtn.addEventListener('click', () => turn(-1));
+        nextBtn.addEventListener('click', () => turn(1));
 
-        prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev());
-        nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext());
-
+        /* 键盘左右翻页 */
         window.addEventListener('keydown', (e) => {
-            if (!pageFlip) return;
-            if (e.key === 'ArrowLeft') pageFlip.flipPrev();
-            if (e.key === 'ArrowRight') pageFlip.flipNext();
+            if (e.key === 'ArrowLeft') turn(-1);
+            if (e.key === 'ArrowRight') turn(1);
         });
 
         let timer = null;
@@ -279,4 +225,5 @@
 </script>
 
 </body>
+
 </html>

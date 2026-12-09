@@ -51,39 +51,24 @@ body {
     padding: 6px 16px 0;
 }
 
-/* 书的容器：纸张的边和影子在这里 */
+/* 书的容器：横向滚动的纸带，靠浏览器自己吸附 */
 .book {
-    position: relative;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     margin: 0 auto;
     background: var(--paper);
     border: 1px solid var(--edge);
     box-shadow:
         0 1px 0 rgba(0, 0, 0, .03),
         0 18px 40px -24px rgba(60, 50, 30, .35);
-    /* 拖拽翻页时不要选中文字 */
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-x: contain;
 }
 
-/* StPageFlip 会在容器里再包一层，去掉它自带的白底和边框 */
-.book .stf__parent,
-.book .stf__wrapper {
-    background: transparent !important;
-}
-
-/* 翻页时它用 canvas 画纸和阴影；canvas 默认黑底，会从纸缝里透出来 */
-.book canvas,
-.book .stf__canvas {
-    background: transparent !important;
-}
-
-/* 每一页都要有纸色，翻起来的背面才不是黑的 */
-.book .page,
-.book .stf__item,
-.book .stf__inner {
-    background: var(--paper);
-}
+.book::-webkit-scrollbar { display: none; }
 
 .book .page {
     overflow: hidden;
