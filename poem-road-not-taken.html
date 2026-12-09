@@ -15,10 +15,7 @@
 </div>
 
 <main class="reader">
-    <div class="sheet" id="sheet">
-        <div class="sheet-inner" id="sheetInner"></div>
-        <div class="sheet-num" id="sheetNum">1</div>
-    </div>
+    <div class="book" id="book"></div>
 
     <div class="pager" id="pager" hidden>
         <button type="button" id="prev" aria-label="上一页">‹</button>
@@ -27,7 +24,7 @@
     </div>
 </main>
 
-<!-- 原始内容只作为数据源，JS 会按纸页高度重新分页 -->
+<!-- 原始内容只作数据源，JS 按纸页大小重新分页 -->
 <template id="content">
     <h1>未选择的路</h1>
     <p class="byline">弗罗斯特 著 · 顾子欣 译</p>
@@ -68,13 +65,17 @@
     <p class="source">选自《弗罗斯特诗选》· 顾子欣 译<br>收入人教版语文七年级下册</p>
 </template>
 
+<script src="assets/vendor/page-flip.js"></script>
 <script>
     (function () {
         'use strict';
 
-        const sheet = document.getElementById('sheet');
-        const inner = document.getElementById('sheetInner');
-        const numEl = document.getElementById('sheetNum');
+        const RATIO = 1.5;          // 纸页高宽比
+        const PAD_X = 30;
+        const PAD_TOP = 40;
+        const PAD_BOTTOM = 46;
+
+        const bookEl = document.getElementById('book');
         const pager = document.getElementById('pager');
         const countEl = document.getElementById('count');
         const prevBtn = document.getElementById('prev');
@@ -83,167 +84,156 @@
         const blocks = [...document.getElementById('content').content.children]
             .map((el) => el.cloneNode(true));
 
-        let pages = [];
-        let index = 0;
+        let pageFlip = null;
 
-        /* 分页：优先整段放，放不下就按行拆，尽量少留空白 */
-        function paginate() {
-            pages = [];
+        function measureBox(w, h) {
+            const box = document.createElement('div');
+            box.style.cssText = `position:absolute;left:-9999px;top:0;width:${w}px;height:${h}px;` +
+                'overflow:hidden;visibility:hidden;';
+            box.className = 'sheet-inner';
+            document.body.appendChild(box);
+            return box;
+        }
+
+        /* 分页：优先整段，放不下按行拆 */
+        function paginate(w, h) {
+            const box = measureBox(w, h);
+            const pages = [];
             let buf = [];
-            inner.replaceChildren();
-
-            const over = () => inner.scrollHeight > inner.clientHeight + 1;
-
+            const over = () => box.scrollHeight > box.clientHeight + 1;
             const flush = () => {
                 if (buf.length) pages.push(buf);
                 buf = [];
-                inner.replaceChildren();
+                box.replaceChildren();
             };
 
             for (const src of blocks) {
                 if (src.classList && src.classList.contains('stanza')) {
                     const whole = src.cloneNode(true);
-                    inner.appendChild(whole);
+                    box.appendChild(whole);
                     if (!over()) { buf.push(whole); continue; }
-                    inner.removeChild(whole);
+                    box.removeChild(whole);
 
-                    /* 整段放不下：逐行铺，铺到哪算哪 */
                     let stanza = document.createElement('div');
                     stanza.className = 'stanza';
-                    inner.appendChild(stanza);
+                    box.appendChild(stanza);
 
                     for (const lineSrc of src.children) {
                         const line = lineSrc.cloneNode(true);
                         stanza.appendChild(line);
                         if (!over()) continue;
-
                         stanza.removeChild(line);
                         if (stanza.children.length) buf.push(stanza);
                         flush();
-
                         stanza = document.createElement('div');
                         stanza.className = 'stanza';
                         stanza.appendChild(line);
-                        inner.appendChild(stanza);
+                        box.appendChild(stanza);
                     }
                     if (stanza.children.length) buf.push(stanza);
                     continue;
                 }
 
                 const node = src.cloneNode(true);
-                inner.appendChild(node);
+                box.appendChild(node);
                 if (over()) {
-                    inner.removeChild(node);
+                    box.removeChild(node);
                     flush();
-                    inner.appendChild(node);
+                    box.appendChild(node);
                 }
                 buf.push(node);
             }
 
             if (buf.length) pages.push(buf);
-            if (!pages.length) pages = [[]];
-
-            index = Math.min(index, pages.length - 1);
-            paint();
+            box.remove();
+            return pages.length ? pages : [[]];
         }
 
-        let animating = false;
-
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-        function paint() {
-            inner.replaceChildren(...pages[index].map((n) => n.cloneNode(true)));
-            numEl.textContent = pages.length > 1 ? `${index + 1}` : '';
-            countEl.textContent = `${index + 1} / ${pages.length}`;
-            pager.hidden = pages.length <= 1;
-            prevBtn.disabled = index === 0 || animating;
-            nextBtn.disabled = index === pages.length - 1 || animating;
+        function pageWidth() {
+            const avail = Math.min(window.innerWidth - 32, 380);
+            return Math.max(260, avail);
         }
 
-        /* 翻页：旧页整张横向划走，新页在下面 */
-        function slideTo(nextIndex, dir) {
-            if (animating || nextIndex === index) return;
+        function build() {
+            if (pageFlip) {
+                try { pageFlip.destroy(); } catch (e) { }
+                pageFlip = null;
+            }
+            bookEl.replaceChildren();
 
-            if (reduceMotion.matches) {
-                index = nextIndex;
-                paint();
-                return;
+            const w = pageWidth();
+            const h = Math.round(w * RATIO);
+            bookEl.style.width = w + 'px';
+            bookEl.style.height = h + 'px';
+
+            const pages = paginate(w - PAD_X * 2, h - PAD_TOP - PAD_BOTTOM);
+
+            pages.forEach((nodes) => {
+                const page = document.createElement('div');
+                page.className = 'page';
+                const inner = document.createElement('div');
+                inner.className = 'sheet-inner';
+                inner.replaceChildren(...nodes.map((n) => n.cloneNode(true)));
+                page.appendChild(inner);
+                bookEl.appendChild(page);
+            });
+
+            const total = pages.length;
+            countEl.textContent = `1 / ${total}`;
+            pager.hidden = total <= 1;
+
+            if (window.StPageFlip && total > 1) {
+                pageFlip = new window.StPageFlip.PageFlip(bookEl, {
+                    width: w,
+                    height: h,
+                    size: 'fixed',
+                    usePortrait: true,
+                    showCover: false,
+                    drawShadow: true,
+                    maxShadowOpacity: 0.28,
+                    flippingTime: 620,
+                    swipeDistance: 24,
+                    mobileScrollSupport: false,
+                    clickEventForward: false,
+                    showPageCorners: false,
+                    startZIndex: 0
+                });
+
+                pageFlip.loadFromHTML(bookEl.querySelectorAll('.page'));
+
+                pageFlip.on('flip', (e) => {
+                    const i = (typeof e.data === 'number' ? e.data : pageFlip.getCurrentPageIndex()) + 1;
+                    countEl.textContent = `${i} / ${total}`;
+                    prevBtn.disabled = i <= 1;
+                    nextBtn.disabled = i >= total;
+                });
+            } else {
+                /* 库没加载出来：至少显示第一页 */
+                bookEl.querySelectorAll('.page').forEach((p, i) => {
+                    p.style.display = i === 0 ? 'block' : 'none';
+                });
             }
 
-            animating = true;
             prevBtn.disabled = true;
-            nextBtn.disabled = true;
-
-            const layer = document.createElement('div');
-            layer.className = 'slide-layer';
-
-            const clone = document.createElement('div');
-            clone.className = 'sheet-inner';
-            clone.replaceChildren(...pages[index].map((n) => n.cloneNode(true)));
-            layer.appendChild(clone);
-
-            sheet.appendChild(layer);
-
-            index = nextIndex;
-            paint();
-
-            /* 两页同步平移：旧页划出去，新页从另一侧补进来。
-               方向一致，来回都对称。 */
-            const out = dir > 0 ? '-100%' : '100%';
-            const from = dir > 0 ? '100%' : '-100%';
-            const ease = 'cubic-bezier(.36, .1, .25, 1)';
-
-            const slide = layer.animate([
-                { transform: 'translateX(0)' },
-                { transform: `translateX(${out})` }
-            ], { duration: 360, easing: ease, fill: 'forwards' });
-
-            inner.animate([
-                { transform: `translateX(${from})` },
-                { transform: 'translateX(0)' }
-            ], { duration: 360, easing: ease, fill: 'forwards' });
-
-            slide.onfinish = () => {
-                layer.remove();
-                animating = false;
-                paint();
-            };
+            nextBtn.disabled = total <= 1;
         }
 
-        function go(delta) {
-            const next = index + delta;
-            if (next < 0 || next >= pages.length) return;
-            slideTo(next, delta);
-        }
+        prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev());
+        nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext());
 
-        prevBtn.addEventListener('click', () => go(-1));
-        nextBtn.addEventListener('click', () => go(1));
-
-        /* 键盘左右翻页 */
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') go(-1);
-            if (e.key === 'ArrowRight') go(1);
+            if (!pageFlip) return;
+            if (e.key === 'ArrowLeft') pageFlip.flipPrev();
+            if (e.key === 'ArrowRight') pageFlip.flipNext();
         });
 
-        /* 手机上左右滑 */
-        let touchX = null;
-        sheet.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-        sheet.addEventListener('touchend', (e) => {
-            if (touchX === null) return;
-            const dx = e.changedTouches[0].clientX - touchX;
-            touchX = null;
-            if (Math.abs(dx) < 45) return;
-            go(dx < 0 ? 1 : -1);
-        }, { passive: true });
-
-        /* 字号或窗口变了就重新分页 */
         let timer = null;
         window.addEventListener('resize', () => {
             clearTimeout(timer);
-            timer = setTimeout(paginate, 180);
+            timer = setTimeout(build, 220);
         });
 
-        paginate();
+        build();
     })();
 </script>
 
