@@ -188,10 +188,12 @@
             countEl.textContent = `1 / ${total}`;
             pager.hidden = total <= 1;
 
+            /* 这个库挂在 window.St.PageFlip 上（UMD 名是 St），不是 StPageFlip */
+            const PF = (window.St && window.St.PageFlip) || window.StPageFlip;
             let ok = false;
-            if (window.StPageFlip && total > 1) {
+            if (PF && total > 1) {
                 try {
-                    pageFlip = new window.StPageFlip.PageFlip(bookEl, {
+                    pageFlip = new PF(bookEl, {
                         width: w,
                         height: h,
                         size: 'fixed',
