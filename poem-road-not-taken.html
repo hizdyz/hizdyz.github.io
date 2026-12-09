@@ -16,6 +16,8 @@
 
 <main class="reader">
     <div class="book" id="book"></div>
+    <!-- page-flip 会把这些 page 搬进 .book，所以它们必须先在外面 -->
+    <div id="pagePool" aria-hidden="true" style="position:absolute;left:-9999px;top:0;"></div>
 
     <div class="pager" id="pager" hidden>
         <button type="button" id="prev" aria-label="上一页">‹</button>
@@ -160,6 +162,8 @@
                 pageFlip = null;
             }
             bookEl.replaceChildren();
+            const pool = document.getElementById('pagePool');
+            pool.replaceChildren();
 
             const w = pageWidth();
             const h = Math.round(w * RATIO);
@@ -171,47 +175,61 @@
             pages.forEach((nodes) => {
                 const page = document.createElement('div');
                 page.className = 'page';
+                page.style.width = w + 'px';
+                page.style.height = h + 'px';
                 const inner = document.createElement('div');
                 inner.className = 'sheet-inner';
                 inner.replaceChildren(...nodes.map((n) => n.cloneNode(true)));
                 page.appendChild(inner);
-                bookEl.appendChild(page);
+                pool.appendChild(page);
             });
 
             const total = pages.length;
             countEl.textContent = `1 / ${total}`;
             pager.hidden = total <= 1;
 
+            let ok = false;
             if (window.StPageFlip && total > 1) {
-                pageFlip = new window.StPageFlip.PageFlip(bookEl, {
-                    width: w,
-                    height: h,
-                    size: 'fixed',
-                    usePortrait: true,
-                    showCover: false,
-                    drawShadow: true,
-                    maxShadowOpacity: 0.28,
-                    flippingTime: 620,
-                    swipeDistance: 24,
-                    mobileScrollSupport: false,
-                    clickEventForward: false,
-                    showPageCorners: false,
-                    startZIndex: 0
-                });
+                try {
+                    pageFlip = new window.StPageFlip.PageFlip(bookEl, {
+                        width: w,
+                        height: h,
+                        size: 'fixed',
+                        usePortrait: true,
+                        showCover: false,
+                        drawShadow: true,
+                        maxShadowOpacity: 0.28,
+                        flippingTime: 620,
+                        swipeDistance: 24,
+                        mobileScrollSupport: false,
+                        clickEventForward: false,
+                        showPageCorners: false,
+                        useMouseEvents: true,
+                        startZIndex: 0
+                    });
 
-                pageFlip.loadFromHTML(bookEl.querySelectorAll('.page'));
+                    pageFlip.loadFromHTML(pool.querySelectorAll('.page'));
+                    ok = true;
 
-                pageFlip.on('flip', (e) => {
-                    const i = (typeof e.data === 'number' ? e.data : pageFlip.getCurrentPageIndex()) + 1;
-                    countEl.textContent = `${i} / ${total}`;
-                    prevBtn.disabled = i <= 1;
-                    nextBtn.disabled = i >= total;
-                });
-            } else {
-                /* 库没加载出来：至少显示第一页 */
-                bookEl.querySelectorAll('.page').forEach((p, i) => {
-                    p.style.display = i === 0 ? 'block' : 'none';
-                });
+                    pageFlip.on('flip', (e) => {
+                        const i = (e && typeof e.data === 'number' ? e.data : pageFlip.getCurrentPageIndex()) + 1;
+                        countEl.textContent = `${i} / ${total}`;
+                        prevBtn.disabled = i <= 1;
+                        nextBtn.disabled = i >= total;
+                    });
+                } catch (err) {
+                    console.warn('page-flip 初始化失败，退回纵向排列', err);
+                    ok = false;
+                }
+            }
+
+            if (!ok) {
+                /* 兜底：把页依次竖排，至少能读 */
+                bookEl.style.height = 'auto';
+                pool.style.position = 'static';
+                pool.style.left = '0';
+                while (pool.firstChild) bookEl.appendChild(pool.firstChild);
+                pager.hidden = true;
             }
 
             prevBtn.disabled = true;
