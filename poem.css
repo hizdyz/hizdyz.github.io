@@ -72,8 +72,20 @@ body {
     background: transparent !important;
 }
 
-.book .page {
+/* 翻页时它用 canvas 画纸和阴影；canvas 默认黑底，会从纸缝里透出来 */
+.book canvas,
+.book .stf__canvas {
+    background: transparent !important;
+}
+
+/* 每一页都要有纸色，翻起来的背面才不是黑的 */
+.book .page,
+.book .stf__item,
+.book .stf__inner {
     background: var(--paper);
+}
+
+.book .page {
     overflow: hidden;
 }
 
