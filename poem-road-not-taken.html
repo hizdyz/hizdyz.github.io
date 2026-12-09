@@ -201,10 +201,11 @@
                         showCover: false,
                         drawShadow: false,          // 阴影用 canvas 画，某些设备会闪黑
                         maxShadowOpacity: 0.2,
-                        flippingTime: 620,
+                        flippingTime: 520,
                         swipeDistance: 24,
                         mobileScrollSupport: false,
                         clickEventForward: false,
+                        disableFlipByClick: true,   // 点击翻页我们自己管，见下面
                         showPageCorners: false,
                         useMouseEvents: true,
                         startZIndex: 0
@@ -237,6 +238,26 @@
             prevBtn.disabled = true;
             nextBtn.disabled = total <= 1;
         }
+
+        /* 轻点翻页：点在右半边翻下一页，左半边翻上一页。
+           库本身的拖动要贴边才容易抓，点一下更省事。 */
+        let down = null;
+        bookEl.addEventListener('pointerdown', (e) => {
+            down = { x: e.clientX, y: e.clientY, t: Date.now() };
+        });
+        bookEl.addEventListener('pointerup', (e) => {
+            if (!down || !pageFlip) { down = null; return; }
+            const dx = Math.abs(e.clientX - down.x);
+            const dy = Math.abs(e.clientY - down.y);
+            const dt = Date.now() - down.t;
+            down = null;
+            if (dx > 10 || dy > 10 || dt > 600) return;   // 拖过或按太久不算点
+
+            const rect = bookEl.getBoundingClientRect();
+            const right = e.clientX - rect.left > rect.width / 2;
+            if (right) pageFlip.flipNext();
+            else pageFlip.flipPrev();
+        });
 
         prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev());
         nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext());
