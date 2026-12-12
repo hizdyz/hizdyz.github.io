@@ -466,6 +466,8 @@ function applyToday(showHint) {
   state.alpha = alpha;
   state.key = -1;
   state.pulse = 1;
+  state.playing = false;
+  playBtn.textContent = '▶';
   syncUI();
 
   const idx = Math.floor(frac * SYNODIC + 0.5) % 30;
@@ -547,8 +549,10 @@ if (_p === null) applyToday(true);
 
 requestAnimationFrame(tick);
 
+/* 点空白处切换播放；自己加的按钮要排除，否则点「今日月相」反而开始播 */
 window.addEventListener('click', e => {
-  if (e.target.closest('.vrail') || e.target.closest('.fab')) return;
+  if (e.target.closest('.vrail') || e.target.closest('.fab') ||
+      e.target.closest('.today') || e.target.closest('.back')) return;
   playBtn.click();
 });
 })();
