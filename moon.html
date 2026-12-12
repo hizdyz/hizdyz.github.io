@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>月相</title>
+<style>
+  :root{ --ink:#eaf2ff; --dim:#8fa3bd; --warm:#ffd98a; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#05080e;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","PingFang SC",sans-serif}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+  .hud{position:fixed;left:max(18px, env(safe-area-inset-left));top:max(16px, env(safe-area-inset-top));
+    pointer-events:none;z-index:5}
+  .title{font-size:12px;letter-spacing:.42em;color:var(--dim);font-weight:500;text-transform:uppercase}
+  .pname{font-size:clamp(22px,4.6vw,38px);font-weight:700;letter-spacing:.06em;margin-top:10px;
+    text-shadow:0 0 24px rgba(255,220,150,.22)}
+  .plunar{font-size:12.5px;color:var(--dim);margin-top:6px;letter-spacing:.12em}
+  .pinfo{font-size:12.5px;color:#b9c9de;margin-top:14px;line-height:1.85;max-width:44vw}
+  .pinfo b{color:var(--warm);font-weight:600}
+
+  .vrail{position:fixed;right:max(6px,env(safe-area-inset-right));top:50%;
+    transform:translateY(-50%);width:44px;height:min(62vh,460px);z-index:6}
+  .vrail input{position:absolute;left:50%;top:50%;width:min(62vh,460px);height:44px;
+    transform:translate(-50%,-50%) rotate(-90deg);-webkit-appearance:none;appearance:none;
+    background:transparent;outline:none;z-index:2}
+  .vrail input::-webkit-slider-runnable-track{height:3px;border-radius:2px;
+    background:linear-gradient(90deg,
+      rgba(255,217,138,.85) 0%, rgba(255,217,138,.85) var(--p,0%),
+      rgba(150,185,225,.18) var(--p,0%), rgba(150,185,225,.18) 100%)}
+  .vrail input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:#ffe7b0;margin-top:-6px;box-shadow:0 0 0 5px rgba(255,217,138,.13),0 0 16px rgba(255,217,138,.6)}
+  .vrail input::-moz-range-track{height:3px;border-radius:2px;background:rgba(150,185,225,.25)}
+  .vrail input::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:#ffe7b0}
+
+  .vrail .tick{position:absolute;right:0;width:11px;height:2px;margin-bottom:-1px;
+    border-radius:1px;background:rgba(150,185,225,.30);transition:all .15s;z-index:1}
+  .vrail .tick.on{background:rgba(255,217,138,.95);width:17px;box-shadow:0 0 10px rgba(255,217,138,.75)}
+
+  .fab{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));
+    width:54px;height:54px;border-radius:50%;z-index:7;display:grid;place-items:center;
+    background:rgba(16,26,40,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(150,185,225,.18);color:var(--ink);font-size:14px;
+    box-shadow:0 10px 34px rgba(0,0,0,.45);transition:transform .12s,background .18s}
+  .fab:active{transform:scale(.94);background:rgba(30,44,64,.8)}
+
+  .today{
+    position:fixed;left:max(18px, env(safe-area-inset-left));
+    bottom:max(18px, env(safe-area-inset-bottom));
+    padding:10px 18px;border-radius:999px;cursor:pointer;
+    font-size:13px;letter-spacing:.14em;color:#0a1420;font-weight:600;
+    background:linear-gradient(180deg,#ffe7b0,#ffd98a);
+    border:0;box-shadow:0 6px 22px rgba(255,217,138,.28);
+    transition:transform .12s ease, box-shadow .18s ease;z-index:7;
+  }
+  .today:active{transform:scale(.95);box-shadow:0 3px 12px rgba(255,217,138,.3)}
+
+  .pdate{
+    font-size:11.5px;color:var(--dim);margin-top:4px;letter-spacing:.1em;
+  }
+
+  .back{
+    position:fixed;right:max(14px, env(safe-area-inset-right));
+    top:max(14px, env(safe-area-inset-top));
+    z-index:8;font-size:12px;letter-spacing:.1em;color:var(--dim);
+    text-decoration:none;padding:6px 10px;border-radius:999px;
+    border:1px solid rgba(143,163,189,.28);
+  }
+  .back:active{background:rgba(30,44,64,.6)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud">
+  <div class="title">MOON PHASE</div>
+  <div class="pname" id="pName">新月</div>
+  <div class="plunar" id="pLunar">农历初一</div>
+  <div class="pdate" id="pDate"></div>
+  <div class="pinfo">
+    <div id="pTime">与太阳同升同落</div>
+    <div>被照亮 <b id="pLit">0%</b> · <span id="pSide">—</span></div>
+  </div>
+</div>
+
+<button id="play" class="fab">▶</button>
+<button id="todayBtn" class="today" type="button">今日月相</button>
+<a class="back" href="index.html">首页</a>
+
+<div class="vrail" id="vrail">
+  <input type="range" id="scrub" min="0" max="1000" value="0">
+  <i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i>
+</div>
+
+<script>
+(() => {
+"use strict";
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, stars = [];
+
+/* ---------------- 布局 ---------------- */
+function layout(){
+  const landscape = W > H * 1.08;
+  if (landscape){
+    return {
+      landscape: true,
+      orbit: {x: W * 0.40, y: H * 0.54, R: Math.min(H * 0.36, W * 0.20)},
+      view:  {x: W * 0.77, y: H * 0.50, r: Math.min(H * 0.26, W * 0.125)},
+      earth: Math.min(H * 0.058, W * 0.032),
+      sat:   Math.min(H * 0.028, W * 0.015),
+    };
+  }
+  const s = Math.min(W, H * 0.9);
+  return {
+    landscape: false,
+    orbit: {x: W * 0.585, y: H * 0.405, R: Math.min(W * 0.285, H * 0.155)},
+    view:  {x: W * 0.5, y: H * 0.715, r: Math.min(W * 0.205, H * 0.100)},
+    earth: Math.min(W * 0.046, H * 0.028),
+    sat:   Math.min(W * 0.024, H * 0.014),
+  };
+}
+
+function resize(){
+  DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 星空
+  stars = [];
+  const n = Math.round(W * H / 9000);
+  for (let i = 0; i < n; i++){
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.1 + 0.25,
+      a: Math.random() * 0.55 + 0.12,
+      p: Math.random() * Math.PI * 2
+    });
+  }
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 220));
+
+/* ---------------- 状态 ---------------- */
+const state = { alpha: 0, playing: false, last: 0, t: 0, pulse: 0, key: -1 };
+
+const KEYS = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2];
+const SNAP = 0.15;           // 吸附半径（弧度）
+
+function nearestKey(a){
+  let best = -1, bd = 1e9;
+  KEYS.forEach((k, i) => {
+    let d = Math.abs(a - k);
+    d = Math.min(d, 2 * Math.PI - d);
+    if (d < bd){ bd = d; best = i; }
+  });
+  return {i: best, d: bd};
+}
+
+function buzz(ms){
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+}
+const PERIOD_MS = 16000;
+
+/* ---------------- 基础绘制 ---------------- */
+function sky(){
+  const g = ctx.createRadialGradient(W * 0.42, H * 0.42, 0, W * 0.42, H * 0.42, Math.max(W, H) * 0.8);
+  g.addColorStop(0, '#0d1a2b');
+  g.addColorStop(0.55, '#08111d');
+  g.addColorStop(1, '#04070c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  for (const s of stars){
+    const tw = 0.72 + 0.28 * Math.sin(state.t / 900 + s.p);
+    ctx.globalAlpha = s.a * tw;
+    ctx.fillStyle = '#cfe2ff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function sunRays(L){
+  const oc = L.orbit;
+  const endX = oc.x - oc.R - L.earth * 0.9;
+  // 边缘暖光
+  const g = ctx.createRadialGradient(-W * 0.05, oc.y, 0, -W * 0.05, oc.y, Math.max(endX * 1.9, H * 0.9));
+  g.addColorStop(0, 'rgba(255,214,140,0.30)');
+  g.addColorStop(0.35, 'rgba(255,200,120,0.11)');
+  g.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // 光线
+  const gap = Math.max(46, oc.R * 0.42);
+  const y0 = oc.y - oc.R * 1.15;
+  const y1 = oc.y + oc.R * 1.15;
+  ctx.lineWidth = 1;
+  for (let y = y0; y <= y1; y += gap){
+    const lg = ctx.createLinearGradient(0, y, endX, y);
+    lg.addColorStop(0, 'rgba(255,214,140,0.34)');
+    lg.addColorStop(1, 'rgba(255,214,140,0.035)');
+    ctx.strokeStyle = lg;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(endX, y); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(endX, y);
+    ctx.lineTo(endX - 7, y - 3.6);
+    ctx.lineTo(endX - 7, y + 3.6);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,214,140,0.30)';
+    ctx.fill();
+  }
+}
+
+function earth(L){
+  const {x, y, R} = L.orbit;
+  const r = L.earth;
+
+  // 大气光晕
+  const halo = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 2.6);
+  halo.addColorStop(0, 'rgba(90,170,255,0.26)');
+  halo.addColorStop(1, 'rgba(90,170,255,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, Math.PI * 2); ctx.fill();
+
+  // 本体
+  const g = ctx.createRadialGradient(x - r * 0.45, y - r * 0.45, r * 0.1, x, y, r);
+  g.addColorStop(0, '#8fd0ff');
+  g.addColorStop(0.55, '#2f86c8');
+  g.addColorStop(1, '#0f3f6b');
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = g; ctx.fill();
+
+  // 晨昏线：左亮右暗
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, -Math.PI/2, Math.PI/2, true); ctx.closePath();
+  ctx.fillStyle = 'rgba(2,8,16,0.32)'; ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(160,210,255,.32)';
+  ctx.lineWidth = 1; ctx.stroke();
+
+  ctx.fillStyle = 'rgba(190,215,240,.62)';
+  ctx.font = `500 ${Math.max(10, r * 0.62)}px -apple-system,"Noto Sans CJK SC",sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('地球', x, y + r * 2.0);
+}
+
+function orbitLine(L){
+  const {x, y, R} = L.orbit;
+  ctx.save();
+  ctx.setLineDash([2, 8]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(150,190,235,.22)';
+  ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+function moonInOrbit(L, alpha){
+  const {x, y, R} = L.orbit;
+  const mx = x - Math.cos(alpha) * R;
+  const my = y + Math.sin(alpha) * R;
+  const r = L.sat;
+
+  // 视线
+  ctx.save();
+  ctx.setLineDash([2, 6]);
+  ctx.strokeStyle = 'rgba(150,190,235,.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.stroke();
+  ctx.restore();
+
+  // 暗面
+  ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#1b2737'; ctx.fill();
+
+  // 亮面朝太阳（左半）
+  ctx.save();
+  ctx.beginPath(); ctx.arc(mx, my, r, Math.PI / 2, Math.PI * 1.5, false); ctx.closePath();
+  const g = ctx.createLinearGradient(mx - r, my, mx + r * 0.2, my);
+  g.addColorStop(0, '#fff8e2');
+  g.addColorStop(1, '#e8d59c');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.restore();
+
+  // 微光
+  const glow = ctx.createRadialGradient(mx, my, r * 0.8, mx, my, r * 3);
+  glow.addColorStop(0, 'rgba(255,230,170,.20)');
+  glow.addColorStop(1, 'rgba(255,230,170,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(mx, my, r * 3, 0, Math.PI * 2); ctx.fill();
+
+  return {mx, my};
+}
+
+/* ---------------- 地球视角的月相 ---------------- */
+function moonPhase(L, alpha){
+  const {x, y, r} = L.view;
+  const k = (1 - Math.cos(alpha)) / 2;
+
+  // 外发光
+  const glow = ctx.createRadialGradient(x, y, r * 0.85, x, y, r * 2.15);
+  glow.addColorStop(0, `rgba(255,232,175,${0.06 + k * 0.20 + state.pulse * 0.22})`);
+  glow.addColorStop(1, 'rgba(255,232,175,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(x, y, r * 2.15, 0, Math.PI * 2); ctx.fill();
+
+  // 暗面（带一点地球反照，避免看着像个洞）
+  const dg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r);
+  dg.addColorStop(0, '#22303f');
+  dg.addColorStop(1, '#111a25');
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = dg; ctx.fill();
+  ctx.strokeStyle = 'rgba(150,190,230,.16)';
+  ctx.lineWidth = 1; ctx.stroke();
+
+  // 亮面：镜像处理“亮在左边”的情况
+  const mirrored = alpha > Math.PI;
+  const a = mirrored ? 2 * Math.PI - alpha : alpha;
+  const rx = Math.max(Math.abs(r * Math.cos(a)), 0.01);
+  const cw = k > 0.5 ? false : true;   // canvas 角度顺时针增长
+
+  ctx.save();
+  if (mirrored){ ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); }
+
+  ctx.beginPath();
+  ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, false);
+  ctx.ellipse(x, y, rx, r, 0, Math.PI / 2, -Math.PI / 2, cw);
+  ctx.closePath();
+
+  const lg = ctx.createRadialGradient(x - r * 0.28, y - r * 0.3, r * 0.05, x, y, r * 1.15);
+  lg.addColorStop(0, '#fffdf6');
+  lg.addColorStop(0.55, '#f6e9c4');
+  lg.addColorStop(1, '#d9c48d');
+  ctx.fillStyle = lg;
+  ctx.fill();
+
+  // 环形山（裁剪在亮面里）
+  ctx.save();
+  ctx.clip();
+  ctx.globalAlpha = 0.085;
+  ctx.fillStyle = '#6b5a30';
+  [[-0.32,-0.26,0.17],[0.24,-0.34,0.10],[0.12,0.27,0.14],[-0.36,0.24,0.09],
+   [0.02,-0.06,0.07],[-0.12,-0.44,0.06],[0.36,0.10,0.06]].forEach(([dx,dy,rr]) => {
+    ctx.beginPath(); ctx.arc(x + dx*r, y + dy*r, rr*r, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 0.05;
+  ctx.strokeStyle = '#6b5a30';
+  ctx.lineWidth = Math.max(1, r*0.012);
+  ctx.beginPath(); ctx.arc(x - 0.05*r, y + 0.02*r, r*0.62, 0.4, 2.6); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(160,188,220,.42)';
+  ctx.font = `500 ${Math.max(10, r * 0.115)}px -apple-system,"Noto Sans CJK SC",sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('从地球上看', x, y + r + Math.max(16, r * 0.26));
+
+  // 亮面外缘的一圈柔光
+  if (k > 0.02){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+    const rim = ctx.createRadialGradient(x, y, r * 0.86, x, y, r);
+    rim.addColorStop(0, 'rgba(255,240,200,0)');
+    rim.addColorStop(1, `rgba(255,240,200,${0.18 * k})`);
+    ctx.fillStyle = rim;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+}
+
+/* ---------------- 文案 ---------------- */
+const NAMES = [
+  {at: 0,            name: '新月（朔）', day: '农历初一',      time: '与太阳同升同落，看不见', side: '—'},
+  {at: Math.PI/2,    name: '上弦月',     day: '农历初七、初八', time: '黄昏到午夜，西边天空',   side: '亮面朝西'},
+  {at: Math.PI,      name: '满月（望）', day: '农历十五、十六', time: '日落升起，整夜可见',     side: '全亮'},
+  {at: 3*Math.PI/2,  name: '下弦月',     day: '农历廿二、廿三', time: '午夜到清晨，东边天空',   side: '亮面朝东'}
+];
+
+function phaseInfo(alpha){
+  const k = (1 - Math.cos(alpha)) / 2;
+  const eps = 0.035;
+  for (const n of NAMES){
+    let d = Math.abs(alpha - n.at);
+    d = Math.min(d, 2 * Math.PI - d);
+    if (d < eps) return {...n, k};
+  }
+  if (alpha < Math.PI/2)     return {name:'蛾眉月', day:'农历初三～初六', time:'傍晚，西方低空',   side:'亮面朝西', k};
+  if (alpha < Math.PI)       return {name:'盈凸月', day:'农历初九～十四', time:'下午到后半夜',     side:'亮面朝西', k};
+  if (alpha < 3*Math.PI/2)   return {name:'亏凸月', day:'农历十六～廿一', time:'后半夜到上午',     side:'亮面朝东', k};
+  return {name:'残月', day:'农历廿四～廿九', time:'清晨，东方低空', side:'亮面朝东', k};
+}
+
+/* ---------------- UI ---------------- */
+const pName = document.getElementById('pName');
+const pLunar = document.getElementById('pLunar');
+const pTime = document.getElementById('pTime');
+const pLit = document.getElementById('pLit');
+const pSide = document.getElementById('pSide');
+const scrub = document.getElementById('scrub');
+const playBtn = document.getElementById('play');
+const todayBtn = document.getElementById('todayBtn');
+const pDate = document.getElementById('pDate');
+
+function syncUI(){
+  const i = phaseInfo(state.alpha);
+  pName.textContent = i.name;
+  pLunar.textContent = i.day;
+  pTime.textContent = i.time;
+  pLit.textContent = Math.round(i.k * 100) + '%';
+  pSide.textContent = i.side;
+  const pct = state.alpha / (2 * Math.PI) * 100;
+  scrub.value = String(Math.round(pct * 10));
+  scrub.style.setProperty('--p', pct.toFixed(1) + '%');
+  if (typeof tickEls !== 'undefined' && tickEls.length){
+    const {i, d} = nearestKey(state.alpha);
+    tickEls.forEach((el, j) => el.classList.toggle('on', j === i && d < SNAP));
+  }
+}
+
+playBtn.onclick = () => {
+  state.playing = !state.playing;
+  playBtn.textContent = state.playing ? '❚❚' : '▶';
+};
+const tickEls = [...document.querySelectorAll('.vrail .tick')];
+
+function placeTicks(){
+  const rail = document.getElementById('vrail');
+  if (!rail) return;
+  const h = rail.clientHeight;
+  const pad = 9;
+  tickEls.forEach((el, i) => {
+    const v = [0, 0.25, 0.5, 0.75][i];
+    el.style.bottom = (pad + v * (h - 2 * pad)) + 'px';
+  });
+}
+window.addEventListener('resize', () => setTimeout(placeTicks, 60));
+
+/* ---------- 今日月相 ----------
+   用「已知朔 + 朔望月长度」推相位，误差约半天，够看。
+   2000-01-06 18:14 UTC 是一次新月；平均朔望月 29.530588853 天。 */
+const SYNODIC = 29.530588853;
+const NEW_MOON_EPOCH = Date.UTC(2000, 0, 6, 18, 14);
+
+const LUNAR_DAY = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+  '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+  '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+
+function todayPhase() {
+  const days = (Date.now() - NEW_MOON_EPOCH) / 86400000;
+  const frac = ((days / SYNODIC) % 1 + 1) % 1;     // 0 = 朔，0.5 = 望
+  return { alpha: frac * 2 * Math.PI, frac };
+}
+
+function fmtToday() {
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return `${bj.getUTCMonth() + 1} 月 ${bj.getUTCDate()} 日`;
+}
+
+function applyToday(showHint) {
+  const { alpha, frac } = todayPhase();
+  state.alpha = alpha;
+  state.key = -1;
+  state.pulse = 1;
+  syncUI();
+
+  const idx = Math.floor(frac * SYNODIC + 0.5) % 30;
+  pDate.textContent = showHint
+    ? `${fmtToday()} · 农历${LUNAR_DAY[(idx + 30) % 30]}`
+    : '';
+
+  const pct = alpha / (2 * Math.PI) * 100;
+  scrub.value = String(Math.round(pct * 10));
+  scrub.style.setProperty('--p', pct.toFixed(1) + '%');
+}
+
+if (todayBtn) {
+  todayBtn.onclick = () => {
+    applyToday(true);
+    if (state.playing) { state.playing = false; playBtn.textContent = '▶'; }
+  };
+}
+
+scrub.oninput = () => {
+  let a = (+scrub.value) / 1000 * 2 * Math.PI;
+  const {i, d} = nearestKey(a);
+
+  if (i >= 0 && d < SNAP){
+    a = KEYS[i];                       // 吸到关键点
+    if (i !== state.key){
+      state.key = i;
+      state.pulse = 1;                 // 光晕轻轻一顿
+      buzz(14);                        // 手上的顿挫
+    }
+    scrub.value = String(Math.round(a / (2 * Math.PI) * 1000));
+  } else {
+    state.key = -1;
+  }
+
+  state.alpha = a;
+  state.playing = false;
+  playBtn.textContent = '▶';
+  syncUI();
+};
+
+/* ---------------- 主循环 ---------------- */
+function render(){
+  const L = layout();
+  sky();
+  sunRays(L);
+  orbitLine(L);
+  earth(L);
+  moonInOrbit(L, state.alpha);
+  moonPhase(L, state.alpha);
+}
+
+function tick(now){
+  if (!state.last) state.last = now;
+  const dt = Math.min(now - state.last, 64);
+  state.last = now;
+  state.t += dt;
+  state.pulse *= 0.92;
+  if (state.pulse < 0.004) state.pulse = 0;
+  if (state.playing){
+    state.alpha = (state.alpha + dt / PERIOD_MS * 2 * Math.PI) % (2 * Math.PI);
+    syncUI();
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+
+const _p = new URLSearchParams(location.search).get('p');
+if (_p !== null && !isNaN(+_p)){
+  state.alpha = Math.max(0, Math.min(1000, +_p)) / 1000 * 2 * Math.PI;
+}
+
+resize();
+placeTicks();
+syncUI();
+
+/* 打开就是今晚的月亮；地址带 ?p= 时按参数走，方便分享某个相位 */
+if (_p === null) applyToday(true);
+
+requestAnimationFrame(tick);
+
+window.addEventListener('click', e => {
+  if (e.target.closest('.vrail') || e.target.closest('.fab')) return;
+  playBtn.click();
+});
+})();
+</script>
+</body>
+</html>
