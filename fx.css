@@ -41,6 +41,7 @@ html[data-fx="on"] .fx { opacity: 1; }
 .fx-mist-1 { stop-color: var(--fx-mist, #ffffff); stop-opacity: .65; }
 .fx-mist-2 { stop-color: var(--fx-mist, #ffffff); stop-opacity: 0; }
 
+.fx-ridge-0 { fill: var(--fx-ridge-0, #ccdae8); }
 .fx-peak-far { fill: var(--fx-peak-far, #c2d2e2); }
 .fx-snow-cap { fill: var(--fx-snow-cap, #ffffff); opacity: .85; }
 
@@ -64,6 +65,14 @@ html[data-fx="on"] .fx { opacity: 1; }
 .fx-water-line.thin { stroke-width: 1; opacity: .35; }
 
 .fx-trees path { fill: var(--fx-trees, #7f97b2); opacity: .75; }
+
+/* 谷底人家：屋子压暗，窗子发光 */
+.fx-house { fill: var(--fx-house, #43536a); }
+
+.fx-window {
+    fill: var(--fx-window, #ffd9a0);
+    filter: url(#fxLamp);
+}
 
 /* 内容浮在雪景之上 */
 body[data-page="index"] .wrap { position: relative; z-index: 1; }
@@ -130,6 +139,7 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
     .fx-peak-far { fill: #121a26; }
     .fx-snow-cap { fill: #2b3a4d; opacity: .7; }
 
+    .fx-ridge-0 { fill: #0d141d; }
     .fx-ridge-1 { fill: #101823; }
     .fx-ridge-1b { fill: #0e151f; }
     .fx-ridge-2 { fill: #0d141d; }
@@ -139,6 +149,8 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
     .fx-water-2 { stop-color: #0b1219; }
     .fx-water-line { stroke: #35506b; opacity: .35; }
     .fx-trees path { fill: #070c12; opacity: .9; }
+    .fx-house { fill: #05090e; }
+    .fx-window { fill: #ffc36b; }
 }
 
 /* 纸感（暖色）主题 */
