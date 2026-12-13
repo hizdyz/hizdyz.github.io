@@ -14,10 +14,12 @@
 
 html[data-fx="on"] .fx { opacity: 1; }
 
-/* ---------- 第 1 层：背景 ---------- */
+/* ---------- 第 1 层：背景 ----------
+   背景层比视口高出许多：它随滚动往上挪，留不够就会露出底部空隙 */
 .fx-bg {
     position: absolute;
-    inset: -10% 0 -10%;
+    inset: -55% 0 -55%;
+    background: var(--fx-sky2, #edf2f7);
     will-change: transform;
 }
 

@@ -146,7 +146,7 @@
         scrollSmooth += (scrollY - scrollSmooth) * 0.12;
 
         /* 背景：整层向上挪，慢于滚动 */
-        if (bgEl) bgEl.style.transform = `translate3d(0, ${-scrollSmooth * 0.18}px, 0)`;
+        if (bgEl) bgEl.style.transform = `translate3d(0, ${-scrollSmooth * 0.12}px, 0)`;
 
         bctx.clearRect(0, 0, W, H);
         fctx.clearRect(0, 0, W, H);
