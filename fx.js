@@ -201,8 +201,17 @@
                 if (y < -80 || y > H + 80) continue;
 
                 const sprite = sprites[p.v] || sprites[0];
-                const s2 = sprite.width * (p.size / 5) * base;
-                ctx.globalAlpha = p.alpha;
+                let s2 = sprite.width * (p.size / 5) * base;
+                let alpha = p.alpha;
+
+                /* 近景最大的几片会像镜头污点：限直径，越大越淡 */
+                const MAX = 26;
+                if (s2 > MAX) {
+                    alpha *= Math.pow(MAX / s2, 1.5);
+                    s2 = MAX;
+                }
+
+                ctx.globalAlpha = alpha;
                 ctx.drawImage(sprite, p.x - s2 / 2, y - s2 / 2, s2, s2);
             }
             ctx.globalAlpha = 1;

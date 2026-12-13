@@ -28,8 +28,8 @@ html[data-fx="on"] .fx { opacity: 1; }
 .fx-bg [data-fx-depth] { will-change: transform; }
 
 /* 远山逐层加深，靠明度区分远近 */
-.fx-sky-1 { stop-color: var(--fx-sky1, #cfdceb); }
-.fx-sky-2 { stop-color: var(--fx-sky2, #e2ebf4); }
+.fx-sky-1 { stop-color: var(--fx-sky1, #b8cbe0); }
+.fx-sky-2 { stop-color: var(--fx-sky2, #d6e2ee); }
 .fx-sky-3 { stop-color: var(--fx-sky3, #f0f5f9); }
 
 .fx-glow-1 { stop-color: var(--fx-glow, #ffffff); stop-opacity: .9; }
@@ -38,7 +38,8 @@ html[data-fx="on"] .fx { opacity: 1; }
 
 .fx-moon { fill: var(--fx-moon, #fdfefe); }
 
-.fx-mist-1 { stop-color: var(--fx-mist, #ffffff); stop-opacity: .65; }
+.fx-mist-0 { stop-color: var(--fx-mist, #ffffff); stop-opacity: 0; }
+.fx-mist-1 { stop-color: var(--fx-mist, #ffffff); stop-opacity: .6; }
 .fx-mist-2 { stop-color: var(--fx-mist, #ffffff); stop-opacity: 0; }
 
 .fx-ridge-0 { fill: var(--fx-ridge-0, #ccdae8); }
@@ -67,7 +68,38 @@ html[data-fx="on"] .fx { opacity: 1; }
 .fx-trees path { fill: var(--fx-trees, #7f97b2); opacity: .75; }
 
 /* 谷底人家：屋子压暗，窗子发光 */
-.fx-house { fill: var(--fx-house, #43536a); }
+.fx-base { fill: var(--fx-base, #8ea6c0); }
+.fx-house { fill: var(--fx-house, #4b5b70); }
+.fx-chimney { fill: var(--fx-house, #4b5b70); }
+
+.fx-lamp-1 { stop-color: var(--fx-lamp, #ffcf8a); stop-opacity: .34; }
+.fx-lamp-2 { stop-color: var(--fx-lamp, #ffcf8a); stop-opacity: .12; }
+.fx-lamp-3 { stop-color: var(--fx-lamp, #ffcf8a); stop-opacity: 0; }
+
+.fx-smoke {
+    fill: var(--fx-smoke, #eef4fa);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-smoke 7s ease-out infinite;
+}
+
+.fx-smoke.late { animation-delay: 3.4s; }
+
+@keyframes fx-smoke {
+    0%   { opacity: 0; transform: translateY(0) scale(.7); }
+    18%  { opacity: .38; }
+    100% { opacity: 0; transform: translateY(-30px) scale(1.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-smoke { animation: none; opacity: 0; }
+}
+
+.fx-reflect {
+    fill: var(--fx-window, #ffd9a0);
+    opacity: .28;
+}
 
 .fx-window {
     fill: var(--fx-window, #ffd9a0);
@@ -139,11 +171,12 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
     .fx-peak-far { fill: #121a26; }
     .fx-snow-cap { fill: #2b3a4d; opacity: .7; }
 
-    .fx-ridge-0 { fill: #0d141d; }
-    .fx-ridge-1 { fill: #101823; }
-    .fx-ridge-1b { fill: #0e151f; }
-    .fx-ridge-2 { fill: #0d141d; }
-    .fx-ridge-3 { fill: #0a1017; }
+    .fx-base { fill: #05090f; }
+    .fx-ridge-0 { fill: #1b2634; }
+    .fx-ridge-1 { fill: #151e2a; }
+    .fx-ridge-1b { fill: #101823; }
+    .fx-ridge-2 { fill: #0b131c; }
+    .fx-ridge-3 { fill: #070c13; }
 
     .fx-water-1 { stop-color: #0f1822; }
     .fx-water-2 { stop-color: #0b1219; }
@@ -151,6 +184,30 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
     .fx-trees path { fill: #070c12; opacity: .9; }
     .fx-house { fill: #05090e; }
     .fx-window { fill: #ffc36b; }
+    .fx-lamp-1 { stop-color: #ffb85c; stop-opacity: .4; }
+    .fx-lamp-2 { stop-color: #ffb85c; stop-opacity: .14; }
+    .fx-lamp-3 { stop-color: #ffb85c; stop-opacity: 0; }
+    .fx-smoke {
+    fill: var(--fx-smoke, #eef4fa);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-smoke 7s ease-out infinite;
+}
+
+.fx-smoke.late { animation-delay: 3.4s; }
+
+@keyframes fx-smoke {
+    0%   { opacity: 0; transform: translateY(0) scale(.7); }
+    18%  { opacity: .38; }
+    100% { opacity: 0; transform: translateY(-30px) scale(1.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-smoke { animation: none; opacity: 0; }
+}
+
+.fx-reflect { fill: #ffb85c; opacity: .22; }
 }
 
 /* 纸感（暖色）主题 */
