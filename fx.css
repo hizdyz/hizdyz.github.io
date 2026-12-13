@@ -53,9 +53,10 @@ body[data-page="index"] .wrap { position: relative; z-index: 1; }
     pointer-events: none;
 }
 
-/* 远景雪在内容后面，近景雪在内容前面 */
+/* 远景雪在内容后面；近景雪在内容之上，也要盖过底部导航（z-index 40），
+   否则雪花落到导航那一带就被挡住，看着像半空消失 */
 .fx-snow-back { z-index: 0; }
-.fx-snow-front { z-index: 3; }
+.fx-snow-front { z-index: 44; }
 
 /* ---------- 首页临时加高：一段看景的留白 ---------- */
 .fx-hero {
