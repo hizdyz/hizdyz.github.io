@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="stylesheet" href="theme.css?v=20261201">
     <link rel="stylesheet" href="base.css?v=20261201">
-    <link rel="stylesheet" href="fx.css?v=20261213d">
+    <link rel="stylesheet" href="fx.css?v=20261213g">
     <link rel="stylesheet" href="mail-guide.css">
     <link rel="stylesheet" href="board.css?v=20261201">
     <link rel="icon"
@@ -500,54 +500,122 @@
 <!-- 雪景（调试版）：第 1 层背景 + 第 2 层远景雪，都在内容后面 -->
 <div class="fx" aria-hidden="true">
     <div class="fx-bg">
-        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" shape-rendering="geometricPrecision">
             <defs>
                 <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0"   class="fx-sky-1"/>
-                    <stop offset="100%" class="fx-sky-2"/>
+                    <stop offset="0" class="fx-sky-1"/>
+                    <stop offset="55%" class="fx-sky-2"/>
+                    <stop offset="100%" class="fx-sky-3"/>
                 </linearGradient>
-                <linearGradient id="fxHaze" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0"   class="fx-haze-1"/>
-                    <stop offset="100%" class="fx-haze-2"/>
+
+                <radialGradient id="fxMoonGlow">
+                    <stop offset="0" class="fx-glow-1"/>
+                    <stop offset="60%" class="fx-glow-2"/>
+                    <stop offset="100%" class="fx-glow-3"/>
+                </radialGradient>
+
+                <linearGradient id="fxMist" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-mist-1"/>
+                    <stop offset="100%" class="fx-mist-2"/>
+                </linearGradient>
+
+                <linearGradient id="fxWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-water-1"/>
+                    <stop offset="100%" class="fx-water-2"/>
                 </linearGradient>
             </defs>
 
             <rect x="0" y="0" width="1440" height="900" fill="url(#fxSky)"/>
 
-            <!-- 远山：只留剪影，低对比 -->
-            <path class="fx-far" d="M0 470
-                C 90 430, 160 380, 250 392
-                C 330 402, 380 450, 460 436
-                C 545 420, 600 340, 700 348
-                C 795 356, 830 424, 920 418
-                C 1010 412, 1070 352, 1160 360
-                C 1255 368, 1310 432, 1440 410
-                L1440 900 L0 900 Z"/>
+            <!-- 月亮与光晕 -->
+            <g data-fx-depth="0.02">
+                <circle cx="1150" cy="186" r="120" fill="url(#fxMoonGlow)"/>
+                <circle cx="1150" cy="186" r="26" class="fx-moon"/>
+            </g>
 
-            <!-- 中景：第二道山脊 -->
-            <path class="fx-mid" d="M0 560
-                C 120 520, 210 470, 300 486
-                C 390 502, 430 560, 520 548
-                C 610 536, 660 470, 760 478
-                C 856 486, 900 556, 1000 546
-                C 1090 536, 1140 480, 1230 492
-                C 1320 504, 1380 560, 1440 548
-                L1440 900 L0 900 Z"/>
+            <!-- 最远：雪峰 -->
+            <g data-fx-depth="0.04" transform="translate(0,120)">
+                <path class="fx-peak-far" d="M0 420
+                    L120 352 L168 388 L236 300 L286 344 L352 286 L410 338
+                    L470 296 L534 356 L596 320 L660 372 L726 318 L790 366
+                    L858 310 L920 358 L986 306 L1046 360 L1112 312 L1176 362
+                    L1244 318 L1306 366 L1372 330 L1440 372
+                    L1440 620 L0 620 Z"/>
+                <path class="fx-snow-cap" d="M236 300 L286 344 L262 350 L214 322 Z
+                    M470 296 L534 356 L492 352 L448 312 Z
+                    M858 310 L920 358 L884 352 L836 322 Z
+                    M1112 312 L1176 362 L1136 356 L1088 326 Z"/>
+            </g>
 
-            <!-- 近景：山脚与坡地 -->
-            <path class="fx-near" d="M0 690
-                C 140 650, 260 690, 400 672
-                C 540 654, 620 700, 760 690
-                C 900 680, 980 640, 1120 660
-                C 1260 680, 1340 700, 1440 682
-                L1440 900 L0 900 Z"/>
+            <!-- 远山脊 -->
+            <g data-fx-depth="0.07" transform="translate(0,40)">
+                <path class="fx-ridge-1" d="M0 500
+                    C 90 470, 150 430, 230 436
+                    C 320 443, 370 494, 452 486
+                    C 540 478, 586 424, 668 430
+                    C 754 436, 796 492, 878 486
+                    C 962 480, 1014 428, 1094 436
+                    C 1180 444, 1234 500, 1312 494
+                    C 1370 490, 1408 470, 1440 462
+                    L1440 900 L0 900 Z"/>
+            </g>
 
-            <!-- 河：一条亮带，加两层波纹 -->
-            <path class="fx-river" d="M0 790 C 240 760, 420 812, 700 792 C 980 772, 1180 820, 1440 788 L1440 830 C 1180 860, 980 812, 700 832 C 420 852, 240 800, 0 830 Z"/>
-            <path class="fx-river-hi" d="M120 806 C 320 786, 520 818, 700 804 C 880 790, 1080 816, 1300 800"/>
+            <!-- 中远山：补一层，压住雪峰和中山之间的空 -->
+            <g data-fx-depth="0.09">
+                <path class="fx-ridge-1b" d="M0 560
+                    L96 512 L146 548 L214 486 L268 538 L340 494 L404 548
+                    L472 506 L540 558 L612 516 L684 566 L754 520 L828 570
+                    L900 524 L972 572 L1042 528 L1112 574 L1186 532 L1258 578
+                    L1330 540 L1400 580 L1440 556
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 雾带 -->
+            <rect x="0" y="470" width="1440" height="170" fill="url(#fxMist)" data-fx-depth="0.05"/>
+
+            <!-- 中山脊 -->
+            <g data-fx-depth="0.11">
+                <path class="fx-ridge-2" d="M0 596
+                    C 110 556, 190 512, 280 522
+                    C 372 532, 420 588, 508 582
+                    C 600 576, 646 516, 738 522
+                    C 832 528, 876 590, 966 584
+                    C 1056 578, 1110 524, 1198 534
+                    C 1288 544, 1350 596, 1440 586
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 近山脚 -->
+            <g data-fx-depth="0.16">
+                <path class="fx-ridge-3" d="M0 700
+                    C 130 664, 250 700, 380 684
+                    C 512 668, 588 712, 720 702
+                    C 856 692, 938 650, 1070 668
+                    C 1202 686, 1300 710, 1440 692
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 水与倒影 -->
+            <g data-fx-depth="0.2">
+                <path class="fx-water" d="M0 786
+                    C 220 762, 400 800, 620 788
+                    C 860 776, 1080 806, 1300 790
+                    C 1350 786, 1400 782, 1440 780
+                    L1440 900 L0 900 Z"/>
+                <path class="fx-water-line" d="M120 806 C 320 792, 520 816, 700 806 C 900 795, 1120 818, 1320 806"/>
+                <path class="fx-water-line thin" d="M240 826 C 420 816, 600 834, 780 826 C 980 818, 1160 836, 1340 826"/>
+                <path class="fx-water-line thin" d="M60 850 C 260 840, 470 862, 680 850"/>
+            </g>
+
+            <!-- 岸边树影 -->
+            <g data-fx-depth="0.24" class="fx-trees" transform="translate(0,-18) scale(1.35)">
+                <path d="M0 792 l10 -26 10 26 z M22 796 l9 -22 9 22 z M40 790 l8 -20 8 20 z
+                         M56 798 l9 -24 9 24 z M74 792 l8 -18 8 18 z M90 798 l9 -22 9 22 z
+                         M186 800 l8 -20 8 20 z M202 794 l9 -24 9 24 z M220 800 l7 -18 7 18 z"/>
+            </g>
 
             <!-- 地平线雾 -->
-            <rect x="0" y="700" width="1440" height="200" fill="url(#fxHaze)"/>
+            <rect x="0" y="690" width="1440" height="210" fill="url(#fxMist)" opacity=".55"/>
         </svg>
     </div>
     <canvas class="fx-snow fx-snow-back"></canvas>
@@ -1305,7 +1373,7 @@
     </nav>
 
     <script src="mail-guide.js"></script>
-    <script src="fx.js?v=20261213d"></script>
+    <script src="fx.js?v=20261213f"></script>
 </body>
 
 </html>

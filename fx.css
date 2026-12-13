@@ -15,33 +15,55 @@
 html[data-fx="on"] .fx { opacity: 1; }
 
 /* ---------- 第 1 层：背景 ----------
-   背景层比视口高出许多：它随滚动往上挪，留不够就会露出底部空隙 */
+   背景铺满视口不再整体位移；视差交给里面每层山各自平移，
+   这样构图固定、也不会滚出空隙 */
 .fx-bg {
     position: absolute;
-    inset: -55% 0 -55%;
+    inset: 0;
     background: var(--fx-sky2, #edf2f7);
-    will-change: transform;
 }
 
 .fx-bg svg { display: block; width: 100%; height: 100%; }
 
-/* 远山比天空动得慢一点，形成纵深 */
-.fx-sky-1 { stop-color: var(--fx-sky1, #d5e0eb); }
-.fx-sky-2 { stop-color: var(--fx-sky2, #edf2f7); }
-.fx-haze-1 { stop-color: var(--fx-haze, #ffffff); stop-opacity: .55; }
-.fx-haze-2 { stop-color: var(--fx-haze, #ffffff); stop-opacity: 0; }
+.fx-bg [data-fx-depth] { will-change: transform; }
 
-.fx-far { fill: var(--fx-far, #c3d2e0); }
-.fx-mid { fill: var(--fx-mid, #b5c7d8); }
-.fx-near { fill: var(--fx-near, #a8bccf); }
+/* 远山逐层加深，靠明度区分远近 */
+.fx-sky-1 { stop-color: var(--fx-sky1, #cfdceb); }
+.fx-sky-2 { stop-color: var(--fx-sky2, #e2ebf4); }
+.fx-sky-3 { stop-color: var(--fx-sky3, #f0f5f9); }
 
-.fx-river { fill: var(--fx-river, #dbe7f0); opacity: .9; }
-.fx-river-hi {
+.fx-glow-1 { stop-color: var(--fx-glow, #ffffff); stop-opacity: .9; }
+.fx-glow-2 { stop-color: var(--fx-glow, #ffffff); stop-opacity: .18; }
+.fx-glow-3 { stop-color: var(--fx-glow, #ffffff); stop-opacity: 0; }
+
+.fx-moon { fill: var(--fx-moon, #fdfefe); }
+
+.fx-mist-1 { stop-color: var(--fx-mist, #ffffff); stop-opacity: .65; }
+.fx-mist-2 { stop-color: var(--fx-mist, #ffffff); stop-opacity: 0; }
+
+.fx-peak-far { fill: var(--fx-peak-far, #c2d2e2); }
+.fx-snow-cap { fill: var(--fx-snow-cap, #ffffff); opacity: .85; }
+
+.fx-ridge-1 { fill: var(--fx-ridge-1, #b3c5d8); }
+.fx-ridge-1b { fill: var(--fx-ridge-1b, #a9bccf); }
+.fx-ridge-2 { fill: var(--fx-ridge-2, #a2b7cd); }
+.fx-ridge-3 { fill: var(--fx-ridge-3, #91a8c1); }
+
+.fx-water-1 { stop-color: var(--fx-water-1, #dde9f3); }
+.fx-water-2 { stop-color: var(--fx-water-2, #c6d8e8); }
+
+.fx-water { fill: url(#fxWater); }
+.fx-water-line {
     fill: none;
-    stroke: var(--fx-river-hi, #ffffff);
-    stroke-width: 1.5;
-    opacity: .55;
+    stroke: var(--fx-water-line, #ffffff);
+    stroke-width: 2;
+    opacity: .5;
+    stroke-linecap: round;
 }
+
+.fx-water-line.thin { stroke-width: 1; opacity: .35; }
+
+.fx-trees path { fill: var(--fx-trees, #7f97b2); opacity: .75; }
 
 /* 内容浮在雪景之上 */
 body[data-page="index"] .wrap { position: relative; z-index: 1; }
@@ -94,17 +116,29 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
 
 /* ---------- 深色 ---------- */
 @media (prefers-color-scheme: dark) {
-    .fx-sky-1 { stop-color: var(--fx-sky1, #0c1017); }
-    .fx-sky-2 { stop-color: var(--fx-sky2, #141a24); }
-    .fx-haze-1 { stop-color: #1b2431; stop-opacity: .5; }
-    .fx-haze-2 { stop-color: #1b2431; stop-opacity: 0; }
+    .fx-sky-1 { stop-color: #0a0e15; }
+    .fx-sky-2 { stop-color: #10161f; }
+    .fx-sky-3 { stop-color: #161e29; }
 
-    .fx-far { fill: var(--fx-far, #131a24); }
-    .fx-mid { fill: var(--fx-mid, #18212c); }
-    .fx-near { fill: var(--fx-near, #1e2835); }
+    .fx-glow-1 { stop-color: #cfe0ff; stop-opacity: .55; }
+    .fx-glow-2 { stop-color: #cfe0ff; stop-opacity: .1; }
+    .fx-moon { fill: #e8f0ff; }
 
-    .fx-river { fill: var(--fx-river, #16202b); }
-    .fx-river-hi { stroke: #2a3a4d; opacity: .5; }
+    .fx-mist-1 { stop-color: #1b2634; stop-opacity: .7; }
+    .fx-mist-2 { stop-color: #1b2634; stop-opacity: 0; }
+
+    .fx-peak-far { fill: #121a26; }
+    .fx-snow-cap { fill: #2b3a4d; opacity: .7; }
+
+    .fx-ridge-1 { fill: #101823; }
+    .fx-ridge-1b { fill: #0e151f; }
+    .fx-ridge-2 { fill: #0d141d; }
+    .fx-ridge-3 { fill: #0a1017; }
+
+    .fx-water-1 { stop-color: #0f1822; }
+    .fx-water-2 { stop-color: #0b1219; }
+    .fx-water-line { stroke: #35506b; opacity: .35; }
+    .fx-trees path { fill: #070c12; opacity: .9; }
 }
 
 /* 纸感（暖色）主题 */

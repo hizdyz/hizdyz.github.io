@@ -131,6 +131,11 @@
 
     /* ---------- 主循环 ---------- */
     const bgEl = document.querySelector('.fx-bg');
+    /* 每层山给一点不同的视差，纵深才出来 */
+    const depthEls = [...document.querySelectorAll('[data-fx-depth]')].map((el) => ({
+        el,
+        d: Number(el.dataset.fxDepth) || 0
+    }));
 
     let last = performance.now();
     let raf = 0;
@@ -146,7 +151,9 @@
         scrollSmooth += (scrollY - scrollSmooth) * 0.12;
 
         /* 背景：整层向上挪，慢于滚动 */
-        if (bgEl) bgEl.style.transform = `translate3d(0, ${-scrollSmooth * 0.12}px, 0)`;
+        for (const it of depthEls) {
+            it.el.style.transform = `translate3d(0, ${-scrollSmooth * it.d}px, 0)`;
+        }
 
         bctx.clearRect(0, 0, W, H);
         fctx.clearRect(0, 0, W, H);
