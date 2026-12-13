@@ -75,12 +75,21 @@
         return c;
     }
 
-    /* 贴图按组固定尺寸，运行时只缩放不重画 */
+    /* 每组预渲染三档虚实：0 实 1 半虚 2 很虚。
+       运行时只是换贴图，不做实时模糊。 */
+    function spriteSet(size, blur, alpha) {
+        return [
+            makeSprite(size, blur * 0.45, alpha),
+            makeSprite(size, blur * 1.2, alpha),
+            makeSprite(size, blur * 2.6, alpha)
+        ];
+    }
+
     const SPRITES = {
-        far: makeSprite(2, 1, .95),
-        mid: makeSprite(3, 2, .95),
-        near: makeSprite(5, 4, .95),
-        ultra: makeSprite(10, 9, .95)
+        far: spriteSet(2, 1, .95),
+        mid: spriteSet(3, 2, .95),
+        near: spriteSet(5, 4, .95),
+        ultra: spriteSet(10, 9, .95)
     };
 
     /* ---------- 粒子 ---------- */
@@ -97,10 +106,17 @@
 
     function spawn(g, initial) {
         const z = g.z[0] + Math.random() * (g.z[1] - g.z[0]);
+        /* 远处大多数是实点，越近越容易是虚的（景深） */
+        const softBias = g.name === 'far' ? 0.12 : g.name === 'mid' ? 0.35 : 0.72;
+        const v = Math.random() < softBias
+            ? (Math.random() < 0.55 ? 1 : 2)
+            : 0;
+
         return {
             g: g.name,
             back: g.back,
             z,
+            v,
             x: Math.random() * W,
             y: initial ? Math.random() * H : -20,
             vy: g.speed[0] + Math.random() * (g.speed[1] - g.speed[0]),
@@ -160,7 +176,7 @@
 
         for (const g of GROUPS) {
             const ctx = g.back ? bctx : fctx;
-            const sprite = SPRITES[g.name];
+            const sprites = SPRITES[g.name];
             const base = g.back ? 1 : 1;
 
             for (const p of parts[g.name]) {
@@ -175,6 +191,7 @@
                 const y = p.y - scrollSmooth * (p.z - 0.3) * 0.55;
                 if (y < -60 || y > H + 60) continue;
 
+                const sprite = sprites[p.v] || sprites[0];
                 const s2 = sprite.width * (p.size / 5) * base;
                 ctx.globalAlpha = p.alpha;
                 ctx.drawImage(sprite, p.x - s2 / 2, y - s2 / 2, s2, s2);
