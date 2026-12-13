@@ -186,13 +186,19 @@
                 p.y += p.vy * (0.35 + p.z) * dt;
                 p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6) * dt;
 
-                if (p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
+                /* 视差：越近跟得越多，但要限幅，别把雪甩出屏幕 */
+                const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * (p.z - 0.3) * 0.35));
+                let y = p.y + par;
+
+                /* 进出场按「屏幕上的位置」判断：原来的写法只看 p.y，
+                   加上视差之后粒子被推出去就再也回不来 */
+                if (y > H + 40) { p.y = -40 - par; p.x = Math.random() * W; y = p.y + par; }
+                else if (y < -40) { p.y = H + 40 - par; p.x = Math.random() * W; y = p.y + par; }
+
                 if (p.x < -30) p.x = W + 20;
                 if (p.x > W + 30) p.x = -20;
 
-                /* 近处跟手更明显：滚动时雪整体上移 */
-                const y = p.y - scrollSmooth * (p.z - 0.3) * 0.55;
-                if (y < -60 || y > H + 60) continue;
+                if (y < -80 || y > H + 80) continue;
 
                 const sprite = sprites[p.v] || sprites[0];
                 const s2 = sprite.width * (p.size / 5) * base;
