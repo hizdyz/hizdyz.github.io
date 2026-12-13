@@ -390,11 +390,9 @@
                     <button type="button" data-theme="default">默认</button>
                     <button type="button" data-theme="ink">纸感</button>
                     <button type="button" id="layoutBtn" aria-pressed="false">桌面版</button>
-                    <button type="button" id="fxBtn" aria-pressed="false">雪景（调试）</button>
                 </div>
                 <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
                 <p class="theme-hint">选完立即生效，会记在这台设备上，全站通用。</p>
-                <p class="layout-note" id="fxNote">雪景是冬季限定特效，目前只有首页有，开启后刷新首页生效。</p>
             </div>
         </section>
 
@@ -626,32 +624,6 @@
             });
 
             paint(current());
-        })();
-
-        /* ---------- 雪景开关 ---------- */
-        (function () {
-            const btn = document.getElementById('fxBtn');
-            if (!btn) return;
-
-            const KEY = 'zdyz.fx';
-
-            function read() {
-                try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }
-            }
-
-            function paint() {
-                const on = read();
-                btn.classList.toggle('active', on);
-                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            }
-
-            btn.addEventListener('click', () => {
-                const next = !read();
-                try { localStorage.setItem(KEY, next ? 'on' : 'off'); } catch (e) { }
-                paint();
-            });
-
-            paint();
         })();
     </script>
     <script src="mail-guide.js"></script>
