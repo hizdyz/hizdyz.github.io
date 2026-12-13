@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN" data-fxlab>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雪景实验室 · ZDYZ</title>
+<link rel="stylesheet" href="fx.css?v=20261214a">
+<style>
+    :root { --ink: #232a34; --soft: #4b5665; --line: #d9e2ec; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: #eef3f8;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { position: relative; z-index: 1; padding: 24px 18px 120px; }
+    .lab-title { max-width: 720px; margin: 0 auto 22px; }
+    .lab-title h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: .04em; }
+    .lab-title p { margin: 0; font-size: 12.5px; color: var(--soft); }
+
+    .block {
+        max-width: 720px;
+        margin: 0 auto 18px;
+        padding: 20px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, .82);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(2px);
+    }
+    .block h2 { font-size: 14px; margin: 0 0 8px; letter-spacing: .06em; }
+    .block p { margin: 0; font-size: 13px; line-height: 1.9; color: var(--soft); }
+
+    .spacer { height: 62vh; }
+
+    .hud {
+        position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+        display: flex; gap: 8px; z-index: 60;
+    }
+    .hud button {
+        font: inherit; font-size: 12.5px; padding: 8px 16px; border-radius: 999px;
+        border: 1px solid rgba(120, 145, 175, .35);
+        background: rgba(255, 255, 255, .9); color: var(--ink);
+        cursor: pointer; backdrop-filter: blur(6px);
+        white-space: nowrap; flex: 0 0 auto;
+    }
+    .hud button[data-on="false"] { opacity: .5; }
+</style>
+</head>
+<body data-page="fxlab">
+
+<div class="fx" aria-hidden="true">
+    <div class="fx-bg">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" shape-rendering="geometricPrecision">
+            <defs>
+                <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-sky-1"/>
+                    <stop offset="55%" class="fx-sky-2"/>
+                    <stop offset="100%" class="fx-sky-3"/>
+                </linearGradient>
+
+                <radialGradient id="fxMoonGlow">
+                    <stop offset="0" class="fx-glow-1"/>
+                    <stop offset="60%" class="fx-glow-2"/>
+                    <stop offset="100%" class="fx-glow-3"/>
+                </radialGradient>
+
+                <linearGradient id="fxMist" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-mist-1"/>
+                    <stop offset="100%" class="fx-mist-2"/>
+                </linearGradient>
+
+                <linearGradient id="fxWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-water-1"/>
+                    <stop offset="100%" class="fx-water-2"/>
+                </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="1440" height="900" fill="url(#fxSky)"/>
+
+            <!-- 月亮与光晕 -->
+            <g data-fx-depth="0.02">
+                <circle cx="1150" cy="186" r="120" fill="url(#fxMoonGlow)"/>
+                <circle cx="1150" cy="186" r="26" class="fx-moon"/>
+            </g>
+
+            <!-- 最远：雪峰 -->
+            <g data-fx-depth="0.04" transform="translate(0,120)">
+                <path class="fx-peak-far" d="M0 420
+                    L120 352 L168 388 L236 300 L286 344 L352 286 L410 338
+                    L470 296 L534 356 L596 320 L660 372 L726 318 L790 366
+                    L858 310 L920 358 L986 306 L1046 360 L1112 312 L1176 362
+                    L1244 318 L1306 366 L1372 330 L1440 372
+                    L1440 620 L0 620 Z"/>
+                <path class="fx-snow-cap" d="M236 300 L286 344 L262 350 L214 322 Z
+                    M470 296 L534 356 L492 352 L448 312 Z
+                    M858 310 L920 358 L884 352 L836 322 Z
+                    M1112 312 L1176 362 L1136 356 L1088 326 Z"/>
+            </g>
+
+            <!-- 远山脊 -->
+            <g data-fx-depth="0.07" transform="translate(0,40)">
+                <path class="fx-ridge-1" d="M0 500
+                    C 90 470, 150 430, 230 436
+                    C 320 443, 370 494, 452 486
+                    C 540 478, 586 424, 668 430
+                    C 754 436, 796 492, 878 486
+                    C 962 480, 1014 428, 1094 436
+                    C 1180 444, 1234 500, 1312 494
+                    C 1370 490, 1408 470, 1440 462
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 中远山：补一层，压住雪峰和中山之间的空 -->
+            <g data-fx-depth="0.09">
+                <path class="fx-ridge-1b" d="M0 560
+                    L96 512 L146 548 L214 486 L268 538 L340 494 L404 548
+                    L472 506 L540 558 L612 516 L684 566 L754 520 L828 570
+                    L900 524 L972 572 L1042 528 L1112 574 L1186 532 L1258 578
+                    L1330 540 L1400 580 L1440 556
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 雾带 -->
+            <rect x="0" y="470" width="1440" height="170" fill="url(#fxMist)" data-fx-depth="0.05"/>
+
+            <!-- 中山脊 -->
+            <g data-fx-depth="0.11">
+                <path class="fx-ridge-2" d="M0 596
+                    C 110 556, 190 512, 280 522
+                    C 372 532, 420 588, 508 582
+                    C 600 576, 646 516, 738 522
+                    C 832 528, 876 590, 966 584
+                    C 1056 578, 1110 524, 1198 534
+                    C 1288 544, 1350 596, 1440 586
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 近山脚 -->
+            <g data-fx-depth="0.16">
+                <path class="fx-ridge-3" d="M0 700
+                    C 130 664, 250 700, 380 684
+                    C 512 668, 588 712, 720 702
+                    C 856 692, 938 650, 1070 668
+                    C 1202 686, 1300 710, 1440 692
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 水与倒影 -->
+            <g data-fx-depth="0.2">
+                <path class="fx-water" d="M0 786
+                    C 220 762, 400 800, 620 788
+                    C 860 776, 1080 806, 1300 790
+                    C 1350 786, 1400 782, 1440 780
+                    L1440 900 L0 900 Z"/>
+                <path class="fx-water-line" d="M120 806 C 320 792, 520 816, 700 806 C 900 795, 1120 818, 1320 806"/>
+                <path class="fx-water-line thin" d="M240 826 C 420 816, 600 834, 780 826 C 980 818, 1160 836, 1340 826"/>
+                <path class="fx-water-line thin" d="M60 850 C 260 840, 470 862, 680 850"/>
+            </g>
+
+            <!-- 岸边树影 -->
+            <g data-fx-depth="0.24" class="fx-trees" transform="translate(0,-18) scale(1.35)">
+                <path d="M0 792 l10 -26 10 26 z M22 796 l9 -22 9 22 z M40 790 l8 -20 8 20 z
+                         M56 798 l9 -24 9 24 z M74 792 l8 -18 8 18 z M90 798 l9 -22 9 22 z
+                         M186 800 l8 -20 8 20 z M202 794 l9 -24 9 24 z M220 800 l7 -18 7 18 z"/>
+            </g>
+
+            <!-- 地平线雾 -->
+            <rect x="0" y="690" width="1440" height="210" fill="url(#fxMist)" opacity=".55"/>
+        </svg>
+    </div>
+</div>
+
+<canvas class="fx-snow fx-snow-back" aria-hidden="true"></canvas>
+
+<main>
+    <div class="lab-title">
+        <h1>雪景实验室</h1>
+        <p>分层视差 + 雪花。改坏了不影响首页，从这里试稳了再搬。</p>
+    </div>
+
+    <div class="block">
+        <h2>第一段</h2>
+        <p>滚动页面，观察雪和山是不是分开动。远景几乎不动，近景跟得最紧。</p>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="block">
+        <h2>第二段</h2>
+        <p>如果雪在中途消失，说明画布高度和滚动位置对不上，记下出现的位置。</p>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="block">
+        <h2>第三段</h2>
+        <p>画面底部的雪应该一直落到屏幕外，不应该在导航或内容边缘被截断。</p>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="block">
+        <h2>第四段</h2>
+        <p>性能：粒子总数在左下角按钮里可以看，掉帧就减数量。</p>
+    </div>
+</main>
+
+<canvas class="fx-snow fx-snow-front" aria-hidden="true"></canvas>
+
+<div class="hud">
+    <button type="button" id="btnSnow" data-on="true">雪：开</button>
+    <button type="button" id="btnParallax" data-on="true">视差：开</button>
+    <button type="button" id="btnDebug" data-on="false">读数：关</button>
+</div>
+
+<script>
+    (function () {
+        const snow = document.querySelectorAll('.fx-snow');
+        const btnSnow = document.getElementById('btnSnow');
+        const btnParallax = document.getElementById('btnParallax');
+        const btnDebug = document.getElementById('btnDebug');
+
+        let snowOn = true;
+        let debugOn = false;
+
+        btnSnow.onclick = () => {
+            snowOn = !snowOn;
+            snow.forEach((c) => { c.style.display = snowOn ? '' : 'none'; });
+            btnSnow.dataset.on = String(snowOn);
+            btnSnow.textContent = snowOn ? '雪：开' : '雪：关';
+        };
+
+        btnParallax.onclick = () => {
+            const on = window.__fxParallax !== false;
+            window.__fxParallax = !on;
+            btnParallax.dataset.on = String(!on);
+            btnParallax.textContent = '视差：' + (on ? '关' : '开');
+        };
+
+        btnDebug.onclick = () => {
+            debugOn = !debugOn;
+            window.__fxDebug = debugOn;
+            btnDebug.dataset.on = String(debugOn);
+            btnDebug.textContent = debugOn ? '读数：开' : '读数：关';
+            let el = document.querySelector('.fx-debug');
+            if (debugOn) {
+                if (!el) {
+                    el = document.createElement('div');
+                    el.className = 'fx-debug';
+                    el.textContent = '读数准备中…';
+                    document.body.appendChild(el);
+                }
+                el.style.display = '';
+            } else if (el) {
+                el.style.display = 'none';
+            }
+        };
+    })();
+</script>
+
+<script src="fx.js?v=20261214a"></script>
+
+</body>
+</html>

@@ -13,6 +13,7 @@
 
     /* ?fx=1 临时打开，?fx=0 临时关闭，方便调试 */
     function enabled() {
+        if (document.documentElement.hasAttribute('data-fxlab')) return true;
         const q = params.get('fx');
         if (q === '1') return true;
         if (q === '0') return false;
@@ -167,8 +168,10 @@
         scrollSmooth += (scrollY - scrollSmooth) * 0.12;
 
         /* 背景：整层向上挪，慢于滚动 */
-        for (const it of depthEls) {
-            it.el.style.transform = `translate3d(0, ${-scrollSmooth * it.d}px, 0)`;
+        if (window.__fxParallax !== false) {
+            for (const it of depthEls) {
+                it.el.style.transform = `translate3d(0, ${-scrollSmooth * it.d}px, 0)`;
+            }
         }
 
         bctx.clearRect(0, 0, W, H);
@@ -199,15 +202,15 @@
             ctx.globalAlpha = 1;
         }
 
-        if (debug) {
+        const dbgLive = document.querySelector('.fx-debug');
+        if (dbgLive && (debug || window.__fxDebug)) {
             frames += 1;
-            dbgEl.dataset.n = String(frames);
             fpsTime += dt;
             if (fpsTime >= 0.5) {
                 fps = Math.round(frames / fpsTime);
                 frames = 0;
                 fpsTime = 0;
-                dbgEl.textContent = `${fps} fps · ${all.length} flakes · dpr ${DPR}`;
+                dbgLive.textContent = `${fps} fps · ${all.length} flakes · dpr ${DPR}`;
             }
         }
 
