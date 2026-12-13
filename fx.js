@@ -73,6 +73,7 @@
         x.beginPath();
         x.arc(pad, pad, size, 0, Math.PI * 2);
         x.fill();
+        c.discRatio = (size * 2) / c.width;   // 视觉圆盘占整张贴图的比例
         return c;
     }
 
@@ -187,7 +188,7 @@
                 p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6) * dt;
 
                 /* 视差：越近跟得越多，但要限幅，别把雪甩出屏幕 */
-                const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * (p.z - 0.3) * 0.35));
+                const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * p.z * 0.25));
                 let y = p.y + par;
 
                 /* 进出场按「屏幕上的位置」判断：原来的写法只看 p.y，
@@ -204,11 +205,13 @@
                 let s2 = sprite.width * (p.size / 5) * base;
                 let alpha = p.alpha;
 
-                /* 近景最大的几片会像镜头污点：限直径，越大越淡 */
-                const MAX = 26;
-                if (s2 > MAX) {
-                    alpha *= Math.pow(MAX / s2, 1.5);
-                    s2 = MAX;
+                /* 按「视觉圆盘」限直径：贴图含模糊边距，直接卡贴图宽会把虚片压没 */
+                const MAX_DISC = 40;
+                const disc = s2 * (sprite.discRatio || 0.6);
+                if (disc > MAX_DISC) {
+                    const k = MAX_DISC / disc;
+                    alpha *= Math.pow(k, 1.2);
+                    s2 *= k;
                 }
 
                 ctx.globalAlpha = alpha;

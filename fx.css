@@ -103,7 +103,6 @@ html[data-fx="on"] .fx { opacity: 1; }
 
 .fx-window {
     fill: var(--fx-window, #ffd9a0);
-    filter: url(#fxLamp);
 }
 
 /* 内容浮在雪景之上 */
@@ -172,11 +171,11 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
     .fx-snow-cap { fill: #2b3a4d; opacity: .7; }
 
     .fx-base { fill: #05090f; }
-    .fx-ridge-0 { fill: #1b2634; }
-    .fx-ridge-1 { fill: #151e2a; }
-    .fx-ridge-1b { fill: #101823; }
-    .fx-ridge-2 { fill: #0b131c; }
-    .fx-ridge-3 { fill: #070c13; }
+    .fx-ridge-0 { fill: #33475e; }
+    .fx-ridge-1 { fill: #263a4e; }
+    .fx-ridge-1b { fill: #1b2a3a; }
+    .fx-ridge-2 { fill: #141f2c; }
+    .fx-ridge-3 { fill: #0a1119; }
 
     .fx-water-1 { stop-color: #0f1822; }
     .fx-water-2 { stop-color: #0b1219; }

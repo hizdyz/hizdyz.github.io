@@ -110,7 +110,6 @@ html[data-fx="on"] .fx { opacity: 1; }
 
 .fx-window {
     fill: var(--fx-window, #ffd9a0);
-    filter: url(#fxLamp);
 }
 
 /* 内容浮在雪景之上 */
@@ -179,11 +178,11 @@ html:not([data-fx="on"]) .fx-hero { display: none; }
     .fx-snow-cap { fill: #2b3a4d; opacity: .7; }
 
     .fx-base { fill: #05090f; }
-    .fx-ridge-0 { fill: #1b2634; }
-    .fx-ridge-1 { fill: #151e2a; }
-    .fx-ridge-1b { fill: #101823; }
-    .fx-ridge-2 { fill: #0b131c; }
-    .fx-ridge-3 { fill: #070c13; }
+    .fx-ridge-0 { fill: #33475e; }
+    .fx-ridge-1 { fill: #263a4e; }
+    .fx-ridge-1b { fill: #1b2a3a; }
+    .fx-ridge-2 { fill: #141f2c; }
+    .fx-ridge-3 { fill: #0a1119; }
 
     .fx-water-1 { stop-color: #0f1822; }
     .fx-water-2 { stop-color: #0b1219; }
@@ -341,7 +340,7 @@ html[data-theme="ink"] {
                     <stop offset="100%" class="fx-lamp-3"/>
                 </radialGradient>
 
-                <linearGradient id="fxWater" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="fxWater" gradientUnits="userSpaceOnUse" x1="0" y1="786" x2="0" y2="900">
                     <stop offset="0" class="fx-water-1"/>
                     <stop offset="100%" class="fx-water-2"/>
                 </linearGradient>
@@ -363,8 +362,8 @@ html[data-theme="ink"] {
 
             <!-- 月亮与光晕 -->
             <g data-fx-depth="0.02">
-                <circle cx="1150" cy="176" r="130" fill="url(#fxMoonGlow)"/>
-                <circle cx="1150" cy="176" r="24" class="fx-moon"/>
+                <circle cx="868" cy="168" r="120" fill="url(#fxMoonGlow)"/>
+                <circle cx="868" cy="168" r="22" class="fx-moon"/>
             </g>
 
             <!-- 最远：柔和的一道山影，只留轮廓 -->
@@ -376,7 +375,7 @@ html[data-theme="ink"] {
                     C 900 406, 946 466, 1044 460
                     C 1140 454, 1196 400, 1294 408
                     C 1372 414, 1412 444, 1440 452
-                    L1440 900 L0 900 Z"/>
+                    L1440 2400 L0 2400 Z"/>
             </g>
 
             <!-- 远山 -->
@@ -388,7 +387,7 @@ html[data-theme="ink"] {
                     C 922 484, 972 544, 1072 538
                     C 1168 532, 1224 476, 1318 486
                     C 1382 492, 1416 520, 1440 528
-                    L1440 900 L0 900 Z"/>
+                    L1440 2400 L0 2400 Z"/>
             </g>
 
             <rect x="0" y="520" width="1440" height="190" fill="url(#fxMist)" data-fx-depth="0.05"/>
@@ -401,7 +400,7 @@ html[data-theme="ink"] {
                     C 720 628, 782 566, 894 572
                     C 1002 578, 1060 638, 1168 632
                     C 1270 626, 1338 582, 1440 596
-                    L1440 900 L0 900 Z"/>
+                    L1440 2400 L0 2400 Z"/>
             </g>
 
             <!-- 近山脚 -->
@@ -411,46 +410,46 @@ html[data-theme="ink"] {
                     C 520 716, 598 748, 726 738
                     C 856 728, 950 690, 1078 700
                     C 1200 710, 1310 742, 1440 726
-                    L1440 900 L0 900 Z"/>
+                    L1440 2400 L0 2400 Z"/>
             </g>
 
             <!-- 水 -->
-            <g data-fx-depth="0.2">
+            <g data-fx-depth="0.16">
                 <path class="fx-water" d="M0 786
                     C 220 766, 400 800, 620 790
                     C 860 780, 1080 804, 1300 792
                     C 1350 789, 1400 786, 1440 784
-                    L1440 900 L0 900 Z"/>
+                    L1440 2400 L0 2400 Z"/>
                 <path class="fx-water-line" d="M120 808 C 320 796, 520 818, 700 810 C 900 801, 1120 820, 1320 810"/>
                 <path class="fx-water-line thin" d="M240 828 C 420 820, 600 836, 780 830 C 980 824, 1160 838, 1340 830"/>
             </g>
 
             <!-- 岸边树影 -->
-            <g data-fx-depth="0.24" class="fx-trees" transform="translate(0,-6) scale(1.15)">
+            <g data-fx-depth="0.16" class="fx-trees" transform="translate(0,-6) scale(1.15)">
                 <path d="M0 792 l10 -26 10 26 z M22 796 l9 -22 9 22 z M40 790 l8 -20 8 20 z
                          M56 798 l9 -24 9 24 z M74 792 l8 -18 8 18 z M90 798 l9 -22 9 22 z
                          M186 800 l8 -20 8 20 z M202 794 l9 -24 9 24 z M220 800 l7 -18 7 18 z"/>
             </g>
 
             <!-- 谷底人家：屋子暗，窗子亮，水里有倒影 -->
-            <g data-fx-depth="0.14" class="fx-village">
+            <g data-fx-depth="0.16" class="fx-village">
                 <!-- 1 -->
-                <g transform="translate(420,742)">
+                <g transform="translate(520,742)">
                     <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="26"/>
                     <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
                     <rect class="fx-chimney" x="20" y="-4" width="4" height="8"/>
                     <rect class="fx-window" x="5" y="9" width="6" height="6" rx="1"/>
                     <rect class="fx-window" x="17" y="9" width="6" height="6" rx="1"/>
-                    <rect class="fx-reflect" x="5" y="26" width="6" height="18" rx="1"/>
-                    <rect class="fx-reflect" x="17" y="26" width="6" height="14" rx="1"/>
+                    <rect class="fx-reflect" x="5" y="50" width="6" height="18" rx="1"/>
+                    <rect class="fx-reflect" x="17" y="50" width="6" height="13" rx="1"/>
                 </g>
 
                 <!-- 2 -->
-                <g transform="translate(548,752) scale(0.85)">
+                <g transform="translate(600,752) scale(0.85)">
                     <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="9" cy="12" r="18"/>
                     <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
                     <rect class="fx-window" x="6" y="9" width="6" height="6" rx="1"/>
-                    <rect class="fx-reflect" x="6" y="26" width="6" height="12" rx="1"/>
+                    <rect class="fx-reflect" x="6" y="48" width="6" height="12" rx="1"/>
                 </g>
 
                 <!-- 3：大一点的屋子 -->
@@ -462,26 +461,26 @@ html[data-theme="ink"] {
                     <circle class="fx-smoke late" cx="8" cy="-8" r="2"/>
                     <rect class="fx-window" x="4" y="9" width="6" height="6" rx="1"/>
                     <rect class="fx-window" x="18" y="9" width="6" height="6" rx="1"/>
-                    <rect class="fx-reflect" x="4" y="26" width="6" height="22" rx="1"/>
-                    <rect class="fx-reflect" x="18" y="26" width="6" height="16" rx="1"/>
+                    <rect class="fx-reflect" x="4" y="46" width="6" height="20" rx="1"/>
+                    <rect class="fx-reflect" x="18" y="46" width="6" height="14" rx="1"/>
                 </g>
 
                 <!-- 4 -->
-                <g transform="translate(860,750) scale(0.75)">
+                <g transform="translate(790,750) scale(0.75)">
                     <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="10" cy="12" r="16"/>
                     <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
                     <rect class="fx-window" x="8" y="9" width="6" height="6" rx="1"/>
-                    <rect class="fx-reflect" x="8" y="26" width="6" height="10" rx="1"/>
+                    <rect class="fx-reflect" x="8" y="56" width="6" height="10" rx="1"/>
                 </g>
 
                 <!-- 5 -->
-                <g transform="translate(1000,744) scale(0.95)">
+                <g transform="translate(862,744) scale(0.95)">
                     <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="22"/>
                     <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
                     <rect class="fx-window" x="5" y="9" width="6" height="6" rx="1"/>
                     <rect class="fx-window" x="17" y="9" width="6" height="6" rx="1"/>
-                    <rect class="fx-reflect" x="5" y="26" width="6" height="14" rx="1"/>
-                    <rect class="fx-reflect" x="17" y="26" width="6" height="11" rx="1"/>
+                    <rect class="fx-reflect" x="5" y="52" width="6" height="14" rx="1"/>
+                    <rect class="fx-reflect" x="17" y="52" width="6" height="11" rx="1"/>
                 </g>
             </g>
 
@@ -652,6 +651,7 @@ html[data-theme="ink"] {
         x.beginPath();
         x.arc(pad, pad, size, 0, Math.PI * 2);
         x.fill();
+        c.discRatio = (size * 2) / c.width;   // 视觉圆盘占整张贴图的比例
         return c;
     }
 
@@ -766,7 +766,7 @@ html[data-theme="ink"] {
                 p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6) * dt;
 
                 /* 视差：越近跟得越多，但要限幅，别把雪甩出屏幕 */
-                const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * (p.z - 0.3) * 0.35));
+                const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * p.z * 0.25));
                 let y = p.y + par;
 
                 /* 进出场按「屏幕上的位置」判断：原来的写法只看 p.y，
@@ -783,11 +783,13 @@ html[data-theme="ink"] {
                 let s2 = sprite.width * (p.size / 5) * base;
                 let alpha = p.alpha;
 
-                /* 近景最大的几片会像镜头污点：限直径，越大越淡 */
-                const MAX = 26;
-                if (s2 > MAX) {
-                    alpha *= Math.pow(MAX / s2, 1.5);
-                    s2 = MAX;
+                /* 按「视觉圆盘」限直径：贴图含模糊边距，直接卡贴图宽会把虚片压没 */
+                const MAX_DISC = 40;
+                const disc = s2 * (sprite.discRatio || 0.6);
+                if (disc > MAX_DISC) {
+                    const k = MAX_DISC / disc;
+                    alpha *= Math.pow(k, 1.2);
+                    s2 *= k;
                 }
 
                 ctx.globalAlpha = alpha;
