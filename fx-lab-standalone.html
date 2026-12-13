@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN" data-fxlab>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雪景实验室 · ZDYZ（单文件版）</title>
+<style>
+/* 冬季雪景分层（调试版）
+   层序：背景 SVG → 远景雪 → 内容 → 定屏层 → 近景雪/超近景雪
+   只在开启时创建 canvas，关闭状态下这一页和以前完全一样。 */
+
+.fx {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+
+html[data-fx="on"] .fx { opacity: 1; }
+
+/* ---------- 第 1 层：背景 ----------
+   背景铺满视口不再整体位移；视差交给里面每层山各自平移，
+   这样构图固定、也不会滚出空隙 */
+.fx-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--fx-sky2, #edf2f7);
+}
+
+.fx-bg svg { display: block; width: 100%; height: 100%; }
+
+.fx-bg [data-fx-depth] { will-change: transform; }
+
+/* 远山逐层加深，靠明度区分远近 */
+.fx-sky-1 { stop-color: var(--fx-sky1, #b8cbe0); }
+.fx-sky-2 { stop-color: var(--fx-sky2, #d6e2ee); }
+.fx-sky-3 { stop-color: var(--fx-sky3, #f0f5f9); }
+
+.fx-glow-1 { stop-color: var(--fx-glow, #ffffff); stop-opacity: .9; }
+.fx-glow-2 { stop-color: var(--fx-glow, #ffffff); stop-opacity: .18; }
+.fx-glow-3 { stop-color: var(--fx-glow, #ffffff); stop-opacity: 0; }
+
+.fx-moon { fill: var(--fx-moon, #fdfefe); }
+
+.fx-mist-0 { stop-color: var(--fx-mist, #ffffff); stop-opacity: 0; }
+.fx-mist-1 { stop-color: var(--fx-mist, #ffffff); stop-opacity: .6; }
+.fx-mist-2 { stop-color: var(--fx-mist, #ffffff); stop-opacity: 0; }
+
+.fx-ridge-0 { fill: var(--fx-ridge-0, #ccdae8); }
+.fx-peak-far { fill: var(--fx-peak-far, #c2d2e2); }
+.fx-snow-cap { fill: var(--fx-snow-cap, #ffffff); opacity: .85; }
+
+.fx-ridge-1 { fill: var(--fx-ridge-1, #b3c5d8); }
+.fx-ridge-1b { fill: var(--fx-ridge-1b, #a9bccf); }
+.fx-ridge-2 { fill: var(--fx-ridge-2, #a2b7cd); }
+.fx-ridge-3 { fill: var(--fx-ridge-3, #91a8c1); }
+
+.fx-water-1 { stop-color: var(--fx-water-1, #dde9f3); }
+.fx-water-2 { stop-color: var(--fx-water-2, #c6d8e8); }
+
+.fx-water { fill: url(#fxWater); }
+.fx-water-line {
+    fill: none;
+    stroke: var(--fx-water-line, #ffffff);
+    stroke-width: 2;
+    opacity: .5;
+    stroke-linecap: round;
+}
+
+.fx-water-line.thin { stroke-width: 1; opacity: .35; }
+
+.fx-trees path { fill: var(--fx-trees, #7f97b2); opacity: .75; }
+
+/* 谷底人家：屋子压暗，窗子发光 */
+.fx-base { fill: var(--fx-base, #8ea6c0); }
+.fx-house { fill: var(--fx-house, #4b5b70); }
+.fx-chimney { fill: var(--fx-house, #4b5b70); }
+
+.fx-lamp-1 { stop-color: var(--fx-lamp, #ffcf8a); stop-opacity: .34; }
+.fx-lamp-2 { stop-color: var(--fx-lamp, #ffcf8a); stop-opacity: .12; }
+.fx-lamp-3 { stop-color: var(--fx-lamp, #ffcf8a); stop-opacity: 0; }
+
+.fx-smoke {
+    fill: var(--fx-smoke, #eef4fa);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-smoke 7s ease-out infinite;
+}
+
+.fx-smoke.late { animation-delay: 3.4s; }
+
+@keyframes fx-smoke {
+    0%   { opacity: 0; transform: translateY(0) scale(.7); }
+    18%  { opacity: .38; }
+    100% { opacity: 0; transform: translateY(-30px) scale(1.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-smoke { animation: none; opacity: 0; }
+}
+
+.fx-reflect {
+    fill: var(--fx-window, #ffd9a0);
+    opacity: .28;
+}
+
+.fx-window {
+    fill: var(--fx-window, #ffd9a0);
+    filter: url(#fxLamp);
+}
+
+/* 内容浮在雪景之上 */
+body[data-page="index"] .wrap { position: relative; z-index: 1; }
+
+/* ---------- 雪 ---------- */
+.fx-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* 远景雪在内容后面；近景雪在内容之上，也要盖过底部导航（z-index 40），
+   否则雪花落到导航那一带就被挡住，看着像半空消失 */
+.fx-snow-back { z-index: 0; }
+.fx-snow-front { z-index: 44; }
+
+/* ---------- 首页临时加高：一段看景的留白 ---------- */
+.fx-hero {
+    height: 46vh;
+    min-height: 240px;
+    max-height: 420px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 18px;
+}
+
+html[data-fx="on"] .fx-hero {
+    /* 开关打开时才真正占位，关闭时首页高度不变 */
+    display: flex;
+}
+
+.fx-hero .cue {
+    font-size: 11px;
+    letter-spacing: .34em;
+    color: var(--muted);
+    opacity: .7;
+    animation: cue-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes cue-breathe {
+    0%, 100% { transform: translateY(0); opacity: .45; }
+    50%      { transform: translateY(4px); opacity: .8; }
+}
+
+/* 关闭时不占位 */
+html:not([data-fx="on"]) .fx-hero { display: none; }
+
+/* ---------- 深色 ---------- */
+@media (prefers-color-scheme: dark) {
+    .fx-sky-1 { stop-color: #0a0e15; }
+    .fx-sky-2 { stop-color: #10161f; }
+    .fx-sky-3 { stop-color: #161e29; }
+
+    .fx-glow-1 { stop-color: #cfe0ff; stop-opacity: .55; }
+    .fx-glow-2 { stop-color: #cfe0ff; stop-opacity: .1; }
+    .fx-moon { fill: #e8f0ff; }
+
+    .fx-mist-1 { stop-color: #1b2634; stop-opacity: .7; }
+    .fx-mist-2 { stop-color: #1b2634; stop-opacity: 0; }
+
+    .fx-peak-far { fill: #121a26; }
+    .fx-snow-cap { fill: #2b3a4d; opacity: .7; }
+
+    .fx-base { fill: #05090f; }
+    .fx-ridge-0 { fill: #1b2634; }
+    .fx-ridge-1 { fill: #151e2a; }
+    .fx-ridge-1b { fill: #101823; }
+    .fx-ridge-2 { fill: #0b131c; }
+    .fx-ridge-3 { fill: #070c13; }
+
+    .fx-water-1 { stop-color: #0f1822; }
+    .fx-water-2 { stop-color: #0b1219; }
+    .fx-water-line { stroke: #35506b; opacity: .35; }
+    .fx-trees path { fill: #070c12; opacity: .9; }
+    .fx-house { fill: #05090e; }
+    .fx-window { fill: #ffc36b; }
+    .fx-lamp-1 { stop-color: #ffb85c; stop-opacity: .4; }
+    .fx-lamp-2 { stop-color: #ffb85c; stop-opacity: .14; }
+    .fx-lamp-3 { stop-color: #ffb85c; stop-opacity: 0; }
+    .fx-smoke {
+    fill: var(--fx-smoke, #eef4fa);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fx-smoke 7s ease-out infinite;
+}
+
+.fx-smoke.late { animation-delay: 3.4s; }
+
+@keyframes fx-smoke {
+    0%   { opacity: 0; transform: translateY(0) scale(.7); }
+    18%  { opacity: .38; }
+    100% { opacity: 0; transform: translateY(-30px) scale(1.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-smoke { animation: none; opacity: 0; }
+}
+
+.fx-reflect { fill: #ffb85c; opacity: .22; }
+}
+
+/* 纸感（暖色）主题 */
+html[data-theme="ink"] {
+    --fx-sky: #f3ede1;
+    --fx-far: #e6dccb;
+    --fx-mid: #dbcfba;
+    --fx-near: #cfc0a8;
+    --fx-river: #ece5d8;
+}
+
+/* 减少动态效果：不显示雪 */
+@media (prefers-reduced-motion: reduce) {
+    .fx { display: none; }
+}
+
+/* 调试读数 */
+.fx-debug {
+    position: fixed;
+    left: 50%;
+    top: 108px;
+    transform: translateX(-50%);
+    font-size: 12px;
+    z-index: 99;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, .55);
+    color: #9fe8b0;
+    font: 11px/1.5 ui-monospace, Menlo, monospace;
+    pointer-events: none;
+}
+
+</style>
+<style>
+    :root { --ink: #232a34; --soft: #4b5665; --line: #d9e2ec; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: #eef3f8;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { position: relative; z-index: 1; padding: 24px 18px 120px; }
+    .lab-title { max-width: 720px; margin: 0 auto 22px; }
+    .lab-title h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: .04em; }
+    .lab-title p { margin: 0; font-size: 12.5px; color: var(--soft); }
+
+    .block {
+        max-width: 720px;
+        margin: 0 auto 18px;
+        padding: 20px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, .82);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(2px);
+    }
+    .block h2 { font-size: 14px; margin: 0 0 8px; letter-spacing: .06em; }
+    .block p { margin: 0; font-size: 13px; line-height: 1.9; color: var(--soft); }
+
+    .spacer { height: 62vh; }
+
+    .hud {
+        position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+        display: flex; gap: 8px; z-index: 60;
+    }
+    .hud button {
+        font: inherit; font-size: 12.5px; padding: 8px 16px; border-radius: 999px;
+        border: 1px solid rgba(120, 145, 175, .35);
+        background: rgba(255, 255, 255, .9); color: var(--ink);
+        cursor: pointer; backdrop-filter: blur(6px);
+        white-space: nowrap; flex: 0 0 auto;
+    }
+    .hud button[data-on="false"] { opacity: .5; }
+
+    /* 深色：卡片别比小屋还亮 */
+    @media (prefers-color-scheme: dark) {
+        body { background: #0b1016; color: #dbe4ef; }
+        .lab-title h1 { color: #eef4fb; }
+        .lab-title p { color: #93a4b8; }
+
+        .block {
+            background: rgba(18, 25, 34, .86);
+            border-color: rgba(255, 255, 255, .08);
+            color: #dbe4ef;
+        }
+        .block h2 { color: #eaf1f9; }
+        .block p { color: #a8b7c8; }
+
+        .hud button {
+            background: rgba(20, 28, 38, .9);
+            border-color: rgba(255, 255, 255, .14);
+            color: #dbe4ef;
+        }
+    }
+</style>
+</head>
+<body data-page="fxlab">
+
+<div class="fx" aria-hidden="true">
+    <div class="fx-bg">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" shape-rendering="geometricPrecision">
+            <defs>
+                <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-sky-1"/>
+                    <stop offset="55%" class="fx-sky-2"/>
+                    <stop offset="100%" class="fx-sky-3"/>
+                </linearGradient>
+
+                <radialGradient id="fxMoonGlow">
+                    <stop offset="0" class="fx-glow-1"/>
+                    <stop offset="60%" class="fx-glow-2"/>
+                    <stop offset="100%" class="fx-glow-3"/>
+                </radialGradient>
+
+                <linearGradient id="fxMist" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"   class="fx-mist-0"/>
+                    <stop offset="42%" class="fx-mist-1"/>
+                    <stop offset="100%" class="fx-mist-2"/>
+                </linearGradient>
+
+                <radialGradient id="fxLampGrad">
+                    <stop offset="0" class="fx-lamp-1"/>
+                    <stop offset="55%" class="fx-lamp-2"/>
+                    <stop offset="100%" class="fx-lamp-3"/>
+                </radialGradient>
+
+                <linearGradient id="fxWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="fx-water-1"/>
+                    <stop offset="100%" class="fx-water-2"/>
+                </linearGradient>
+
+                <!-- 窗光：先模糊再叠回原图形，形成柔和的辉光 -->
+                <filter id="fxLamp" x="-120%" y="-120%" width="340%" height="340%">
+                    <feGaussianBlur stdDeviation="6" result="b"/>
+                    <feMerge>
+                        <feMergeNode in="b"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- 垫底：任何视差露边都落在这一层，不会露出天空色 -->
+            <rect class="fx-base" x="0" y="-500" width="1440" height="1500"/>
+
+            <rect x="0" y="0" width="1440" height="900" fill="url(#fxSky)"/>
+
+            <!-- 月亮与光晕 -->
+            <g data-fx-depth="0.02">
+                <circle cx="1150" cy="176" r="130" fill="url(#fxMoonGlow)"/>
+                <circle cx="1150" cy="176" r="24" class="fx-moon"/>
+            </g>
+
+            <!-- 最远：柔和的一道山影，只留轮廓 -->
+            <g data-fx-depth="0.04">
+                <path class="fx-ridge-0" d="M0 470
+                    C 110 432, 196 396, 300 404
+                    C 404 412, 452 470, 548 464
+                    C 648 458, 700 398, 800 402
+                    C 900 406, 946 466, 1044 460
+                    C 1140 454, 1196 400, 1294 408
+                    C 1372 414, 1412 444, 1440 452
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 远山 -->
+            <g data-fx-depth="0.07">
+                <path class="fx-ridge-1" d="M0 548
+                    C 120 508, 214 466, 316 476
+                    C 418 486, 470 546, 570 540
+                    C 668 534, 722 472, 822 478
+                    C 922 484, 972 544, 1072 538
+                    C 1168 532, 1224 476, 1318 486
+                    C 1382 492, 1416 520, 1440 528
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <rect x="0" y="520" width="1440" height="190" fill="url(#fxMist)" data-fx-depth="0.05"/>
+
+            <!-- 中山 -->
+            <g data-fx-depth="0.11">
+                <path class="fx-ridge-2" d="M0 640
+                    C 120 604, 224 560, 336 570
+                    C 448 580, 500 640, 612 634
+                    C 720 628, 782 566, 894 572
+                    C 1002 578, 1060 638, 1168 632
+                    C 1270 626, 1338 582, 1440 596
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 近山脚 -->
+            <g data-fx-depth="0.16">
+                <path class="fx-ridge-3" d="M0 736
+                    C 140 704, 262 684, 392 700
+                    C 520 716, 598 748, 726 738
+                    C 856 728, 950 690, 1078 700
+                    C 1200 710, 1310 742, 1440 726
+                    L1440 900 L0 900 Z"/>
+            </g>
+
+            <!-- 水 -->
+            <g data-fx-depth="0.2">
+                <path class="fx-water" d="M0 786
+                    C 220 766, 400 800, 620 790
+                    C 860 780, 1080 804, 1300 792
+                    C 1350 789, 1400 786, 1440 784
+                    L1440 900 L0 900 Z"/>
+                <path class="fx-water-line" d="M120 808 C 320 796, 520 818, 700 810 C 900 801, 1120 820, 1320 810"/>
+                <path class="fx-water-line thin" d="M240 828 C 420 820, 600 836, 780 830 C 980 824, 1160 838, 1340 830"/>
+            </g>
+
+            <!-- 岸边树影 -->
+            <g data-fx-depth="0.24" class="fx-trees" transform="translate(0,-6) scale(1.15)">
+                <path d="M0 792 l10 -26 10 26 z M22 796 l9 -22 9 22 z M40 790 l8 -20 8 20 z
+                         M56 798 l9 -24 9 24 z M74 792 l8 -18 8 18 z M90 798 l9 -22 9 22 z
+                         M186 800 l8 -20 8 20 z M202 794 l9 -24 9 24 z M220 800 l7 -18 7 18 z"/>
+            </g>
+
+            <!-- 谷底人家：屋子暗，窗子亮，水里有倒影 -->
+            <g data-fx-depth="0.14" class="fx-village">
+                <!-- 1 -->
+                <g transform="translate(420,742)">
+                    <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="26"/>
+                    <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                    <rect class="fx-chimney" x="20" y="-4" width="4" height="8"/>
+                    <rect class="fx-window" x="5" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-window" x="17" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-reflect" x="5" y="26" width="6" height="18" rx="1"/>
+                    <rect class="fx-reflect" x="17" y="26" width="6" height="14" rx="1"/>
+                </g>
+
+                <!-- 2 -->
+                <g transform="translate(548,752) scale(0.85)">
+                    <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="9" cy="12" r="18"/>
+                    <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                    <rect class="fx-window" x="6" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-reflect" x="6" y="26" width="6" height="12" rx="1"/>
+                </g>
+
+                <!-- 3：大一点的屋子 -->
+                <g transform="translate(690,736) scale(1.25)">
+                    <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="34"/>
+                    <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                    <rect class="fx-chimney" x="6" y="-5" width="4" height="9"/>
+                    <circle class="fx-smoke" cx="8" cy="-8" r="2.4"/>
+                    <circle class="fx-smoke late" cx="8" cy="-8" r="2"/>
+                    <rect class="fx-window" x="4" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-window" x="18" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-reflect" x="4" y="26" width="6" height="22" rx="1"/>
+                    <rect class="fx-reflect" x="18" y="26" width="6" height="16" rx="1"/>
+                </g>
+
+                <!-- 4 -->
+                <g transform="translate(860,750) scale(0.75)">
+                    <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="10" cy="12" r="16"/>
+                    <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                    <rect class="fx-window" x="8" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-reflect" x="8" y="26" width="6" height="10" rx="1"/>
+                </g>
+
+                <!-- 5 -->
+                <g transform="translate(1000,744) scale(0.95)">
+                    <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="22"/>
+                    <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                    <rect class="fx-window" x="5" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-window" x="17" y="9" width="6" height="6" rx="1"/>
+                    <rect class="fx-reflect" x="5" y="26" width="6" height="14" rx="1"/>
+                    <rect class="fx-reflect" x="17" y="26" width="6" height="11" rx="1"/>
+                </g>
+            </g>
+
+            <!-- 地平线雾 -->
+            <rect x="0" y="690" width="1440" height="210" fill="url(#fxMist)" opacity=".5"/>
+        </svg>
+    </div>
+</div>
+
+<canvas class="fx-snow fx-snow-back" aria-hidden="true"></canvas>
+
+<main>
+    <div class="lab-title">
+        <h1>雪景实验室</h1>
+        <p>分层视差 + 雪花。改坏了不影响首页，从这里试稳了再搬。</p>
+    </div>
+
+    <div class="block">
+        <h2>第一段</h2>
+        <p>滚动页面，观察雪和山是不是分开动。远景几乎不动，近景跟得最紧。</p>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="block">
+        <h2>第二段</h2>
+        <p>如果雪在中途消失，说明画布高度和滚动位置对不上，记下出现的位置。</p>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="block">
+        <h2>第三段</h2>
+        <p>画面底部的雪应该一直落到屏幕外，不应该在导航或内容边缘被截断。</p>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="block">
+        <h2>第四段</h2>
+        <p>性能：粒子总数在左下角按钮里可以看，掉帧就减数量。</p>
+    </div>
+</main>
+
+<canvas class="fx-snow fx-snow-front" aria-hidden="true"></canvas>
+
+<div class="hud">
+    <button type="button" id="btnSnow" data-on="true">雪：开</button>
+    <button type="button" id="btnParallax" data-on="true">视差：开</button>
+    <button type="button" id="btnDebug" data-on="false">读数：关</button>
+</div>
+
+<script>
+    (function () {
+        const snow = document.querySelectorAll('.fx-snow');
+        const btnSnow = document.getElementById('btnSnow');
+        const btnParallax = document.getElementById('btnParallax');
+        const btnDebug = document.getElementById('btnDebug');
+
+        let snowOn = true;
+        let debugOn = false;
+
+        btnSnow.onclick = () => {
+            snowOn = !snowOn;
+            snow.forEach((c) => { c.style.display = snowOn ? '' : 'none'; });
+            btnSnow.dataset.on = String(snowOn);
+            btnSnow.textContent = snowOn ? '雪：开' : '雪：关';
+        };
+
+        btnParallax.onclick = () => {
+            const on = window.__fxParallax !== false;
+            window.__fxParallax = !on;
+            btnParallax.dataset.on = String(!on);
+            btnParallax.textContent = '视差：' + (on ? '关' : '开');
+        };
+
+        btnDebug.onclick = () => {
+            debugOn = !debugOn;
+            window.__fxDebug = debugOn;
+            btnDebug.dataset.on = String(debugOn);
+            btnDebug.textContent = debugOn ? '读数：开' : '读数：关';
+            let el = document.querySelector('.fx-debug');
+            if (debugOn) {
+                if (!el) {
+                    el = document.createElement('div');
+                    el.className = 'fx-debug';
+                    el.textContent = '读数准备中…';
+                    document.body.appendChild(el);
+                }
+                el.style.display = '';
+            } else if (el) {
+                el.style.display = 'none';
+            }
+        };
+    })();
+</script>
+
+<script>
+/* 冬季雪景分层（调试版）
+   - 一个写背景 SVG 的层，滚动时轻微上移
+   - 前后两个 canvas：远景雪在内容后，近景/超近景雪在内容前
+   - 每颗雪花的 z 决定大小、速度、模糊、视差和透明度
+   - 超近景用预模糊贴图，运行时不调用 filter */
+
+(function () {
+    'use strict';
+
+    const KEY = 'zdyz.fx';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const params = new URLSearchParams(location.search);
+
+    /* ?fx=1 临时打开，?fx=0 临时关闭，方便调试 */
+    function enabled() {
+        if (document.documentElement.hasAttribute('data-fxlab')) return true;
+        const q = params.get('fx');
+        if (q === '1') return true;
+        if (q === '0') return false;
+        try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }
+    }
+
+    if (!enabled() || reduced.matches) return;
+
+    document.documentElement.setAttribute('data-fx', 'on');
+
+    const debug = params.get('fxdebug') === '1';
+    let dbgEl = null;
+    if (debug) {
+        dbgEl = document.createElement('div');
+        dbgEl.className = 'fx-debug';
+        dbgEl.textContent = '雪景 · 统计中…';
+        window.addEventListener('error', (e) => {
+            dbgEl.textContent = 'ERR ' + (e.message || '').slice(0, 60);
+        });
+        document.body.appendChild(dbgEl);
+    }
+
+    /* ---------- 画布 ---------- */
+    const back = document.querySelector('.fx-snow-back');
+    const front = document.querySelector('.fx-snow-front');
+    if (!back || !front) return;
+
+    const bctx = back.getContext('2d');
+    const fctx = front.getContext('2d');
+
+    let W = 0, H = 0, DPR = 1;
+
+    function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        [back, front].forEach((c) => {
+            c.width = Math.round(W * DPR);
+            c.height = Math.round(H * DPR);
+            c.style.width = W + 'px';
+            c.style.height = H + 'px';
+        });
+        [bctx, fctx].forEach((c) => {
+            c.setTransform(DPR, 0, 0, DPR, 0, 0);
+        });
+    }
+
+    /* ---------- 预模糊贴图：只在启动时算一次 ---------- */
+    function makeSprite(size, blur, alpha) {
+        const pad = Math.ceil(blur * 2 + size);
+        const c = document.createElement('canvas');
+        c.width = c.height = pad * 2;
+        const x = c.getContext('2d');
+        x.filter = `blur(${blur}px)`;
+        /* 纯白，靠天空颜色给对比；不要描边，模糊后会变成灰团 */
+        x.fillStyle = `rgba(255,255,255,${alpha})`;
+        x.beginPath();
+        x.arc(pad, pad, size, 0, Math.PI * 2);
+        x.fill();
+        return c;
+    }
+
+    /* 每组预渲染三档虚实：0 实 1 半虚 2 很虚。
+       运行时只是换贴图，不做实时模糊。 */
+    function spriteSet(size, blur, alpha) {
+        return [
+            makeSprite(size, blur * 0.45, alpha),
+            makeSprite(size, blur * 1.2, alpha),
+            makeSprite(size, blur * 2.6, alpha)
+        ];
+    }
+
+    const SPRITES = {
+        far: spriteSet(2, 1, .95),
+        mid: spriteSet(3, 2, .95),
+        near: spriteSet(5, 4, .95),
+        ultra: spriteSet(10, 9, .95)
+    };
+
+    /* ---------- 粒子 ---------- */
+    /* 远景多、近景少；z 越大越近 */
+    const GROUPS = [
+        { name: 'far', n: 70, z: [0.05, 0.35], back: true, speed: [8, 22], size: [2, 3.4], alpha: [.3, .55] },
+        { name: 'mid', n: 30, z: [0.35, 0.6], back: true, speed: [18, 40], size: [3, 4.6], alpha: [.4, .7] },
+        { name: 'near', n: 12, z: [0.6, 0.85], back: false, speed: [40, 70], size: [5, 7], alpha: [.55, .85] },
+        { name: 'ultra', n: 4, z: [0.85, 1], back: false, speed: [70, 110], size: [10, 16], alpha: [.3, .5] }
+    ];
+
+    const parts = { far: [], mid: [], near: [], ultra: [] };
+    const all = [];
+
+    function spawn(g, initial) {
+        const z = g.z[0] + Math.random() * (g.z[1] - g.z[0]);
+        /* 远处大多数是实点，越近越容易是虚的（景深） */
+        const softBias = g.name === 'far' ? 0.12 : g.name === 'mid' ? 0.35 : 0.72;
+        const v = Math.random() < softBias
+            ? (Math.random() < 0.55 ? 1 : 2)
+            : 0;
+
+        return {
+            g: g.name,
+            back: g.back,
+            z,
+            v,
+            x: Math.random() * W,
+            y: initial ? Math.random() * H : -20,
+            vy: g.speed[0] + Math.random() * (g.speed[1] - g.speed[0]),
+            vx: -6 + Math.random() * 12,
+            size: g.size[0] + Math.random() * (g.size[1] - g.size[0]),
+            alpha: g.alpha[0] + Math.random() * (g.alpha[1] - g.alpha[0]),
+            phase: Math.random() * Math.PI * 2
+        };
+    }
+
+    function rebuild() {
+        all.length = 0;
+        GROUPS.forEach((g) => {
+            parts[g.name].length = 0;
+            for (let i = 0; i < g.n; i++) {
+                const p = spawn(g, true);
+                parts[g.name].push(p);
+                all.push(p);
+            }
+        });
+    }
+
+    /* ---------- 视差 ---------- */
+    let scrollY = window.scrollY;
+    let scrollSmooth = scrollY;
+
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+    /* ---------- 主循环 ---------- */
+    const bgEl = document.querySelector('.fx-bg');
+    /* 每层山给一点不同的视差，纵深才出来 */
+    const depthEls = [...document.querySelectorAll('[data-fx-depth]')].map((el) => ({
+        el,
+        d: Number(el.dataset.fxDepth) || 0
+    }));
+
+    let last = performance.now();
+    let raf = 0;
+    let frames = 0;
+    let fpsTime = 0;
+    let fps = 0;
+
+    function frame(now) {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        try {
+
+        scrollSmooth += (scrollY - scrollSmooth) * 0.12;
+
+        /* 背景：整层向上挪，慢于滚动 */
+        if (window.__fxParallax !== false) {
+            for (const it of depthEls) {
+                it.el.style.transform = `translate3d(0, ${-scrollSmooth * it.d}px, 0)`;
+            }
+        }
+
+        bctx.clearRect(0, 0, W, H);
+        fctx.clearRect(0, 0, W, H);
+
+        for (const g of GROUPS) {
+            const ctx = g.back ? bctx : fctx;
+            const sprites = SPRITES[g.name];
+            const base = g.back ? 1 : 1;
+
+            for (const p of parts[g.name]) {
+                p.y += p.vy * (0.35 + p.z) * dt;
+                p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6) * dt;
+
+                /* 视差：越近跟得越多，但要限幅，别把雪甩出屏幕 */
+                const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * (p.z - 0.3) * 0.35));
+                let y = p.y + par;
+
+                /* 进出场按「屏幕上的位置」判断：原来的写法只看 p.y，
+                   加上视差之后粒子被推出去就再也回不来 */
+                if (y > H + 40) { p.y = -40 - par; p.x = Math.random() * W; y = p.y + par; }
+                else if (y < -40) { p.y = H + 40 - par; p.x = Math.random() * W; y = p.y + par; }
+
+                if (p.x < -30) p.x = W + 20;
+                if (p.x > W + 30) p.x = -20;
+
+                if (y < -80 || y > H + 80) continue;
+
+                const sprite = sprites[p.v] || sprites[0];
+                let s2 = sprite.width * (p.size / 5) * base;
+                let alpha = p.alpha;
+
+                /* 近景最大的几片会像镜头污点：限直径，越大越淡 */
+                const MAX = 26;
+                if (s2 > MAX) {
+                    alpha *= Math.pow(MAX / s2, 1.5);
+                    s2 = MAX;
+                }
+
+                ctx.globalAlpha = alpha;
+                ctx.drawImage(sprite, p.x - s2 / 2, y - s2 / 2, s2, s2);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        const dbgLive = document.querySelector('.fx-debug');
+        if (dbgLive && (debug || window.__fxDebug)) {
+            frames += 1;
+            fpsTime += dt;
+            if (fpsTime >= 0.5) {
+                fps = Math.round(frames / fpsTime);
+                frames = 0;
+                fpsTime = 0;
+                dbgLive.textContent = `${fps} fps · ${all.length} flakes · dpr ${DPR}`;
+            }
+        }
+
+        } catch (err) {
+            if (dbgEl) dbgEl.textContent = 'ERR ' + String(err && err.message || err).slice(0, 70);
+        }
+
+        raf = requestAnimationFrame(frame);
+    }
+
+    function start() {
+        resize();
+        rebuild();
+        last = performance.now();
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        bctx.clearRect(0, 0, W, H);
+        fctx.clearRect(0, 0, W, H);
+        document.documentElement.removeAttribute('data-fx');
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { resize(); rebuild(); }, 200);
+    });
+
+    /* 切到后台就停，回来再继续 */
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+        else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    });
+
+    reduced.addEventListener('change', (e) => {
+        if (e.matches) stop();
+    });
+
+    /* 给关于页用 */
+    window.zdyzFx = {
+        enable() { try { localStorage.setItem(KEY, 'on'); } catch (e) { } location.reload(); },
+        disable() { try { localStorage.setItem(KEY, 'off'); } catch (e) { } location.reload(); },
+        get running() { return Boolean(raf); }
+    };
+
+    start();
+})();
+
+</script>
+
+</body>
+</html>
