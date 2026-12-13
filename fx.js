@@ -45,15 +45,30 @@
 
     let W = 0, H = 0, DPR = 1;
 
+    /* 量页高时先把画布藏起来：画布本身就是 body 的子元素，
+       直接用 scrollHeight 会把自己算进去，越滚越长 */
+    function docHeight() {
+        back.style.display = 'none';
+        front.style.display = 'none';
+        const h = Math.max(
+            document.documentElement.scrollHeight,
+            window.innerHeight
+        );
+        back.style.display = '';
+        front.style.display = '';
+        return Math.min(20000, h);
+    }
+
     function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
-        H = window.innerHeight;
+        H = docHeight();
         [back, front].forEach((c) => {
             c.width = Math.round(W * DPR);
             c.height = Math.round(H * DPR);
             c.style.width = W + 'px';
             c.style.height = H + 'px';
+            c.style.top = '0px';
         });
         [bctx, fctx].forEach((c) => {
             c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -129,9 +144,12 @@
 
     function rebuild() {
         all.length = 0;
+        const scale = Math.max(0.6, Math.min(2.2, H / 900));
+
         GROUPS.forEach((g) => {
             parts[g.name].length = 0;
-            for (let i = 0; i < g.n; i++) {
+            const n = Math.round(g.n * scale);
+            for (let i = 0; i < n; i++) {
                 const p = spawn(g, true);
                 parts[g.name].push(p);
                 all.push(p);
@@ -187,8 +205,7 @@
                 if (p.x < -30) p.x = W + 20;
                 if (p.x > W + 30) p.x = -20;
 
-                /* 近处跟手更明显：滚动时雪整体上移 */
-                const y = p.y - scrollSmooth * (p.z - 0.3) * 0.55;
+                const y = p.y;
                 if (y < -60 || y > H + 60) continue;
 
                 const sprite = sprites[p.v] || sprites[0];
@@ -235,10 +252,19 @@
     }
 
     let resizeTimer = 0;
-    window.addEventListener('resize', () => {
+    function relayout() {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => { resize(); rebuild(); }, 200);
-    });
+    }
+
+    window.addEventListener('resize', relayout);
+
+    /* 内容变长（通知加载完）也要跟着长 */
+    if (window.ResizeObserver) {
+        const ro = new ResizeObserver(relayout);
+        const target = document.querySelector('.wrap') || document.body;
+        ro.observe(target);
+    }
 
     /* 切到后台就停，回来再继续 */
     document.addEventListener('visibilitychange', () => {

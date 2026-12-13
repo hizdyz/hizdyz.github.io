@@ -68,17 +68,18 @@ html[data-fx="on"] .fx { opacity: 1; }
 /* 内容浮在雪景之上 */
 body[data-page="index"] .wrap { position: relative; z-index: 1; }
 
-/* ---------- 雪 ---------- */
+/* ---------- 雪 ----------
+   画布铺满整页（不是视口），雪花在整页范围里循环，
+   这样滚到哪儿都有雪，不会在视口边缘突然消失 */
 .fx-snow {
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    height: 100%;
     pointer-events: none;
 }
 
-/* 远景雪在内容后面；近景雪在内容之上，也要盖过底部导航（z-index 40），
-   否则雪花落到导航那一带就被挡住，看着像半空消失 */
+/* 远景雪在内容后面；近景雪在内容之上，也要盖过底部导航（z-index 44） */
 .fx-snow-back { z-index: 0; }
 .fx-snow-front { z-index: 44; }
 
