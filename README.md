@@ -663,6 +663,7 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
   - 主仓加 `sync-content.yml`：定时（30 分钟 / 1 小时）拉内容仓，复制 `data/`、合并 `site-holiday.json` 到 `site.json` 的 `holiday` 字段，跑 `validate-data` 后提交
   - 同步后主仓 `data/` 变成**被动镜像**，主 AI 不再手改，否则会被覆盖
   - 待定：内容仓命名、定时还是 `repository_dispatch`、失物图片是否一起同步
+  - 内容仓的入口说明草稿已写好：`AGENTS-content.md`（拆分时复制成内容仓的 `AGENTS.md`）
   - 现状：目前仍用一把仓库级 deploy key，靠提示词约束
 
 ## 11.5 备查：Bing 每日壁纸
