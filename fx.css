@@ -122,38 +122,6 @@ body[data-page="index"] .wrap { position: relative; z-index: 1; }
 .fx-snow-back { z-index: 0; }
 .fx-snow-front { z-index: 44; }
 
-/* ---------- 首页临时加高：一段看景的留白 ---------- */
-.fx-hero {
-    height: 46vh;
-    min-height: 240px;
-    max-height: 420px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 18px;
-}
-
-html[data-fx="on"] .fx-hero {
-    /* 开关打开时才真正占位，关闭时首页高度不变 */
-    display: flex;
-}
-
-.fx-hero .cue {
-    font-size: 11px;
-    letter-spacing: .34em;
-    color: var(--muted);
-    opacity: .7;
-    animation: cue-breathe 3.6s ease-in-out infinite;
-}
-
-@keyframes cue-breathe {
-    0%, 100% { transform: translateY(0); opacity: .45; }
-    50%      { transform: translateY(4px); opacity: .8; }
-}
-
-/* 关闭时不占位 */
-html:not([data-fx="on"]) .fx-hero { display: none; }
-
 /* ---------- 深色 ---------- */
 @media (prefers-color-scheme: dark) {
     .fx-sky-1 { stop-color: #0a0e15; }
