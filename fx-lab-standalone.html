@@ -366,52 +366,12 @@ html[data-theme="ink"] {
                 <circle cx="868" cy="168" r="22" class="fx-moon"/>
             </g>
 
-            <!-- 最远：柔和的一道山影，只留轮廓 -->
-            <g data-fx-depth="0.04">
-                <path class="fx-ridge-0" d="M0 470
-                    C 110 432, 196 396, 300 404
-                    C 404 412, 452 470, 548 464
-                    C 648 458, 700 398, 800 402
-                    C 900 406, 946 466, 1044 460
-                    C 1140 454, 1196 400, 1294 408
-                    C 1372 414, 1412 444, 1440 452
-                    L1440 2400 L0 2400 Z"/>
-            </g>
-
-            <!-- 远山 -->
-            <g data-fx-depth="0.07">
-                <path class="fx-ridge-1" d="M0 548
-                    C 120 508, 214 466, 316 476
-                    C 418 486, 470 546, 570 540
-                    C 668 534, 722 472, 822 478
-                    C 922 484, 972 544, 1072 538
-                    C 1168 532, 1224 476, 1318 486
-                    C 1382 492, 1416 520, 1440 528
-                    L1440 2400 L0 2400 Z"/>
-            </g>
+            <!-- 山脊由脚本生成（种子随机，见文件末尾） -->
+            <g id="fxRidgesA"></g>
 
             <rect x="0" y="520" width="1440" height="190" fill="url(#fxMist)" data-fx-depth="0.05"/>
 
-            <!-- 中山 -->
-            <g data-fx-depth="0.11">
-                <path class="fx-ridge-2" d="M0 640
-                    C 120 604, 224 560, 336 570
-                    C 448 580, 500 640, 612 634
-                    C 720 628, 782 566, 894 572
-                    C 1002 578, 1060 638, 1168 632
-                    C 1270 626, 1338 582, 1440 596
-                    L1440 2400 L0 2400 Z"/>
-            </g>
-
-            <!-- 近山脚 -->
-            <g data-fx-depth="0.16">
-                <path class="fx-ridge-3" d="M0 736
-                    C 140 704, 262 684, 392 700
-                    C 520 716, 598 748, 726 738
-                    C 856 728, 950 690, 1078 700
-                    C 1200 710, 1310 742, 1440 726
-                    L1440 2400 L0 2400 Z"/>
-            </g>
+            <g id="fxRidgesB"></g>
 
             <!-- 水 -->
             <g data-fx-depth="0.16">
@@ -572,6 +532,57 @@ html[data-theme="ink"] {
                 el.style.display = 'none';
             }
         };
+    })();
+</script>
+
+<script>
+    /* 山脊生成器：种子随机 → 平滑曲线，路径一直画到 y=1500，
+       滚动、视差都露不出底边。换 seed 就是另一座山。 */
+    (function () {
+        var seed = 1;
+        function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+
+        function smooth(p) {
+            var d = 'M' + p[0];
+            for (var i = 0; i < p.length - 1; i++) {
+                var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+                d += 'C' + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + ' ' + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + ' ' +
+                    (c[0] - (e[0] - b[0]) / 6).toFixed(1) + ' ' + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + ' ' + c[0] + ' ' + c[1];
+            }
+            return d;
+        }
+
+        /* n: 点数  y: 基准高度  amp: 起伏  s: 种子 */
+        function ridge(n, y, amp, s) {
+            seed = s;
+            var p = [];
+            for (var i = 0; i <= n; i++) {
+                var x = Math.round(-60 + i * 1560 / n);
+                var py = y - amp * (0.55 * Math.sin(i * 1.35 + s) + 0.45 * rnd());
+                p.push([x, Math.round(py)]);
+            }
+            return smooth(p) + 'V1500H-60Z';
+        }
+
+        var A = [
+            { n: 6, y: 470, amp: 62, s: 3, c: 'fx-ridge-0', d: '0.04' },
+            { n: 7, y: 548, amp: 58, s: 7, c: 'fx-ridge-1', d: '0.07' }
+        ];
+        var B = [
+            { n: 7, y: 640, amp: 54, s: 13, c: 'fx-ridge-2', d: '0.11' },
+            { n: 6, y: 736, amp: 46, s: 21, c: 'fx-ridge-3', d: '0.16' }
+        ];
+
+        function fill(id, list) {
+            var box = document.getElementById(id);
+            if (!box) return;
+            box.innerHTML = list.map(function (l) {
+                return '<g data-fx-depth="' + l.d + '"><path class="' + l.c + '" d="' + ridge(l.n, l.y, l.amp, l.s) + '"/></g>';
+            }).join('');
+        }
+
+        fill('fxRidgesA', A);
+        fill('fxRidgesB', B);
     })();
 </script>
 
