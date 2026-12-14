@@ -49,7 +49,10 @@
     function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
-        H = window.innerHeight;
+        /* 只增不减：手机底栏收起会让 innerHeight 变大或变小，
+           跟着变就会重建粒子，看着像背景跳一下 */
+        H = Math.max(H || 0, window.innerHeight,
+            (window.visualViewport && window.visualViewport.height) || 0);
         [back, front].forEach((c) => {
             c.width = Math.round(W * DPR);
             c.height = Math.round(H * DPR);
@@ -256,9 +259,19 @@
     }
 
     let resizeTimer = 0;
+    let lastW = window.innerWidth;
+
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { resize(); rebuild(); }, 200);
+        resizeTimer = setTimeout(() => {
+            const w = window.innerWidth;
+            resize();
+            /* 只有宽度变了才重建粒子；纯高度变化（底栏收放）不重建 */
+            if (w !== lastW) {
+                lastW = w;
+                rebuild();
+            }
+        }, 200);
     });
 
     /* 切到后台就停，回来再继续 */
@@ -272,6 +285,7 @@
     });
 
     /* 给关于页用 */
+
     window.zdyzFx = {
         enable() { try { localStorage.setItem(KEY, 'on'); } catch (e) { } location.reload(); },
         disable() { try { localStorage.setItem(KEY, 'off'); } catch (e) { } location.reload(); },
