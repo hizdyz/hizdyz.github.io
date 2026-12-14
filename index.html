@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="stylesheet" href="theme.css?v=20261201">
     <link rel="stylesheet" href="base.css?v=20261201">
+    <link rel="stylesheet" href="fx.css?v=20261215d">
     <link rel="stylesheet" href="mail-guide.css">
     <link rel="stylesheet" href="board.css?v=20261201">
     <link rel="icon"
@@ -495,6 +496,145 @@
 </head>
 
 <body data-page="index">
+
+    <div class="fx" aria-hidden="true">
+        <div class="fx-bg">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" shape-rendering="geometricPrecision">
+                <defs>
+                    <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" class="fx-sky-1"/>
+                        <stop offset="55%" class="fx-sky-2"/>
+                        <stop offset="100%" class="fx-sky-3"/>
+                    </linearGradient>
+    
+                    <radialGradient id="fxMoonGlow">
+                        <stop offset="0" class="fx-glow-1"/>
+                        <stop offset="60%" class="fx-glow-2"/>
+                        <stop offset="100%" class="fx-glow-3"/>
+                    </radialGradient>
+    
+                    <linearGradient id="fxMist" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0"   class="fx-mist-0"/>
+                        <stop offset="42%" class="fx-mist-1"/>
+                        <stop offset="100%" class="fx-mist-2"/>
+                    </linearGradient>
+    
+                    <radialGradient id="fxLampGrad">
+                        <stop offset="0" class="fx-lamp-1"/>
+                        <stop offset="55%" class="fx-lamp-2"/>
+                        <stop offset="100%" class="fx-lamp-3"/>
+                    </radialGradient>
+    
+                    <linearGradient id="fxWater" gradientUnits="userSpaceOnUse" x1="0" y1="786" x2="0" y2="900">
+                        <stop offset="0" class="fx-water-1"/>
+                        <stop offset="100%" class="fx-water-2"/>
+                    </linearGradient>
+    
+                    <!-- 窗光：先模糊再叠回原图形，形成柔和的辉光 -->
+                    <filter id="fxLamp" x="-120%" y="-120%" width="340%" height="340%">
+                        <feGaussianBlur stdDeviation="6" result="b"/>
+                        <feMerge>
+                            <feMergeNode in="b"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+    
+                <!-- 垫底：任何视差露边都落在这一层，不会露出天空色 -->
+                <rect class="fx-base" x="0" y="-500" width="1440" height="1500"/>
+    
+                <rect x="0" y="0" width="1440" height="900" fill="url(#fxSky)"/>
+    
+                <!-- 月亮与光晕 -->
+                <g data-fx-depth="0.02">
+                    <circle cx="868" cy="168" r="120" fill="url(#fxMoonGlow)"/>
+                    <circle cx="868" cy="168" r="22" class="fx-moon"/>
+                </g>
+    
+                <!-- 山脊由脚本生成（种子随机，见文件末尾） -->
+                <g id="fxRidgesA"></g>
+    
+                <rect x="0" y="520" width="1440" height="190" fill="url(#fxMist)" data-fx-depth="0.05"/>
+    
+                <g id="fxRidgesB"></g>
+    
+                <!-- 水 -->
+                <g data-fx-depth="0.16">
+                    <path class="fx-water" d="M0 786
+                        C 220 766, 400 800, 620 790
+                        C 860 780, 1080 804, 1300 792
+                        C 1350 789, 1400 786, 1440 784
+                        L1440 2400 L0 2400 Z"/>
+                    <path class="fx-water-line" d="M120 808 C 320 796, 520 818, 700 810 C 900 801, 1120 820, 1320 810"/>
+                    <path class="fx-water-line thin" d="M240 828 C 420 820, 600 836, 780 830 C 980 824, 1160 838, 1340 830"/>
+                </g>
+    
+                <!-- 岸边树影 -->
+                <g data-fx-depth="0.16" class="fx-trees" transform="translate(0,-6) scale(1.15)">
+                    <path d="M0 792 l10 -26 10 26 z M22 796 l9 -22 9 22 z M40 790 l8 -20 8 20 z
+                             M56 798 l9 -24 9 24 z M74 792 l8 -18 8 18 z M90 798 l9 -22 9 22 z
+                             M186 800 l8 -20 8 20 z M202 794 l9 -24 9 24 z M220 800 l7 -18 7 18 z"/>
+                </g>
+    
+                <!-- 谷底人家：屋子暗，窗子亮，水里有倒影 -->
+                <g data-fx-depth="0.16" class="fx-village">
+                    <!-- 1 -->
+                    <g transform="translate(520,742)">
+                        <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="26"/>
+                        <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                        <rect class="fx-chimney" x="20" y="-4" width="4" height="8"/>
+                        <rect class="fx-window" x="5" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-window" x="17" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-reflect" x="5" y="50" width="6" height="18" rx="1"/>
+                        <rect class="fx-reflect" x="17" y="50" width="6" height="13" rx="1"/>
+                    </g>
+    
+                    <!-- 2 -->
+                    <g transform="translate(600,752) scale(0.85)">
+                        <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="9" cy="12" r="18"/>
+                        <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                        <rect class="fx-window" x="6" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-reflect" x="6" y="48" width="6" height="12" rx="1"/>
+                    </g>
+    
+                    <!-- 3：大一点的屋子 -->
+                    <g transform="translate(690,736) scale(1.25)">
+                        <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="34"/>
+                        <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                        <rect class="fx-chimney" x="6" y="-5" width="4" height="9"/>
+                        <circle class="fx-smoke" cx="8" cy="-8" r="2.4"/>
+                        <circle class="fx-smoke late" cx="8" cy="-8" r="2"/>
+                        <rect class="fx-window" x="4" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-window" x="18" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-reflect" x="4" y="46" width="6" height="20" rx="1"/>
+                        <rect class="fx-reflect" x="18" y="46" width="6" height="14" rx="1"/>
+                    </g>
+    
+                    <!-- 4 -->
+                    <g transform="translate(790,750) scale(0.75)">
+                        <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="10" cy="12" r="16"/>
+                        <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                        <rect class="fx-window" x="8" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-reflect" x="8" y="56" width="6" height="10" rx="1"/>
+                    </g>
+    
+                    <!-- 5 -->
+                    <g transform="translate(862,744) scale(0.95)">
+                        <circle class="fx-lampglow" fill="url(#fxLampGrad)" cx="14" cy="12" r="22"/>
+                        <path class="fx-house" d="M0 20 L0 6 L14 0 L28 6 L28 20 Z"/>
+                        <rect class="fx-window" x="5" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-window" x="17" y="9" width="6" height="6" rx="1"/>
+                        <rect class="fx-reflect" x="5" y="52" width="6" height="14" rx="1"/>
+                        <rect class="fx-reflect" x="17" y="52" width="6" height="11" rx="1"/>
+                    </g>
+                </g>
+    
+                <!-- 地平线雾 -->
+                <rect x="0" y="690" width="1440" height="210" fill="url(#fxMist)" opacity=".5"/>
+            </svg>
+        </div>
+    </div>
+    <canvas class="fx-snow fx-snow-back" aria-hidden="true"></canvas>
     <div class="wrap">
         <header>
             <div class="brand">
@@ -514,6 +654,10 @@
             </svg>
             搜索通知、资料、失物…
         </a>
+
+        <section class="fx-hero" aria-hidden="true">
+            <span class="cue">向 下</span>
+        </section>
 
         <div class="countdown">
             <div class="cd-head">
@@ -1231,6 +1375,8 @@
             });
         })();
     </script>
+    <canvas class="fx-snow fx-snow-front" aria-hidden="true"></canvas>
+
     <nav class="tabbar">
         <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
         <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
@@ -1241,6 +1387,58 @@
     </nav>
 
     <script src="mail-guide.js"></script>
+<script>
+    /* 山脊生成器：种子随机 → 平滑曲线，路径一直画到 y=1500，
+       滚动、视差都露不出底边。换 seed 就是另一座山。 */
+    (function () {
+        var seed = 1;
+        function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+
+        function smooth(p) {
+            var d = 'M' + p[0];
+            for (var i = 0; i < p.length - 1; i++) {
+                var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+                d += 'C' + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + ' ' + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + ' ' +
+                    (c[0] - (e[0] - b[0]) / 6).toFixed(1) + ' ' + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + ' ' + c[0] + ' ' + c[1];
+            }
+            return d;
+        }
+
+        /* n: 点数  y: 基准高度  amp: 起伏  s: 种子 */
+        function ridge(n, y, amp, s) {
+            seed = s;
+            var p = [];
+            for (var i = 0; i <= n; i++) {
+                var x = Math.round(-60 + i * 1560 / n);
+                var py = y - amp * (0.55 * Math.sin(i * 1.35 + s) + 0.45 * rnd());
+                p.push([x, Math.round(py)]);
+            }
+            return smooth(p) + 'V1500H-60Z';
+        }
+
+        var A = [
+            { n: 6, y: 470, amp: 62, s: 3, c: 'fx-ridge-0', d: '0.04' },
+            { n: 7, y: 548, amp: 58, s: 7, c: 'fx-ridge-1', d: '0.07' }
+        ];
+        var B = [
+            { n: 7, y: 640, amp: 54, s: 13, c: 'fx-ridge-2', d: '0.11' },
+            { n: 6, y: 736, amp: 46, s: 21, c: 'fx-ridge-3', d: '0.16' }
+        ];
+
+        function fill(id, list) {
+            var box = document.getElementById(id);
+            if (!box) return;
+            box.innerHTML = list.map(function (l) {
+                return '<g data-fx-depth="' + l.d + '"><path class="' + l.c + '" d="' + ridge(l.n, l.y, l.amp, l.s) + '"/></g>';
+            }).join('');
+        }
+
+        fill('fxRidgesA', A);
+        fill('fxRidgesB', B);
+    })();
+</script>
+
+    <script src="fx.js?v=20261215d"></script>
 </body>
 
 </html>
