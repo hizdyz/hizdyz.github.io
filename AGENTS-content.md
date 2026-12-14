@@ -36,6 +36,12 @@ node scripts/validate-data.mjs
 
 不通过不要提交。这个脚本是只读校验工具，**不得修改它**。
 
+## 改数据前必须做的
+
+1. 先 `git pull --rebase origin main`，基于远端最新内容改，别用旧副本覆盖
+2. 提交前看 `git diff --cached`：确认没删掉别人的条目、没回退别人改过的字段
+3. 只改自己要动的那一条
+
 ## 提交
 
 ```bash

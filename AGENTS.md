@@ -28,6 +28,14 @@ node scripts/validate-data.mjs
 
 不通过就不要提交。动了 HTML/CSS 再加跑 `node scripts/check-css.mjs`；动了颜色 token 加跑 `node scripts/check-contrast.mjs`。
 
+## 改 data 前必须做的
+
+1. 先 `git pull --rebase origin main`，**基于远端最新内容改**，不要用自己的旧副本覆盖
+2. 提交前看一遍 `git diff --cached`：确认没有删掉别人的条目、没有回退别人改过的字段
+3. 只改自己要动的那一条，别整份文件重新生成
+
+> 2026-12-15 的教训：一次直接复制本地旧版 `notices.json` 提交，把另一个人录的「高三月考安排」整个覆盖掉了，后来靠 git 历史才恢复。
+
 ## 三条铁律
 
 1. 不臆造内容：用户没给的信息不要补，日期、班级、去向都不能猜
