@@ -1,0 +1,29 @@
+name: 构建 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 检查 Android 工具链
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-未设置}"
+          ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* 2>/dev/null | tail -2
+
+      - name: 打包
+        run: bash android/build.sh
+
+      - name: 上传 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zdyz-apk
+          path: android/out/zdyz.apk
+          if-no-files-found: error
