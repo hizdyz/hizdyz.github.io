@@ -131,6 +131,16 @@ OSS 侧有两个坑，配置一次就好：
 | 风格 `#styleRow` | 默认 / 纸感 / 雪景 | **三选一**，互斥；雪景 = 默认主题 + 雪，纸感 = 纸感主题 + 无雪 |
 | 布局 `#layoutRow` | 桌面版 | 开关；只在窄屏（<900px）显示，桌面宽度下整行隐藏 |
 
+## 5.8 纸感主题的衬线字体
+
+`html[data-theme="ink"]` 下：
+
+- `--font-display` / `--font-reading` 都指向 `--font-serif`（宋体系）
+- 标题（`.page-title h1`、`.sec-head h2`、`.card h2`、`.item .title`、`.row .txt`、`.notice-head .title`）、长文（`.notice-body p`、`.essay .body`）、倒计时数字改用衬线
+- UI 控件（按钮、chip、标签、导航、meta）仍是无衬线
+- 宋体字距比黑体紧，所以标题的 `letter-spacing` 单独放到了 0 / `.03em`，行高 `--lh-tight` 也调到 1.3
+- 调试：`?theme=ink` 可临时看纸感
+
 ## 6. 强制桌面版
 关于页「换个风格」里有个「桌面版」按钮，把 viewport 钉成 1280，浏览器就会按大屏布局渲染再整体缩放。手机上想看双栏或看小人时用得上。
 

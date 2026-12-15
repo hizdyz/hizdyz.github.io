@@ -7,7 +7,7 @@
     <title>ZDYZ Unofficial</title>
     <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
     <meta name="theme-color" content="#f7f7f4">
-    <link rel="stylesheet" href="theme.css?v=20261215b">
+    <link rel="stylesheet" href="theme.css?v=20261215c">
     <link rel="stylesheet" href="base.css?v=20261215a">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css">
@@ -206,6 +206,13 @@
             gap: 6px;
             margin-top: 10px;
             font-variant-numeric: tabular-nums;
+        }
+
+        /* 纸感：倒计时数字也用衬线，字重降下来才不压过标题 */
+        html[data-theme="ink"] .cd-nums .big {
+            font-family: var(--font-display);
+            font-weight: 500;
+            letter-spacing: 0;
         }
 
         .cd-nums .big {
