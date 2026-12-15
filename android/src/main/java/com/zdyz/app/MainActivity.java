@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
     private static final int C_SKY   = Color.parseColor("#B8CBE0");
     private static final int C_DARK  = Color.parseColor("#0D0F13");
     private static final int C_PAGE  = Color.parseColor("#F6F5F1");
+    private boolean wasNight;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -43,7 +44,9 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
-        web.setBackgroundColor(C_PAGE);
+        applyWebDark(s);
+        web.setBackgroundColor(isNight() ? C_DARK : C_PAGE);
+        wasNight = isNight();
 
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
@@ -77,6 +80,17 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
 
+    /* WebView 默认不跟系统深浅色，要显式打开：33+ 用 algorithmicDarkening，29–32 用 forceDark */
+    @SuppressWarnings("deprecation")
+    private void applyWebDark(WebSettings s) {
+        boolean night = isNight();
+        if (Build.VERSION.SDK_INT >= 33) {
+            s.setAlgorithmicDarkeningAllowed(true);
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            s.setForceDark(night ? WebSettings.FORCE_DARK_ON : WebSettings.FORCE_DARK_OFF);
+        }
+    }
+
     private boolean isNight() {
         int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return mode == Configuration.UI_MODE_NIGHT_YES;
@@ -100,13 +114,12 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         int color;
         boolean lightIcons;
-        if (isNight() && !"sky".equals(mode) && !"paper".equals(mode)) {
+        if (isNight() || "dark".equals(mode)) {
             color = C_DARK;
             lightIcons = true;
         } else {
             lightIcons = false;
-            if ("dark".equals(mode)) { color = C_DARK; lightIcons = true; }
-            else if ("sky".equals(mode)) color = C_SKY;
+            if ("sky".equals(mode)) color = C_SKY;
             else if ("paper".equals(mode)) color = C_PAPER;
             else color = C_LIGHT;
         }
@@ -129,7 +142,18 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration cfg) {
         super.onConfigurationChanged(cfg);
-        applyBar(isNight() ? "dark" : "light");
+        boolean night = isNight();
+        if (web != null) {
+            WebSettings s = web.getSettings();
+            applyWebDark(s);
+            web.setBackgroundColor(night ? C_DARK : C_PAGE);
+            /* WebView 对 prefers-color-scheme 的刷新不可靠，切了深浅色就重载一次 */
+            if (night != wasNight) {
+                wasNight = night;
+                web.reload();
+            }
+        }
+        applyBar(night ? "dark" : "light");
     }
 
     /* 断网时给一个说明页，别显示 Chromium 的错误页 */

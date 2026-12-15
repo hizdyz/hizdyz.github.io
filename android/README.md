@@ -23,3 +23,4 @@ ANDROID_HOME=/path/to/sdk bash android/build.sh
 - 应用名：`AndroidManifest.xml` 的 `android:label`
 - 图标：`src/main/res/drawable/ic_foreground.xml`（自适应图标前景，Z 字形）+ `res/values/colors.xml`（底色）；旧系统兜底用 `res/mipmap/ic_launcher.png`
 - 状态栏：App 会读页面的主题（雪景/纸感/深色）自动改顶栏颜色和图标明暗，逻辑在 `MainActivity.applyBar`
+- 深浅色：Android 10+ 用 `Theme.DeviceDefault.DayNight`；WebView 里用 `setAlgorithmicDarkeningAllowed`（33+）/`setForceDark`（29–32）让 `prefers-color-scheme` 跟随系统
