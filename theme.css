@@ -131,6 +131,44 @@ html[data-theme="ink"] {
     --deco-opacity: .7;
 }
 
+/* ============================================================
+   雪景（html[data-fx="on"]）：盒子改毛玻璃，背景透出雪景
+   只改卡片类表面，不改按钮/输入框；背景色一起半透明，否则 blur 看不出
+   ============================================================ */
+html[data-fx="on"] {
+    --card: rgba(255, 255, 255, .58);
+    --card-soft: rgba(255, 255, 255, .42);
+    --bg-soft: rgba(255, 255, 255, .4);
+    --line: rgba(255, 255, 255, .5);
+    --line-strong: rgba(255, 255, 255, .62);
+    --tabbar-bg: rgba(255, 255, 255, .6);
+}
+
+html[data-fx="on"] .card,
+html[data-fx="on"] .countdown,
+html[data-fx="on"] .row,
+html[data-fx="on"] .item,
+html[data-fx="on"] .notice,
+html[data-fx="on"] .search-box,
+html[data-fx="on"] .table-wrap,
+html[data-fx="on"] .table-scroll,
+html[data-fx="on"] .searchbar,
+html[data-fx="on"] .tabbar {
+    -webkit-backdrop-filter: blur(14px) saturate(1.35);
+    backdrop-filter: blur(14px) saturate(1.35);
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-fx="on"] {
+        --card: rgba(16, 22, 31, .55);
+        --card-soft: rgba(16, 22, 31, .4);
+        --bg-soft: rgba(16, 22, 31, .45);
+        --line: rgba(255, 255, 255, .14);
+        --line-strong: rgba(255, 255, 255, .22);
+        --tabbar-bg: rgba(12, 17, 24, .6);
+    }
+}
+
 /* 纸感：衬线字的排版微调（宋体字距比黑体紧，标题要放松一点） */
 html[data-theme="ink"] {
     --lh-tight: 1.3;
