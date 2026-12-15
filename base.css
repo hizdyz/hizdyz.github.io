@@ -104,6 +104,7 @@ section { margin-top: var(--sp-3); }
 }
 
 .sec-head h2 {
+    font-family: var(--font-display);
     font-size: var(--fs-h2);
     letter-spacing: .12em;
     color: var(--muted);
@@ -185,7 +186,12 @@ section { margin-top: var(--sp-3); }
 }
 .item .body { flex: 1 1 auto; min-width: 0; }
 
-.item .title { font-size: 14px; line-height: 1.45; word-break: break-word; }
+.item .title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1.45;
+    word-break: break-word;
+}
 
 .item .meta {
     margin-top: 4px;

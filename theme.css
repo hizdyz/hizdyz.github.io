@@ -56,8 +56,12 @@
     /* ---------- 字体 ---------- */
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
         "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+    /* 衬线只在「纸感」里用：标题与长文，UI 控件仍走无衬线 */
+    --font-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong",
+        "SimSun", Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --font-display: var(--font-sans);
+    --font-reading: var(--font-sans);
 
     --fs-h1: clamp(26px, 7.2vw, 34px);
     --fs-h2: 12px;
@@ -102,6 +106,9 @@ html[data-theme="ink"] {
     --line: rgba(27, 26, 23, .12);
     --line-strong: rgba(27, 26, 23, .24);
     --line-control: rgba(27, 26, 23, .5);
+
+    --font-display: var(--font-serif);
+    --font-reading: var(--font-serif);
 
     --accent: #2f4858;
     --accent-soft: rgba(47, 72, 88, .12);

@@ -50,6 +50,10 @@
     (function () {
         try {
             var t = localStorage.getItem('theme');
+            try {
+                var q = new URLSearchParams(location.search).get('theme');
+                if (q === 'ink' || q === 'default') t = q;      // 方便调试/分享
+            } catch (e) { }
             if (t === 'ink') root.setAttribute('data-theme', 'ink');
             else if (t && t !== 'default') localStorage.removeItem('theme');
         } catch (e) { }
