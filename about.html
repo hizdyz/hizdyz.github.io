@@ -215,6 +215,32 @@
 
         .dep-note { margin-top: 14px; font-size: 11.5px; color: var(--muted); }
 
+        .snow-row { margin-top: 16px; }
+
+        .snow-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .snow-head output { color: var(--muted); font-size: 12px; }
+
+        .snow-row input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        .snow-ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
         .switch-row {
             display: flex;
             align-items: center;
@@ -436,7 +462,19 @@
                     <button type="button" data-style="ink">纸感</button>
                     <button type="button" data-style="snow">雪景</button>
                 </div>
-                <p class="theme-hint">风格三选一，会记在这台设备上。雪景是冬季限定，只在首页，选中后刷新首页生效。</p>
+                <p class="theme-hint">风格三选一，会记在这台设备上。雪景是冬季限定，只在首页，选中或改雪量后刷新首页生效。</p>
+
+                <div class="snow-row" id="snowRow" hidden>
+                    <div class="snow-head">
+                        <label for="snowLevel">雪量</label>
+                        <output id="snowOut">中雪</output>
+                    </div>
+                    <input type="range" id="snowLevel" min="1" max="4" step="1" value="2"
+                        aria-label="雪量">
+                    <div class="snow-ticks" aria-hidden="true">
+                        <span>小雪</span><span>中雪</span><span>大雪</span><span>暴雪</span>
+                    </div>
+                </div>
 
                 <label class="switch-row" id="layoutRow">
                     <span class="switch-label">桌面版布局</span>
@@ -667,12 +705,38 @@
                 try { return localStorage.getItem('zdyz.fx') === 'on'; } catch (e) { return false; }
             }
 
+            const snowRow = document.getElementById('snowRow');
+            const snowInput = document.getElementById('snowLevel');
+            const snowOut = document.getElementById('snowOut');
+            const LEVEL_NAMES = { 1: '小雪', 2: '中雪', 3: '大雪', 4: '暴雪' };
+
+            function readLevel() {
+                try {
+                    const v = Number(localStorage.getItem('zdyz.fx.level'));
+                    return v >= 1 && v <= 4 ? v : 2;
+                } catch (e) { return 2; }
+            }
+
+            function paintLevel() {
+                const v = readLevel();
+                snowInput.value = String(v);
+                snowOut.textContent = LEVEL_NAMES[v] || '中雪';
+            }
+
             function paint() {
                 const name = readFx() ? 'snow' : readTheme();
                 row.querySelectorAll('button[data-style]').forEach((b) => {
                     b.classList.toggle('active', b.dataset.style === name);
                 });
+                if (snowRow) snowRow.hidden = name !== 'snow';
+                if (snowOut) paintLevel();
             }
+
+            snowInput.addEventListener('input', () => {
+                const v = Math.min(4, Math.max(1, Number(snowInput.value) || 2));
+                try { localStorage.setItem('zdyz.fx.level', String(v)); } catch (e) { }
+                snowOut.textContent = LEVEL_NAMES[v] || '中雪';
+            });
 
             row.querySelectorAll('button[data-style]').forEach((b) => {
                 b.addEventListener('click', () => {

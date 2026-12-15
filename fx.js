@@ -99,6 +99,23 @@
 
     /* ---------- 粒子 ---------- */
     /* 远景多、近景少；z 越大越近 */
+    /* 雪量等级：1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪
+       数量、速度、风、背景滤镜、雾气都跟着变 */
+    const PROFILES = {
+        1: { count: 0.45, speed: 0.75, wind: 0.6, filter: 'none', haze: 0 },
+        2: { count: 1, speed: 1, wind: 1, filter: 'brightness(.98) saturate(.94)', haze: 0.05 },
+        3: { count: 1.8, speed: 1.25, wind: 1.5, filter: 'brightness(.93) saturate(.84) contrast(1.02)', haze: 0.14 },
+        4: { count: 2.8, speed: 1.6, wind: 2.2, filter: 'brightness(.86) saturate(.68) contrast(1.05)', haze: 0.27 }
+    };
+
+    let level = 2;
+    try {
+        const q = Number(params.get('fxlevel'));     // ?fxlevel=4 方便调试
+        const saved = q >= 1 && q <= 4 ? q : Number(localStorage.getItem('zdyz.fx.level'));
+        if (saved >= 1 && saved <= 4) level = saved;
+    } catch (e) { }
+    const prof = PROFILES[level] || PROFILES[2];
+
     const GROUPS = [
         { name: 'far', n: 70, z: [0.05, 0.35], back: true, speed: [8, 22], size: [2, 3.4], alpha: [.3, .55] },
         { name: 'mid', n: 30, z: [0.35, 0.6], back: true, speed: [18, 40], size: [3, 4.6], alpha: [.4, .7] },
@@ -124,8 +141,8 @@
             v,
             x: Math.random() * W,
             y: initial ? Math.random() * H : -20,
-            vy: g.speed[0] + Math.random() * (g.speed[1] - g.speed[0]),
-            vx: -6 + Math.random() * 12,
+            vy: (g.speed[0] + Math.random() * (g.speed[1] - g.speed[0])) * prof.speed,
+            vx: (-6 + Math.random() * 12) * prof.wind,
             size: g.size[0] + Math.random() * (g.size[1] - g.size[0]),
             alpha: g.alpha[0] + Math.random() * (g.alpha[1] - g.alpha[0]),
             phase: Math.random() * Math.PI * 2
@@ -136,7 +153,8 @@
         all.length = 0;
         GROUPS.forEach((g) => {
             parts[g.name].length = 0;
-            for (let i = 0; i < g.n; i++) {
+            const n = Math.round(g.n * prof.count);
+            for (let i = 0; i < n; i++) {
                 const p = spawn(g, true);
                 parts[g.name].push(p);
                 all.push(p);
@@ -152,6 +170,16 @@
 
     /* ---------- 主循环 ---------- */
     const bgEl = document.querySelector('.fx-bg');
+    if (bgEl && prof.filter !== 'none') bgEl.style.filter = prof.filter;
+
+    /* 雾气：越大越白，压在背景和雪之间 */
+    if (prof.haze > 0) {
+        const haze = document.createElement('div');
+        haze.className = 'fx-haze';
+        haze.style.opacity = String(prof.haze);
+        const fx = document.querySelector('.fx');
+        if (fx) fx.appendChild(haze);
+    }
     /* 每层山给一点不同的视差，纵深才出来 */
     const depthEls = [...document.querySelectorAll('[data-fx-depth]')].map((el) => ({
         el,
@@ -188,7 +216,7 @@
 
             for (const p of parts[g.name]) {
                 p.y += p.vy * (0.35 + p.z) * dt;
-                p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6) * dt;
+                p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6 * prof.wind) * dt;
 
                 /* 视差：越近跟得越多，但要限幅，别把雪甩出屏幕 */
                 const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * p.z * 0.25));
