@@ -386,15 +386,17 @@
 
             <div class="card">
                 <h2>换个风格</h2>
-                <div class="theme-row" id="themeRow">
-                    <button type="button" data-theme="default">默认</button>
-                    <button type="button" data-theme="ink">纸感</button>
+                <div class="theme-row" id="styleRow">
+                    <button type="button" data-style="default">默认</button>
+                    <button type="button" data-style="ink">纸感</button>
+                    <button type="button" data-style="snow">雪景</button>
+                </div>
+                <p class="theme-hint">风格三选一，会记在这台设备上。雪景是冬季限定，只在首页，选中后刷新首页生效。</p>
+
+                <div class="theme-row" id="layoutRow">
                     <button type="button" id="layoutBtn" aria-pressed="false">桌面版</button>
-                    <button type="button" id="fxBtn" aria-pressed="false">雪景</button>
                 </div>
                 <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
-                <p class="theme-hint">选完立即生效，会记在这台设备上，全站通用。</p>
-                <p class="layout-note" id="fxNote">雪景是冬季限定特效，只在首页，开启后刷新首页生效。</p>
             </div>
         </section>
 
@@ -523,6 +525,14 @@
             const note = document.getElementById('layoutNote');
             if (!btn || !window.zdyzLayout) return;
 
+            /* 本来就是桌面宽度，这个开关没意义，直接藏掉 */
+            if (window.matchMedia('(min-width: 900px)').matches) {
+                const row = document.getElementById('layoutRow');
+                if (row) row.hidden = true;
+                if (note) note.hidden = true;
+                return;
+            }
+
             function paint() {
                 const on = window.zdyzLayout.forced;
                 btn.classList.toggle('active', on);
@@ -599,60 +609,45 @@
             .catch(() => { });
 
         (function () {
-            const row = document.getElementById('themeRow');
+            const row = document.getElementById('styleRow');
             const root = document.documentElement;
 
-            function current() {
+            function readTheme() {
                 try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
             }
-
-            // 只认带 data-theme 的按钮；「桌面版」在同一个行里，不能混进来
-            const themeBtns = row.querySelectorAll('button[data-theme]');
-
-            function paint(name) {
-                themeBtns.forEach((b) => {
-                    b.classList.toggle('active', b.dataset.theme === name);
-                });
-            }
-
-            themeBtns.forEach((b) => {
-                b.addEventListener('click', () => {
-                    const name = b.dataset.theme;
-                    if (name === 'default') root.removeAttribute('data-theme');
-                    else root.setAttribute('data-theme', name);
-                    try { localStorage.setItem('theme', name); } catch (e) { }
-                    paint(name);
-                });
-            });
-
-            paint(current());
-        })();
-
-        /* ---------- 雪景开关 ---------- */
-        (function () {
-            const btn = document.getElementById('fxBtn');
-            if (!btn) return;
-
-            const KEY = 'zdyz.fx';
-
-            function read() {
-                try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }
+            function readFx() {
+                try { return localStorage.getItem('zdyz.fx') === 'on'; } catch (e) { return false; }
             }
 
             function paint() {
-                const on = read();
-                btn.classList.toggle('active', on);
-                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                const name = readFx() ? 'snow' : readTheme();
+                row.querySelectorAll('button[data-style]').forEach((b) => {
+                    b.classList.toggle('active', b.dataset.style === name);
+                });
             }
 
-            btn.addEventListener('click', () => {
-                const next = !read();
-                try { localStorage.setItem(KEY, next ? 'on' : 'off'); } catch (e) { }
-                paint();
+            row.querySelectorAll('button[data-style]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const name = b.dataset.style;
+
+                    /* 三种风格互斥：雪景 = 默认主题 + 雪；纸感 = 纸感 + 无雪 */
+                    const theme = name === 'ink' ? 'ink' : 'default';
+                    const fx = name === 'snow' ? 'on' : 'off';
+
+                    if (theme === 'default') root.removeAttribute('data-theme');
+                    else root.setAttribute('data-theme', theme);
+                    try {
+                        localStorage.setItem('theme', theme);
+                        localStorage.setItem('zdyz.fx', fx);
+                    } catch (e) { }
+
+                    paint();
+                });
             });
 
             paint();
         })();
+
     </script>
     <script src="mail-guide.js"></script>
 </body>
