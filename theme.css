@@ -136,12 +136,12 @@ html[data-theme="ink"] {
    只改卡片类表面，不改按钮/输入框；背景色一起半透明，否则 blur 看不出
    ============================================================ */
 html[data-fx="on"] {
-    --card: rgba(255, 255, 255, .58);
-    --card-soft: rgba(255, 255, 255, .42);
-    --bg-soft: rgba(255, 255, 255, .4);
-    --line: rgba(255, 255, 255, .5);
-    --line-strong: rgba(255, 255, 255, .62);
-    --tabbar-bg: rgba(255, 255, 255, .6);
+    --card: rgba(255, 255, 255, .5);
+    --card-soft: rgba(255, 255, 255, .36);
+    --bg-soft: rgba(255, 255, 255, .36);
+    --line: rgba(255, 255, 255, .55);
+    --line-strong: rgba(255, 255, 255, .68);
+    --tabbar-bg: rgba(255, 255, 255, .52);
 }
 
 html[data-fx="on"] :is(
@@ -152,8 +152,8 @@ html[data-fx="on"] :is(
     .essay, .dep, .balance, .repo, .log-sk, .chg, .sync-note, .gal-box a,
     .theme-row button, .tag.lv-0, .pill.worn, .notice .news-more
 ) {
-    -webkit-backdrop-filter: blur(14px) saturate(1.35);
-    backdrop-filter: blur(14px) saturate(1.35);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
 }
 
 @media (prefers-color-scheme: dark) {

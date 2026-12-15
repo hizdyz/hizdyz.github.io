@@ -339,12 +339,14 @@ html.page-enter .wrap {
 }
 
 .stagger > * {
-    animation: item-in .26s var(--ease-out) both;
+    /* 用 backwards 不用 both：动画结束后不再保留 opacity/transform 动画效果，
+       否则这一层会成为 backdrop root，把子元素的毛玻璃挡掉（失物/资料列表就是 li 里套 .item） */
+    animation: item-in .26s var(--ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 28ms);
 }
 
 .fade-in {
-    animation: item-in .3s var(--ease-out) both;
+    animation: item-in .3s var(--ease-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
