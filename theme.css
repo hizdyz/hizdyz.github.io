@@ -179,6 +179,28 @@ html[data-fx="on"] :is(
     }
 }
 
+/* APK WebView：backdrop-filter 在 WebView 里滚动掉帧明显。
+   倒计时卡片（面积最大、一直在视口里）取消实时模糊，其余降到 5px */
+html.in-app[data-fx="on"] :is(
+    .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
+    .notice, .search-box, .searchbar, .tile,
+    .table-scroll, .sheet-panel, .cls-btn, .essay,
+    .dep, .balance, .repo, .log-sk
+) {
+    -webkit-backdrop-filter: blur(5px) saturate(1.35);
+    backdrop-filter: blur(5px) saturate(1.35);
+}
+
+html.in-app[data-fx="on"] .countdown {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, .74);
+}
+
+@media (prefers-color-scheme: dark) {
+    html.in-app[data-fx="on"] .countdown { background: rgba(16, 22, 31, .72); }
+}
+
 /* 雪景下的减法：倒计时卡片是唯一带大阴影的卡片，
    阴影 + backdrop-filter 一起滚动时手机 GPU 扛不住；脉冲点也停掉，少一个每帧重绘源 */
 html[data-fx="on"] .countdown { box-shadow: none; }
