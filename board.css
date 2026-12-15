@@ -21,7 +21,6 @@
         --radius-lg: 24px;
         --radius-xl: 28px;
 
-        --fs-hero: 68px;
         --fs-h1: 44px;
         --fs-h2: 17px;
         --fs-title: 21px;
@@ -243,25 +242,25 @@
     /* ---------- 课表：一屏尽量放下 11 节 ---------- */
     body[data-page="timetable"] header { padding: 14px 0 8px; }
     body[data-page="timetable"] .page-title { margin: 2px 0 0; }
-    body[data-page="timetable"] .page-title h1 { font-size: 40px; }
+    body[data-page="timetable"] .page-title h1 { font-size: 32px; }
     body[data-page="timetable"] .page-title p { display: none; }
     body[data-page="timetable"] section { margin-top: 12px; }
     body[data-page="timetable"] .picker { gap: 10px; margin-top: 12px; }
-    body[data-page="timetable"] .cls-btn { font-size: 21px; padding: 13px 20px; border-radius: 12px; }
+    body[data-page="timetable"] .cls-btn { font-size: 15px; padding: 10px 14px; border-radius: 10px; }
     body[data-page="timetable"] .table-scroll { margin: 0; padding: 0; overflow: visible; }
-    body[data-page="timetable"] table { min-width: 0; width: 100%; font-size: 22px; }
-    body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 13px 10px; }
-    body[data-page="timetable"] th { font-size: 19px; }
-    body[data-page="timetable"] th:first-child, body[data-page="timetable"] td:first-child { font-size: 19px; }
-    body[data-page="timetable"] .split span { font-size: 18px; padding: 3px 8px; }
-    body[data-page="timetable"] .legend { font-size: 16px; line-height: 1.9; }
-    body[data-page="timetable"] .empty { font-size: 22px; padding: 60px 24px; }
+    body[data-page="timetable"] table { min-width: 0; width: 100%; font-size: 16px; }
+    body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 10px 8px; }
+    body[data-page="timetable"] th { font-size: 13.5px; }
+    body[data-page="timetable"] th:first-child, body[data-page="timetable"] td:first-child { font-size: 13.5px; }
+    body[data-page="timetable"] .split span { font-size: 13px; padding: 2px 6px; }
+    body[data-page="timetable"] .legend { font-size: 13px; line-height: 1.9; }
+    body[data-page="timetable"] .empty { font-size: 15px; padding: 36px 18px; }
 
     /* 班级选择面板 */
-    .sheet-panel { max-width: 720px; }
-    .sheet-list button { font-size: 22px; padding: 20px 18px; }
-    .sheet-head { font-size: 18px; padding: 16px 24px 12px; }
-    .sheet-head b { font-size: 22px; }
+    .sheet-panel { max-width: 560px; }
+    .sheet-list button { font-size: 15px; padding: 12px 14px; }
+    .sheet-head { font-size: 13px; padding: 12px 18px 10px; }
+    .sheet-head b { font-size: 16px; }
 
     /* ---------- 资料 / 失物 ---------- */
     body[data-page="materials"] #list,
@@ -279,23 +278,23 @@
 
     body[data-page="materials"] .filter-bar { gap: 10px; }
     body[data-page="lost"] #tabs { gap: 10px; }
-    body[data-page="lost"] .thumb { width: 84px; height: 84px; border-radius: 12px; }
-    body[data-page="lost"] .submit-card { padding: 32px 28px; }
-    body[data-page="lost"] .submit-card p { font-size: 20px; }
+    body[data-page="lost"] .thumb { width: 64px; height: 64px; border-radius: 10px; }
+    body[data-page="lost"] .submit-card { padding: 20px 18px; }
+    body[data-page="lost"] .submit-card p { font-size: 15px; }
 
     /* ---------- 搜索 ---------- */
     body[data-page="search"] .search-box {
-        margin-top: clamp(80px, 16vh, 220px);
-        padding: 22px 26px;
-        border-radius: 20px;
+        margin-top: clamp(48px, 10vh, 140px);
+        padding: 16px 18px;
+        border-radius: 16px;
     }
 
     body[data-page="search"] .hints { margin-top: 18px; }
     body[data-page="search"] #results { margin-top: 26px; }
-    body[data-page="search"] .search-box input { font-size: 24px; }
-    body[data-page="search"] .search-box svg { width: 26px; height: 26px; }
-    body[data-page="search"] .hints button { font-size: 19px; padding: 12px 22px; min-height: 56px; }
-    body[data-page="search"] .clear { width: 34px; height: 34px; font-size: 20px; }
+    body[data-page="search"] .search-box input { font-size: 17px; }
+    body[data-page="search"] .search-box svg { width: 20px; height: 20px; }
+    body[data-page="search"] .hints button { font-size: 14px; padding: 8px 14px; min-height: 42px; }
+    body[data-page="search"] .clear { width: 28px; height: 28px; font-size: 16px; }
     body[data-page="search"] #results {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -303,9 +302,9 @@
         align-items: stretch;
     }
     body[data-page="search"] #results .item { margin-bottom: 0; }
-    body[data-page="search"] .result-head { grid-column: 1 / -1; font-size: 18px; }
-    body[data-page="search"] #results > .empty { grid-column: 1 / -1; font-size: 24px; padding: 60px 20px; }
-    body[data-page="search"] .tips { font-size: 17px; }
+    body[data-page="search"] .result-head { grid-column: 1 / -1; font-size: 13px; }
+    body[data-page="search"] #results > .empty { grid-column: 1 / -1; font-size: 15px; padding: 36px 14px; }
+    body[data-page="search"] .tips { font-size: 13px; }
 
     /* ---------- 关于 ---------- */
     body[data-page="about"] section {
@@ -314,77 +313,86 @@
         gap: 20px;
     }
     body[data-page="about"] .card + .card { margin-top: 0; }
-    body[data-page="about"] .mail { font-size: 19px; padding: 14px 20px; }
-    body[data-page="about"] .credit { font-size: 19px; padding: 26px; }
-    body[data-page="about"] .theme-row button { font-size: 20px; padding: 16px; }
+    body[data-page="about"] .mail { font-size: 15px; padding: 10px 14px; }
+    body[data-page="about"] .credit { font-size: 14px; padding: 18px; }
+    body[data-page="about"] .theme-row button { font-size: 15px; padding: 11px 14px; }
 
     /* ---------- 发邮件引导 ---------- */
-    .mg-panel { width: min(1080px, calc(100% - 80px)); }
+    .mg-panel { width: min(860px, calc(100% - 64px)); }
     .mg-mask {
         background: rgba(8, 10, 14, .5);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
-    .mg-head b { font-size: 30px; }
-    .mg-head { padding: 0 30px 10px; }
-    .mg-close { font-size: 30px; }
-    .mg-progress { padding: 0 30px 18px; gap: 8px; }
+    .mg-head b { font-size: 22px; }
+    .mg-head { padding: 0 20px 8px; }
+    .mg-close { font-size: 22px; }
+    .mg-progress { padding: 0 20px 14px; gap: 6px; }
     .mg-progress i { height: 5px; border-radius: 3px; }
-    .mg-stage { padding: 8px 30px 20px; min-height: 0; }
-    .mg-caption { font-size: 26px; line-height: 1.6; min-height: 0; margin-bottom: 20px; }
-    .mg-caption small { font-size: 20px; margin-top: 8px; }
-    .mg-phone { padding: 34px 30px 36px; border-radius: 22px; }
+    .mg-stage { padding: 8px 20px 14px; min-height: 0; }
+    .mg-caption { font-size: 18px; line-height: 1.6; min-height: 0; margin-bottom: 14px; }
+    .mg-caption small { font-size: 14px; margin-top: 6px; }
+    .mg-phone { padding: 22px 20px 24px; border-radius: 18px; }
     .mg-flow { gap: 14px; }
-    .mg-flow-item { font-size: 22px; padding: 18px 34px; min-width: 300px; border-radius: 14px; }
-    .mg-flow-arrow { font-size: 20px; }
-    .mg-card { padding: 24px; border-radius: 18px; }
-    .mg-card b { font-size: 22px; }
-    .mg-card p { font-size: 17px; line-height: 1.7; margin-top: 8px; }
-    .mg-addr { font-size: 16px; padding: 12px 14px; border-radius: 10px; margin-top: 14px; }
-    .mg-actions { gap: 12px; margin-top: 18px; }
-    .mg-btn { font-size: 19px; padding: 15px 10px; border-radius: 12px; }
-    .mg-sheet { padding: 22px; border-radius: 20px; }
-    .mg-sheet-title { font-size: 18px; margin-bottom: 18px; }
-    .mg-apps { gap: 18px; }
+    .mg-flow-item { font-size: 15px; padding: 12px 22px; min-width: 200px; border-radius: 12px; }
+    .mg-flow-arrow { font-size: 15px; }
+    .mg-card { padding: 16px; border-radius: 14px; }
+    .mg-card b { font-size: 16px; }
+    .mg-card p { font-size: 13px; line-height: 1.7; margin-top: 6px; }
+    .mg-addr { font-size: 13px; padding: 9px 11px; border-radius: 9px; margin-top: 10px; }
+    .mg-actions { gap: 10px; margin-top: 12px; }
+    .mg-btn { font-size: 14px; padding: 11px 8px; border-radius: 10px; }
+    .mg-sheet { padding: 16px; border-radius: 16px; }
+    .mg-sheet-title { font-size: 14px; margin-bottom: 12px; }
+    .mg-apps { gap: 12px; }
     .mg-app { font-size: 15px; gap: 8px; }
-    .mg-app i { width: 66px; height: 66px; border-radius: 16px; }
-    .mg-app i .mg-ico { width: 32px; height: 32px; }
+    .mg-app i { width: 48px; height: 48px; border-radius: 12px; }
+    .mg-app i .mg-ico { width: 24px; height: 24px; }
     .mg-app b { font-size: 15px; }
-    .mg-store { padding: 22px; border-radius: 20px; }
+    .mg-store { padding: 16px; border-radius: 16px; }
     .mg-store-head { font-size: 16px; margin-bottom: 16px; }
-    .mg-search { font-size: 18px; padding: 14px 16px; border-radius: 12px; gap: 10px; }
+    .mg-search { font-size: 14px; padding: 10px 12px; border-radius: 10px; gap: 8px; }
     .mg-search .mg-ico { width: 22px; height: 22px; }
     .mg-store-app { margin-top: 20px; gap: 16px; }
-    .mg-appicon { width: 68px; height: 68px; border-radius: 16px; }
-    .mg-appicon .mg-ico { width: 32px; height: 32px; }
-    .mg-store-name { font-size: 20px; }
+    .mg-appicon { width: 50px; height: 50px; border-radius: 12px; }
+    .mg-appicon .mg-ico { width: 24px; height: 24px; }
+    .mg-store-name { font-size: 15px; }
     .mg-store-name em { font-size: 15px; }
-    .mg-get { font-size: 18px; padding: 10px 26px; }
-    .mg-addacct { padding: 24px 20px 16px; border-radius: 20px; }
-    .mg-addacct-head { font-size: 21px; }
+    .mg-get { font-size: 14px; padding: 8px 18px; }
+    .mg-addacct { padding: 16px 14px 12px; border-radius: 16px; }
+    .mg-addacct-head { font-size: 15px; }
     .mg-addacct-head em { font-size: 16px; margin-top: 6px; }
     .mg-acct-list { margin-top: 16px; }
-    .mg-acct { font-size: 20px; padding: 14px 12px; gap: 16px; }
-    .mg-acct i { width: 48px; height: 48px; font-size: 15px; border-radius: 12px; }
+    .mg-acct { font-size: 15px; padding: 10px 9px; gap: 12px; }
+    .mg-acct i { width: 38px; height: 38px; font-size: 13px; border-radius: 10px; }
     .mg-acct em { font-size: 15px; }
-    .mg-login { padding: 30px 24px 26px; border-radius: 20px; }
-    .mg-login-logo { width: 74px; height: 74px; border-radius: 18px; }
-    .mg-login-logo .mg-ico { width: 38px; height: 38px; }
-    .mg-login-title { font-size: 22px; }
+    .mg-login { padding: 20px 16px 18px; border-radius: 16px; }
+    .mg-login-logo { width: 54px; height: 54px; border-radius: 14px; }
+    .mg-login-logo .mg-ico { width: 28px; height: 28px; }
+    .mg-login-title { font-size: 16px; }
     .mg-login-sub { font-size: 16px; margin-top: 4px; }
-    .mg-login-row { margin-top: 26px; gap: 40px; }
+    .mg-login-row { margin-top: 18px; gap: 24px; }
     .mg-login-btn { font-size: 16px; gap: 10px; }
-    .mg-login-btn i { width: 66px; height: 66px; }
-    .mg-login-btn i .mg-ico { width: 30px; height: 30px; }
-    .mg-compose { border-radius: 20px; }
-    .mg-comp-head { padding: 18px 22px; font-size: 17px; }
-    .mg-comp-head b { font-size: 20px; }
-    .mg-field { padding: 16px 22px; font-size: 17px; }
+    .mg-login-btn i { width: 48px; height: 48px; }
+    .mg-login-btn i .mg-ico { width: 22px; height: 22px; }
+    .mg-compose { border-radius: 16px; }
+    .mg-comp-head { padding: 12px 16px; font-size: 14px; }
+    .mg-comp-head b { font-size: 15px; }
+    .mg-field { padding: 11px 16px; font-size: 14px; }
     .mg-field label { flex: 0 0 64px; }
-    .mg-body { padding: 18px 22px 24px; font-size: 17px; min-height: 120px; }
-    .mg-foot { padding: 8px 30px 4px; gap: 14px; }
-    .mg-foot .btn { font-size: 22px; padding: 20px; border-radius: 12px; }
-    .mg-hint { font-size: 18px; margin-top: 14px; }
+    .mg-body { padding: 12px 16px 16px; font-size: 14px; min-height: 90px; }
+    .mg-foot { padding: 8px 20px 4px; gap: 12px; }
+    .mg-foot .btn { font-size: 15px; padding: 12px; border-radius: 10px; }
+    .mg-hint { font-size: 13px; margin-top: 10px; }
+
+    /* 通知页筛选 chip（页面内联写的是手机字号） */
+    body[data-page="notices"] .grade-filter .chip { font-size: 14px; padding: 7px 13px; min-height: 40px; }
+
+    /* 杂谈内页：正文别铺满 1240，收成阅读宽度 */
+    body[data-page="essay"] .wrap { max-width: 820px; }
+    body[data-page="essay"] .essay h1 { font-size: 26px; }
+    body[data-page="essay"] .essay .meta { font-size: 13px; }
+    body[data-page="essay"] .essay .body { font-size: 16px; }
 
     /* ---------- 404 ---------- */
     body[data-page="404"] .lost-page { min-height: 52vh; gap: 10px; }
@@ -443,7 +451,7 @@
         gap: 8px;
         font-size: 16px;
     }
-    .tabbar svg { width: 24px; height: 24px; }
+    .tabbar svg { width: 22px; height: 22px; }
 
     /* 平板窄一些，倒计时需要左边宽点，这里用 6:6 */
     body[data-page="index"] .wrap { grid-template-columns: 1fr 1fr; }
@@ -485,12 +493,12 @@
     body[data-page="notices"] .notice-link { font-size: 15px; margin: 0 18px 16px; }
 
     body[data-page="search"] .search-box { margin-top: 8vh; padding: 16px 18px; }
-    body[data-page="search"] .search-box input { font-size: 18px; }
+    body[data-page="search"] .search-box input { font-size: 16px; }
 
-    body[data-page="timetable"] .cls-btn { font-size: 17px; padding: 12px 16px; }
+    body[data-page="timetable"] .cls-btn { font-size: 15px; padding: 11px 15px; }
     body[data-page="timetable"] table { font-size: 16px; }
     body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 10px 8px; }
-    body[data-page="timetable"] th { font-size: 14px; }
+    body[data-page="timetable"] th { font-size: 13px; }
 }
 
 /* ============================================================

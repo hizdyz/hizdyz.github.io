@@ -59,7 +59,6 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --font-display: var(--font-sans);
 
-    --fs-hero: clamp(30px, 8vw, 40px);
     --fs-h1: clamp(26px, 7.2vw, 34px);
     --fs-h2: 12px;
     --fs-title: 14.5px;
