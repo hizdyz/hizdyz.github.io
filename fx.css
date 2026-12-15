@@ -105,8 +105,9 @@ html[data-fx="on"] .fx { opacity: 1; }
     fill: var(--fx-window, #ffd9a0);
 }
 
-/* 内容浮在雪景之上 */
-body[data-page="index"] .wrap { position: relative; z-index: 1; }
+/* 内容浮在雪景之上（全站通用；特殊页面不引 fx.css） */
+body[data-page] .wrap { position: relative; z-index: 1; }
+body[data-page] .tabbar { z-index: 40; }
 
 /* ---------- 雪 ---------- */
 .fx-snow {
