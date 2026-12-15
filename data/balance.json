@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-14T19:05:09.922Z",
+  "updated": "2026-12-15T00:58:21.446Z",
   "available": true,
   "currency": "CNY",
-  "total": 0.36,
-  "toppedUp": 0.36,
+  "total": 0.24,
+  "toppedUp": 0.24,
   "granted": 0,
   "history": [
     {
@@ -229,6 +229,10 @@
     {
       "t": "2026-12-14T19:05:09.922Z",
       "total": 0.36
+    },
+    {
+      "t": "2026-12-15T00:58:21.446Z",
+      "total": 0.24
     }
   ]
 }
