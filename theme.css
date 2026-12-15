@@ -144,16 +144,14 @@ html[data-fx="on"] {
     --tabbar-bg: rgba(255, 255, 255, .6);
 }
 
-html[data-fx="on"] .card,
-html[data-fx="on"] .countdown,
-html[data-fx="on"] .row,
-html[data-fx="on"] .item,
-html[data-fx="on"] .notice,
-html[data-fx="on"] .search-box,
-html[data-fx="on"] .table-wrap,
-html[data-fx="on"] .table-scroll,
-html[data-fx="on"] .searchbar,
-html[data-fx="on"] .tabbar {
+html[data-fx="on"] :is(
+    .card, .item, .tabbar, .sk,
+    .countdown, .cd-fact, .wx-day, .searchbar, .row, .news-item, .tile,
+    .notice, .search-box, .search-box input, .search-box .clear,
+    .table-scroll, .sheet-panel, .sheet-list button, .cls-btn, th,
+    .essay, .dep, .balance, .repo, .log-sk, .chg, .sync-note, .gal-box a,
+    .theme-row button, .tag.lv-0, .pill.worn, .notice .news-more
+) {
     -webkit-backdrop-filter: blur(14px) saturate(1.35);
     backdrop-filter: blur(14px) saturate(1.35);
 }
