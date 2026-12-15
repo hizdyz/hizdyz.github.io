@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 用 Android SDK 自带的 aapt2 / d8 / apksigner 直接出包，不走 Gradle。
 set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"   # 不论从哪调用，都按 android/ 目录里的相对路径找文件
 
 SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
