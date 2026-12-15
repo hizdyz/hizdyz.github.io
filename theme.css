@@ -179,6 +179,11 @@ html[data-fx="on"] :is(
     }
 }
 
+/* 雪景下的减法：倒计时卡片是唯一带大阴影的卡片，
+   阴影 + backdrop-filter 一起滚动时手机 GPU 扛不住；脉冲点也停掉，少一个每帧重绘源 */
+html[data-fx="on"] .countdown { box-shadow: none; }
+html[data-fx="on"] .cd-label i { animation: none; opacity: 1; transform: none; }
+
 /* 纸感：衬线字的排版微调（宋体字距比黑体紧，标题要放松一点） */
 html[data-theme="ink"] {
     --lh-tight: 1.3;
