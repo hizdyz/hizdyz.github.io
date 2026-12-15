@@ -41,6 +41,4 @@ keytool -genkeypair -keystore "$OUT/debug.keystore" -storepass android -keypass 
     -alias androiddebugkey -dname "CN=ZDYZ, O=ZDYZ" -keyalg RSA -keysize 2048 -validity 10000 -noprompt >/dev/null 2>&1
 "$BT/apksigner" sign --ks "$OUT/debug.keystore" --ks-pass pass:android \
     --key-pass pass:android --out "$OUT/zdyz.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs "$OUT/zdyz.apk" | head -4
-
 ls -lh "$OUT/zdyz.apk"
