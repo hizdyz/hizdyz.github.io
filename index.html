@@ -193,6 +193,7 @@
             border-radius: 50%;
             background: var(--accent);
             animation: pulse 1.8s ease-in-out infinite;
+            will-change: opacity, transform;   /* 单独一层，别让暂停动画拖累毛玻璃重绘 */
         }
 
         @keyframes pulse {
@@ -987,6 +988,11 @@
                     <p class="cd-sub" id="cdSub"></p>${factsHtml(h)}`;
             }
 
+            /* 只在文字真的变了才写 DOM：每秒无脑写 textContent 会让整张毛玻璃卡片重绘重糊 */
+            function setText(el, v) {
+                if (el && el.textContent !== String(v)) el.textContent = String(v);
+            }
+
             function updateCd() {
                 const g = gradeObj();
                 const h = holidayOf(g);
@@ -998,8 +1004,8 @@
                     const n = Math.floor((nowTs - tsOf(h.back)) / 86400000) + 1;
                     const d = document.getElementById('cdDay');
                     const sub = document.getElementById('cdSub');
-                    if (d) d.textContent = n;
-                    if (sub) sub.textContent = `返校后第 ${n} 天 · 下次放假等通知`;
+                    setText(d, n);
+                    setText(sub, `返校后第 ${n} 天 · 下次放假等通知`);
                     return;
                 }
                 if (ph !== 'before' && ph !== 'on') return;
@@ -1013,16 +1019,20 @@
                 const dayEl = document.getElementById('cdDay');
                 const hourEl = document.getElementById('cdHour');
                 const subEl = document.getElementById('cdSub');
-                if (dayEl) dayEl.textContent = days;
-                if (hourEl) hourEl.textContent = loose ? '' : pad(hh);
-                if (hourEl) hourEl.style.display = loose ? 'none' : '';
-                if (hourEl && hourEl.nextElementSibling) hourEl.nextElementSibling.style.display = loose ? 'none' : '';
+                setText(dayEl, days);
+                setText(hourEl, loose ? '' : pad(hh));
+                if (hourEl) {
+                    const disp = loose ? 'none' : '';
+                    if (hourEl.style.display !== disp) hourEl.style.display = disp;
+                    const nxt = hourEl.nextElementSibling;
+                    if (nxt && nxt.style.display !== disp) nxt.style.display = disp;
+                }
                 if (subEl) {
                     const when = fmtTimeOf(ph === 'on' ? h.back : h.start);
                     const verb = ph === 'on' ? '前返校' : '放假';
                     const tail = loose ? `还剩约 ${days} 天` : `${pad(hh)} 小时 ${pad(mm)} 分`;
                     const src = h.confidence === 'verbal' && h.source ? `据${h.source}，预计 ` : '';
-                    subEl.textContent = `${src}${when} ${verb} · ${tail}`;
+                    setText(subEl, `${src}${when} ${verb} · ${tail}`);
                 }
             }
 
