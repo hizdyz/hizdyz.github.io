@@ -133,14 +133,6 @@ OSS 侧有两个坑，配置一次就好：
 | 风格 `#styleRow` | 默认 / 纸感 / 雪景 | **三选一**，互斥；雪景 = 默认主题 + 雪，纸感 = 纸感主题 + 无雪 |
 | 布局 `#layoutRow` | 桌面版 | 开关；只在窄屏（<900px）显示，桌面宽度下整行隐藏 |
 
-## 5.6 APK/WebView 降级
-
-`page-nav.js` 检测 UA 里的 `; wv)`（Android WebView）给 `<html>` 加 `.in-app`：
-
-- 雪景下其余卡片 `backdrop-filter` 从 10/14px 降到 **5px**
-- **倒计时卡片完全取消实时模糊**，改成更实的半透明底（`rgba(255,255,255,.74)` / 深色 `.72`）
-- 原因：WebView 里大卡片 + backdrop-filter 滚动掉帧明显，Chrome 浏览器正常，属 WebView 环境差异
-
 ## 5.7 雪景的毛玻璃
 
 `html[data-fx="on"]` 时（雪景主题）：

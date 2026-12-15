@@ -46,17 +46,6 @@
         } catch (e) { }
     })();
 
-    /* ---------- 标记 WebView 环境（APK 壳）----------
-       WebView 里 backdrop-filter 滚动掉帧明显，CSS 里按 html.in-app 降级 */
-    (function () {
-        try {
-            var ua = navigator.userAgent || '';
-            if (/; wv\)/.test(ua) || /ZDYZApp/.test(ua)) {
-                root.classList.add('in-app');
-            }
-        } catch (e) { }
-    })();
-
     /* ---------- 主题：尽早套用，避免闪烁 ---------- */
     (function () {
         try {
