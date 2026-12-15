@@ -47,4 +47,5 @@ node scripts/validate-data.mjs
 - 字段含义、必填规则 → README「4. 字段速查」
 - 具体怎么加一条通知/失物/课表 → README「5. 常见录入任务」
 - 标签词表、隐私、措辞 → README「6. 录入规范」「7. 整理规范」
-- 样式为什么不能动 → README「9. 样式与主题」
+- 样式为什么不能动 → `docs/STYLE.md`
+- 部署、自动化、待办 → `docs/OPS.md`

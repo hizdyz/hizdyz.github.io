@@ -1,0 +1,129 @@
+# 样式 · 动效 · 特效
+
+> 改样式、动效、特效、桌面版之前读这一份。
+> 录内容看 [README](../README.md)，部署运维看 [OPS](OPS.md)。
+
+## 1. 样式与主题（只读说明）
+| 文件 | 只放什么 | 不该出现 |
+|---|---|---|
+| `theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线等变量 | 任何选择器 |
+| `base.css` | 顶栏、卡片、列表、标签、按钮、导航、页面过渡 | 某页独有的布局 |
+| `board.css` | `≥900px` 的尺寸与布局；`900–1199` 是平板收敛档 | 重新定义组件外观 |
+| 页面 `<style>` | 该页真正独有的东西（课表表格、首页卡片、天气条） | 与 base.css 同名的组件选择器 |
+
+`poster.html`、`cell-division.html` 豁免检查：它们自带一整套样式。
+
+改配色前先跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。历史教训：警告标签在浅色下只有 2.81:1，11px 字在教室里基本糊成一片。
+
+深色模式由 `prefers-color-scheme` 自动切，每套主题各带一份深色值。
+
+---
+
+## 2. 动效规范
+目标：**简单，但不敷衍；能做就做对，做不对就别做。**
+
+### 只动这几个属性
+
+`opacity`、`transform`、`filter`。它们在合成层上跑，不触发重排。
+别动 `width`、`height`、`top/left`、`box-shadow` 这类要重新布局或重绘的属性。
+
+### 缓动不要用 linear
+
+固定几档，全站统一：
+
+| 用途 | 曲线 | 时长 |
+|---|---|---|
+| 进场 / 渐显 | `cubic-bezier(.22,.61,.36,1)` | 300–900ms |
+| 位移 / 划走 | `cubic-bezier(.36,.1,.25,1)` | 300–450ms |
+| 小反馈（按钮、hover） | `ease` | 150–200ms |
+
+`linear` 只适合匀速循环的东西（进度条、呼吸灯），不适合内容出场。
+
+### 错峰，不要齐步走
+
+一组元素一起出现时，给每条 40–70ms 的延迟：
+
+```js
+el.style.setProperty('--i', i);              // JS 只写编号
+animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
+```
+
+错峰让画面有先后，但总时长别超过 1.2 秒——再长就是在耽误人。
+
+### 必须有兜底
+
+1. `@media (prefers-reduced-motion: reduce)` 时全部关掉
+2. 动画只是增强：脚本没跑、`filter` 不支持，内容照常显示
+3. 动画期间不能挡住交互（按钮点了要有反应）
+
+### 高级感从哪来
+
+- **少**：一个效果只说明一件事，不叠三层
+- **慢收尾**：起步快、结束慢，不要“咣”地停住
+- **别做循环**：除了一直存在的背景动效，不要无休止地重播
+- **和内容有关**：模糊渐显适合诗，不适合课表
+
+参考实现：`poem.css` 里的 `line-in` 和 `page-in`。
+
+## 3. 冬季雪景
+首页的季节特效用**分层视差**：背景 SVG、远景雪、内容、近景雪、超近景雪。
+
+- 开关在**关于页 → 换个风格 → 雪景**，存在这台设备的 `localStorage`（`zdyz.fx`）
+- 只在首页生效；不改首页高度和布局
+- `?fx=1` 临时开启、`?fx=0` 临时关闭；`?fxdebug=1` 显示 fps 与粒子数
+- 调试页：`fx-lab.html`（同一套效果，独立、不带首页布局，改坏了不影响首页）
+
+实现要点：
+
+| 点 | 做法 |
+|---|---|
+| 山脊 | `index.html` 里的生成器按种子随机生成，平滑后用 `V1500H-60Z` 收底 |
+| 雪花 | 前后两个 canvas；粒子按 `z` 分 far/mid/near/ultra，视差按屏幕坐标进出场 |
+| 模糊 | 启动时把雪花预渲染成三档虚实贴图，运行时不调 `filter` |
+| 视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.24 |
+| 性能 | DPR ≤ 2；切后台暂停；减少动态效果时不加载；画布高度只增不减 |
+
+文件：`fx.css`、`fx.js`。
+
+## 4. 海报页的「光标重建」动画
+`poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
+
+- 文件在 `assets/vendor/swarm-rebuild.js`，是 npm 包 `swarm-rebuild@0.2.4` 的 `dist/index.js` 原样拷过来的，**没有改动**
+- 链接加 `?swarm=0` 关掉动画（截图用）；系统开了「减少动态效果」会自动跳过
+- 速度在 `poster.html` 里调 `speed`，1 是原速
+
+## 5. Live2D 小人（mascot.html）
+关于页和 404 页有入口，导航里不放。页面自己控制加载：手机端先问一句，大屏直接加载。
+
+| 项 | 说明 |
+|---|---|
+| `assets/mascot/vendor/` | Cubism Core + Pixi 6.5.10 + pixi-live2d-display 0.4.0，共 771KB |
+| `assets/mascot/520101/` | 当前在用的模型（Anjo Nala）8.1MB；换模型改 `site.json` 的 `mascot.model`，目录名要一致 |
+| `assets/mascot/314701/` | 之前那个，留着备用 |
+| `mascot.js` | 加载器，暴露 `mascot.mount(el, {model})` |
+| `data/site.json` 的 `mascot` | `enabled` / `model` / `credit`，关掉改 false |
+
+**占位图元处理**：这批模型里混着名为 `bone` / `bone2…` 的纯白四边形（游戏侧挂特效的定位点），直接渲染就是白方块。`mascot.js` 在加入舞台前按名单隐藏，规则是「名字匹配 `/^bone\d*$/i`」优先，再用「4 顶点 + 纯白不透明 + 无遮罩 + UV 很小」兜底；任何被别的图元当遮罩源的一律不隐藏。
+
+**更新模型**：模型同时存在仓库（兜底）和阿里云 OSS（主用，快）。改了模型要两边都更新：
+
+```bash
+OSS_AK=<临时 AK> OSS_SK=<临时 SK> OSS_BUCKET=zdy-zmodel node scripts/upload-mascot.mjs
+```
+
+上传脚本会给每个文件加 `Cache-Control: immutable`，同一台设备只下载一次。上传完**立刻删掉临时 AccessKey**。
+
+OSS 侧有两个坑，配置一次就好：
+
+1. Bucket 必须关掉「阻止公共访问」，否则 ACL 是公共读也照样 403
+2. 必须配 CORS（`*` + GET/HEAD），否则浏览器跨域拿不到模型
+
+星芒特效没有实现——原版靠游戏自定义 shader 画出，标准运行时装不出来。
+
+## 6. 强制桌面版
+关于页「换个风格」里有个「桌面版」按钮，把 viewport 钉成 1280，浏览器就会按大屏布局渲染再整体缩放。手机上想看双栏或看小人时用得上。
+
+- 状态存在 `localStorage` 的 `zdyz.forceDesktop`，全站生效
+- 开启时会跳过 `phone-shell` 兜底，否则会被强制退回窄栏
+- 关闭时恢复页面原本的 viewport 设置
+

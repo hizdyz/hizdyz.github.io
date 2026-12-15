@@ -11,8 +11,15 @@
 
 ---
 
-## 0. 如果你是 AI 助手，先读这一节
+## 文档地图
 
+| 文件 | 写什么 | 谁看 |
+|---|---|---|
+| `README.md`（本文件） | 字段、录入任务、录入规范 | 录内容的人 / AI |
+| [`docs/STYLE.md`](docs/STYLE.md) | 样式、主题、动效、特效、桌面版 | 改页面的人 |
+| [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
+
+## 0. 如果你是 AI 助手，先读这一节
 这个仓库后续的主要工作是**录入和维护内容**，不是改代码。请按下面的边界工作。
 
 > 另有一份精简版 [AGENTS.md](AGENTS.md)，给会优先读这个文件名的 AI 工具；两份内容一致，以本节为准。
@@ -25,7 +32,7 @@
 
 ### 不要动（除非用户明确要求）
 
-- `*.html` 的结构、`base.css`、`theme.css`、`board.css`：样式体系已经收敛，改之前先看「9. 样式与主题」
+- `*.html` 的结构、`base.css`、`theme.css`、`board.css`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md)
 - `scripts/`、`.github/`：校验和 CI
 - 不要引入依赖、不要加构建步骤、不要加后端
 
@@ -53,7 +60,6 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 ---
 
 ## 1. 页面
-
 | 文件 | 页面 | 数据来源 |
 |---|---|---|
 | `index.html` | 首页：状态卡 + 最新通知 + 杂谈 + 去看看 | `site.json`、`notices.json` |
@@ -71,7 +77,6 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 ---
 
 ## 2. 目录结构
-
 ```
 data/               ← 内容都在这，改内容不用碰代码
   site.json         站名、邮箱、放假、年级、网址
@@ -96,7 +101,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 ---
 
 ## 3. 数据文件总览
-
 | 文件 | 装什么 | 谁在用 |
 |---|---|---|
 | `site.json` | 站名、投稿邮箱、放假起止、各年级放假、网址 | 首页、关于页、宣传页 |
@@ -110,7 +114,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 ---
 
 ## 4. 字段速查
-
 ### 4.1 `site.json`
 
 ```json
@@ -253,7 +256,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 ---
 
 ## 5. 常见录入任务
-
 ### 5.1 加一条通知
 
 在 `data/notices.json` 的 `news` 数组**开头**插入：
@@ -354,7 +356,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 没消息 → 距离放假 → 假期中 → 已返校（已上课 N 天）。年级之间唯一的差别是数据完整度——缺 `return` 就停在「距离放假」，不会自动升级。
 
 ## 5.10 假期信息录入标准
-
 学校的时间安排经常是「先给个大概、之后再改」，所以这个站**不假装自己比实际更确定**。假期相关的录入按下面这套来。
 
 ### 三档可信度
@@ -417,7 +418,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 年级假期同样遵守：没确认就不写、口头要标 `verbal`。
 
 ## 5.11 录入工具
-
 本机打开 `tools/entry.html`（可以直接双击，也可以起个静态服务），有五个表单：通知 / 失物 / 资料 / 假期 / 年级假期 / 杂谈。
 
 填完会生成两样东西：
@@ -430,7 +430,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 > 用 `file://` 打开时自动填 id 会失效（浏览器不允许读本地文件），起个静态服务就正常了。
 
 ## 6. 录入规范（硬规则，脚本会查）
-
 - 只录能确认的；说不清的进 `rumors`，不进 `news`
 - 日期统一 `MM-DD`；`until` 用 `YYYY-MM-DD`
 - 联系方式只留班级或姓名，**不写手机号、身份证号**
@@ -440,7 +439,6 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 - 没录的班级写 `rows: []`，不填假课表
 
 ## 7. 整理规范（排版与取舍）
-
 ### 更新频率
 
 | 内容 | 多久看一次 |
@@ -481,218 +479,3 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 ---
 
-## 8. 自动化与校验
-
-| 机制 | 怎么自动实现 |
-|---|---|
-| 更新时间 | 卡片显示「更新 12-01」；没写 `updated` 就用 `date` |
-| 变更记录 | `changes` 数组 + 自动版本号 |
-| 来源等级 | `level` 0 本站 / 1 官方 / 2 老师 / 3 投稿；不写按 `source` 推断 |
-| 过期提示 | `until` 过期打灰标、降透明度、排到同组末尾、不进首页 |
-| 撤销状态 | `status: revoked` 打「已作废」、加删除线、沉底但不删 |
-| 数据校验 | `scripts/validate-data.mjs`：日期格式、标签词表、status/kind 取值、手机号身份证、图片是否存在 |
-| 样式归属 | `scripts/check-css.mjs`：页面不许重复定义 `base.css` 里的组件 |
-| 对比度 | `scripts/check-contrast.mjs`：三套主题的文字/标签/控件边框对比度 |
-| 更新日志 | 关于页优先调 GitHub API，失败退回 `data/changelog.json`（`scripts/snapshot-changelog.mjs` 刷新） |
-
-三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。
-
----
-
-## 9. 样式与主题（只读说明）
-
-| 文件 | 只放什么 | 不该出现 |
-|---|---|---|
-| `theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线等变量 | 任何选择器 |
-| `base.css` | 顶栏、卡片、列表、标签、按钮、导航、页面过渡 | 某页独有的布局 |
-| `board.css` | `≥900px` 的尺寸与布局；`900–1199` 是平板收敛档 | 重新定义组件外观 |
-| 页面 `<style>` | 该页真正独有的东西（课表表格、首页卡片、天气条） | 与 base.css 同名的组件选择器 |
-
-`poster.html`、`cell-division.html` 豁免检查：它们自带一整套样式。
-
-改配色前先跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。历史教训：警告标签在浅色下只有 2.81:1，11px 字在教室里基本糊成一片。
-
-深色模式由 `prefers-color-scheme` 自动切，每套主题各带一份深色值。
-
----
-
-## 9.6 动效规范
-
-目标：**简单，但不敷衍；能做就做对，做不对就别做。**
-
-### 只动这几个属性
-
-`opacity`、`transform`、`filter`。它们在合成层上跑，不触发重排。
-别动 `width`、`height`、`top/left`、`box-shadow` 这类要重新布局或重绘的属性。
-
-### 缓动不要用 linear
-
-固定几档，全站统一：
-
-| 用途 | 曲线 | 时长 |
-|---|---|---|
-| 进场 / 渐显 | `cubic-bezier(.22,.61,.36,1)` | 300–900ms |
-| 位移 / 划走 | `cubic-bezier(.36,.1,.25,1)` | 300–450ms |
-| 小反馈（按钮、hover） | `ease` | 150–200ms |
-
-`linear` 只适合匀速循环的东西（进度条、呼吸灯），不适合内容出场。
-
-### 错峰，不要齐步走
-
-一组元素一起出现时，给每条 40–70ms 的延迟：
-
-```js
-el.style.setProperty('--i', i);              // JS 只写编号
-animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
-```
-
-错峰让画面有先后，但总时长别超过 1.2 秒——再长就是在耽误人。
-
-### 必须有兜底
-
-1. `@media (prefers-reduced-motion: reduce)` 时全部关掉
-2. 动画只是增强：脚本没跑、`filter` 不支持，内容照常显示
-3. 动画期间不能挡住交互（按钮点了要有反应）
-
-### 高级感从哪来
-
-- **少**：一个效果只说明一件事，不叠三层
-- **慢收尾**：起步快、结束慢，不要“咣”地停住
-- **别做循环**：除了一直存在的背景动效，不要无休止地重播
-- **和内容有关**：模糊渐显适合诗，不适合课表
-
-参考实现：`poem.css` 里的 `line-in` 和 `page-in`。
-
-## 9.7 冬季雪景
-
-首页的季节特效用**分层视差**：背景 SVG、远景雪、内容、近景雪、超近景雪。
-
-- 开关在**关于页 → 换个风格 → 雪景**，存在这台设备的 `localStorage`（`zdyz.fx`）
-- 只在首页生效；不改首页高度和布局
-- `?fx=1` 临时开启、`?fx=0` 临时关闭；`?fxdebug=1` 显示 fps 与粒子数
-- 调试页：`fx-lab.html`（同一套效果，独立、不带首页布局，改坏了不影响首页）
-
-实现要点：
-
-| 点 | 做法 |
-|---|---|
-| 山脊 | `index.html` 里的生成器按种子随机生成，平滑后用 `V1500H-60Z` 收底 |
-| 雪花 | 前后两个 canvas；粒子按 `z` 分 far/mid/near/ultra，视差按屏幕坐标进出场 |
-| 模糊 | 启动时把雪花预渲染成三档虚实贴图，运行时不调 `filter` |
-| 视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.24 |
-| 性能 | DPR ≤ 2；切后台暂停；减少动态效果时不加载；画布高度只增不减 |
-
-文件：`fx.css`、`fx.js`。
-
-## 10. 强制桌面版
-
-关于页「换个风格」里有个「桌面版」按钮，把 viewport 钉成 1280，浏览器就会按大屏布局渲染再整体缩放。手机上想看双栏或看小人时用得上。
-
-- 状态存在 `localStorage` 的 `zdyz.forceDesktop`，全站生效
-- 开启时会跳过 `phone-shell` 兜底，否则会被强制退回窄栏
-- 关闭时恢复页面原本的 viewport 设置
-
-## 10. Live2D 小人（mascot.html）
-
-关于页和 404 页有入口，导航里不放。页面自己控制加载：手机端先问一句，大屏直接加载。
-
-| 项 | 说明 |
-|---|---|
-| `assets/mascot/vendor/` | Cubism Core + Pixi 6.5.10 + pixi-live2d-display 0.4.0，共 771KB |
-| `assets/mascot/520101/` | 当前在用的模型（Anjo Nala）8.1MB；换模型改 `site.json` 的 `mascot.model`，目录名要一致 |
-| `assets/mascot/314701/` | 之前那个，留着备用 |
-| `mascot.js` | 加载器，暴露 `mascot.mount(el, {model})` |
-| `data/site.json` 的 `mascot` | `enabled` / `model` / `credit`，关掉改 false |
-
-**占位图元处理**：这批模型里混着名为 `bone` / `bone2…` 的纯白四边形（游戏侧挂特效的定位点），直接渲染就是白方块。`mascot.js` 在加入舞台前按名单隐藏，规则是「名字匹配 `/^bone\d*$/i`」优先，再用「4 顶点 + 纯白不透明 + 无遮罩 + UV 很小」兜底；任何被别的图元当遮罩源的一律不隐藏。
-
-**更新模型**：模型同时存在仓库（兜底）和阿里云 OSS（主用，快）。改了模型要两边都更新：
-
-```bash
-OSS_AK=<临时 AK> OSS_SK=<临时 SK> OSS_BUCKET=zdy-zmodel node scripts/upload-mascot.mjs
-```
-
-上传脚本会给每个文件加 `Cache-Control: immutable`，同一台设备只下载一次。上传完**立刻删掉临时 AccessKey**。
-
-OSS 侧有两个坑，配置一次就好：
-
-1. Bucket 必须关掉「阻止公共访问」，否则 ACL 是公共读也照样 403
-2. 必须配 CORS（`*` + GET/HEAD），否则浏览器跨域拿不到模型
-
-星芒特效没有实现——原版靠游戏自定义 shader 画出，标准运行时装不出来。
-
-## 10. 余额展示（可选）
-
-关于页会显示 DeepSeek 的**余额和消耗**，但**不是前端直接调 API**——那需要把 key 写进页面，谁都能拿走。实际做法：
-
-1. 仓库 Settings → Secrets and variables → Actions → 新建 `DEEPSEEK_API_KEY`
-2. `.github/workflows/balance.yml` 每 6 小时跑 `scripts/fetch-balance.mjs`，把结果写进 `data/balance.json`（含历史快照）并提交
-3. 关于页读这个 JSON：余额直接取；**消耗**由历史快照的余额差推算（余额只降，涨了就是充值，跳过）
-
-没配 secret 时工作流会跳过、页面不显示这一块，不会报错。
-
-## 10. 部署
-
-**方式一：网页改（推荐，日常录入用这个）**
-
-1. 打开 <https://github.com/hizdyz/hizdyz.github.io>
-2. 进 `data/`，点文件右上角铅笔
-3. 改完点 `Commit changes`，一分钟内自动生效
-
-**方式二：本地改**
-
-```bash
-git clone git@github.com:hizdyz/hizdyz.github.io.git
-# 改文件
-node scripts/validate-data.mjs
-git commit -am "content: …"
-git push origin main
-```
-
-JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏了不影响另一个）并给「重试」按钮，但别指望它兜底——提交前跑一遍校验。
-
----
-
-## 11. 待办
-
-- **大屏跨日重算**：`7 天窗口`和`已过期`只在加载时算一次，希沃屏常开不刷新会沿用前一天判断
-- **录入辅助页**：填表生成合规 JSON 片段，等有第二个维护者再做
-- **iPad 竖屏（768–899）**：仍是单列 560px，使用概率低，暂缓
-- **把信息录入拆到独立仓库**（2026-12-14 定的方案，未开工）
-  - 新建内容仓 `hizdyz/zdyz-content`，只放 `data/*.json`、`assets/lost/`、精简版录入手册，**不含任何 HTML/CSS/JS**
-  - 给另一个 AI 的 deploy key **只授权到内容仓**；主仓不写
-  - 主仓加 `sync-content.yml`：定时（30 分钟 / 1 小时）拉内容仓，复制 `data/`、合并 `site-holiday.json` 到 `site.json` 的 `holiday` 字段，跑 `validate-data` 后提交
-  - 同步后主仓 `data/` 变成**被动镜像**，主 AI 不再手改，否则会被覆盖
-  - 待定：内容仓命名、定时还是 `repository_dispatch`、失物图片是否一起同步
-  - 内容仓的入口说明草稿已写好：`AGENTS-content.md`（拆分时复制成内容仓的 `AGENTS.md`）
-  - 现状：目前仍用一把仓库级 deploy key，靠提示词约束
-
-## 11.5 备查：Bing 每日壁纸
-
-先记着，暂时没用。
-
-```text
-接口  https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN
-图片  https://www.bing.com + images[].urlbase + _UHD.jpg        （约 3840×2160）
-      https://www.bing.com + images[].urlbase + _1920x1080.jpg  （1080p）
-```
-
-- 免密钥；`idx` 0=今天，最多到 7；`n` 最多 8
-- 返回里有 `title` 和 `copyright`，用的话一起显示
-- **CORS**：浏览器直接 fetch 这个 JSON 会被拦；图片可以用 `<img src>` 直接显示
-- 要用就每天 Actions 拉一次存成 `data/bing.json`，页面读本地，别每次打开都请求微软
-- 版权：当背景没问题，别印到海报上或商用
-
-## 11.6 海报页的「光标重建」动画
-
-`poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
-
-- 文件在 `assets/vendor/swarm-rebuild.js`，是 npm 包 `swarm-rebuild@0.2.4` 的 `dist/index.js` 原样拷过来的，**没有改动**
-- 链接加 `?swarm=0` 关掉动画（截图用）；系统开了「减少动态效果」会自动跳过
-- 速度在 `poster.html` 里调 `speed`，1 是原速
-
-## 12. 已知问题
-
-- GitHub Pages 在国内时快时慢，偶尔打不开，属于线路问题；备用托管（腾讯 EdgeOne Pages）在准备中
-- 天气来自 Open-Meteo、更新日志来自 GitHub API，这两个请求会让对方看到访客 IP
-- **海报页光标会周期性顿挫**（2026-12-08 确认）：是 swarm-rebuild 库自身的任务调度节奏，与页面滚动无关。改滚动参数无法消除

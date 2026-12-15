@@ -1,0 +1,85 @@
+# 运维 · 自动化 · 待办
+
+> 部署、脚本、自动化、待办与已知问题。
+> 录内容看 [README](../README.md)，改样式看 [STYLE](STYLE.md)。
+
+## 1. 自动化与校验
+| 机制 | 怎么自动实现 |
+|---|---|
+| 更新时间 | 卡片显示「更新 12-01」；没写 `updated` 就用 `date` |
+| 变更记录 | `changes` 数组 + 自动版本号 |
+| 来源等级 | `level` 0 本站 / 1 官方 / 2 老师 / 3 投稿；不写按 `source` 推断 |
+| 过期提示 | `until` 过期打灰标、降透明度、排到同组末尾、不进首页 |
+| 撤销状态 | `status: revoked` 打「已作废」、加删除线、沉底但不删 |
+| 数据校验 | `scripts/validate-data.mjs`：日期格式、标签词表、status/kind 取值、手机号身份证、图片是否存在 |
+| 样式归属 | `scripts/check-css.mjs`：页面不许重复定义 `base.css` 里的组件 |
+| 对比度 | `scripts/check-contrast.mjs`：三套主题的文字/标签/控件边框对比度 |
+| 更新日志 | 关于页优先调 GitHub API，失败退回 `data/changelog.json`（`scripts/snapshot-changelog.mjs` 刷新） |
+
+三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。
+
+---
+
+## 2. 余额展示（可选）
+关于页会显示 DeepSeek 的**余额和消耗**，但**不是前端直接调 API**——那需要把 key 写进页面，谁都能拿走。实际做法：
+
+1. 仓库 Settings → Secrets and variables → Actions → 新建 `DEEPSEEK_API_KEY`
+2. `.github/workflows/balance.yml` 每 6 小时跑 `scripts/fetch-balance.mjs`，把结果写进 `data/balance.json`（含历史快照）并提交
+3. 关于页读这个 JSON：余额直接取；**消耗**由历史快照的余额差推算（余额只降，涨了就是充值，跳过）
+
+没配 secret 时工作流会跳过、页面不显示这一块，不会报错。
+
+## 3. 部署
+**方式一：网页改（推荐，日常录入用这个）**
+
+1. 打开 <https://github.com/hizdyz/hizdyz.github.io>
+2. 进 `data/`，点文件右上角铅笔
+3. 改完点 `Commit changes`，一分钟内自动生效
+
+**方式二：本地改**
+
+```bash
+git clone git@github.com:hizdyz/hizdyz.github.io.git
+# 改文件
+node scripts/validate-data.mjs
+git commit -am "content: …"
+git push origin main
+```
+
+JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏了不影响另一个）并给「重试」按钮，但别指望它兜底——提交前跑一遍校验。
+
+---
+
+## 4. 待办
+- **大屏跨日重算**：`7 天窗口`和`已过期`只在加载时算一次，希沃屏常开不刷新会沿用前一天判断
+- **录入辅助页**：填表生成合规 JSON 片段，等有第二个维护者再做
+- **iPad 竖屏（768–899）**：仍是单列 560px，使用概率低，暂缓
+- **把信息录入拆到独立仓库**（2026-12-14 定的方案，未开工）
+  - 新建内容仓 `hizdyz/zdyz-content`，只放 `data/*.json`、`assets/lost/`、精简版录入手册，**不含任何 HTML/CSS/JS**
+  - 给另一个 AI 的 deploy key **只授权到内容仓**；主仓不写
+  - 主仓加 `sync-content.yml`：定时（30 分钟 / 1 小时）拉内容仓，复制 `data/`、合并 `site-holiday.json` 到 `site.json` 的 `holiday` 字段，跑 `validate-data` 后提交
+  - 同步后主仓 `data/` 变成**被动镜像**，主 AI 不再手改，否则会被覆盖
+  - 待定：内容仓命名、定时还是 `repository_dispatch`、失物图片是否一起同步
+  - 内容仓的入口说明草稿已写好：`AGENTS-content.md`（拆分时复制成内容仓的 `AGENTS.md`）
+  - 现状：目前仍用一把仓库级 deploy key，靠提示词约束
+
+## 5. 备查：Bing 每日壁纸
+先记着，暂时没用。
+
+```text
+接口  https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN
+图片  https://www.bing.com + images[].urlbase + _UHD.jpg        （约 3840×2160）
+      https://www.bing.com + images[].urlbase + _1920x1080.jpg  （1080p）
+```
+
+- 免密钥；`idx` 0=今天，最多到 7；`n` 最多 8
+- 返回里有 `title` 和 `copyright`，用的话一起显示
+- **CORS**：浏览器直接 fetch 这个 JSON 会被拦；图片可以用 `<img src>` 直接显示
+- 要用就每天 Actions 拉一次存成 `data/bing.json`，页面读本地，别每次打开都请求微软
+- 版权：当背景没问题，别印到海报上或商用
+
+## 6. 已知问题
+- GitHub Pages 在国内时快时慢，偶尔打不开，属于线路问题；备用托管（腾讯 EdgeOne Pages）在准备中
+- 天气来自 Open-Meteo、更新日志来自 GitHub API，这两个请求会让对方看到访客 IP
+- **海报页光标会周期性顿挫**（2026-12-08 确认）：是 swarm-rebuild 库自身的任务调度节奏，与页面滚动无关。改滚动参数无法消除
+
