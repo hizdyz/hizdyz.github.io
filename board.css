@@ -9,25 +9,25 @@
 @media (min-width: 900px) {
 
     :root {
-        --page-x: 40px;
-        --max-w: 1440px;
+        --page-x: 32px;
+        --max-w: 1240px;
         --sp-1: 8px;
-        --sp-2: 14px;
-        --sp-3: 20px;
-        --sp-4: 28px;
-        --sp-5: 36px;
+        --sp-2: 12px;
+        --sp-3: 16px;
+        --sp-4: 22px;
+        --sp-5: 28px;
 
         --radius: 18px;
         --radius-lg: 24px;
         --radius-xl: 28px;
 
-        --fs-hero: 96px;
-        --fs-h1: 60px;
-        --fs-h2: 20px;
-        --fs-title: 26px;
-        --fs-body: 22px;
-        --fs-meta: 18px;
-        --fs-tiny: 16px;
+        --fs-hero: 68px;
+        --fs-h1: 44px;
+        --fs-h2: 17px;
+        --fs-title: 21px;
+        --fs-body: 18px;
+        --fs-meta: 14.5px;
+        --fs-tiny: 13px;
         --lh-body: 1.75;
 
         --shadow-1: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px rgba(0, 0, 0, .05);
@@ -40,39 +40,39 @@
     body { font-size: var(--fs-body); }
 
     /* 顶栏 */
-    header { padding: max(26px, env(safe-area-inset-top)) 0 22px; }
-    .mark { width: 46px; height: 46px; font-size: 20px; border-radius: 12px; }
-    .brand b { font-size: 24px; }
-    .brand span { font-size: 15px; }
-    .back { font-size: 20px; }
+    header { padding: max(18px, env(safe-area-inset-top)) 0 14px; }
+    .mark { width: 36px; height: 36px; font-size: 16px; border-radius: 10px; }
+    .brand b { font-size: 19px; }
+    .brand span { font-size: 12.5px; }
+    .back { font-size: 16px; }
 
     .page-title { margin: 16px 0 6px; }
     .page-title h1 { font-size: var(--fs-h1); }
-    .page-title p { font-size: 22px; margin-top: 8px; }
+    .page-title p { font-size: 16px; margin-top: 6px; }
 
     /* 卡片 */
-    .card { padding: 28px; border-radius: var(--radius-lg); }
+    .card { padding: 22px; border-radius: var(--radius-lg); }
     .sec-head h2 { font-size: var(--fs-h2); }
     .sec-head .hint { font-size: var(--fs-meta); }
 
     /* 标签 / 胶囊：触控目标抬高 */
-    .tag { font-size: 17px; padding: 6px 12px; border-radius: 8px; }
-    .chip { font-size: 20px; padding: 12px 22px; min-height: 56px; display: inline-flex; align-items: center; }
+    .tag { font-size: 13.5px; padding: 4px 9px; border-radius: 7px; }
+    .chip { font-size: 15px; padding: 8px 14px; min-height: 42px; display: inline-flex; align-items: center; }
 
     /* 列表行 */
-    .item { padding: 22px 26px; gap: 18px; margin-bottom: 14px; }
+    .item { padding: 15px 18px; gap: 12px; margin-bottom: 10px; }
     .item .title { font-size: var(--fs-title); line-height: 1.4; }
     .item .meta { font-size: var(--fs-meta); gap: 14px; margin-top: 6px; }
     .item .contact { font-size: var(--fs-meta); }
 
     /* 底部导航：抬高、放大 */
-    body { padding-bottom: 220px; }
+    body { padding-bottom: 170px; }
 
     /* 底部导航：浮动胶囊 */
     .tabbar {
         left: 50%;
         right: auto;
-        bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px));
+        bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
         transform: translateX(-50%);
         width: auto;
         gap: 6px;
@@ -91,19 +91,19 @@
         align-items: center;
         justify-content: center;
         gap: 12px;
-        min-width: 172px;
-        padding: 20px 30px;
+        min-width: 126px;
+        padding: 12px 18px;
         border-radius: var(--radius-pill);
         /* 教室里 3–5 米外看，18px 太细；灰字对比度也压到了临界 */
-        font-size: 22px;
+        font-size: 16px;
         color: var(--ink-soft);
         line-height: 1;
         transition: background .2s, color .2s;
     }
 
     .tabbar svg {
-        width: 30px;
-        height: 30px;
+        width: 22px;
+        height: 22px;
         margin: 0;
     }
 
@@ -113,12 +113,12 @@
     }
 
     footer {
-        font-size: 17px;
-        margin-top: 48px;
-        padding-top: 28px;
-        padding-bottom: 24px;
+        font-size: 13.5px;
+        margin-top: 32px;
+        padding-top: 20px;
+        padding-bottom: 18px;
     }
-    .foot-link { font-size: 18px; }
+    .foot-link { font-size: 14px; }
 
     /* 页面切换：大屏上关掉模糊，只淡入 */
     html.page-exit .wrap,
@@ -137,7 +137,7 @@
     body[data-page="index"] .wrap {
         display: grid;
         grid-template-columns: 5fr 7fr;
-        column-gap: 32px;
+        column-gap: 24px;
         align-items: start;
     }
 
@@ -153,37 +153,37 @@
     body[data-page="index"] .countdown {
         grid-column: 1 / 2;
         margin-bottom: 0;
-        padding: 34px 32px 30px;
+        padding: 22px 24px 20px;
         border-radius: var(--radius-xl);
     }
 
-    body[data-page="index"] .cd-label { font-size: 20px; }
-    body[data-page="index"] .cd-nums .big { font-size: 150px; }
-    body[data-page="index"] .cd-nums .unit { font-size: 28px; padding-bottom: 16px; margin-right: 18px; }
-    body[data-page="index"] .cd-sub { font-size: 18px; margin-top: 16px; }
-    body[data-page="index"] .cd-pending { font-size: 54px; }
+    body[data-page="index"] .cd-label { font-size: 15px; }
+    body[data-page="index"] .cd-nums .big { font-size: 96px; }
+    body[data-page="index"] .cd-nums .unit { font-size: 18px; padding-bottom: 10px; margin-right: 10px; }
+    body[data-page="index"] .cd-sub { font-size: 14px; margin-top: 10px; }
+    body[data-page="index"] .cd-pending { font-size: 34px; }
 
     body[data-page="index"] .cd-facts { gap: 14px; margin-top: 22px; }
-    body[data-page="index"] .cd-fact { padding: 16px 20px; border-radius: 16px; min-width: 180px; }
-    body[data-page="index"] .cd-fact b { font-size: 15px; letter-spacing: .1em; }
-    body[data-page="index"] .cd-fact span { font-size: 21px; }
+    body[data-page="index"] .cd-fact { padding: 12px 14px; border-radius: 12px; min-width: 0; }
+    body[data-page="index"] .cd-fact b { font-size: 12px; letter-spacing: .1em; }
+    body[data-page="index"] .cd-fact span { font-size: 16px; }
 
     body[data-page="index"] #cdWeather { margin-top: 26px; padding-top: 22px; }
     body[data-page="index"] .wx-title { font-size: 15px; letter-spacing: .1em; }
     body[data-page="index"] .wx-compare { font-size: 16px; }
-    body[data-page="index"] .cd-fact-sub { font-size: 14px; margin-top: 6px; }
+    body[data-page="index"] .cd-fact-sub { font-size: 12px; margin-top: 6px; }
     body[data-page="index"] .wx-days { gap: 14px; margin-top: 20px; }
-    body[data-page="index"] .wx-day { padding: 20px 10px; border-radius: 16px; }
-    body[data-page="index"] .wx-day .d { font-size: 16px; }
+    body[data-page="index"] .wx-day { padding: 14px 8px; border-radius: 12px; }
+    body[data-page="index"] .wx-day .d { font-size: 13px; }
     body[data-page="index"] .wx-day svg { width: 42px; height: 42px; margin: 12px auto 10px; }
-    body[data-page="index"] .wx-day .t { font-size: 26px; }
-    body[data-page="index"] .wx-day .t small { font-size: 19px; }
+    body[data-page="index"] .wx-day .t { font-size: 20px; }
+    body[data-page="index"] .wx-day .t small { font-size: 15px; }
     body[data-page="index"] .wx-day .p { font-size: 15px; margin-top: 6px; }
-    body[data-page="index"] .wx-tip { font-size: 20px; margin-top: 18px; gap: 12px; }
-    body[data-page="index"] .wx-tip em { font-size: 21px; }
+    body[data-page="index"] .wx-tip { font-size: 15px; margin-top: 12px; gap: 8px; }
+    body[data-page="index"] .wx-tip em { font-size: 16px; }
 
     body[data-page="index"] .chips { gap: 10px; }
-    body[data-page="index"] .chips .chip { font-size: 18px; padding: 9px 18px; min-height: 44px; }
+    body[data-page="index"] .chips .chip { font-size: 14px; padding: 7px 13px; min-height: 40px; }
 
     body[data-page="index"] section { margin-top: 0; margin-bottom: 26px; }
     body[data-page="index"] header { grid-row: 1; }
@@ -193,23 +193,23 @@
     body[data-page="index"] .sec-talk { grid-column: 2 / 3; grid-row: 3; }
     body[data-page="index"] .sec-go { grid-column: 1 / 2; grid-row: 3; }
 
-    body[data-page="index"] .row { padding: 20px 24px; border-radius: 16px; }
-    body[data-page="index"] .row .txt { font-size: 22px; }
-    body[data-page="index"] .row .txt small { font-size: 17px; }
-    body[data-page="index"] .row .end { font-size: 17px; }
-    body[data-page="index"] .row .tag { font-size: 16px; padding: 5px 10px; }
+    body[data-page="index"] .row { padding: 14px 16px; border-radius: 12px; }
+    body[data-page="index"] .row .txt { font-size: 16px; }
+    body[data-page="index"] .row .txt small { font-size: 13px; }
+    body[data-page="index"] .row .end { font-size: 13px; }
+    body[data-page="index"] .row .tag { font-size: 12.5px; padding: 3px 8px; }
 
     body[data-page="index"] #newsList .row:last-child { margin-bottom: 0; }
 
-    body[data-page="index"] .grid { grid-template-columns: 1fr 1fr; gap: 16px; }
-    body[data-page="index"] .tile { padding: 26px 8px 22px; font-size: 20px; }
+    body[data-page="index"] .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    body[data-page="index"] .tile { padding: 18px 6px 16px; font-size: 15px; }
     body[data-page="index"] .tile svg { width: 34px; height: 34px; margin-bottom: 12px; }
 
 
     /* ---------- 通用小字补偿 ---------- */
-    .empty { font-size: 22px; line-height: 1.8; }
-    .count, #count, .filter-note { font-size: 17px; }
-    .copyright, .note, .tips { font-size: 16px; line-height: 1.8; }
+    .empty { font-size: 15px; line-height: 1.8; }
+    .count, #count, .filter-note { font-size: 13px; }
+    .copyright, .note, .tips { font-size: 12.5px; line-height: 1.8; }
 
     /* ---------- 通知 ---------- */
     /* 两栏各自成列：展开只影响本栏，邻栏不会被拉高留白 */
@@ -232,13 +232,13 @@
         display: flex;
         flex-direction: column;
     }
-    body[data-page="notices"] .notice-head { padding: 22px 24px; gap: 16px; }
-    body[data-page="notices"] .notice-head .title { font-size: 24px; line-height: 1.45; }
-    body[data-page="notices"] .notice-head .meta { font-size: 16px; margin-top: 8px; gap: 12px; }
+    body[data-page="notices"] .notice-head { padding: 16px 18px; gap: 12px; }
+    body[data-page="notices"] .notice-head .title { font-size: 19px; line-height: 1.45; }
+    body[data-page="notices"] .notice-head .meta { font-size: 13px; margin-top: 6px; gap: 10px; }
     body[data-page="notices"] .notice-head .chev { width: 24px; height: 24px; }
-    body[data-page="notices"] .notice-body p { font-size: 19px; line-height: 1.9; padding: 0 24px 20px; }
-    body[data-page="notices"] .notice-link { font-size: 18px; margin: 0 24px 20px; }
-    body[data-page="notices"] .updated { font-size: 17px; }
+    body[data-page="notices"] .notice-body p { font-size: 16px; line-height: 1.9; padding: 0 18px 16px; }
+    body[data-page="notices"] .notice-link { font-size: 15px; margin: 0 18px 16px; }
+    body[data-page="notices"] .updated { font-size: 13px; }
 
     /* ---------- 课表：一屏尽量放下 11 节 ---------- */
     body[data-page="timetable"] header { padding: 14px 0 8px; }
@@ -388,11 +388,11 @@
 
     /* ---------- 404 ---------- */
     body[data-page="404"] .lost-page { min-height: 52vh; gap: 10px; }
-    body[data-page="404"] .code { font-size: 220px; }
-    body[data-page="404"] .lost-page h1 { font-size: 56px; margin-top: 16px; }
-    body[data-page="404"] .lost-page p { font-size: 24px; line-height: 1.9; margin-top: 10px; }
+    body[data-page="404"] .code { font-size: 150px; }
+    body[data-page="404"] .lost-page h1 { font-size: 40px; margin-top: 12px; }
+    body[data-page="404"] .lost-page p { font-size: 17px; line-height: 1.9; margin-top: 8px; }
     body[data-page="404"] .actions { gap: 16px; margin-top: 36px; }
-    body[data-page="404"] .btn { font-size: 22px; padding: 20px 42px; }
+    body[data-page="404"] .btn { font-size: 16px; padding: 14px 28px; }
 }
 
 @media (min-width: 1600px) {
