@@ -229,16 +229,83 @@
         .snow-head output { color: var(--muted); font-size: 12px; }
 
         .snow-row input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
             width: 100%;
-            accent-color: var(--accent);
+            height: 26px;
+            margin: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .snow-row input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg,
+                var(--accent) var(--p, 50%),
+                var(--line) var(--p, 50%));
+        }
+
+        .snow-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            margin-top: -6.5px;
+            border-radius: 50%;
+            background: var(--card);
+            border: 2px solid var(--accent);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+            transition: transform .15s;
+        }
+
+        .snow-row input[type="range"]::-moz-range-track {
+            height: 5px;
+            border-radius: 999px;
+            background: var(--line);
+        }
+
+        .snow-row input[type="range"]::-moz-range-progress {
+            height: 5px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+        .snow-row input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--card);
+            border: 2px solid var(--accent);
+        }
+
+        .snow-row input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+        .snow-row input[type="range"]:focus-visible { outline: none; }
+        .snow-row input[type="range"]:focus-visible::-webkit-slider-thumb {
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
         }
 
         .snow-ticks {
             display: flex;
             justify-content: space-between;
             margin-top: 4px;
-            font-size: 11px;
+        }
+
+        .snow-ticks button {
+            font: inherit;
+            font-size: 11.5px;
+            padding: 4px 8px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
             color: var(--muted);
+            cursor: pointer;
+            transition: color .15s, background .15s;
+        }
+
+        .snow-ticks button.active {
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            font-weight: 600;
         }
 
         .switch-row {
@@ -471,8 +538,11 @@
                     </div>
                     <input type="range" id="snowLevel" min="1" max="4" step="1" value="2"
                         aria-label="雪量">
-                    <div class="snow-ticks" aria-hidden="true">
-                        <span>小雪</span><span>中雪</span><span>大雪</span><span>暴雪</span>
+                    <div class="snow-ticks" id="snowTicks">
+                        <button type="button" data-v="1">小雪</button>
+                        <button type="button" data-v="2">中雪</button>
+                        <button type="button" data-v="3">大雪</button>
+                        <button type="button" data-v="4">暴雪</button>
                     </div>
                 </div>
 
@@ -717,10 +787,30 @@
                 } catch (e) { return 2; }
             }
 
+            const snowTicks = document.getElementById('snowTicks');
+
             function paintLevel() {
                 const v = readLevel();
                 snowInput.value = String(v);
                 snowOut.textContent = LEVEL_NAMES[v] || '中雪';
+                snowInput.style.setProperty('--p', ((v - 1) / 3 * 100).toFixed(1) + '%');
+                if (snowTicks) {
+                    snowTicks.querySelectorAll('button').forEach((b) => {
+                        b.classList.toggle('active', Number(b.dataset.v) === v);
+                    });
+                }
+            }
+
+            function setLevel(v) {
+                v = Math.min(4, Math.max(1, Number(v) || 2));
+                try { localStorage.setItem('zdyz.fx.level', String(v)); } catch (e) { }
+                paintLevel();
+            }
+
+            if (snowTicks) {
+                snowTicks.querySelectorAll('button').forEach((b) => {
+                    b.addEventListener('click', () => setLevel(b.dataset.v));
+                });
             }
 
             function paint() {
@@ -732,11 +822,7 @@
                 if (snowOut) paintLevel();
             }
 
-            snowInput.addEventListener('input', () => {
-                const v = Math.min(4, Math.max(1, Number(snowInput.value) || 2));
-                try { localStorage.setItem('zdyz.fx.level', String(v)); } catch (e) { }
-                snowOut.textContent = LEVEL_NAMES[v] || '中雪';
-            });
+            snowInput.addEventListener('input', () => setLevel(snowInput.value));
 
             row.querySelectorAll('button[data-style]').forEach((b) => {
                 b.addEventListener('click', () => {

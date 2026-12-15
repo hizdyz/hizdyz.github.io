@@ -102,10 +102,10 @@
     /* 雪量等级：1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪
        数量、速度、风、背景滤镜、雾气都跟着变 */
     const PROFILES = {
-        1: { count: 0.45, speed: 0.75, wind: 0.6, filter: 'none', haze: 0 },
-        2: { count: 1, speed: 1, wind: 1, filter: 'brightness(.98) saturate(.94)', haze: 0.05 },
-        3: { count: 1.8, speed: 1.25, wind: 1.5, filter: 'brightness(.93) saturate(.84) contrast(1.02)', haze: 0.14 },
-        4: { count: 2.8, speed: 1.6, wind: 2.2, filter: 'brightness(.86) saturate(.68) contrast(1.05)', haze: 0.27 }
+        1: { count: 0.35, speed: 0.72, wind: 0.55, size: 0.9, filter: 'none', haze: 0 },
+        2: { count: 1, speed: 1, wind: 1, size: 1, filter: 'brightness(.98) saturate(.94)', haze: 0.05 },
+        3: { count: 1.9, speed: 1.38, wind: 1.9, size: 1.12, filter: 'brightness(.92) saturate(.8) contrast(1.03)', haze: 0.18 },
+        4: { count: 3.4, speed: 1.9, wind: 3.1, size: 1.3, filter: 'brightness(.78) saturate(.55) contrast(1.06) blur(1px)', haze: 0.42 }
     };
 
     let level = 2;
@@ -143,7 +143,7 @@
             y: initial ? Math.random() * H : -20,
             vy: (g.speed[0] + Math.random() * (g.speed[1] - g.speed[0])) * prof.speed,
             vx: (-6 + Math.random() * 12) * prof.wind,
-            size: g.size[0] + Math.random() * (g.size[1] - g.size[0]),
+            size: (g.size[0] + Math.random() * (g.size[1] - g.size[0])) * prof.size,
             alpha: g.alpha[0] + Math.random() * (g.alpha[1] - g.alpha[0]),
             phase: Math.random() * Math.PI * 2
         };
@@ -216,7 +216,8 @@
 
             for (const p of parts[g.name]) {
                 p.y += p.vy * (0.35 + p.z) * dt;
-                p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6 * prof.wind) * dt;
+                const gust = prof.wind > 2 ? Math.sin(now / 620 + p.phase * 2.3) * 26 : 0;
+                p.x += (p.vx + Math.sin(now / 2200 + p.phase) * 6 * prof.wind + gust) * dt;
 
                 /* 视差：越近跟得越多，但要限幅，别把雪甩出屏幕 */
                 const par = Math.max(-H * 0.5, Math.min(H * 0.5, -scrollSmooth * p.z * 0.25));
