@@ -145,15 +145,27 @@ html[data-fx="on"] {
 }
 
 html[data-fx="on"] :is(
-    .card, .item, .tabbar, .sk,
-    .countdown, .cd-fact, .wx-day, .searchbar, .row, .news-item, .tile,
-    .notice, .search-box, .search-box input, .search-box .clear,
-    .table-scroll, .sheet-panel, .sheet-list button, .cls-btn, th,
-    .essay, .dep, .balance, .repo, .log-sk, .chg, .sync-note, .gal-box a,
-    .theme-row button, .tag.lv-0, .pill.worn, .notice .news-more
+    .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
+    .notice, .search-box, .searchbar, .tile,
+    .table-scroll, .sheet-panel, .cls-btn, .essay,
+    .dep, .balance, .repo, .log-sk
 ) {
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
+    /* 手机 GPU 顶不住 16px：先给 8px，大屏再用 14px。
+       嵌套玻璃（卡片里的 .cd-fact、按钮、标签）不单独开层，省一半合成开销 */
+    -webkit-backdrop-filter: blur(8px) saturate(1.4);
+    backdrop-filter: blur(8px) saturate(1.4);
+}
+
+@media (min-width: 900px) {
+    html[data-fx="on"] :is(
+        .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
+        .notice, .search-box, .searchbar, .tile,
+        .table-scroll, .sheet-panel, .cls-btn, .essay,
+        .dep, .balance, .repo, .log-sk
+    ) {
+        -webkit-backdrop-filter: blur(14px) saturate(1.5);
+        backdrop-filter: blur(14px) saturate(1.5);
+    }
 }
 
 @media (prefers-color-scheme: dark) {
