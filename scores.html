@@ -19,7 +19,7 @@
         position: relative;
         margin: 18px 0 12px;
         padding: 24px 22px 22px;
-        border-radius: var(--radius-entry);
+        border-radius: var(--radius);
         overflow: hidden;
         color: #f3f7fc;
         background:
@@ -62,7 +62,7 @@
         padding: 6px 8px 6px 14px;
         background: rgba(8, 14, 24, .42);
         border: 1px solid rgba(255, 255, 255, .10);
-        border-radius: 14px;
+        border-radius: calc(var(--radius) - 4px);
         transition: background .18s, border-color .18s;
     }
 
