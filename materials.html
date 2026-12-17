@@ -30,25 +30,97 @@
 
         .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
 
-        .tb-entry {
+        /* 成绩查询：资料页上唯一的「特别入口」卡片 */
+        .score-entry {
+            position: relative;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 14px 0 2px;
-            padding: 12px 14px;
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            color: var(--ink);
+            gap: 14px;
+            margin: 16px 0 4px;
+            padding: 18px 18px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background:
+                radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .38) 0%, rgba(120, 170, 235, 0) 55%),
+                linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+            border: 1px solid rgba(255, 255, 255, .14);
+            box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
+            color: #f3f7fc;
             text-decoration: none;
-            font-size: 13px;
-            transition: border-color .2s;
+            transition: transform .15s, box-shadow .2s;
         }
 
-        .tb-entry:hover { border-color: var(--muted); }
-        .tb-entry b { font-size: 14px; font-weight: 600; }
-        .tb-entry span { color: var(--accent); }
+        .score-entry::after {
+            content: "";
+            position: absolute;
+            right: -34px;
+            bottom: -46px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, .12), transparent 68%);
+            pointer-events: none;
+        }
+
+        .score-entry:active { transform: scale(.992); }
+        .score-entry:hover { box-shadow: 0 16px 42px rgba(16, 24, 40, .28); }
+
+        .se-ico {
+            flex: 0 0 auto;
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, .1);
+            border: 1px solid rgba(255, 255, 255, .16);
+            color: #cfe0ff;
+        }
+
+        .se-text { flex: 1 1 auto; min-width: 0; }
+
+        .se-kicker {
+            display: block;
+            font-size: 10.5px;
+            letter-spacing: .14em;
+            color: rgba(207, 224, 255, .72);
+            margin-bottom: 3px;
+        }
+
+        .se-title {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 18px;
+            line-height: 1.35;
+            letter-spacing: .02em;
+            color: #f6f9ff;
+        }
+
+        .se-sub {
+            display: block;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: rgba(226, 236, 250, .68);
+            margin-top: 4px;
+        }
+
+        .se-go {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .92);
+            color: #17202c;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 420px) {
+            .score-entry { flex-wrap: wrap; }
+            .se-go { width: 100%; justify-content: center; margin-top: 4px; }
+        }
 
         .item .right .arrow { color: var(--muted); font-size: 15px; }
 
@@ -84,14 +156,18 @@
             <p>真题、讲义、笔记，都是同学之间传的。找到能用的就拿走，有更好的欢迎投递。</p>
         </div>
 
-        <a class="tb-entry" href="scores.html">
-            <b>成绩查询</b>
-            <span>2027 届高三 12 月月考 · 输入姓名/考号 →</span>
-        </a>
-
-        <a class="tb-entry" href="tables.html">
-            <b>表格下载</b>
-            <span>成绩、名单、安排等大表格 →</span>
+        <a class="score-entry" href="scores.html">
+            <span class="se-ico" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5h16"/><path d="M7 16V11"/><path d="M12 16V6"/><path d="M17 16V9"/>
+                </svg>
+            </span>
+            <span class="se-text">
+                <span class="se-kicker">成绩查询 · 2027 届高三 12 月月考</span>
+                <b class="se-title">查分</b>
+                <span class="se-sub">输入姓名或考号，看各科分数、级位班位和一分一段分布</span>
+            </span>
+            <span class="se-go">去查分 →</span>
         </a>
 
         <div class="filter-bar" id="filters"></div>

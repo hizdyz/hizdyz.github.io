@@ -66,8 +66,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `notices.html` | 通知（可按年级筛、可展开、可复制永久链接） | `notices.json` |
 | `timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
 | `materials.html` | 资料（按科目筛） | `materials.json` |
-| `tables.html` | 表格下载（成绩、名单、安排等大表格） | `tables.json` |
-| `scores.html` | 成绩查询（按姓名/考号查月考成绩） | `scores.json` |
+| `tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
+| `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有特别入口卡片） | `scores.json` |
 | `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景） | `assets/exams/` |
 | `lost.html` | 失物招领（7 天自动隐藏，图片点开才加载） | `lost.json` |
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
