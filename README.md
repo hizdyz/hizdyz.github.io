@@ -407,8 +407,8 @@ python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 20
   "date": "12-18",
   "until": "2026-12-25",
   "body": "第一段\n\n第二段",
-  "link": "scores.html",
-  "linkText": "去查分 →"
+  "link": "materials.html",
+  "linkText": "去资料页 →"
 }
 ```
 
@@ -418,9 +418,10 @@ python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 20
 | `id` | 同一 id 只弹一次；换 id 才会再弹（记在 localStorage `zdyz.notice.seen`） |
 | `title` / `body` | 必填；`body` 用空行分段 |
 | `until` | `YYYY-MM-DD`，过了自动不弹 |
-| `link` / `linkText` | 可选，底部的跳转链接 |
+| `link` / `linkText` | 可选；有 link 时它是**主按钮**，`知道了` 变次按钮（引导用户先走这一步） |
 
 - 关闭方式：点「知道了」/ 右上角 ✕ / 点蒙层 / 按 Esc
+- 焦点落在卡片本身，不自动聚焦按钮（否则会出现系统默认焦点环，深色下是黄色圈）
 - 预览：`index.html?notice=1`；临时屏蔽：`?notice=0`
 - 详情里的手机号、身份证号同样由校验脚本拦
 

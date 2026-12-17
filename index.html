@@ -609,6 +609,9 @@
         }
 
         .fs-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             border: 0;
             border-radius: var(--radius-pill);
             background: var(--ink);
@@ -617,16 +620,28 @@
             font-size: 14px;
             padding: 11px 24px;
             cursor: pointer;
+            text-decoration: none;
+            outline: none;
         }
 
         .fs-btn:active { transform: scale(.98); }
 
-        .fs-link {
-            font-size: 13.5px;
-            color: var(--accent);
-            text-decoration: none;
-            padding: 10px 12px;
+        /* 次按钮：透明底描边，不跟主按钮抢 */
+        .fs-ghost {
+            background: transparent;
+            color: var(--ink-soft);
+            border: 1px solid var(--line);
         }
+
+        .fs-ghost:hover { background: var(--bg-soft); }
+
+        .fs-close:focus-visible,
+        .fs-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .fs-card:focus { outline: none; }
 
         @media (prefers-reduced-motion: reduce) {
             .fs-overlay, .fs-card { animation: none; }
@@ -1524,7 +1539,7 @@
 
 
     <div class="fs-overlay" id="fsNotice" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
-        <div class="fs-card" id="fsCard">
+        <div class="fs-card" id="fsCard" tabindex="-1">
             <button class="fs-close" id="fsClose" type="button" aria-label="关闭公告">✕</button>
             <div class="fs-top">
                 <span class="fs-tag" id="fsTag">站点</span>
@@ -1533,8 +1548,8 @@
             <h2 class="fs-title" id="fsTitle"></h2>
             <div class="fs-body" id="fsBody"></div>
             <div class="fs-actions">
-                <button class="fs-btn" id="fsOk" type="button">知道了</button>
-                <a class="fs-link" id="fsLink" href="#" hidden></a>
+                <a class="fs-btn" id="fsLink" href="#" hidden></a>
+                <button class="fs-btn fs-ghost" id="fsOk" type="button">知道了</button>
             </div>
         </div>
     </div>
@@ -1672,8 +1687,8 @@
                 box.hidden = false;
                 document.body.style.overflow = 'hidden';
                 setTimeout(() => {
-                    const ok = document.getElementById('fsOk');
-                    if (ok) ok.focus({ preventScroll: true });
+                    const card = document.getElementById('fsCard');
+                    if (card) card.focus({ preventScroll: true });
                 }, 60);
             })
             .catch(() => { });
