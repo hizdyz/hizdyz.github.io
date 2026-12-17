@@ -265,41 +265,60 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .sc-bars { display: flex; flex-direction: column; gap: 7px; }
+    .sc-chart {
+        position: relative;
+        margin: 2px 0 6px;
+    }
 
-    .sc-bar {
-        display: grid;
-        grid-template-columns: 62px 1fr 76px;
-        align-items: center;
-        gap: 8px;
+    .sc-chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+
+    .sc-chart .grid { stroke: var(--line); stroke-width: 1; }
+    .sc-chart .axis { fill: var(--muted); font-size: 8.5px; font-variant-numeric: tabular-nums; }
+    .sc-chart .raw-area { fill: var(--accent); opacity: .12; }
+    .sc-chart .raw-line { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+    .sc-chart .cum-line { fill: none; stroke: var(--ok); stroke-width: 1.6; stroke-dasharray: 4 3; stroke-linejoin: round; }
+    .sc-chart .mark { stroke-width: 1; stroke-dasharray: 3 3; }
+    .sc-chart .mark.avg { stroke: var(--muted); }
+    .sc-chart .mark.pass { stroke: var(--warn); }
+    .sc-chart .mark-label { font-size: 8px; }
+    .sc-chart .mark-label.avg { fill: var(--muted); }
+    .sc-chart .mark-label.pass { fill: var(--warn); }
+    .sc-chart .guide { stroke: var(--ink-soft); stroke-width: 1; opacity: .45; }
+    .sc-chart .dot-raw { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; }
+    .sc-chart .dot-cum { fill: var(--ok); stroke: var(--card); stroke-width: 1.5; }
+
+    .sc-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 8px;
+    }
+
+    .sc-legend i {
+        display: inline-block;
+        width: 14px;
+        height: 0;
+        border-top: 2px solid var(--accent);
+        vertical-align: middle;
+        margin-right: 5px;
+    }
+
+    .sc-legend i.cum { border-top: 2px dashed var(--ok); }
+    .sc-legend i.pass { border-top: 2px dashed var(--warn); }
+
+    .sc-dist-tip {
         font-size: 11.5px;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .sc-bar .lbl { color: var(--muted); text-align: right; }
-
-    .sc-bar .track {
-        display: block;
-        height: 15px;
+        color: var(--ink-soft);
         background: var(--bg-soft);
-        border-radius: 5px;
-        overflow: hidden;
+        border-radius: 8px;
+        padding: 7px 10px;
+        margin-top: 10px;
+        min-height: 30px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.5;
     }
-
-    .sc-bar .fill {
-        display: block;
-        height: 100%;
-        min-width: 0;
-        border-radius: 5px;
-        background: var(--accent);
-        opacity: .8;
-        transition: width .2s;
-    }
-
-    .sc-bar.fail .fill { background: var(--warn); opacity: .75; }
-    .sc-bar.top .fill { background: var(--ok); opacity: .85; }
-
-    .sc-bar .val { color: var(--ink-soft); white-space: nowrap; }
 
     .sc-note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.8; }
 </style>
@@ -343,7 +362,13 @@
             <p class="sc-dist-sub">按原始分逐人统计（化学、生物、政治、地理不含赋分）；缺考、部分科目的人会让实考人数比年级分析表多 1–2 人。点科目切换。</p>
             <div class="sc-dist-chips" id="distChips"></div>
             <div class="sc-dist-stats" id="distStats"></div>
-            <div class="sc-bars" id="distBars"></div>
+            <div class="sc-chart" id="distChart"></div>
+            <div class="sc-legend">
+                <span><i></i>每分人数</span>
+                <span><i class="cum"></i>该分以上累计</span>
+                <span><i class="pass"></i>及格线</span>
+            </div>
+            <div class="sc-dist-tip" id="distTip">在图上滑动，查看每个分数档的人数和累计人数。</div>
         </section>
 
         <p class="sc-note" id="note"></p>
@@ -479,51 +504,51 @@
                 </table>`;
             }
 
-            /* ---------- 各科人数分布 ---------- */
+            /* ---------- 各科人数分布（一分一段折线） ---------- */
             const FULL = { '语文': 150, '数学': 150, '英语': 150, '日语': 150, '物理': 100, '化学': 100, '生物': 100, '政治': 100, '历史': 100, '地理': 100 };
-            const BINS150 = [
-                { lo: 140, hi: 150, label: '140–150' }, { lo: 130, hi: 140, label: '130–139' },
-                { lo: 120, hi: 130, label: '120–129' }, { lo: 110, hi: 120, label: '110–119' },
-                { lo: 100, hi: 110, label: '100–109' }, { lo: 90, hi: 100, label: '90–99' },
-                { lo: 80, hi: 90, label: '80–89' }, { lo: 70, hi: 80, label: '70–79' },
-                { lo: 60, hi: 70, label: '60–69' }, { lo: 0, hi: 60, label: '< 60' }
-            ];
-            const BINS100 = [
-                { lo: 90, hi: 100, label: '90–100' }, { lo: 80, hi: 90, label: '80–89' },
-                { lo: 70, hi: 80, label: '70–79' }, { lo: 60, hi: 70, label: '60–69' },
-                { lo: 50, hi: 60, label: '50–59' }, { lo: 40, hi: 50, label: '40–49' },
-                { lo: 30, hi: 40, label: '30–39' }, { lo: 0, hi: 30, label: '< 30' }
-            ];
             let distSubject = '语文';
+            let chartState = null;
 
-            function distData(subject) {
+            function lineData(subject) {
                 const vals = students
                     .map((s) => (s.scores ? s.scores[subject] : null))
                     .filter((v) => typeof v === 'number' && !isNaN(v));
                 const full = FULL[subject] || 100;
-                const bins = full === 150 ? BINS150 : BINS100;
-                const counts = bins.map((b) => vals.filter((v, i) => {
-                    const top = i === 0 && b.hi === full;
-                    return top ? v >= b.lo && v <= b.hi : v >= b.lo && v < b.hi;
-                }).length);
+                if (!vals.length) return null;
+
                 const sorted = vals.slice().sort((a, b) => a - b);
-                const mid = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : null;
-                const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+                const maxV = sorted[sorted.length - 1];
+                const minV = sorted[0];
+                /* 分数档：整数往下归（108.5 归 108 档），左右各留一格 */
+                const lo = Math.max(0, Math.min(full, Math.floor(minV) - 1));
+                const hi = Math.min(full, Math.ceil(maxV) + 1);
+                const n = hi - lo + 1;
+                const counts = new Array(n).fill(0);
+                vals.forEach((v) => {
+                    const idx = Math.min(n - 1, Math.max(0, Math.floor(v) - lo));
+                    counts[idx]++;
+                });
+                const cum = new Array(n).fill(0);
+                let run = 0;
+                for (let i = n - 1; i >= 0; i--) { run += counts[i]; cum[i] = run; }
+
+                const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+                const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
                 const passLine = full === 150 ? 90 : 60;
                 const pass = vals.filter((v) => v >= passLine).length;
                 return {
-                    bins, counts, vals, total: vals.length,
-                    max: sorted.length ? sorted[sorted.length - 1] : null,
-                    min: sorted.length ? sorted[0] : null,
-                    median: mid, avg,
-                    passRate: vals.length ? Math.round(pass / vals.length * 1000) / 10 : null
+                    subject, full, vals, lo, hi, n, counts, cum,
+                    total: vals.length, max: maxV, min: minV, avg,
+                    median: mid, passLine,
+                    passRate: Math.round(pass / vals.length * 1000) / 10
                 };
             }
 
             function renderDist() {
                 const chipsEl = document.getElementById('distChips');
                 const statsEl = document.getElementById('distStats');
-                const barsEl = document.getElementById('distBars');
+                const chartEl = document.getElementById('distChart');
+                const tipEl = document.getElementById('distTip');
                 if (!chipsEl || !students.length) return;
 
                 const subjects = SUBJ_ORDER.filter((k) => students.some((s) => s.scores && s.scores[k] != null));
@@ -538,21 +563,110 @@
                     });
                 });
 
-                const d = distData(distSubject);
+                const d = lineData(distSubject);
+                if (!d) {
+                    statsEl.textContent = '暂无数据';
+                    chartEl.innerHTML = '';
+                    return;
+                }
+                statsEl.textContent = `实考 ${d.total} 人 · 平均 ${d.avg.toFixed(2)} · 最高 ${d.max} · 最低 ${d.min} · 中位数 ${d.median} · 及格率 ${d.passRate}%`;
+
+                /* ---- SVG 折线图：横轴分数，左轴每分人数，右轴累计人数 ---- */
+                const W = 360, H = 200, L = 28, R = 36, T = 16, B = 28;
+                const PW = W - L - R, PH = H - T - B;
+                const baseY = T + PH;
                 const maxCount = Math.max(1, ...d.counts);
-                statsEl.textContent = d.total
-                    ? `实考 ${d.total} 人 · 平均 ${d.avg.toFixed(2)} · 最高 ${d.max} · 最低 ${d.min} · 中位数 ${d.median} · 及格率 ${d.passRate}%`
-                    : '暂无数据';
-                barsEl.innerHTML = d.bins.map((b, i) => {
-                    const c = d.counts[i];
-                    const pct = d.total ? Math.round(c / d.total * 1000) / 10 : 0;
-                    const cls = b.label === '< 60' || b.label === '< 30' ? 'fail' : (i === 0 ? 'top' : '');
-                    return `<div class="sc-bar ${cls}">
-                        <span class="lbl">${esc(b.label)}</span>
-                        <span class="track"><span class="fill" style="width:${Math.max(c ? 2 : 0, c / maxCount * 100)}%"></span></span>
-                        <span class="val">${c} 人 · ${pct}%</span>
-                    </div>`;
-                }).join('');
+                const xOf = (i) => L + (d.n > 1 ? (i / (d.n - 1)) * PW : PW / 2);
+                const yRaw = (c) => T + PH - (c / maxCount) * PH;
+                const yCum = (c) => T + PH - (c / d.total) * PH;
+                const xScore = (v) => L + Math.min(1, Math.max(0, (v - d.lo) / (d.hi - d.lo || 1))) * PW;
+
+                /* 网格 + 左轴刻度 */
+                let g = '';
+                for (let k = 0; k <= 4; k++) {
+                    const val = (maxCount * k) / 4;
+                    const y = yRaw(val);
+                    g += `<line class="grid" x1="${L}" y1="${y.toFixed(1)}" x2="${L + PW}" y2="${y.toFixed(1)}"/>`;
+                    g += `<text class="axis" x="${L - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end">${Math.round(val)}</text>`;
+                }
+                /* 右轴：累计人数 0 / 一半 / 全部 */
+                for (let k = 0; k <= 2; k++) {
+                    const y = yCum((d.total * k) / 2);
+                    g += `<text class="axis" x="${L + PW + 4}" y="${(y + 3).toFixed(1)}">${Math.round((d.total * k) / 2)}</text>`;
+                }
+                /* 横轴分数刻度 */
+                const span = d.hi - d.lo;
+                const step = span > 70 ? 20 : span > 35 ? 10 : 5;
+                const first = Math.ceil(d.lo / step) * step;
+                for (let v = first; v <= d.hi; v += step) {
+                    const x = xScore(v);
+                    g += `<line class="grid" x1="${x.toFixed(1)}" y1="${baseY}" x2="${x.toFixed(1)}" y2="${baseY + 3}"/>`;
+                    g += `<text class="axis" x="${x.toFixed(1)}" y="${(baseY + 13).toFixed(1)}" text-anchor="middle">${v}</text>`;
+                }
+
+                /* 折线点 */
+                const rawPts = d.counts.map((c, i) => [xOf(i), yRaw(c)]);
+                const cumPts = d.cum.map((c, i) => [xOf(i), yCum(c)]);
+                const line = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+                const area = line(rawPts) + ` L${xOf(d.n - 1).toFixed(1)},${baseY} L${xOf(0).toFixed(1)},${baseY} Z`;
+
+                let marks = '';
+                const avgX = xScore(d.avg);
+                marks += `<line class="mark avg" x1="${avgX.toFixed(1)}" y1="${T}" x2="${avgX.toFixed(1)}" y2="${baseY}"/>`;
+                marks += `<text class="mark-label avg" x="${(avgX + 3).toFixed(1)}" y="${T + 9}">均 ${d.avg.toFixed(1)}</text>`;
+                if (d.passLine > d.lo && d.passLine < d.hi) {
+                    const px = xScore(d.passLine);
+                    marks += `<line class="mark pass" x1="${px.toFixed(1)}" y1="${T}" x2="${px.toFixed(1)}" y2="${baseY}"/>`;
+                    marks += `<text class="mark-label pass" x="${(px + 3).toFixed(1)}" y="${T + 20}">及格 ${d.passLine}</text>`;
+                }
+
+                chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.subject)} 分数分布折线图">
+                    ${g}
+                    ${marks}
+                    <path class="raw-area" d="${area}"/>
+                    <path class="raw-line" d="${line(rawPts)}"/>
+                    <path class="cum-line" d="${line(cumPts)}"/>
+                    <line class="guide" id="distGuide" x1="0" y1="${T}" x2="0" y2="${baseY}" style="display:none"/>
+                    <circle class="dot-raw" id="distDotRaw" r="3.2" style="display:none"/>
+                    <circle class="dot-cum" id="distDotCum" r="3.2" style="display:none"/>
+                </svg>`;
+
+                chartState = { d, W, L, PW, T, PH, baseY, xOf, yRaw, yCum, rawPts, cumPts };
+
+                const svg = chartEl.querySelector('svg');
+                const guide = svg.querySelector('#distGuide');
+                const dotRaw = svg.querySelector('#distDotRaw');
+                const dotCum = svg.querySelector('#distDotCum');
+
+                const showAt = (i) => {
+                    const st = chartState;
+                    if (!st) return;
+                    i = Math.min(st.d.n - 1, Math.max(0, i));
+                    const score = st.d.lo + i;
+                    const x = st.xOf(i);
+                    guide.setAttribute('x1', x); guide.setAttribute('x2', x); guide.style.display = '';
+                    dotRaw.setAttribute('cx', x); dotRaw.setAttribute('cy', st.yRaw(st.d.counts[i])); dotRaw.style.display = '';
+                    dotCum.setAttribute('cx', x); dotCum.setAttribute('cy', st.yCum(st.d.cum[i])); dotCum.style.display = '';
+                    tipEl.textContent = `${score} 分档：${st.d.counts[i]} 人 · 该分及以上累计 ${st.d.cum[i]} 人（${(st.d.cum[i] / st.d.total * 100).toFixed(1)}%）`;
+                };
+                const hide = () => {
+                    guide.style.display = 'none'; dotRaw.style.display = 'none'; dotCum.style.display = 'none';
+                    tipEl.textContent = '在图上滑动，查看每个分数档的人数和累计人数。';
+                };
+
+                const move = (ev) => {
+                    const rect = svg.getBoundingClientRect();
+                    const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX);
+                    const xv = ((cx - rect.left) / rect.width) * chartState.W;
+                    const i = Math.round(((xv - chartState.L) / chartState.PW) * (chartState.d.n - 1));
+                    showAt(i);
+                };
+                svg.addEventListener('pointermove', move);
+                svg.addEventListener('pointerdown', move);
+                svg.addEventListener('pointerleave', hide);
+                svg.addEventListener('pointercancel', hide);
+
+                hide();
             }
 
             try {
