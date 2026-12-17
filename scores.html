@@ -545,6 +545,57 @@
         border-color: var(--ink);
     }
 
+    /* 班级 / 组合 选择器（替代一排 chip） */
+    .sc-picker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .sc-picker-label {
+        font-size: 12.5px;
+        color: var(--muted);
+    }
+
+    .sc-select-wrap {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .sc-select-wrap::after {
+        content: "";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        border-right: 1.6px solid var(--muted);
+        border-bottom: 1.6px solid var(--muted);
+        transform: translateY(-70%) rotate(45deg);
+        pointer-events: none;
+    }
+
+    .sc-select {
+        -webkit-appearance: none;
+        appearance: none;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 36px 9px 14px;
+        min-width: 132px;
+        cursor: pointer;
+        outline: none;
+        transition: border-color .15s;
+    }
+
+    .sc-select:hover { border-color: var(--muted); }
+    .sc-select:focus-visible { border-color: var(--muted); }
+
     .sc-view-hint {
         font-size: 12.5px;
         color: var(--muted);
@@ -674,7 +725,10 @@
 
         <div id="viewClass" hidden>
             <p class="sc-view-hint">选择班级查看该班成绩表，默认按班位排序；缺考、未参与排名的同学排在最后。</p>
-            <div class="sc-chips" id="classChips"></div>
+            <div class="sc-picker">
+                <label class="sc-picker-label" for="classSelect">班级</label>
+                <span class="sc-select-wrap"><select class="sc-select" id="classSelect"></select></span>
+            </div>
             <div class="sc-view-meta" id="classMeta"></div>
             <div class="sc-data-wrap" id="classTable"></div>
             <p class="sc-table-note">左右滑动查看完整表格。各科为原始分，化学/生物/政治/地理另列赋分；外语含英语、日语；总分是原始总分，赋分是赋分总分。</p>
@@ -682,7 +736,10 @@
 
         <div id="viewCombo" hidden>
             <p class="sc-view-hint">按选科组合查看成绩表，默认按级位排序。</p>
-            <div class="sc-chips" id="comboChips"></div>
+            <div class="sc-picker">
+                <label class="sc-picker-label" for="comboSelect">组合</label>
+                <span class="sc-select-wrap"><select class="sc-select" id="comboSelect"></select></span>
+            </div>
             <div class="sc-view-meta" id="comboMeta"></div>
             <div class="sc-data-wrap" id="comboTable"></div>
             <p class="sc-table-note">左右滑动查看完整表格。各科为原始分，化学/生物/政治/地理另列赋分；外语含英语、日语；总分是原始总分，赋分是赋分总分。</p>
@@ -1057,20 +1114,17 @@
             }
 
             function renderClass() {
-                const chipsEl = document.getElementById('classChips');
+                const selEl = document.getElementById('classSelect');
                 const metaEl = document.getElementById('classMeta');
                 const tableEl = document.getElementById('classTable');
-                if (!chipsEl || !students.length) return;
+                if (!selEl || !students.length) return;
 
                 const classes = [...new Set(students.map((s) => s.cls).filter(Boolean))]
                     .sort((a, b) => Number(a) - Number(b));
                 if (!classes.includes(classNow)) classNow = classes[0];
-                chipsEl.innerHTML = classes.map((c) =>
-                    `<button type="button" data-cls="${esc(c)}" class="${c === classNow ? 'active' : ''}">${esc(c)} 班</button>`
+                selEl.innerHTML = classes.map((c) =>
+                    `<option value="${esc(c)}"${c === classNow ? ' selected' : ''}>${esc(c)} 班</option>`
                 ).join('');
-                chipsEl.querySelectorAll('button').forEach((b) => {
-                    b.addEventListener('click', () => { classNow = b.dataset.cls; renderClass(); });
-                });
 
                 const rows = students.filter((s) => s.cls === classNow).sort((a, b) =>
                     (a.classRank ?? 1e9) - (b.classRank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
@@ -1080,10 +1134,10 @@
             }
 
             function renderCombo() {
-                const chipsEl = document.getElementById('comboChips');
+                const selEl = document.getElementById('comboSelect');
                 const metaEl = document.getElementById('comboMeta');
                 const tableEl = document.getElementById('comboTable');
-                if (!chipsEl || !students.length) return;
+                if (!selEl || !students.length) return;
 
                 const tracks = [...new Set(students.map((s) => s.track).filter(Boolean))]
                     .sort((a, b) => {
@@ -1091,12 +1145,9 @@
                         return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
                     });
                 if (!tracks.includes(comboNow)) comboNow = tracks[0];
-                chipsEl.innerHTML = tracks.map((t) =>
-                    `<button type="button" data-track="${esc(t)}" class="${t === comboNow ? 'active' : ''}">${esc(t)}</button>`
+                selEl.innerHTML = tracks.map((t) =>
+                    `<option value="${esc(t)}"${t === comboNow ? ' selected' : ''}>${esc(t)}</option>`
                 ).join('');
-                chipsEl.querySelectorAll('button').forEach((b) => {
-                    b.addEventListener('click', () => { comboNow = b.dataset.track; renderCombo(); });
-                });
 
                 const rows = students.filter((s) => s.track === comboNow).sort((a, b) =>
                     (a.rank ?? 1e9) - (b.rank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
@@ -1138,6 +1189,14 @@
             if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
             renderOverall();
             renderDist();
+            document.getElementById('classSelect').addEventListener('change', (e) => {
+                classNow = e.target.value;
+                renderClass();
+            });
+            document.getElementById('comboSelect').addEventListener('change', (e) => {
+                comboNow = e.target.value;
+                renderCombo();
+            });
             setView('query');
 
             qEl.addEventListener('input', () => {
