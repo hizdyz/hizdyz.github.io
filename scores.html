@@ -209,6 +209,98 @@
     .sc-table th { color: var(--muted); font-weight: 500; }
     .sc-table tr:last-child td { border-bottom: 0; }
 
+    /* 各科人数分布 */
+    .sc-dist {
+        margin-top: 22px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 14px 16px;
+    }
+
+    .sc-dist h2 {
+        font-family: var(--font-display);
+        font-size: 16px;
+        letter-spacing: .01em;
+        margin: 0 0 4px;
+        color: var(--ink);
+    }
+
+    .sc-dist-sub {
+        font-size: 11.5px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin: 0 0 10px;
+    }
+
+    .sc-dist-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .sc-dist-chips button {
+        font: inherit;
+        font-size: 12.5px;
+        padding: 5px 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-soft);
+        cursor: pointer;
+        transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .sc-dist-chips button.active {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+    }
+
+    .sc-dist-stats {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sc-bars { display: flex; flex-direction: column; gap: 7px; }
+
+    .sc-bar {
+        display: grid;
+        grid-template-columns: 62px 1fr 76px;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sc-bar .lbl { color: var(--muted); text-align: right; }
+
+    .sc-bar .track {
+        display: block;
+        height: 15px;
+        background: var(--bg-soft);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .sc-bar .fill {
+        display: block;
+        height: 100%;
+        min-width: 0;
+        border-radius: 5px;
+        background: var(--accent);
+        opacity: .8;
+        transition: width .2s;
+    }
+
+    .sc-bar.fail .fill { background: var(--warn); opacity: .75; }
+    .sc-bar.top .fill { background: var(--ok); opacity: .85; }
+
+    .sc-bar .val { color: var(--ink-soft); white-space: nowrap; }
+
     .sc-note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.8; }
 </style>
 <script src="page-nav.js"></script>
@@ -245,6 +337,14 @@
             <summary>年级学科概况（平均分 / 最高分 / 优秀率）</summary>
             <div class="sc-table-wrap" id="overallBody"></div>
         </details>
+
+        <section class="sc-dist" id="dist">
+            <h2>各科人数分布</h2>
+            <p class="sc-dist-sub">按原始分逐人统计（化学、生物、政治、地理不含赋分）；缺考、部分科目的人会让实考人数比年级分析表多 1–2 人。点科目切换。</p>
+            <div class="sc-dist-chips" id="distChips"></div>
+            <div class="sc-dist-stats" id="distStats"></div>
+            <div class="sc-bars" id="distBars"></div>
+        </section>
 
         <p class="sc-note" id="note"></p>
 
@@ -379,6 +479,82 @@
                 </table>`;
             }
 
+            /* ---------- 各科人数分布 ---------- */
+            const FULL = { '语文': 150, '数学': 150, '英语': 150, '日语': 150, '物理': 100, '化学': 100, '生物': 100, '政治': 100, '历史': 100, '地理': 100 };
+            const BINS150 = [
+                { lo: 140, hi: 150, label: '140–150' }, { lo: 130, hi: 140, label: '130–139' },
+                { lo: 120, hi: 130, label: '120–129' }, { lo: 110, hi: 120, label: '110–119' },
+                { lo: 100, hi: 110, label: '100–109' }, { lo: 90, hi: 100, label: '90–99' },
+                { lo: 80, hi: 90, label: '80–89' }, { lo: 70, hi: 80, label: '70–79' },
+                { lo: 60, hi: 70, label: '60–69' }, { lo: 0, hi: 60, label: '< 60' }
+            ];
+            const BINS100 = [
+                { lo: 90, hi: 100, label: '90–100' }, { lo: 80, hi: 90, label: '80–89' },
+                { lo: 70, hi: 80, label: '70–79' }, { lo: 60, hi: 70, label: '60–69' },
+                { lo: 50, hi: 60, label: '50–59' }, { lo: 40, hi: 50, label: '40–49' },
+                { lo: 30, hi: 40, label: '30–39' }, { lo: 0, hi: 30, label: '< 30' }
+            ];
+            let distSubject = '语文';
+
+            function distData(subject) {
+                const vals = students
+                    .map((s) => (s.scores ? s.scores[subject] : null))
+                    .filter((v) => typeof v === 'number' && !isNaN(v));
+                const full = FULL[subject] || 100;
+                const bins = full === 150 ? BINS150 : BINS100;
+                const counts = bins.map((b) => vals.filter((v, i) => {
+                    const top = i === 0 && b.hi === full;
+                    return top ? v >= b.lo && v <= b.hi : v >= b.lo && v < b.hi;
+                }).length);
+                const sorted = vals.slice().sort((a, b) => a - b);
+                const mid = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : null;
+                const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+                const passLine = full === 150 ? 90 : 60;
+                const pass = vals.filter((v) => v >= passLine).length;
+                return {
+                    bins, counts, vals, total: vals.length,
+                    max: sorted.length ? sorted[sorted.length - 1] : null,
+                    min: sorted.length ? sorted[0] : null,
+                    median: mid, avg,
+                    passRate: vals.length ? Math.round(pass / vals.length * 1000) / 10 : null
+                };
+            }
+
+            function renderDist() {
+                const chipsEl = document.getElementById('distChips');
+                const statsEl = document.getElementById('distStats');
+                const barsEl = document.getElementById('distBars');
+                if (!chipsEl || !students.length) return;
+
+                const subjects = SUBJ_ORDER.filter((k) => students.some((s) => s.scores && s.scores[k] != null));
+                if (!subjects.includes(distSubject)) distSubject = subjects[0];
+                chipsEl.innerHTML = subjects.map((k) =>
+                    `<button type="button" data-subj="${esc(k)}" class="${k === distSubject ? 'active' : ''}">${esc(k)}</button>`
+                ).join('');
+                chipsEl.querySelectorAll('button').forEach((b) => {
+                    b.addEventListener('click', () => {
+                        distSubject = b.dataset.subj;
+                        renderDist();
+                    });
+                });
+
+                const d = distData(distSubject);
+                const maxCount = Math.max(1, ...d.counts);
+                statsEl.textContent = d.total
+                    ? `实考 ${d.total} 人 · 平均 ${d.avg.toFixed(2)} · 最高 ${d.max} · 最低 ${d.min} · 中位数 ${d.median} · 及格率 ${d.passRate}%`
+                    : '暂无数据';
+                barsEl.innerHTML = d.bins.map((b, i) => {
+                    const c = d.counts[i];
+                    const pct = d.total ? Math.round(c / d.total * 1000) / 10 : 0;
+                    const cls = b.label === '< 60' || b.label === '< 30' ? 'fail' : (i === 0 ? 'top' : '');
+                    return `<div class="sc-bar ${cls}">
+                        <span class="lbl">${esc(b.label)}</span>
+                        <span class="track"><span class="fill" style="width:${Math.max(c ? 2 : 0, c / maxCount * 100)}%"></span></span>
+                        <span class="val">${c} 人 · ${pct}%</span>
+                    </div>`;
+                }).join('');
+            }
+
             try {
                 DATA = await (await fetch('data/scores.json', { cache: 'no-store' })).json();
             } catch (e) {
@@ -393,6 +569,7 @@
             if (ex.name) examLineEl.textContent = `${ex.name} · 输入姓名或考号查询`;
             if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
             renderOverall();
+            renderDist();
 
             qEl.addEventListener('input', () => {
                 clearTimeout(timer);
