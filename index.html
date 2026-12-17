@@ -499,6 +499,138 @@
 
         /* 行内标签不参与压缩（其余样式来自 base.css） */
         .row .tag { flex: 0 0 auto; }
+
+        /* ---------- 首页全屏公告 ---------- */
+        .fs-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+            background: rgba(8, 10, 14, .56);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            animation: fs-fade .2s ease-out both;
+        }
+
+        .fs-overlay[hidden] { display: none; }
+
+        @keyframes fs-fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fs-pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+
+        .fs-card {
+            position: relative;
+            width: min(560px, 100%);
+            max-height: 86vh;
+            overflow: auto;
+            padding: 24px 22px 20px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 24px 70px rgba(6, 10, 18, .35);
+            color: var(--ink);
+            animation: fs-pop .26s var(--ease-out, ease-out) both;
+        }
+
+        /* 雪景下 --card 是半透明的，盖在深色蒙层上会发灰，这里给实一点 */
+        html[data-fx="on"] .fs-card {
+            background: rgba(255, 255, 255, .9);
+            -webkit-backdrop-filter: blur(18px) saturate(1.3);
+            backdrop-filter: blur(18px) saturate(1.3);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html[data-fx="on"] .fs-card { background: rgba(18, 24, 33, .9); }
+        }
+
+        .fs-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--muted);
+            font-size: 19px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .fs-close:hover { background: var(--bg-soft); color: var(--ink); }
+
+        .fs-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: .06em;
+            padding-right: 34px;
+        }
+
+        .fs-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11px;
+            letter-spacing: .08em;
+        }
+
+        .fs-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            line-height: 1.4;
+            letter-spacing: .01em;
+            margin: 12px 0 10px;
+            padding-right: 20px;
+            color: var(--ink);
+        }
+
+        .fs-body p {
+            margin: 0 0 .9em;
+            font-size: 14.5px;
+            line-height: 1.9;
+            color: var(--ink-soft);
+        }
+
+        .fs-body p:last-child { margin-bottom: 0; }
+
+        .fs-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .fs-btn {
+            border: 0;
+            border-radius: var(--radius-pill);
+            background: var(--ink);
+            color: var(--bg);
+            font: inherit;
+            font-size: 14px;
+            padding: 11px 24px;
+            cursor: pointer;
+        }
+
+        .fs-btn:active { transform: scale(.98); }
+
+        .fs-link {
+            font-size: 13.5px;
+            color: var(--accent);
+            text-decoration: none;
+            padding: 10px 12px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fs-overlay, .fs-card { animation: none; }
+        }
 </style>
     <script src="page-nav.js"></script>
 </head>
@@ -1390,6 +1522,23 @@
     </script>
     <canvas class="fx-snow fx-snow-front" aria-hidden="true"></canvas>
 
+
+    <div class="fs-overlay" id="fsNotice" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+        <div class="fs-card" id="fsCard">
+            <button class="fs-close" id="fsClose" type="button" aria-label="关闭公告">✕</button>
+            <div class="fs-top">
+                <span class="fs-tag" id="fsTag">站点</span>
+                <span id="fsDate"></span>
+            </div>
+            <h2 class="fs-title" id="fsTitle"></h2>
+            <div class="fs-body" id="fsBody"></div>
+            <div class="fs-actions">
+                <button class="fs-btn" id="fsOk" type="button">知道了</button>
+                <a class="fs-link" id="fsLink" href="#" hidden></a>
+            </div>
+        </div>
+    </div>
+
     <nav class="tabbar">
         <a href="index.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
         <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
@@ -1448,6 +1597,86 @@
 
         fill('fxRidgesA', A);
         fill('fxRidgesB', B);
+    })();
+</script>
+
+
+<script>
+    /* 首页全屏公告：由 data/notice.json 控制；同一 id 只弹一次（localStorage）
+       ?notice=1 强制预览；?notice=0 不弹 */
+    (function () {
+        const box = document.getElementById('fsNotice');
+        if (!box) return;
+        const params = new URLSearchParams(location.search);
+        if (params.get('notice') === '0') return;
+        const force = params.get('notice') === '1';
+        const KEY = 'zdyz.notice.seen';
+
+        function esc(t) {
+            return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function todayCN() {
+            try {
+                return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+            } catch (e) {
+                return new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function close() {
+            box.hidden = true;
+            document.body.style.overflow = '';
+            document.removeEventListener('keydown', onKey);
+        }
+
+        function onKey(e) { if (e.key === 'Escape') close(); }
+
+        fetch('data/notice.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                if (!d || !d.id || !d.title) return;
+                if (!d.enabled && !force) return;
+                if (d.until && todayCN() > d.until) return;
+
+                let seen = '';
+                try { seen = localStorage.getItem(KEY) || ''; } catch (e) { }
+                if (!force && seen === d.id) return;
+
+                document.getElementById('fsTag').textContent = d.tag || '通知';
+                document.getElementById('fsDate').textContent = d.date || '';
+                document.getElementById('fsTitle').textContent = d.title;
+                document.getElementById('fsBody').innerHTML = String(d.body || '')
+                    .split(/\n+/)
+                    .map((x) => x.trim())
+                    .filter(Boolean)
+                    .map((x) => `<p>${esc(x)}</p>`)
+                    .join('');
+                const link = document.getElementById('fsLink');
+                if (d.link) {
+                    link.href = d.link;
+                    link.textContent = d.linkText || '查看详情 →';
+                    link.hidden = false;
+                }
+
+                const markSeen = () => {
+                    try { localStorage.setItem(KEY, d.id); } catch (e) { }
+                };
+                document.getElementById('fsOk').addEventListener('click', () => { markSeen(); close(); });
+                document.getElementById('fsClose').addEventListener('click', () => { markSeen(); close(); });
+                box.addEventListener('click', (e) => { if (e.target === box) { markSeen(); close(); } });
+                document.addEventListener('keydown', onKey);
+
+                box.hidden = false;
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    const ok = document.getElementById('fsOk');
+                    if (ok) ok.focus({ preventScroll: true });
+                }, 60);
+            })
+            .catch(() => { });
     })();
 </script>
 

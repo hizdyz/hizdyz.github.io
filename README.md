@@ -88,6 +88,7 @@ data/               ← 内容都在这，改内容不用碰代码
   materials.json    资料
   tables.json       表格下载
   scores.json       成绩查询（由 xlsx 转换）
+  notice.json       首页全屏公告
   lost.json         失物招领
   changelog.json    更新日志兜底快照（自动生成）
 
@@ -116,6 +117,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `materials.json` | 资料条目 | 资料页、搜索 |
 | `tables.json` | 表格下载条目 | 表格下载页 |
 | `scores.json` | 月考成绩（姓名/考号/各科/排名） | 成绩查询页 |
+| `notice.json` | 首页全屏公告 | 首页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
 
 所有文件都是「一个对象，里面装数组」，改动时**只增删数组元素**，不要改整体结构。
@@ -391,6 +393,36 @@ python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 20
 成绩页 `scores.html` 读 `data/scores.json`：按姓名或考号搜索；同名会全部列出；底部可展开年级学科概况，以及「各科人数分布」折线图：横轴分数（一分一段，0.5 分并入下一整数档），左轴每分人数、右轴该分以上累计人数，标出平均分与及格线，点科目切换，可在图上滑动查看。
 
 > 成绩数据是公开文件。发布前确认站长同意；不要额外加手机号、身份证号。
+
+### 5.13 首页全屏公告（重要通知弹窗）
+
+`data/notice.json` 控制首页打开时盖住全屏的一条公告：
+
+```json
+{
+  "enabled": true,
+  "id": "f-2026-12-scores",
+  "tag": "站点",
+  "title": "12 月月考成绩可以查了",
+  "date": "12-18",
+  "until": "2026-12-25",
+  "body": "第一段\n\n第二段",
+  "link": "scores.html",
+  "linkText": "去查分 →"
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `enabled` | `false` 就不弹（调试时还能用 `?notice=1` 强制看） |
+| `id` | 同一 id 只弹一次；换 id 才会再弹（记在 localStorage `zdyz.notice.seen`） |
+| `title` / `body` | 必填；`body` 用空行分段 |
+| `until` | `YYYY-MM-DD`，过了自动不弹 |
+| `link` / `linkText` | 可选，底部的跳转链接 |
+
+- 关闭方式：点「知道了」/ 右上角 ✕ / 点蒙层 / 按 Esc
+- 预览：`index.html?notice=1`；临时屏蔽：`?notice=0`
+- 详情里的手机号、身份证号同样由校验脚本拦
 
 ### 5.9 加一个班的课表
 

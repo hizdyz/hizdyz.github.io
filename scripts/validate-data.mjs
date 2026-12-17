@@ -222,6 +222,19 @@ try {
   err(`data/scores.json 解析失败：${e.message}`);
 }
 
+/* ---------------- notice.json（首页全屏公告） ---------------- */
+try {
+  const d = read('data/notice.json');
+  if (d.enabled) {
+    ['id', 'title', 'body'].forEach((k) => { if (!d[k]) err(`notice.enabled 为 true 时缺少 ${k}`); });
+  }
+  if (d.date && !MM_DD.test(d.date)) err('notice.date 需要 MM-DD');
+  if (d.until && !YMD.test(d.until)) err('notice.until 需要 YYYY-MM-DD');
+  privacyCheck('notice', d);
+} catch (e) {
+  err(`data/notice.json 解析失败：${e.message}`);
+}
+
 /* ---------------- 输出 ---------------- */
 warns.forEach((w) => console.log(`⚠️  ${w}`));
 errors.forEach((e) => console.log(`❌ ${e}`));
