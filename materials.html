@@ -155,6 +155,57 @@
             .se-go { width: 100%; justify-content: center; margin-top: 4px; }
         }
 
+        /* 纸感（ink）：查分卡片跟着纸面走，深色蓝渐变换成纸色，文字/描边用主题 token */
+        html[data-theme="ink"] .score-entry {
+            color: var(--ink);
+            box-shadow: 0 10px 26px rgba(27, 26, 23, .12);
+        }
+
+        html[data-theme="ink"] .se-bg {
+            background:
+                radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, transparent 55%),
+                linear-gradient(135deg, var(--card) 0%, var(--card-soft) 55%, var(--bg-soft) 100%);
+        }
+
+        html[data-theme="ink"] .se-glow {
+            background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+        }
+
+        html[data-theme="ink"] .se-ring {
+            box-shadow:
+                inset 0 0 0 1px var(--line),
+                inset 0 1px 0 rgba(255, 255, 255, .55);
+        }
+
+        html[data-theme="ink"] .se-ico {
+            background: var(--bg-soft);
+            border-color: var(--line);
+            color: var(--accent);
+        }
+
+        html[data-theme="ink"] .se-kicker { color: var(--muted); }
+        html[data-theme="ink"] .se-title { color: var(--ink); }
+        html[data-theme="ink"] .se-sub { color: var(--ink-soft); }
+
+        html[data-theme="ink"] .se-go {
+            background: var(--ink);
+            color: var(--bg);
+        }
+
+        html[data-theme="ink"] .score-entry:hover { box-shadow: 0 14px 32px rgba(27, 26, 23, .16); }
+        html[data-theme="ink"] .score-entry:active { box-shadow: 0 6px 16px rgba(27, 26, 23, .12); }
+
+        @media (prefers-color-scheme: dark) {
+            html[data-theme="ink"] .score-entry { box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+            html[data-theme="ink"] .score-entry:hover { box-shadow: 0 16px 36px rgba(0, 0, 0, .55); }
+            html[data-theme="ink"] .score-entry:active { box-shadow: 0 8px 20px rgba(0, 0, 0, .4); }
+            html[data-theme="ink"] .se-ring {
+                box-shadow:
+                    inset 0 0 0 1px var(--line),
+                    inset 0 1px 0 rgba(255, 255, 255, .16);
+            }
+        }
+
         .item .right .arrow { color: var(--muted); font-size: 15px; }
 
         .item:hover { border-color: var(--muted); }
