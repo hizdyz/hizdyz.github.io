@@ -148,7 +148,9 @@ html[data-fx="on"] :is(
     .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
     .notice, .search-box, .searchbar, .tile,
     .table-scroll, .sheet-panel, .cls-btn, .essay,
-    .dep, .balance, .repo, .log-sk
+    .dep, .balance, .repo, .log-sk,
+    .sc-card, .sc-search, .sc-dist, .sc-overall, .sc-empty, .sc-dist-tip, .sc-subj,
+    .tb-item, .tb-empty, .tb-tip
 ) {
     /* 手机 GPU 顶不住 16px：先给 8px，大屏再用 14px。
        嵌套玻璃（卡片里的 .cd-fact、按钮、标签）不单独开层，省一半合成开销 */
@@ -161,7 +163,9 @@ html[data-fx="on"] :is(
         .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
         .notice, .search-box, .searchbar, .tile,
         .table-scroll, .sheet-panel, .cls-btn, .essay,
-        .dep, .balance, .repo, .log-sk
+        .dep, .balance, .repo, .log-sk,
+    .sc-card, .sc-search, .sc-dist, .sc-overall, .sc-empty, .sc-dist-tip, .sc-subj,
+    .tb-item, .tb-empty, .tb-tip
     ) {
         -webkit-backdrop-filter: blur(14px) saturate(1.5);
         backdrop-filter: blur(14px) saturate(1.5);
