@@ -30,25 +30,22 @@
 
         .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
 
-        /* 成绩查询：资料页上唯一的「特别入口」卡片
-           分层：外层只负责圆角/裁剪/阴影 → 内层 .se-clip 装底色+光斑 → .se-ring 独立置顶描边 → 内容 z1
-           边框不再用半透明 border（会被底下渐变透染），改用 inset 阴影画一圈高光 */
+        /* 成绩查询入口：做成一块庄重的「牌匾」——
+           深色墨蓝底 + 双层细线框（外框 + 内框）+ 宋体标题 + 短横线 + 描边按钮
+           分层：外层裁圆角/阴影 → .se-clip 装底色 → .se-ring 独立置顶双线框 → 内容 */
         .score-entry {
             position: relative;
-            display: flex;
-            align-items: center;
-            gap: 14px;
+            display: block;
             margin: 16px 0 4px;
-            padding: 18px 18px;
+            padding: 24px 24px 20px;
             border-radius: var(--radius-entry);
             overflow: hidden;
-            box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
-            color: #f3f7fc;
+            box-shadow: 0 14px 36px rgba(10, 16, 26, .24);
+            color: #eef2f8;
             text-decoration: none;
             transition: box-shadow .2s;
         }
 
-        /* 内层裁剪：圆角比外层小 1px，把渐变/光斑锁在自己里面，碰不到 ring */
         .se-clip {
             position: absolute;
             inset: 0;
@@ -62,100 +59,115 @@
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .38) 0%, rgba(120, 170, 235, 0) 55%),
-                linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+                radial-gradient(130% 90% at 50% 0%, rgba(122, 160, 205, .16) 0%, rgba(122, 160, 205, 0) 62%),
+                linear-gradient(168deg, #0e141d 0%, #141d29 58%, #182536 100%);
             background-clip: padding-box;
         }
 
-        .se-glow {
-            position: absolute;
-            right: -34px;
-            bottom: -46px;
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, .12), transparent 68%);
-        }
-
-        /* 边框高光独立一层，压在所有背景之上；inset 阴影不会透底 */
+        /* 双线框：外框 1px，内框 1px（缩进 7px），中间留一道极淡的边 */
         .se-ring {
             position: absolute;
             inset: 0;
             z-index: 2;
             border-radius: inherit;
             box-shadow:
-                inset 0 0 0 1px rgba(255, 255, 255, .18),
-                inset 0 1px 0 rgba(255, 255, 255, .30);
+                inset 0 0 0 1px rgba(255, 255, 255, .26),
+                inset 0 0 0 6px rgba(255, 255, 255, .035),
+                inset 0 0 0 7px rgba(255, 255, 255, .16);
             pointer-events: none;
         }
 
-        .score-entry > .se-ico,
-        .score-entry > .se-text,
-        .score-entry > .se-go {
+        .se-inner {
             position: relative;
             z-index: 1;
+            display: flex;
+            flex-direction: column;
         }
 
-        .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
+        .se-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-        .se-ico {
+        .se-emblem {
             flex: 0 0 auto;
-            width: 46px;
-            height: 46px;
-            border-radius: 14px;
+            width: 30px;
+            height: 30px;
             display: grid;
             place-items: center;
-            background: rgba(255, 255, 255, .1);
-            border: 1px solid rgba(255, 255, 255, .16);
-            color: #cfe0ff;
+            border: 1px solid rgba(255, 255, 255, .32);
+            border-radius: 7px;
+            font-family: var(--font-serif);
+            font-size: 17px;
+            line-height: 1;
+            color: #f2f6fb;
+            background: rgba(255, 255, 255, .05);
         }
 
-        .se-text { flex: 1 1 auto; min-width: 0; }
-
         .se-kicker {
-            display: block;
             font-size: 10.5px;
-            letter-spacing: .14em;
-            color: rgba(207, 224, 255, .72);
-            margin-bottom: 3px;
+            letter-spacing: .2em;
+            color: rgba(208, 221, 236, .62);
         }
 
         .se-title {
+            margin-top: 16px;
+            font-family: var(--font-serif);
+            font-size: 23px;
+            font-weight: 600;
+            line-height: 1.45;
+            letter-spacing: .05em;
+            color: #f7fafd;
+        }
+
+        .se-rule {
             display: block;
-            font-family: var(--font-display);
-            font-size: 18px;
-            line-height: 1.35;
-            letter-spacing: .02em;
-            color: #f6f9ff;
+            width: 34px;
+            height: 1px;
+            margin: 13px 0 12px;
+            background: linear-gradient(90deg, rgba(214, 196, 160, .95), rgba(214, 196, 160, 0));
         }
 
         .se-sub {
-            display: block;
-            font-size: 11.5px;
-            line-height: 1.6;
-            color: rgba(226, 236, 250, .68);
-            margin-top: 4px;
+            font-size: 13px;
+            line-height: 1.9;
+            color: rgba(220, 229, 240, .72);
+        }
+
+        .se-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .se-go {
-            flex: 0 0 auto;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            font-size: 12.5px;
-            padding: 8px 12px;
+            gap: 7px;
+            padding: 9px 18px;
+            border: 1px solid rgba(255, 255, 255, .4);
             border-radius: 999px;
-            background: rgba(255, 255, 255, .92);
-            color: #17202c;
-            white-space: nowrap;
+            font-size: 13px;
+            letter-spacing: .1em;
+            color: #f5f8fc;
+            background: transparent;
+            transition: background .18s, border-color .18s;
         }
 
-        @media (max-width: 420px) {
-            .score-entry { flex-wrap: wrap; }
-            .se-go { width: 100%; justify-content: center; margin-top: 4px; }
+        .score-entry:hover .se-go { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .6); }
+        .score-entry:hover { box-shadow: 0 18px 44px rgba(10, 16, 26, .3); }
+        .score-entry:active { box-shadow: 0 8px 22px rgba(10, 16, 26, .22); }
+
+        .se-note {
+            font-size: 11px;
+            letter-spacing: .05em;
+            color: rgba(198, 211, 227, .46);
         }
 
-        /* 纸感（ink）：查分卡片跟着纸面走，深色蓝渐变换成纸色，文字/描边用主题 token */
+        /* ---------- 纸感（ink）：同一块牌匾，换成纸面 + 墨线 ---------- */
         html[data-theme="ink"] .score-entry {
             color: var(--ink);
             box-shadow: 0 10px 26px rgba(27, 26, 23, .12);
@@ -163,35 +175,30 @@
 
         html[data-theme="ink"] .se-bg {
             background:
-                radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, transparent 55%),
-                linear-gradient(135deg, var(--card) 0%, var(--card-soft) 55%, var(--bg-soft) 100%);
-        }
-
-        html[data-theme="ink"] .se-glow {
-            background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+                radial-gradient(130% 90% at 50% 0%, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, 0) 62%),
+                linear-gradient(168deg, var(--card) 0%, var(--card-soft) 58%, var(--bg-soft) 100%);
         }
 
         html[data-theme="ink"] .se-ring {
             box-shadow:
-                inset 0 0 0 1px var(--line),
-                inset 0 1px 0 rgba(255, 255, 255, .55);
+                inset 0 0 0 1px rgba(27, 26, 23, .34),
+                inset 0 0 0 6px rgba(27, 26, 23, .03),
+                inset 0 0 0 7px rgba(27, 26, 23, .16);
         }
 
-        html[data-theme="ink"] .se-ico {
-            background: var(--bg-soft);
-            border-color: var(--line);
-            color: var(--accent);
+        html[data-theme="ink"] .se-emblem {
+            border-color: rgba(27, 26, 23, .34);
+            color: var(--ink);
+            background: rgba(27, 26, 23, .04);
         }
 
         html[data-theme="ink"] .se-kicker { color: var(--muted); }
         html[data-theme="ink"] .se-title { color: var(--ink); }
+        html[data-theme="ink"] .se-rule { background: linear-gradient(90deg, var(--accent), transparent); }
         html[data-theme="ink"] .se-sub { color: var(--ink-soft); }
-
-        html[data-theme="ink"] .se-go {
-            background: var(--ink);
-            color: var(--bg);
-        }
-
+        html[data-theme="ink"] .se-go { border-color: rgba(27, 26, 23, .44); color: var(--ink); }
+        html[data-theme="ink"] .score-entry:hover .se-go { background: var(--bg-soft); border-color: var(--ink); }
+        html[data-theme="ink"] .se-note { color: var(--muted); }
         html[data-theme="ink"] .score-entry:hover { box-shadow: 0 14px 32px rgba(27, 26, 23, .16); }
         html[data-theme="ink"] .score-entry:active { box-shadow: 0 6px 16px rgba(27, 26, 23, .12); }
 
@@ -201,9 +208,18 @@
             html[data-theme="ink"] .score-entry:active { box-shadow: 0 8px 20px rgba(0, 0, 0, .4); }
             html[data-theme="ink"] .se-ring {
                 box-shadow:
-                    inset 0 0 0 1px var(--line),
-                    inset 0 1px 0 rgba(255, 255, 255, .16);
+                    inset 0 0 0 1px rgba(240, 233, 220, .26),
+                    inset 0 0 0 6px rgba(240, 233, 220, .02),
+                    inset 0 0 0 7px rgba(240, 233, 220, .12);
             }
+            html[data-theme="ink"] .se-emblem { border-color: rgba(240, 233, 220, .28); background: rgba(240, 233, 220, .05); }
+            html[data-theme="ink"] .se-go { border-color: rgba(240, 233, 220, .38); }
+        }
+
+        @media (max-width: 420px) {
+            .score-entry { padding: 20px 18px 16px; }
+            .se-title { font-size: 20px; }
+            .se-foot { flex-wrap: wrap; }
         }
 
         .item .right .arrow { color: var(--muted); font-size: 15px; }
@@ -241,22 +257,21 @@
         </div>
 
         <a class="score-entry" href="scores.html">
-            <span class="se-clip" aria-hidden="true">
-                <span class="se-bg"></span>
-                <span class="se-glow"></span>
-            </span>
+            <span class="se-clip" aria-hidden="true"><span class="se-bg"></span></span>
             <span class="se-ring" aria-hidden="true"></span>
-            <span class="se-ico" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5h16"/><path d="M7 16V11"/><path d="M12 16V6"/><path d="M17 16V9"/>
-                </svg>
+            <span class="se-inner">
+                <span class="se-head">
+                    <span class="se-emblem" aria-hidden="true">Z</span>
+                    <span class="se-kicker">ZDYZ UNOFFICIAL · 2027 届高三</span>
+                </span>
+                <span class="se-title">12 月月考成绩查询</span>
+                <span class="se-rule" aria-hidden="true"></span>
+                <span class="se-sub">输入姓名或考号，查询各科分数、赋分、级位班位与一分一段分布。</span>
+                <span class="se-foot">
+                    <span class="se-go">进入查分 <span aria-hidden="true">→</span></span>
+                    <span class="se-note">数据来自年级打印表</span>
+                </span>
             </span>
-            <span class="se-text">
-                <span class="se-kicker">成绩查询 · 2027 届高三 12 月月考</span>
-                <b class="se-title">查分</b>
-                <span class="se-sub">输入姓名或考号，看各科分数、级位班位和一分一段分布</span>
-            </span>
-            <span class="se-go">去查分 →</span>
         </a>
 
         <div class="filter-bar" id="filters"></div>
