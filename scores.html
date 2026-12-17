@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>成绩查询 · ZDYZ Unofficial</title>
+<meta name="description" content="2027 届高三 12 月月考成绩查询（按姓名或考号）">
+<link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=20261215l">
+<link rel="stylesheet" href="base.css?v=20261215b">
+<link rel="stylesheet" href="fx.css?v=20261215f">
+<link rel="stylesheet" href="board.css?v=20261215b">
+<style>
+    /* 成绩查询页：页面独有样式 */
+    .sc-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 4px 12px;
+        margin: 14px 0 10px;
+    }
+
+    .sc-search:focus-within { border-color: var(--accent); }
+
+    .sc-search svg { flex: 0 0 auto; color: var(--muted); }
+
+    .sc-search input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 42px;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 15px;
+        outline: none;
+    }
+
+    .sc-search input::placeholder { color: var(--muted); }
+
+    .sc-search button {
+        flex: 0 0 auto;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 18px;
+        padding: 6px 4px;
+        cursor: pointer;
+    }
+
+    .sc-hint {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.8;
+        margin: 0 2px 16px;
+    }
+
+    .sc-count { font-size: 12px; color: var(--muted); margin: 0 2px 8px; }
+
+    .sc-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .sc-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 16px 16px 14px;
+    }
+
+    .sc-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sc-name {
+        font-family: var(--font-display);
+        font-size: 20px;
+        line-height: 1.35;
+        color: var(--ink);
+        display: block;
+    }
+
+    .sc-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .sc-total { text-align: right; flex: 0 0 auto; }
+
+    .sc-total b {
+        display: block;
+        font-size: 28px;
+        line-height: 1.1;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sc-total small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .sc-ranks {
+        margin-top: 10px;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sc-ranks span {
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 10px;
+    }
+
+    .sc-subjects {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+    }
+
+    .sc-subj {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: var(--bg-soft);
+        border-radius: 8px;
+        padding: 7px 8px;
+    }
+
+    .sc-subj i {
+        font-style: normal;
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .sc-subj b {
+        font-size: 16px;
+        line-height: 1.3;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sc-subj em {
+        font-style: normal;
+        font-size: 10.5px;
+        color: var(--accent);
+    }
+
+    .sc-empty {
+        background: var(--card);
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        padding: 30px 18px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .sc-overall {
+        margin-top: 22px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+    }
+
+    .sc-overall summary {
+        cursor: pointer;
+        font-size: 13.5px;
+        color: var(--ink);
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sc-overall summary::-webkit-details-marker { display: none; }
+    .sc-overall summary::after { content: "展开 ▾"; font-size: 11.5px; color: var(--muted); }
+    .sc-overall[open] summary::after { content: "收起 ▴"; }
+
+    .sc-table-wrap { overflow-x: auto; margin-top: 10px; }
+
+    .sc-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sc-table th, .sc-table td {
+        padding: 6px 8px;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+    }
+
+    .sc-table th:first-child, .sc-table td:first-child { text-align: left; }
+    .sc-table th { color: var(--muted); font-weight: 500; }
+    .sc-table tr:last-child td { border-bottom: 0; }
+
+    .sc-note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+</style>
+<script src="page-nav.js"></script>
+</head>
+
+<body data-page="scores">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="materials.html">← 资料</a>
+        </header>
+
+        <div class="page-title">
+            <h1>成绩查询</h1>
+            <p id="examLine">2027 届高三 12 月月考 · 输入姓名或考号查询</p>
+        </div>
+
+        <div class="sc-search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+            <input type="search" id="q" placeholder="输入姓名或考号，如「汪昱豪」或「241010132」" autocomplete="off" enterkeyhint="search" aria-label="姓名或考号">
+            <button type="button" id="clear" aria-label="清空">✕</button>
+        </div>
+
+        <p class="sc-hint" id="hint">同名同学会一起列出来，可以看班级、考号区分；考号搜后几位也行。</p>
+
+        <div class="sc-count" id="count"></div>
+        <div class="sc-list" id="list"></div>
+        <div class="sc-empty" id="empty" hidden></div>
+
+        <details class="sc-overall" id="overall">
+            <summary>年级学科概况（平均分 / 最高分 / 优秀率）</summary>
+            <div class="sc-table-wrap" id="overallBody"></div>
+        </details>
+
+        <p class="sc-note" id="note"></p>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="materials.html">资料</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+    </nav>
+
+    <script>
+        (async function () {
+            const qEl = document.getElementById('q');
+            const clearEl = document.getElementById('clear');
+            const listEl = document.getElementById('list');
+            const countEl = document.getElementById('count');
+            const emptyEl = document.getElementById('empty');
+            const hintEl = document.getElementById('hint');
+            const noteEl = document.getElementById('note');
+            const examLineEl = document.getElementById('examLine');
+            const overallEl = document.getElementById('overall');
+            const overallBodyEl = document.getElementById('overallBody');
+
+            const SUBJ_ORDER = ['语文', '数学', '英语', '日语', '物理', '化学', '生物', '政治', '历史', '地理'];
+            const SCALED = { '化学': '化赋', '生物': '生赋', '政治': '政赋', '地理': '地赋' };
+
+            let DATA = null;
+            let students = [];
+            let timer = null;
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[c]));
+            }
+
+            function fmtNum(v) {
+                if (v == null || v === '') return '';
+                return Number.isInteger(v) ? String(v) : String(v);
+            }
+
+            function cardOf(s) {
+                const subs = SUBJ_ORDER.filter((k) => s.scores && s.scores[k] != null);
+                const subjHtml = subs.map((k) => {
+                    const raw = fmtNum(s.scores[k]);
+                    const sc = s.scaled && s.scaled[k] != null ? fmtNum(s.scaled[k]) : '';
+                    return `<span class="sc-subj"><i>${esc(k)}</i><b>${esc(raw)}</b>${sc ? `<em>赋分 ${esc(sc)}</em>` : ''}</span>`;
+                }).join('');
+                const ranks = [];
+                if (s.rank != null) ranks.push(`<span>级位 ${esc(s.rank)}</span>`);
+                if (s.classRank != null) ranks.push(`<span>班位 ${esc(s.classRank)}</span>`);
+                const cls = s.cls ? `高三(${esc(s.cls)})班` : '';
+                const sub = [cls, s.track].filter(Boolean).join(' · ');
+                const totalLine = s.scaledTotal != null
+                    ? `<b>${esc(fmtNum(s.scaledTotal))}</b><small>赋分总分${s.total != null ? ` · 原始 ${esc(fmtNum(s.total))}` : ''}</small>`
+                    : (s.total != null ? `<b>${esc(fmtNum(s.total))}</b><small>总分</small>` : '');
+                return `<div class="sc-card">
+                    <div class="sc-head">
+                        <div>
+                            <span class="sc-name">${esc(s.name)}</span>
+                            <span class="sc-sub">${esc(sub)}</span>
+                        </div>
+                        <div class="sc-total">${totalLine}</div>
+                    </div>
+                    ${ranks.length ? `<div class="sc-ranks">${ranks.join('')}</div>` : ''}
+                    <div class="sc-subjects">${subjHtml}</div>
+                </div>`;
+            }
+
+            function render() {
+                const q = qEl.value.trim();
+                clearEl.hidden = !q;
+                if (!q) {
+                    listEl.innerHTML = '';
+                    countEl.textContent = '';
+                    emptyEl.hidden = true;
+                    hintEl.hidden = false;
+                    return;
+                }
+                const lower = q.toLowerCase();
+                const hits = students.filter((s) =>
+                    s.name.toLowerCase().includes(lower) || String(s.no).includes(q)
+                );
+                // 完全同名 / 考号全等排前面
+                hits.sort((a, b) => {
+                    const ax = a.name === q || a.no === q ? 0 : 1;
+                    const bx = b.name === q || b.no === q ? 0 : 1;
+                    if (ax !== bx) return ax - bx;
+                    return (a.rank || 9999) - (b.rank || 9999);
+                });
+                hintEl.hidden = true;
+                if (!hits.length) {
+                    listEl.innerHTML = '';
+                    countEl.textContent = '';
+                    emptyEl.hidden = false;
+                    emptyEl.innerHTML = `没找到「${esc(q)}」。<br>核对一下姓名写法，或直接搜考号；也可以用班主任手里的名单确认。`;
+                    return;
+                }
+                emptyEl.hidden = true;
+                const LIMIT = 40;
+                const shown = hits.slice(0, LIMIT);
+                countEl.textContent = hits.length > LIMIT ? `共 ${hits.length} 条，先显示前 ${LIMIT} 条，输入更完整一点更准` : `找到 ${hits.length} 条`;
+                listEl.innerHTML = shown.map(cardOf).join('');
+            }
+
+            function renderOverall() {
+                const a = DATA && Array.isArray(DATA.analysis) ? DATA.analysis : [];
+                if (!a.length) { overallEl.hidden = true; return; }
+                const rows = a.map((x) => `<tr>
+                    <td>${esc(x.subject)}</td>
+                    <td>${x.avg != null ? esc(x.avg) : '—'}</td>
+                    <td>${x.max != null ? esc(x.max) : '—'}</td>
+                    <td>${x.min != null ? esc(x.min) : '—'}</td>
+                    <td>${x.excellent != null ? esc(x.excellent) + '%' : '—'}</td>
+                    <td>${x.pass != null ? esc(x.pass) + '%' : '—'}</td>
+                </tr>`).join('');
+                overallBodyEl.innerHTML = `<table class="sc-table">
+                    <thead><tr><th>学科</th><th>平均分</th><th>最高分</th><th>最低分</th><th>优秀率</th><th>及格率</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>`;
+            }
+
+            try {
+                DATA = await (await fetch('data/scores.json', { cache: 'no-store' })).json();
+            } catch (e) {
+                listEl.innerHTML = '';
+                emptyEl.hidden = false;
+                emptyEl.textContent = '成绩数据加载失败，稍后再试';
+                return;
+            }
+
+            students = Array.isArray(DATA.students) ? DATA.students : [];
+            const ex = DATA.exam || {};
+            if (ex.name) examLineEl.textContent = `${ex.name} · 输入姓名或考号查询`;
+            if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
+            renderOverall();
+
+            qEl.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(render, 120);
+            });
+            clearEl.addEventListener('click', () => {
+                qEl.value = '';
+                qEl.focus();
+                render();
+            });
+            qEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { clearTimeout(timer); render(); qEl.blur(); }
+            });
+            render();
+        })();
+    </script>
+
+    <script src="fx-auto.js?v=20261215a"></script>
+</body>
+</html>

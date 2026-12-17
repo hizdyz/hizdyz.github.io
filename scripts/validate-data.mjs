@@ -207,6 +207,21 @@ try {
   err(`data/tables.json 解析失败：${e.message}`);
 }
 
+/* ---------------- scores.json ---------------- */
+try {
+  const d = read('data/scores.json');
+  if (!d.exam || !d.exam.name) err('scores.exam 缺少 name');
+  if (!Array.isArray(d.students) || !d.students.length) err('scores.students 为空');
+  (d.students || []).forEach((s, i) => {
+    const at = `scores.students[${i}]`;
+    if (!s.name) err(`${at} 缺少 name`);
+    if (!s.no) err(`${at} 缺少 no（考号）`);
+  });
+  privacyCheck('scores', d);
+} catch (e) {
+  err(`data/scores.json 解析失败：${e.message}`);
+}
+
 /* ---------------- 输出 ---------------- */
 warns.forEach((w) => console.log(`⚠️  ${w}`));
 errors.forEach((e) => console.log(`❌ ${e}`));
