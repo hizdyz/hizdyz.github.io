@@ -40,6 +40,7 @@
     --radius: 14px;
     --radius-lg: 18px;
     --radius-xl: 22px;
+    --radius-entry: 22px;        /* 资料页「查分」入口卡 */
     --radius-pill: 999px;
     --border-w: 1px;
 
@@ -121,6 +122,7 @@ html[data-theme="ink"] {
     --radius-sm: 4px;
     --radius-lg: 8px;
     --radius-xl: 10px;
+    --radius-entry: 16px;
 
     --shadow-1: 0 1px 0 rgba(27, 26, 23, .06), 0 6px 18px rgba(27, 26, 23, .06);
     --tabbar-bg: rgba(246, 243, 236, .9);

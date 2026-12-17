@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="theme.css?v=20261215m">
+    <link rel="stylesheet" href="theme.css?v=20261215o">
     <link rel="stylesheet" href="base.css?v=20261215b">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css">
@@ -30,7 +30,9 @@
 
         .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
 
-        /* 成绩查询：资料页上唯一的「特别入口」卡片 */
+        /* 成绩查询：资料页上唯一的「特别入口」卡片
+           分层：外层只负责圆角/裁剪/阴影 → 内层 .se-clip 装底色+光斑 → .se-ring 独立置顶描边 → 内容 z1
+           边框不再用半透明 border（会被底下渐变透染），改用 inset 阴影画一圈高光 */
         .score-entry {
             position: relative;
             display: flex;
@@ -38,20 +40,34 @@
             gap: 14px;
             margin: 16px 0 4px;
             padding: 18px 18px;
-            border-radius: 22px;          /* 固定大圆角：纸感主题的 --radius-lg 只有 8px，会像直角 */
+            border-radius: var(--radius-entry);
             overflow: hidden;
-            background:
-                radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .38) 0%, rgba(120, 170, 235, 0) 55%),
-                linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
-            border: 1px solid rgba(255, 255, 255, .18);
             box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
             color: #f3f7fc;
             text-decoration: none;
-            transition: transform .15s, box-shadow .2s;
+            transition: box-shadow .2s;
         }
 
-        .score-entry::after {
-            content: "";
+        /* 内层裁剪：圆角比外层小 1px，把渐变/光斑锁在自己里面，碰不到 ring */
+        .se-clip {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            border-radius: calc(var(--radius-entry) - 1px);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .se-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .38) 0%, rgba(120, 170, 235, 0) 55%),
+                linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+            background-clip: padding-box;
+        }
+
+        .se-glow {
             position: absolute;
             right: -34px;
             bottom: -46px;
@@ -59,11 +75,28 @@
             height: 150px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(255, 255, 255, .12), transparent 68%);
+        }
+
+        /* 边框高光独立一层，压在所有背景之上；inset 阴影不会透底 */
+        .se-ring {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            border-radius: inherit;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, .18),
+                inset 0 1px 0 rgba(255, 255, 255, .30);
             pointer-events: none;
         }
 
-        .score-entry:active { transform: scale(.992); }
-        .score-entry:hover { box-shadow: 0 16px 42px rgba(16, 24, 40, .28); }
+        .score-entry > .se-ico,
+        .score-entry > .se-text,
+        .score-entry > .se-go {
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
 
         .se-ico {
             flex: 0 0 auto;
@@ -157,6 +190,11 @@
         </div>
 
         <a class="score-entry" href="scores.html">
+            <span class="se-clip" aria-hidden="true">
+                <span class="se-bg"></span>
+                <span class="se-glow"></span>
+            </span>
+            <span class="se-ring" aria-hidden="true"></span>
             <span class="se-ico" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5h16"/><path d="M7 16V11"/><path d="M12 16V6"/><path d="M17 16V9"/>
