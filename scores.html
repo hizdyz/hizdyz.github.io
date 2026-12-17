@@ -545,7 +545,7 @@
         border-color: var(--ink);
     }
 
-    /* 班级 / 组合 选择器（替代一排 chip） */
+    /* 班级 / 组合 选择器：自定义下拉（不用系统原生 select 弹层） */
     .sc-picker {
         display: flex;
         align-items: center;
@@ -558,43 +558,87 @@
         color: var(--muted);
     }
 
-    .sc-select-wrap {
+    .sc-dd {
         position: relative;
-        display: inline-flex;
+        display: inline-block;
     }
 
-    .sc-select-wrap::after {
-        content: "";
-        position: absolute;
-        right: 14px;
-        top: 50%;
+    .sc-dd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-width: 132px;
+        padding: 9px 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color .15s;
+    }
+
+    .sc-dd-btn:hover,
+    .sc-dd.open .sc-dd-btn { border-color: var(--muted); }
+
+    .sc-dd-caret {
+        flex: 0 0 auto;
         width: 6px;
         height: 6px;
         border-right: 1.6px solid var(--muted);
         border-bottom: 1.6px solid var(--muted);
-        transform: translateY(-70%) rotate(45deg);
-        pointer-events: none;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform .15s;
     }
 
-    .sc-select {
-        -webkit-appearance: none;
-        appearance: none;
-        font: inherit;
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--ink);
-        background: var(--card);
+    .sc-dd.open .sc-dd-caret { transform: translateY(2px) rotate(-135deg); }
+
+    .sc-dd-menu {
+        position: absolute;
+        z-index: 30;
+        left: 0;
+        top: calc(100% + 6px);
+        min-width: 100%;
+        max-height: 300px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 5px;
+        background: var(--bg);
         border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 9px 36px 9px 14px;
-        min-width: 132px;
-        cursor: pointer;
-        outline: none;
-        transition: border-color .15s;
+        border-radius: 12px;
+        box-shadow: 0 14px 34px rgba(16, 24, 40, .18);
     }
 
-    .sc-select:hover { border-color: var(--muted); }
-    .sc-select:focus-visible { border-color: var(--muted); }
+    .sc-dd-menu[hidden] { display: none; }
+
+    .sc-dd-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font: inherit;
+        font-size: 13.5px;
+        text-align: left;
+        color: var(--ink-soft);
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 11px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .sc-dd-item:hover { background: var(--bg-soft); color: var(--ink); }
+    .sc-dd-item.active { background: var(--ink); color: var(--bg); }
+
+    @media (max-width: 420px) {
+        .sc-dd-menu { max-height: 50vh; }
+    }
 
     .sc-view-hint {
         font-size: 12.5px;
@@ -726,8 +770,14 @@
         <div id="viewClass" hidden>
             <p class="sc-view-hint">选择班级查看该班成绩表，默认按班位排序；缺考、未参与排名的同学排在最后。</p>
             <div class="sc-picker">
-                <label class="sc-picker-label" for="classSelect">班级</label>
-                <span class="sc-select-wrap"><select class="sc-select" id="classSelect"></select></span>
+                <span class="sc-picker-label">班级</span>
+                <div class="sc-dd" id="classDd">
+                    <button type="button" class="sc-dd-btn" id="classBtn" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="classValue">1 班</span>
+                        <span class="sc-dd-caret" aria-hidden="true"></span>
+                    </button>
+                    <div class="sc-dd-menu" id="classMenu" role="listbox" hidden></div>
+                </div>
             </div>
             <div class="sc-view-meta" id="classMeta"></div>
             <div class="sc-data-wrap" id="classTable"></div>
@@ -737,8 +787,14 @@
         <div id="viewCombo" hidden>
             <p class="sc-view-hint">按选科组合查看成绩表，默认按级位排序。</p>
             <div class="sc-picker">
-                <label class="sc-picker-label" for="comboSelect">组合</label>
-                <span class="sc-select-wrap"><select class="sc-select" id="comboSelect"></select></span>
+                <span class="sc-picker-label">组合</span>
+                <div class="sc-dd" id="comboDd">
+                    <button type="button" class="sc-dd-btn" id="comboBtn" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="comboValue">物化生</span>
+                        <span class="sc-dd-caret" aria-hidden="true"></span>
+                    </button>
+                    <div class="sc-dd-menu" id="comboMenu" role="listbox" hidden></div>
+                </div>
             </div>
             <div class="sc-view-meta" id="comboMeta"></div>
             <div class="sc-data-wrap" id="comboTable"></div>
@@ -1113,17 +1169,54 @@
                 return `${label} · ${rows.length} 人 · 平均 ${avg.toFixed(1)}（赋分） · 最高 ${vals[vals.length - 1]} · 最低 ${vals[0]}`;
             }
 
+            function closeAllDd() {
+                document.querySelectorAll('.sc-dd').forEach((dd) => {
+                    dd.classList.remove('open');
+                    const m = dd.querySelector('.sc-dd-menu');
+                    const b = dd.querySelector('.sc-dd-btn');
+                    if (m) m.hidden = true;
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                });
+            }
+
+            function bindDd(btnId, menuId, onPick) {
+                const btn = document.getElementById(btnId);
+                const menu = document.getElementById(menuId);
+                if (!btn || !menu) return;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const opening = menu.hidden;
+                    closeAllDd();
+                    if (opening) {
+                        menu.hidden = false;
+                        btn.setAttribute('aria-expanded', 'true');
+                        btn.closest('.sc-dd').classList.add('open');
+                    }
+                });
+                menu.addEventListener('click', (e) => {
+                    const it = e.target.closest('[data-v]');
+                    if (!it) return;
+                    onPick(it.dataset.v);
+                    closeAllDd();
+                });
+            }
+
+            document.addEventListener('click', closeAllDd);
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllDd(); });
+
             function renderClass() {
-                const selEl = document.getElementById('classSelect');
+                const valEl = document.getElementById('classValue');
+                const menuEl = document.getElementById('classMenu');
                 const metaEl = document.getElementById('classMeta');
                 const tableEl = document.getElementById('classTable');
-                if (!selEl || !students.length) return;
+                if (!menuEl || !students.length) return;
 
                 const classes = [...new Set(students.map((s) => s.cls).filter(Boolean))]
                     .sort((a, b) => Number(a) - Number(b));
                 if (!classes.includes(classNow)) classNow = classes[0];
-                selEl.innerHTML = classes.map((c) =>
-                    `<option value="${esc(c)}"${c === classNow ? ' selected' : ''}>${esc(c)} 班</option>`
+                if (valEl) valEl.textContent = `${classNow} 班`;
+                menuEl.innerHTML = classes.map((c) =>
+                    `<button type="button" role="option" data-v="${esc(c)}" class="sc-dd-item${c === classNow ? ' active' : ''}" aria-selected="${c === classNow}">${esc(c)} 班</button>`
                 ).join('');
 
                 const rows = students.filter((s) => s.cls === classNow).sort((a, b) =>
@@ -1134,10 +1227,11 @@
             }
 
             function renderCombo() {
-                const selEl = document.getElementById('comboSelect');
+                const valEl = document.getElementById('comboValue');
+                const menuEl = document.getElementById('comboMenu');
                 const metaEl = document.getElementById('comboMeta');
                 const tableEl = document.getElementById('comboTable');
-                if (!selEl || !students.length) return;
+                if (!menuEl || !students.length) return;
 
                 const tracks = [...new Set(students.map((s) => s.track).filter(Boolean))]
                     .sort((a, b) => {
@@ -1145,8 +1239,9 @@
                         return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
                     });
                 if (!tracks.includes(comboNow)) comboNow = tracks[0];
-                selEl.innerHTML = tracks.map((t) =>
-                    `<option value="${esc(t)}"${t === comboNow ? ' selected' : ''}>${esc(t)}</option>`
+                if (valEl) valEl.textContent = comboNow;
+                menuEl.innerHTML = tracks.map((t) =>
+                    `<button type="button" role="option" data-v="${esc(t)}" class="sc-dd-item${t === comboNow ? ' active' : ''}" aria-selected="${t === comboNow}">${esc(t)}</button>`
                 ).join('');
 
                 const rows = students.filter((s) => s.track === comboNow).sort((a, b) =>
@@ -1189,14 +1284,8 @@
             if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
             renderOverall();
             renderDist();
-            document.getElementById('classSelect').addEventListener('change', (e) => {
-                classNow = e.target.value;
-                renderClass();
-            });
-            document.getElementById('comboSelect').addEventListener('change', (e) => {
-                comboNow = e.target.value;
-                renderCombo();
-            });
+            bindDd('classBtn', 'classMenu', (v) => { classNow = v; renderClass(); });
+            bindDd('comboBtn', 'comboMenu', (v) => { comboNow = v; renderCombo(); });
             setView('query');
 
             qEl.addEventListener('input', () => {
