@@ -14,20 +14,21 @@
 <style>
     /* 成绩查询页：页面独有样式 */
     /* 查询卡片：和资料页查分入口同色系，但更轻——
-       输入区做成内嵌深色块，按钮改成文字按钮「查询 →」，不再用白色实心胶囊 */
+       浅色：浅蓝白卡 + 深字 + 墨蓝文字按钮；深色：深蓝渐变卡 + 浅字 + 淡蓝文字按钮
+       输入区做成内嵌块，按钮是文字按钮「查询 →」 */
     .sc-lookup {
         position: relative;
         margin: 18px 0 12px;
         padding: 24px 22px 22px;
         border-radius: var(--radius);
         overflow: hidden;
-        color: #f3f7fc;
+        color: #172130;
         background:
-            radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .38) 0%, rgba(120, 170, 235, 0) 55%),
-            radial-gradient(circle at 100% 100%, rgba(255, 255, 255, .12) 0%, transparent 46%),
-            linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+            radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .30) 0%, rgba(120, 170, 235, 0) 55%),
+            radial-gradient(circle at 100% 100%, rgba(120, 170, 235, .10) 0%, transparent 50%),
+            linear-gradient(135deg, #ffffff 0%, #f2f6fb 58%, #e6eef7 100%);
         background-clip: padding-box;
-        box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
+        box-shadow: 0 10px 28px rgba(16, 24, 40, .10);
     }
 
     .sc-lookup::after {
@@ -36,8 +37,8 @@
         inset: 0;
         border-radius: inherit;
         box-shadow:
-            inset 0 0 0 1px rgba(255, 255, 255, .18),
-            inset 0 1px 0 rgba(255, 255, 255, .30);
+            inset 0 0 0 1px rgba(16, 24, 40, .12),
+            inset 0 1px 0 rgba(255, 255, 255, .9);
         pointer-events: none;
         z-index: 2;
     }
@@ -51,7 +52,7 @@
         font-size: 20px;
         line-height: 1.4;
         letter-spacing: .02em;
-        color: #f6f9ff;
+        color: #172130;
         margin-bottom: 16px;
     }
 
@@ -60,18 +61,18 @@
         align-items: center;
         gap: 8px;
         padding: 6px 8px 6px 14px;
-        background: rgba(8, 14, 24, .42);
-        border: 1px solid rgba(255, 255, 255, .10);
+        background: rgba(255, 255, 255, .78);
+        border: 1px solid rgba(16, 24, 40, .10);
         border-radius: calc(var(--radius) - 4px);
         transition: background .18s, border-color .18s;
     }
 
     .sc-search:focus-within {
-        background: rgba(8, 14, 24, .55);
-        border-color: rgba(255, 255, 255, .24);
+        background: #fff;
+        border-color: rgba(47, 91, 138, .45);
     }
 
-    .sc-search svg { flex: 0 0 auto; color: rgba(207, 224, 255, .78); }
+    .sc-search svg { flex: 0 0 auto; color: #4a6a8c; }
 
     .sc-search input {
         flex: 1 1 auto;
@@ -79,19 +80,19 @@
         height: 44px;
         border: 0;
         background: transparent;
-        color: #f6f9ff;
+        color: #172130;
         font-size: 15.5px;
         outline: none;
     }
 
-    .sc-search input::placeholder { color: rgba(226, 236, 250, .5); }
+    .sc-search input::placeholder { color: #7a8798; }
     .sc-search input::-webkit-search-cancel-button { display: none; }
 
     .sc-search #clear {
         flex: 0 0 auto;
         border: 0;
         background: transparent;
-        color: rgba(226, 236, 250, .55);
+        color: #7a8798;
         font-size: 15px;
         padding: 6px;
         cursor: pointer;
@@ -105,7 +106,7 @@
         gap: 4px;
         border: 0;
         background: transparent;
-        color: #cfe0ff;
+        color: #2f5b8a;
         font: inherit;
         font-size: 14px;
         letter-spacing: .04em;
@@ -115,8 +116,34 @@
         transition: color .18s;
     }
 
-    .sc-go:hover { color: #fff; }
+    .sc-go:hover { color: #172130; }
     .sc-go:active { opacity: .75; }
+
+    /* 深色模式：深蓝渐变卡 + 浅色文字 */
+    @media (prefers-color-scheme: dark) {
+        .sc-lookup {
+            color: #f3f7fc;
+            background:
+                radial-gradient(120% 140% at 100% 0%, rgba(120, 170, 235, .38) 0%, rgba(120, 170, 235, 0) 55%),
+                radial-gradient(circle at 100% 100%, rgba(255, 255, 255, .12) 0%, transparent 46%),
+                linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+            box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
+        }
+        .sc-lookup::after {
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, .18),
+                inset 0 1px 0 rgba(255, 255, 255, .30);
+        }
+        .sc-lookup-title { color: #f6f9ff; }
+        .sc-search { background: rgba(8, 14, 24, .42); border-color: rgba(255, 255, 255, .10); }
+        .sc-search:focus-within { background: rgba(8, 14, 24, .55); border-color: rgba(255, 255, 255, .24); }
+        .sc-search svg { color: rgba(207, 224, 255, .78); }
+        .sc-search input { color: #f6f9ff; }
+        .sc-search input::placeholder { color: rgba(226, 236, 250, .5); }
+        .sc-search #clear { color: rgba(226, 236, 250, .55); }
+        .sc-go { color: #cfe0ff; }
+        .sc-go:hover { color: #fff; }
+    }
 
     /* 纸感（ink）：纸面 + 墨色文字；输入内块用浅墨底，按钮用墨蓝 */
     html[data-theme="ink"] .sc-lookup {
