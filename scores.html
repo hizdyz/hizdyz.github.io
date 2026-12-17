@@ -13,12 +13,12 @@
 <link rel="stylesheet" href="board.css?v=20261215b">
 <style>
     /* 成绩查询页：页面独有样式 */
-    /* 查询卡片：和资料页查分入口同一套风格——
-       深蓝渐变 + 右上蓝光 + 右下白晕，inset 高光描边，白色胶囊按钮 */
+    /* 查询卡片：和资料页查分入口同色系，但更轻——
+       输入区做成内嵌深色块，按钮改成文字按钮「查询 →」，不再用白色实心胶囊 */
     .sc-lookup {
         position: relative;
         margin: 18px 0 12px;
-        padding: 26px 24px 24px;
+        padding: 24px 22px 22px;
         border-radius: var(--radius-entry);
         overflow: hidden;
         color: #f3f7fc;
@@ -30,7 +30,6 @@
         box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
     }
 
-    /* 边框高光独立一层，压在所有背景之上 */
     .sc-lookup::after {
         content: "";
         position: absolute;
@@ -43,45 +42,36 @@
         z-index: 2;
     }
 
-    .sc-lookup-kicker,
     .sc-lookup-title,
     .sc-search { position: relative; z-index: 1; }
-
-    .sc-lookup-kicker {
-        display: block;
-        font-size: 10.5px;
-        letter-spacing: .14em;
-        color: rgba(207, 224, 255, .72);
-        margin-bottom: 8px;
-    }
 
     .sc-lookup-title {
         display: block;
         font-family: var(--font-display);
-        font-size: 19px;
+        font-size: 20px;
         line-height: 1.4;
         letter-spacing: .02em;
         color: #f6f9ff;
+        margin-bottom: 16px;
     }
 
     .sc-search {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin-top: 18px;
-        padding: 6px 8px 6px 15px;
-        background: rgba(255, 255, 255, .09);
-        border: 1px solid rgba(255, 255, 255, .16);
+        gap: 8px;
+        padding: 6px 8px 6px 14px;
+        background: rgba(8, 14, 24, .42);
+        border: 1px solid rgba(255, 255, 255, .10);
         border-radius: 14px;
         transition: background .18s, border-color .18s;
     }
 
     .sc-search:focus-within {
-        background: rgba(255, 255, 255, .13);
-        border-color: rgba(255, 255, 255, .34);
+        background: rgba(8, 14, 24, .55);
+        border-color: rgba(255, 255, 255, .24);
     }
 
-    .sc-search svg { flex: 0 0 auto; color: #cfe0ff; }
+    .sc-search svg { flex: 0 0 auto; color: rgba(207, 224, 255, .78); }
 
     .sc-search input {
         flex: 1 1 auto;
@@ -94,37 +84,41 @@
         outline: none;
     }
 
-    .sc-search input::placeholder { color: rgba(226, 236, 250, .55); }
+    .sc-search input::placeholder { color: rgba(226, 236, 250, .5); }
     .sc-search input::-webkit-search-cancel-button { display: none; }
 
     .sc-search #clear {
         flex: 0 0 auto;
         border: 0;
         background: transparent;
-        color: rgba(226, 236, 250, .6);
-        font-size: 16px;
+        color: rgba(226, 236, 250, .55);
+        font-size: 15px;
         padding: 6px;
         cursor: pointer;
     }
 
+    /* 文字按钮：不再用白色实心胶囊，视觉更轻 */
     .sc-go {
         flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         border: 0;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .92);
-        color: #17202c;
+        background: transparent;
+        color: #cfe0ff;
         font: inherit;
-        font-size: 13px;
-        padding: 11px 20px;
+        font-size: 14px;
+        letter-spacing: .04em;
+        padding: 9px 8px;
         cursor: pointer;
         white-space: nowrap;
-        transition: background .18s;
+        transition: color .18s;
     }
 
-    .sc-go:hover { background: #fff; }
-    .sc-go:active { transform: scale(.97); }
+    .sc-go:hover { color: #fff; }
+    .sc-go:active { opacity: .75; }
 
-    /* 纸感（ink）：和资料页卡片一样换成纸面 + 墨色 */
+    /* 纸感（ink）：纸面 + 墨色文字；输入内块用浅墨底，按钮用墨蓝 */
     html[data-theme="ink"] .sc-lookup {
         color: var(--ink);
         background:
@@ -139,16 +133,15 @@
             inset 0 1px 0 rgba(255, 255, 255, .55);
     }
 
-    html[data-theme="ink"] .sc-lookup-kicker { color: var(--muted); }
     html[data-theme="ink"] .sc-lookup-title { color: var(--ink); }
-    html[data-theme="ink"] .sc-search { background: rgba(27, 26, 23, .035); border-color: var(--line); }
-    html[data-theme="ink"] .sc-search:focus-within { background: rgba(27, 26, 23, .055); border-color: var(--muted); }
+    html[data-theme="ink"] .sc-search { background: rgba(27, 26, 23, .04); border-color: var(--line); }
+    html[data-theme="ink"] .sc-search:focus-within { background: rgba(27, 26, 23, .06); border-color: var(--muted); }
     html[data-theme="ink"] .sc-search svg { color: var(--muted); }
     html[data-theme="ink"] .sc-search input { color: var(--ink); }
     html[data-theme="ink"] .sc-search input::placeholder { color: var(--muted); }
     html[data-theme="ink"] .sc-search #clear { color: var(--muted); }
-    html[data-theme="ink"] .sc-go { background: var(--ink); color: var(--bg); }
-    html[data-theme="ink"] .sc-go:hover { background: var(--ink-soft); }
+    html[data-theme="ink"] .sc-go { color: var(--accent); }
+    html[data-theme="ink"] .sc-go:hover { color: var(--ink); }
 
     @media (prefers-color-scheme: dark) {
         html[data-theme="ink"] .sc-lookup { box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
@@ -162,9 +155,10 @@
     }
 
     @media (max-width: 420px) {
-        .sc-lookup { padding: 22px 16px 20px; }
-        .sc-search { margin-top: 16px; padding: 6px 7px 6px 13px; gap: 8px; }
-        .sc-go { padding: 10px 16px; }
+        .sc-lookup { padding: 20px 16px 18px; }
+        .sc-lookup-title { font-size: 18px; margin-bottom: 14px; }
+        .sc-search { padding: 5px 4px 5px 12px; gap: 6px; }
+        .sc-go { font-size: 13.5px; padding: 9px 4px; }
     }
 
     .sc-hint {
@@ -288,24 +282,56 @@
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: var(--radius);
-        padding: 12px 14px;
+        padding: 4px;
     }
 
     .sc-overall summary {
         cursor: pointer;
-        font-size: 13.5px;
         color: var(--ink);
         list-style: none;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
+        padding: 14px 14px;
     }
 
     .sc-overall summary::-webkit-details-marker { display: none; }
-    .sc-overall summary::after { content: "展开 ▾"; font-size: 11.5px; color: var(--muted); }
-    .sc-overall[open] summary::after { content: "收起 ▴"; }
 
-    .sc-table-wrap { overflow-x: auto; margin-top: 10px; }
+    .sc-overall-title {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .sc-overall-title b {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: .01em;
+        color: var(--ink);
+    }
+
+    .sc-overall-title span {
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--muted);
+    }
+
+    .sc-overall-toggle {
+        flex: 0 0 auto;
+        font-size: 12.5px;
+        color: var(--accent);
+        white-space: nowrap;
+    }
+
+    .sc-overall-toggle::after { content: "展开 ↗"; }
+    .sc-overall[open] .sc-overall-toggle::after { content: "收起 ↙"; }
+    .sc-overall[open] summary { padding-bottom: 8px; }
+
+    .sc-table-wrap { overflow-x: auto; margin: 2px 14px 12px; }
 
     .sc-table {
         width: 100%;
@@ -457,13 +483,12 @@
         </div>
 
         <div class="sc-lookup">
-            <span class="sc-lookup-kicker">ZDYZ UNOFFICIAL · 2027 届高三</span>
             <span class="sc-lookup-title">输入姓名或考号</span>
             <div class="sc-search">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>
                 <input type="search" id="q" placeholder="如「汪昱豪」" autocomplete="off" enterkeyhint="search" aria-label="姓名或考号">
                 <button type="button" id="clear" aria-label="清空">✕</button>
-                <button type="button" id="go" class="sc-go">查询</button>
+                <button type="button" id="go" class="sc-go">查询 <span aria-hidden="true">→</span></button>
             </div>
         </div>
 
@@ -474,7 +499,13 @@
         <div class="sc-empty" id="empty" hidden></div>
 
         <details class="sc-overall" id="overall">
-            <summary>年级学科概况（平均分 / 最高分 / 优秀率）</summary>
+            <summary>
+                <span class="sc-overall-title">
+                    <b>年级学科概况</b>
+                    <span>平均分 / 最高分 / 优秀率</span>
+                </span>
+                <span class="sc-overall-toggle" aria-hidden="true"></span>
+            </summary>
             <div class="sc-table-wrap" id="overallBody"></div>
         </details>
 
