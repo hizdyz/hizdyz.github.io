@@ -545,99 +545,129 @@
         border-color: var(--ink);
     }
 
-    /* 班级 / 组合 选择器：自定义下拉（不用系统原生 select 弹层） */
-    .sc-picker {
+    /* 班级 / 组合 选择器：沿用课表那套 —— 按钮 + 底部弹层列表 */
+    .picker {
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 10px;
-        margin-bottom: 10px;
+        margin: 2px 0 10px;
     }
 
-    .sc-picker-label {
-        font-size: 12.5px;
+    .cls-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        font: inherit;
+        font-size: 14.5px;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line-control);
+        border-radius: var(--radius);
+        padding: 11px 14px;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .cls-btn:active { transform: scale(.995); }
+
+    .cls-btn .arrow {
+        color: var(--muted);
+        transition: transform .2s var(--ease-out, ease-out);
+    }
+
+    .cls-btn[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+
+    .sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+        .sheet { align-items: center; }
+    }
+
+    .sheet[hidden] { display: none; }
+
+    .sheet-mask {
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 12, 16, .38);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition: opacity .2s ease;
+    }
+
+    .sheet.show .sheet-mask { opacity: 1; }
+
+    .sheet-panel {
+        position: relative;
+        width: min(520px, calc(100% - 24px));
+        max-height: min(70vh, 520px);
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+        transform: translateY(14px);
+        opacity: 0;
+        transition: transform .22s var(--ease-out, ease-out), opacity .2s ease;
+    }
+
+    @media (min-width: 640px) {
+        .sheet-panel { border-radius: var(--radius-xl); padding-bottom: 8px; }
+    }
+
+    .sheet.show .sheet-panel { transform: none; opacity: 1; }
+
+    .sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 18px 8px;
+        font-size: 13px;
         color: var(--muted);
     }
 
-    .sc-dd {
-        position: relative;
-        display: inline-block;
-    }
+    .sheet-head b { color: var(--ink); font-size: 14px; font-weight: 600; }
 
-    .sc-dd-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        min-width: 132px;
-        padding: 9px 14px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        color: var(--ink);
-        font: inherit;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: border-color .15s;
-    }
-
-    .sc-dd-btn:hover,
-    .sc-dd.open .sc-dd-btn { border-color: var(--muted); }
-
-    .sc-dd-caret {
-        flex: 0 0 auto;
-        width: 6px;
-        height: 6px;
-        border-right: 1.6px solid var(--muted);
-        border-bottom: 1.6px solid var(--muted);
-        transform: translateY(-2px) rotate(45deg);
-        transition: transform .15s;
-    }
-
-    .sc-dd.open .sc-dd-caret { transform: translateY(2px) rotate(-135deg); }
-
-    .sc-dd-menu {
-        position: absolute;
-        z-index: 30;
-        left: 0;
-        top: calc(100% + 6px);
-        min-width: 100%;
-        max-height: 300px;
+    .sheet-list {
+        list-style: none;
+        margin: 0;
         overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 5px;
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        box-shadow: 0 14px 34px rgba(16, 24, 40, .18);
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 8px 8px;
     }
 
-    .sc-dd-menu[hidden] { display: none; }
-
-    .sc-dd-item {
+    .sheet-list button {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        width: 100%;
         font: inherit;
-        font-size: 13.5px;
-        text-align: left;
-        color: var(--ink-soft);
-        background: transparent;
+        font-size: 14.5px;
+        color: var(--ink);
+        background: none;
         border: 0;
-        border-radius: 8px;
-        padding: 9px 11px;
+        border-radius: var(--radius-sm);
+        padding: 12px 10px;
         cursor: pointer;
-        white-space: nowrap;
+        text-align: left;
     }
 
-    .sc-dd-item:hover { background: var(--bg-soft); color: var(--ink); }
-    .sc-dd-item.active { background: var(--ink); color: var(--bg); }
+    .sheet-list button:hover { background: var(--bg-soft); }
 
-    @media (max-width: 420px) {
-        .sc-dd-menu { max-height: 50vh; }
+    .sheet-list button.current {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
     }
 
     .sc-view-hint {
@@ -769,15 +799,14 @@
 
         <div id="viewClass" hidden>
             <p class="sc-view-hint">选择班级查看该班成绩表，默认按班位排序；缺考、未参与排名的同学排在最后。</p>
-            <div class="sc-picker">
-                <span class="sc-picker-label">班级</span>
-                <div class="sc-dd" id="classDd">
-                    <button type="button" class="sc-dd-btn" id="classBtn" aria-haspopup="listbox" aria-expanded="false">
-                        <span id="classValue">1 班</span>
-                        <span class="sc-dd-caret" aria-hidden="true"></span>
-                    </button>
-                    <div class="sc-dd-menu" id="classMenu" role="listbox" hidden></div>
-                </div>
+            <div class="picker">
+                <button class="cls-btn" id="classBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="classValue">1 班</span>
+                    <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
             </div>
             <div class="sc-view-meta" id="classMeta"></div>
             <div class="sc-data-wrap" id="classTable"></div>
@@ -786,19 +815,29 @@
 
         <div id="viewCombo" hidden>
             <p class="sc-view-hint">按选科组合查看成绩表，默认按级位排序。</p>
-            <div class="sc-picker">
-                <span class="sc-picker-label">组合</span>
-                <div class="sc-dd" id="comboDd">
-                    <button type="button" class="sc-dd-btn" id="comboBtn" aria-haspopup="listbox" aria-expanded="false">
-                        <span id="comboValue">物化生</span>
-                        <span class="sc-dd-caret" aria-hidden="true"></span>
-                    </button>
-                    <div class="sc-dd-menu" id="comboMenu" role="listbox" hidden></div>
-                </div>
+            <div class="picker">
+                <button class="cls-btn" id="comboBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="comboValue">物化生</span>
+                    <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
             </div>
             <div class="sc-view-meta" id="comboMeta"></div>
             <div class="sc-data-wrap" id="comboTable"></div>
             <p class="sc-table-note">左右滑动查看完整表格。各科为原始分，化学/生物/政治/地理另列赋分；外语含英语、日语；总分是原始总分，赋分是赋分总分。</p>
+        </div>
+
+        <div class="sheet" id="pickSheet" hidden>
+            <div class="sheet-mask" data-close></div>
+            <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+                <div class="sheet-head">
+                    <b id="pickTitle">选择班级</b>
+                    <span id="pickCount"></span>
+                </div>
+                <ul class="sheet-list" id="pickList" role="listbox"></ul>
+            </div>
         </div>
 
         <p class="sc-note" id="note"></p>
@@ -1169,55 +1208,105 @@
                 return `${label} · ${rows.length} 人 · 平均 ${avg.toFixed(1)}（赋分） · 最高 ${vals[vals.length - 1]} · 最低 ${vals[0]}`;
             }
 
-            function closeAllDd() {
-                document.querySelectorAll('.sc-dd').forEach((dd) => {
-                    dd.classList.remove('open');
-                    const m = dd.querySelector('.sc-dd-menu');
-                    const b = dd.querySelector('.sc-dd-btn');
-                    if (m) m.hidden = true;
+            /* ---------- 班级 / 组合 选择弹层（和课表同款交互） ---------- */
+            const pickSheet = document.getElementById('pickSheet');
+            const pickTitle = document.getElementById('pickTitle');
+            const pickCount = document.getElementById('pickCount');
+            const pickList = document.getElementById('pickList');
+            let pickMode = 'class';
+            let pickHideTimer = null;
+
+            function classList() {
+                return [...new Set(students.map((s) => s.cls).filter(Boolean))]
+                    .sort((a, b) => Number(a) - Number(b));
+            }
+
+            function trackList() {
+                return [...new Set(students.map((s) => s.track).filter(Boolean))]
+                    .sort((a, b) => {
+                        const ia = TRACK_ORDER.indexOf(a), ib = TRACK_ORDER.indexOf(b);
+                        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+                    });
+            }
+
+            function renderPick() {
+                if (!pickList || !students.length) return;
+                if (pickMode === 'class') {
+                    const classes = classList();
+                    if (!classes.includes(classNow)) classNow = classes[0];
+                    pickTitle.textContent = '选择班级';
+                    pickCount.textContent = `${classes.length} 个班级`;
+                    pickList.innerHTML = classes.map((c) =>
+                        `<li><button type="button" data-v="${esc(c)}" class="${c === classNow ? 'current' : ''}">${esc(c)} 班</button></li>`
+                    ).join('');
+                } else {
+                    const tracks = trackList();
+                    if (!tracks.includes(comboNow)) comboNow = tracks[0];
+                    pickTitle.textContent = '选择组合';
+                    pickCount.textContent = `${tracks.length} 种组合`;
+                    pickList.innerHTML = tracks.map((t) =>
+                        `<li><button type="button" data-v="${esc(t)}" class="${t === comboNow ? 'current' : ''}">${esc(t)}</button></li>`
+                    ).join('');
+                }
+            }
+
+            function openPick(mode) {
+                pickMode = mode;
+                clearTimeout(pickHideTimer);
+                renderPick();
+                pickSheet.hidden = false;
+                requestAnimationFrame(() => pickSheet.classList.add('show'));
+                const btn = document.getElementById(mode === 'class' ? 'classBtn' : 'comboBtn');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    const cur = pickList.querySelector('.current');
+                    if (cur) cur.scrollIntoView({ block: 'center' });
+                }, 60);
+            }
+
+            function closePick() {
+                pickSheet.classList.remove('show');
+                ['classBtn', 'comboBtn'].forEach((id) => {
+                    const b = document.getElementById(id);
                     if (b) b.setAttribute('aria-expanded', 'false');
                 });
+                document.body.style.overflow = '';
+                pickHideTimer = setTimeout(() => { pickSheet.hidden = true; }, 220);
             }
 
-            function bindDd(btnId, menuId, onPick) {
-                const btn = document.getElementById(btnId);
-                const menu = document.getElementById(menuId);
-                if (!btn || !menu) return;
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const opening = menu.hidden;
-                    closeAllDd();
-                    if (opening) {
-                        menu.hidden = false;
-                        btn.setAttribute('aria-expanded', 'true');
-                        btn.closest('.sc-dd').classList.add('open');
-                    }
+            if (pickSheet) {
+                document.getElementById('classBtn').addEventListener('click', () => openPick('class'));
+                document.getElementById('comboBtn').addEventListener('click', () => openPick('combo'));
+                pickSheet.addEventListener('click', (e) => {
+                    if (e.target.hasAttribute('data-close')) closePick();
                 });
-                menu.addEventListener('click', (e) => {
-                    const it = e.target.closest('[data-v]');
+                pickList.addEventListener('click', (e) => {
+                    const it = e.target.closest('button[data-v]');
                     if (!it) return;
-                    onPick(it.dataset.v);
-                    closeAllDd();
+                    if (pickMode === 'class') {
+                        classNow = it.dataset.v;
+                        renderClass();
+                    } else {
+                        comboNow = it.dataset.v;
+                        renderCombo();
+                    }
+                    closePick();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && !pickSheet.hidden) closePick();
                 });
             }
-
-            document.addEventListener('click', closeAllDd);
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllDd(); });
 
             function renderClass() {
                 const valEl = document.getElementById('classValue');
-                const menuEl = document.getElementById('classMenu');
                 const metaEl = document.getElementById('classMeta');
                 const tableEl = document.getElementById('classTable');
-                if (!menuEl || !students.length) return;
+                if (!students.length) return;
 
-                const classes = [...new Set(students.map((s) => s.cls).filter(Boolean))]
-                    .sort((a, b) => Number(a) - Number(b));
+                const classes = classList();
                 if (!classes.includes(classNow)) classNow = classes[0];
                 if (valEl) valEl.textContent = `${classNow} 班`;
-                menuEl.innerHTML = classes.map((c) =>
-                    `<button type="button" role="option" data-v="${esc(c)}" class="sc-dd-item${c === classNow ? ' active' : ''}" aria-selected="${c === classNow}">${esc(c)} 班</button>`
-                ).join('');
 
                 const rows = students.filter((s) => s.cls === classNow).sort((a, b) =>
                     (a.classRank ?? 1e9) - (b.classRank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
@@ -1228,21 +1317,13 @@
 
             function renderCombo() {
                 const valEl = document.getElementById('comboValue');
-                const menuEl = document.getElementById('comboMenu');
                 const metaEl = document.getElementById('comboMeta');
                 const tableEl = document.getElementById('comboTable');
-                if (!menuEl || !students.length) return;
+                if (!students.length) return;
 
-                const tracks = [...new Set(students.map((s) => s.track).filter(Boolean))]
-                    .sort((a, b) => {
-                        const ia = TRACK_ORDER.indexOf(a), ib = TRACK_ORDER.indexOf(b);
-                        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-                    });
+                const tracks = trackList();
                 if (!tracks.includes(comboNow)) comboNow = tracks[0];
                 if (valEl) valEl.textContent = comboNow;
-                menuEl.innerHTML = tracks.map((t) =>
-                    `<button type="button" role="option" data-v="${esc(t)}" class="sc-dd-item${t === comboNow ? ' active' : ''}" aria-selected="${t === comboNow}">${esc(t)}</button>`
-                ).join('');
 
                 const rows = students.filter((s) => s.track === comboNow).sort((a, b) =>
                     (a.rank ?? 1e9) - (b.rank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
@@ -1284,8 +1365,6 @@
             if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
             renderOverall();
             renderDist();
-            bindDd('classBtn', 'classMenu', (v) => { classNow = v; renderClass(); });
-            bindDd('comboBtn', 'comboMenu', (v) => { comboNow = v; renderCombo(); });
             setView('query');
 
             qEl.addEventListener('input', () => {
