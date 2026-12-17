@@ -66,6 +66,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `notices.html` | 通知（可按年级筛、可展开、可复制永久链接） | `notices.json` |
 | `timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
 | `materials.html` | 资料（按科目筛） | `materials.json` |
+| `tables.html` | 表格下载（成绩、名单、安排等大表格） | `tables.json` |
 | `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景） | `assets/exams/` |
 | `lost.html` | 失物招领（7 天自动隐藏，图片点开才加载） | `lost.json` |
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
@@ -84,11 +85,13 @@ data/               ← 内容都在这，改内容不用碰代码
   notices.json      今日事项、通知、小道消息
   schedule.json     班级课表
   materials.json    资料
+  tables.json       表格下载
   lost.json         失物招领
   changelog.json    更新日志兜底快照（自动生成）
 
 assets/lost/       失物图片
 assets/exams/      试卷图片（webp，单张 ≤200KB）
+assets/tables/     可下载表格（xlsx / csv）
 
 theme.css          设计变量（颜色/圆角/间距/字体）
 base.css           公共组件（顶栏、卡片、列表、标签、导航）
@@ -109,6 +112,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `notices.json` | `news` 通知、`essays` 杂谈、`rumors` 小道消息 | 首页、通知页、搜索 |
 | `schedule.json` | 天、节次、各班课表 | 课表页、搜索 |
 | `materials.json` | 资料条目 | 资料页、搜索 |
+| `tables.json` | 表格下载条目 | 表格下载页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
 
 所有文件都是「一个对象，里面装数组」，改动时**只增删数组元素**，不要改整体结构。
@@ -338,6 +342,33 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 { "title": "高三化学实验题专项", "subject": "化学", "grade": "高三",
   "type": "讲义", "size": "PDF · 5.2MB", "date": "12-01", "url": "https://…" }
 ```
+
+### 5.8.1 加一个可下载的表格
+
+把文件放进 `assets/tables/`（命名如 `2026-12-math.xlsx`），然后在 `data/tables.json` 的 `items` 里加一条：
+
+```json
+{
+  "title": "高三 12 月月考成绩表",
+  "category": "考试",
+  "format": "xlsx",
+  "size": "42KB",
+  "date": "12-17",
+  "desc": "按班级排序；有疑问找班主任核对",
+  "file": "assets/tables/2026-12-g3-scores.xlsx"
+}
+```
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `title` | ✅ | 表格名字，写清是什么表 |
+| `file` | ✅ | 文件路径 `assets/tables/…` 或 https 链接；本地文件必须存在（脚本会查） |
+| `date` | ✅ | `MM-DD` |
+| `category` | ❌ | 小标签，如 考试 / 名单 / 安排 |
+| `format` / `size` | ❌ | 显示用，如 `xlsx`、`42KB` |
+| `desc` | ❌ | 一句说明 |
+
+**注意**：表格是公开下载的，别放手机号、身份证号；成绩类表格先确认能不能公开。
 
 ### 5.9 加一个班的课表
 

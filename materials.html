@@ -30,6 +30,26 @@
 
         .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
 
+        .tb-entry {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 14px 0 2px;
+            padding: 12px 14px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 13px;
+            transition: border-color .2s;
+        }
+
+        .tb-entry:hover { border-color: var(--muted); }
+        .tb-entry b { font-size: 14px; font-weight: 600; }
+        .tb-entry span { color: var(--accent); }
+
         .item .right .arrow { color: var(--muted); font-size: 15px; }
 
         .item:hover { border-color: var(--muted); }
@@ -63,6 +83,11 @@
             <h1>资料</h1>
             <p>真题、讲义、笔记，都是同学之间传的。找到能用的就拿走，有更好的欢迎投递。</p>
         </div>
+
+        <a class="tb-entry" href="tables.html">
+            <b>表格下载</b>
+            <span>成绩、名单、安排等大表格 →</span>
+        </a>
 
         <div class="filter-bar" id="filters"></div>
 

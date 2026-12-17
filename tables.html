@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>表格下载 · ZDYZ Unofficial</title>
+<meta name="description" content="曾都一中学生站 · 表格下载（成绩、名单、安排等）">
+<link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=20261215l">
+<link rel="stylesheet" href="base.css?v=20261215b">
+<link rel="stylesheet" href="fx.css?v=20261215f">
+<link rel="stylesheet" href="board.css?v=20261215b">
+<style>
+    /* 表格下载页：页面独有样式 */
+    .tb-tip {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: var(--muted);
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        margin: 12px 0 16px;
+    }
+
+    .tb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+    .tb-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+    }
+
+    .tb-main { flex: 1 1 auto; min-width: 0; }
+
+    .tb-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .tb-title {
+        font-family: var(--font-display);
+        font-size: 16px;
+        line-height: 1.45;
+        color: var(--ink);
+        word-break: break-word;
+    }
+
+    .tb-tag {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        line-height: 1.4;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .tb-meta {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .tb-desc {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--ink-soft);
+    }
+
+    .tb-dl {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: var(--radius-pill);
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 13.5px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .tb-dl:active { transform: scale(.97); }
+
+    .tb-empty {
+        background: var(--card);
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        padding: 36px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.9;
+    }
+
+    body[data-page="tables"] .note { margin-top: 18px; }
+
+    @media (max-width: 520px) {
+        .tb-item { align-items: flex-start; flex-wrap: wrap; }
+        .tb-dl { width: 100%; justify-content: center; }
+    }
+</style>
+<script src="page-nav.js"></script>
+</head>
+
+<body data-page="tables">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="materials.html">← 资料</a>
+        </header>
+
+        <div class="page-title">
+            <h1>表格下载</h1>
+            <p>成绩、名单、安排这类大表格放这里，点「下载」直接存。</p>
+        </div>
+
+        <div class="tb-tip" id="tip">
+            <span>📄</span>
+            <span>文件多为 <b>.xlsx</b> / <b>.csv</b>；手机上用 WPS、微信或系统表格打开。表格是公开的，别放手机号、身份证号。</span>
+        </div>
+
+        <ul class="tb-list" id="list"><li class="sk"></li></ul>
+        <div class="tb-empty" id="empty" hidden>
+            还没有表格。<br>等站长把表放上来，这里就会出现下载按钮。
+        </div>
+
+        <div class="note" id="note" hidden></div>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="materials.html">资料</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+    </nav>
+
+    <script>
+        (async function () {
+            const listEl = document.getElementById('list');
+            const emptyEl = document.getElementById('empty');
+            const noteEl = document.getElementById('note');
+            const tipEl = document.getElementById('tip');
+
+            let data;
+            try {
+                data = await (await fetch('data/tables.json', { cache: 'no-store' })).json();
+            } catch (e) {
+                listEl.innerHTML = '';
+                emptyEl.hidden = false;
+                emptyEl.textContent = '表格加载失败，稍后再试';
+                return;
+            }
+
+            const items = Array.isArray(data.items) ? data.items : [];
+            if (data.note) {
+                noteEl.hidden = false;
+                noteEl.textContent = data.note;
+            }
+            if (!items.length) {
+                listEl.innerHTML = '';
+                tipEl.hidden = true;
+                emptyEl.hidden = false;
+                return;
+            }
+
+            emptyEl.hidden = true;
+            listEl.innerHTML = items.map((t, i) => {
+                const meta = [t.format, t.size, t.date].filter(Boolean).join(' · ');
+                return `<li class="tb-item" style="--i:${i}">
+                    <div class="tb-main">
+                        <div class="tb-title-row">
+                            ${t.category ? `<span class="tb-tag">${esc(t.category)}</span>` : ''}
+                            <span class="tb-title">${esc(t.title)}</span>
+                        </div>
+                        ${meta ? `<span class="tb-meta">${esc(meta)}</span>` : ''}
+                        ${t.desc ? `<span class="tb-desc">${esc(t.desc)}</span>` : ''}
+                    </div>
+                    <a class="tb-dl" href="${esc(t.file)}" download>下载 ↓</a>
+                </li>`;
+            }).join('');
+        })();
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+    </script>
+
+    <script src="fx-auto.js?v=20261215a"></script>
+</body>
+</html>

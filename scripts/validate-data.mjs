@@ -189,6 +189,24 @@ try {
   err(`data/materials.json 解析失败：${e.message}`);
 }
 
+/* ---------------- tables.json ---------------- */
+try {
+  const d = read('data/tables.json');
+  (d.items || []).forEach((t, i) => {
+    const at = `tables.items[${i}]`;
+    ['title', 'file', 'date'].forEach((k) => {
+      if (!t[k]) err(`${at} 缺少 ${k}`);
+    });
+    if (!MM_DD.test(t.date || '')) err(`${at}.date 需要 MM-DD`);
+    if (t.file && !/^https?:\/\//.test(t.file) && !existsSync(join(root, t.file))) {
+      err(`${at}.file 找不到文件：${t.file}`);
+    }
+  });
+  privacyCheck('tables', d);
+} catch (e) {
+  err(`data/tables.json 解析失败：${e.message}`);
+}
+
 /* ---------------- 输出 ---------------- */
 warns.forEach((w) => console.log(`⚠️  ${w}`));
 errors.forEach((e) => console.log(`❌ ${e}`));
