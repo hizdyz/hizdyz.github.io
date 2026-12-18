@@ -1,0 +1,47 @@
+name: 同步内容仓
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # 每 30 分钟一次，UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-content
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: 拉取内容仓
+        run: git clone --depth 1 https://github.com/hizdyz/zdyz-content.git /tmp/zdyz-content
+
+      - name: 校验内容仓
+        run: node /tmp/zdyz-content/scripts/validate-data.mjs
+
+      - name: 同步到主仓
+        run: node scripts/sync-content.mjs /tmp/zdyz-content
+
+      - name: 校验主仓数据
+        run: node scripts/validate-data.mjs
+
+      - name: 提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data assets/lost
+          if git diff --cached --quiet; then
+            echo "内容仓与主仓一致，没有变化"
+            exit 0
+          fi
+          git commit -m "chore: 同步内容仓"
+          git pull --rebase origin main
+          git push

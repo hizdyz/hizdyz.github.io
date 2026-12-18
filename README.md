@@ -19,21 +19,32 @@
 | [`docs/STYLE.md`](docs/STYLE.md) | 样式、主题、动效、特效、桌面版 | 改页面的人 |
 | [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
 
+## 内容仓（内容录入入口）
+
+普通内容已拆到独立仓库：<https://github.com/hizdyz/zdyz-content>。
+
+- 通知、失物、资料、课表、全校假期 → 在**内容仓**改；本仓对应文件是定时同步来的镜像，**不要直接改**
+- 主仓仍管：页面/样式/脚本、成绩（OSS）、表格下载、首页全屏公告、年级单独假期、站点配置
+- 主仓 `.github/workflows/sync-content.yml` 每 30 分钟拉一次内容仓，校验通过后提交
+- 内容仓的字段说明和录入规范见它的 `README.md` / `AGENTS.md`
+
 ## 0. 如果你是 AI 助手，先读这一节
-这个仓库后续的主要工作是**录入和维护内容**，不是改代码。请按下面的边界工作。
+这个仓库后续的主要工作是**维护站点和站点级内容**；普通内容录入已移到内容仓。请按下面的边界工作。
 
 > 另有一份精简版 [AGENTS.md](AGENTS.md)，给会优先读这个文件名的 AI 工具；两份内容一致，以本节为准。
 
 ### 你能改
 
-- `data/*.json`：所有内容
-- `assets/lost/`：失物图片
-- 必要时 `README.md`
+- 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/zdyz-content)
+- 主仓站点级内容：`data/site.json`（`holiday` 除外）、`data/notice.json`、`data/tables.json`、`assets/tables/`、`assets/mascot/`
+- 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.12）
+- 必要时 `README.md`、`docs/`；用户明确要求时才改 HTML/CSS/`scripts/`/`.github/`
 
-### 不要动（除非用户明确要求）
+### 不要动
 
-- `*.html` 的结构、`base.css`、`theme.css`、`board.css`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md)
-- `scripts/`、`.github/`：校验和 CI
+- **内容仓同步镜像**：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`
+- `*.html` 的结构、`base.css`、`theme.css`、`board.css`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md)（用户明确要求除外）
+- `scripts/`、`.github/`：校验和 CI（用户明确要求除外）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
 ### 五分钟上手
@@ -50,6 +61,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 ```
 
 第一条不过就不要提交。它会明确告诉你哪个文件第几条、哪一项不合格。
+
+> 录普通内容请直接去[内容仓](https://github.com/hizdyz/zdyz-content)，按它的 `README.md` / `AGENTS.md` 操作；本文件第 3–7 节保留作字段对照和主仓任务说明。
 
 ### 三条铁律
 
@@ -119,6 +132,8 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `scores.json` | 月考成绩（姓名/考号/各科/排名）；**不在仓库，放 OSS** | 成绩查询页（从 OSS 取） |
 | `notice.json` | 首页全屏公告 | 首页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
+
+> 通知、失物、资料、课表、`site.json` 的 `holiday` 在主仓是内容仓同步来的镜像；`notice.json`、`tables.json`、成绩、`site.json` 其他字段和年级假期仍在本仓维护。
 
 所有文件都是「一个对象，里面装数组」，改动时**只增删数组元素**，不要改整体结构。
 
@@ -267,7 +282,10 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 ---
 
 ## 5. 常见录入任务
-### 5.1 加一条通知
+
+> 标「内容仓」的任务去 <https://github.com/hizdyz/zdyz-content> 操作，本仓对应文件是镜像，不要直接改；未标「内容仓」的（成绩、表格下载、首页公告、年级单独假期）仍在本仓做。字段格式两边一致。
+
+### 5.1 加一条通知（内容仓）
 
 在 `data/notices.json` 的 `news` 数组**开头**插入：
 
@@ -282,7 +300,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 }
 ```
 
-### 5.2 通知改了时间（必须留痕）
+### 5.2 通知改了时间（必须留痕，内容仓）
 
 给这一条加上两个字段（其余字段不动）：
 
@@ -298,7 +316,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 `changes` 会影响版本号（`v2`、`v3`）和「更新 12-02」的显示。
 
-### 5.3 作废一条通知
+### 5.3 作废一条通知（内容仓）
 
 把这一条的 `status` 改成：
 
@@ -308,7 +326,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 条目保留、加删除线、沉到列表底部，**不要删**——群里流转的旧截图可能还在。
 
-### 5.4 让通知过期
+### 5.4 让通知过期（内容仓）
 
 加一个字段：
 
@@ -324,11 +342,11 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 { "id": "g2", "name": "高二", "holiday": { "text": "12 月 26–28 日", "start": "2026-12-26" } }
 ```
 
-### 5.6 改放假倒计时（全校）
+### 5.6 改放假倒计时（全校，内容仓）
 
-改 `site.json` 的 `holiday.start` / `holiday.return`；放假结束、学生返校后，把 `start` 留空即可回到「未得到放假通知」。
+在内容仓改 `data/site-holiday.json` 的 `holiday.start` / `holiday.return`，同时更新 `holiday.updated`；放假结束、学生返校后，把 `start` 留空即可回到「未得到放假通知」。本仓 `site.json` 的 `holiday` 会由同步覆盖，不要直接改。
 
-### 5.7 加失物（带图）
+### 5.7 加失物（带图，内容仓）
 
 1. 图片压到 200KB 内、宽度 1000px 足够，放到 `assets/lost/`（命名如 `1201-cup.jpg`）
 2. 在 `lost.json` 的 `items` 里加：
@@ -341,7 +359,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 露脸照片一律打码或只截物品。校验脚本会检查 `imgs` 指的图是否真的存在。
 
-### 5.8 加资料
+### 5.8 加资料（内容仓）
 
 ```json
 { "title": "高三化学实验题专项", "subject": "化学", "grade": "高三",
@@ -443,7 +461,7 @@ node scripts/upload-scores.mjs
 - 预览：`index.html?notice=1`；临时屏蔽：`?notice=0`
 - 详情里的手机号、身份证号同样由校验脚本拦
 
-### 5.9 加一个班的课表
+### 5.9 加一个班的课表（内容仓）
 
 ```json
 { "id": "g2-8", "grade": "高二", "name": "高二(8)班",
@@ -462,6 +480,9 @@ node scripts/upload-scores.mjs
 没消息 → 距离放假 → 假期中 → 已返校（已上课 N 天）。年级之间唯一的差别是数据完整度——缺 `return` 就停在「距离放假」，不会自动升级。
 
 ## 5.10 假期信息录入标准
+
+> 全校假期写内容仓 `data/site-holiday.json`（只有 `holiday` 一个对象）；年级单独放假仍在主仓 `site.json.grades`。下表两处都用。
+
 学校的时间安排经常是「先给个大概、之后再改」，所以这个站**不假装自己比实际更确定**。假期相关的录入按下面这套来。
 
 ### 三档可信度
@@ -524,7 +545,7 @@ node scripts/upload-scores.mjs
 年级假期同样遵守：没确认就不写、口头要标 `verbal`。
 
 ## 5.11 录入工具
-本机打开 `tools/entry.html`（可以直接双击，也可以起个静态服务），有五个表单：通知 / 失物 / 资料 / 假期 / 年级假期 / 杂谈。
+本机打开 `tools/entry.html`（可以直接双击，也可以起个静态服务），有六个表单：通知 / 失物 / 资料 / 假期 / 年级假期 / 杂谈。
 
 填完会生成两样东西：
 
@@ -532,6 +553,8 @@ node scripts/upload-scores.mjs
 2. 对应的 JSON
 
 点「复制提交指令」，整段发给 AI 就能直接落库。工具会顺手做几项校验：日期格式、标签词表、手机号、口头通知必须写来源。
+
+> 通知 / 失物 / 资料 / 杂谈 / 全校假期的提交指令发给**内容仓 AI**；年级假期的指令仍对应主仓 `site.json`。工具还在主仓，读取的主仓 `data/` 是同步镜像，id 自动填充可能滞后最多一个同步周期。
 
 > 用 `file://` 打开时自动填 id 会失效（浏览器不允许读本地文件），起个静态服务就正常了。
 
@@ -544,7 +567,7 @@ node scripts/upload-scores.mjs
 - **成绩**：默认不收录；只有站长明确提供整份表格时才做成绩查询页（见 5.12）
 - 放假、调课、月考这类**默认只算某一届**，除非通知里明确说全校
 - 没录的班级写 `rows: []`，不填假课表
-- **改 `data/` 前先 `git pull --rebase origin main`**，只改自己那一条；提交前看 `git diff --cached`，确认没删掉别人的条目
+- **改数据前先 `git pull --rebase origin main`**，只改自己那一条；主仓的内容镜像文件不要手改；提交前看 `git diff --cached`，确认没删掉别人的条目
 
 > 2026-12-15 事故：直接复制本地旧版 `notices.json` 提交，把另一人录的「高三月考安排」整条覆盖掉了，靠 git 历史才找回。之后再加了新条目，旧的被顶没。
 

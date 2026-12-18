@@ -108,8 +108,8 @@
     const SCHEMAS = {
         news: {
             label: '通知',
-            where: 'data/notices.json → news 数组最前面',
-            intro: '把下面这个对象插入 data/notices.json 的 news 数组最前面：',
+            where: '内容仓 data/notices.json → news 数组最前面',
+            intro: '把下面这个对象插入内容仓 data/notices.json 的 news 数组最前面：',
             autoId: 'news',
             fields: [
                 { k: 'id', label: 'id', req: true, hint: '全文件唯一，如 n09' },
@@ -127,8 +127,8 @@
         },
         lost: {
             label: '失物',
-            where: 'data/lost.json → items 数组最前面',
-            intro: '把下面这个对象插入 data/lost.json 的 items 数组最前面：',
+            where: '内容仓 data/lost.json → items 数组最前面',
+            intro: '把下面这个对象插入内容仓 data/lost.json 的 items 数组最前面：',
             fields: [
                 { k: 'kind', label: '类型 kind', type: 'select', options: ['寻找', '拾到'], req: true },
                 { k: 'title', label: '物品 title', req: true, ph: '黑色保温杯' },
@@ -142,8 +142,8 @@
         },
         materials: {
             label: '资料',
-            where: 'data/materials.json → items 数组最前面',
-            intro: '把下面这个对象插入 data/materials.json 的 items 数组最前面：',
+            where: '内容仓 data/materials.json → items 数组最前面',
+            intro: '把下面这个对象插入内容仓 data/materials.json 的 items 数组最前面：',
             fields: [
                 { k: 'title', label: '标题 title', req: true },
                 { k: 'subject', label: '科目 subject', req: true, ph: '数学 / 英语 / 物理…' },
@@ -156,8 +156,8 @@
         },
         holiday: {
             label: '假期',
-            where: 'data/site.json → holiday',
-            intro: '把 site.json 里的 holiday 换成下面这个：',
+            where: '内容仓 data/site-holiday.json → holiday',
+            intro: '把内容仓 data/site-holiday.json 里的 holiday 换成下面这个：',
             fields: [
                 { k: 'name', label: '名称 name', req: true, ph: '月休' },
                 { k: 'start', label: '放假开始 start', req: true, ph: '2026-12-26T10:45:00+08:00', hint: '带时区，没确认就留空整段别录' },
@@ -170,8 +170,8 @@
         },
         grade: {
             label: '年级假期',
-            where: 'data/site.json → grades[].holiday',
-            intro: '把下面这个对象加到 site.json 对应年级的 holiday 字段：',
+            where: '主仓 data/site.json → grades[].holiday',
+            intro: '把下面这个对象加到主仓 site.json 对应年级的 holiday 字段：',
             fields: [
                 { k: 'id', label: '哪个年级', type: 'select', options: ['g1 高一', 'g2 高二'], req: true },
                 { k: 'start', label: '放假开始 start', req: true, ph: '2026-12-12', hint: '可以只到日' },
@@ -183,8 +183,8 @@
         },
         essay: {
             label: '杂谈',
-            where: 'data/notices.json → essays 数组前面',
-            intro: '把下面这个对象插入 data/notices.json 的 essays 数组最前面：',
+            where: '内容仓 data/notices.json → essays 数组前面',
+            intro: '把下面这个对象插入内容仓 data/notices.json 的 essays 数组最前面：',
             fields: [
                 { k: 'id', label: 'id', req: true, ph: 'e1' },
                 { k: 'title', label: '标题 title', req: true },

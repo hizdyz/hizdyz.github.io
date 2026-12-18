@@ -4,20 +4,32 @@
 
 ## 这个仓库是什么
 
-曾都一中的非官方学生站点，纯静态、无构建、无后端。**后续主要工作是录入内容，不是改代码。**
+曾都一中的非官方学生站点，纯静态、无构建、无后端。**普通内容录入已拆到独立内容仓**：
+
+- 内容仓：<https://github.com/hizdyz/zdyz-content>（通知、失物、资料、课表、全校假期）
+- 主仓（本仓）：页面、样式、脚本、站点配置、成绩、表格下载、首页全屏公告
+
+**用户让录通知/失物/资料/课表/全校假期时，去内容仓改，不要在本仓改对应文件**；本仓的对应文件是定时同步来的镜像，手改会被覆盖。
 
 ## 可以改
 
-- `data/*.json` —— 所有内容都在这里
-- `assets/lost/` —— 失物图片
+主仓负责的站点级内容：
+
+- `data/site.json` 除 `holiday` 外的字段（站名、邮箱、年级、网址、mascot）
+- `data/notice.json` —— 首页全屏公告
+- `data/tables.json`、`assets/tables/` —— 表格下载
+- `data/scores.json` —— 本地生成后上传 OSS（不进仓库）
 - `assets/mascot/` —— Live2D 模型（换模型时目录名和 `site.json` 的 `mascot.model` 要一致）
-- `README.md`
+- 用户明确要求时：`README.md`、`docs/`、`scripts/`、`.github/`、HTML/CSS
+
+## 不要直接改
+
+- **内容仓的同步镜像**：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`。只能去内容仓改；在主仓手改会被同步覆盖
 
 ## 不要动（除非用户明确要求）
 
-- `*.html` 的结构
-- `base.css` / `theme.css` / `board.css`
-- `scripts/`、`.github/`
+- `*.html` 的结构、`base.css` / `theme.css` / `board.css`
+- `scripts/`、`.github/`（同步脚本和内容校对属于运维，非用户明确要求不要碰）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
 ## 改完必须跑
@@ -28,7 +40,9 @@ node scripts/validate-data.mjs
 
 不通过就不要提交。动了 HTML/CSS 再加跑 `node scripts/check-css.mjs`；动了颜色 token 加跑 `node scripts/check-contrast.mjs`。
 
-## 改 data 前必须做的
+内容仓的改动由它的 `scripts/validate-data.mjs` 校验，主仓同步时还会再跑一遍主仓校验。
+
+## 改数据前必须做的
 
 1. 先 `git pull --rebase origin main`，**基于远端最新内容改**，不要用自己的旧副本覆盖
 2. 提交前看一遍 `git diff --cached`：确认没有删掉别人的条目、没有回退别人改过的字段
@@ -44,8 +58,8 @@ node scripts/validate-data.mjs
 
 ## 去哪查
 
-- 字段含义、必填规则 → README「4. 字段速查」
-- 具体怎么加一条通知/失物/课表 → README「5. 常见录入任务」
-- 标签词表、隐私、措辞 → README「6. 录入规范」「7. 整理规范」
+- 内容录入（通知/失物/资料/课表/假期）→ 内容仓的 `README.md`、`AGENTS.md`
+- 主仓字段含义、必填规则 → [README.md](README.md)「4. 字段速查」
+- 成绩导入 → README「5.12」；表格下载 → README「5.8.1」；首页公告 → README「5.13」
 - 样式为什么不能动 → `docs/STYLE.md`
 - 部署、自动化、待办 → `docs/OPS.md`

@@ -15,8 +15,9 @@
 | 样式归属 | `scripts/check-css.mjs`：页面不许重复定义 `base.css` 里的组件 |
 | 对比度 | `scripts/check-contrast.mjs`：三套主题的文字/标签/控件边框对比度 |
 | 更新日志 | 关于页优先调 GitHub API，失败退回 `data/changelog.json`（`scripts/snapshot-changelog.mjs` 刷新） |
+| 内容同步 | `.github/workflows/sync-content.yml`：每 30 分钟拉内容仓，先跑内容仓校验，再同步，最后跑主仓校验，通过才提交 |
 
-三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。
+三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。内容仓有自己的一份 `validate.yml`，push 时跑内容校验。
 
 ---
 
@@ -30,13 +31,26 @@
 没配 secret 时工作流会跳过、页面不显示这一块，不会报错。
 
 ## 3. 部署
-**方式一：网页改（推荐，日常录入用这个）**
+**普通内容 → 内容仓（推荐，日常录入用这个）**
 
-1. 打开 <https://github.com/hizdyz/hizdyz.github.io>
+1. 打开 <https://github.com/hizdyz/zdyz-content>
 2. 进 `data/`，点文件右上角铅笔
-3. 改完点 `Commit changes`，一分钟内自动生效
+3. 改完点 `Commit changes`，主仓最多 30 分钟自动同步；急用去主仓 Actions 手动跑「同步内容仓」
 
-**方式二：本地改**
+本地改内容仓：
+
+```bash
+git clone git@github.com:hizdyz/zdyz-content.git
+# 用内容仓的 deploy key（见第 4 节）；改文件
+node scripts/validate-data.mjs
+git commit -am "content: …"
+git push origin main
+```
+
+**站点级改动 → 主仓（公告/表格/成绩/页面/样式）**
+
+1. 网页改：在 <https://github.com/hizdyz/hizdyz.github.io> 对应文件点铅笔提交；一分钟左右生效
+2. 本地改：
 
 ```bash
 git clone git@github.com:hizdyz/hizdyz.github.io.git
@@ -50,18 +64,26 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 
 ---
 
-## 4. 待办
+## 4. 内容仓（2026-12-19 已拆）
+
+- 仓库：<https://github.com/hizdyz/zdyz-content>（公开）
+- 放什么：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site-holiday.json`、`assets/lost/`，以及它自己的 `README.md` / `AGENTS.md` / `scripts/validate-data.mjs`
+- 不放：任何 HTML/CSS/JS/页面、成绩、表格下载、首页全屏公告、年级单独假期
+- 权限：
+  - 内容录入 AI 用内容仓的**写权限 deploy key**：本机 `/root/projects/.deploy/zdyz_content`（600），公钥加在内容仓 Settings → Deploy keys（Allow write access）；这把 key 碰不到主仓
+  - 主仓同步这个公开仓走 HTTPS，**不需要第二个 secret**
+  - 换 key：内容仓删旧 key → 生成新 key → 加新公钥 → 换本机 `.deploy/zdyz_content`；`ssh_content.sh` 不用改
+- 同步：
+  - `sync-content.yml` 每 30 分钟跑一次，也支持手动 `workflow_dispatch`
+  - 拉内容仓 → 跑内容仓 `validate-data.mjs` → `scripts/sync-content.mjs`（复制 4 个数据文件、把 `site-holiday.json` 的 `holiday` 合并到主仓 `site.json.holiday`、复制 `assets/lost/`）→ 跑主仓 `validate-data.mjs` → 有变化才提交
+  - 只复制不删除：内容仓删掉的失物图片会在主仓留成孤儿文件
+- 主仓镜像：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`。这些文件**不要在主仓手改**
+- 录入字段与规范见内容仓的 `README.md` / `AGENTS.md`；主仓旧的 `AGENTS-content.md` 已删除
+
+## 4.1 其他待办
+
 - **大屏跨日重算**：`7 天窗口`和`已过期`只在加载时算一次，希沃屏常开不刷新会沿用前一天判断
-- **录入辅助页**：填表生成合规 JSON 片段，等有第二个维护者再做
 - **iPad 竖屏（768–899）**：仍是单列 560px，使用概率低，暂缓
-- **把信息录入拆到独立仓库**（2026-12-14 定的方案，未开工）
-  - 新建内容仓 `hizdyz/zdyz-content`，只放 `data/*.json`、`assets/lost/`、精简版录入手册，**不含任何 HTML/CSS/JS**
-  - 给另一个 AI 的 deploy key **只授权到内容仓**；主仓不写
-  - 主仓加 `sync-content.yml`：定时（30 分钟 / 1 小时）拉内容仓，复制 `data/`、合并 `site-holiday.json` 到 `site.json` 的 `holiday` 字段，跑 `validate-data` 后提交
-  - 同步后主仓 `data/` 变成**被动镜像**，主 AI 不再手改，否则会被覆盖
-  - 待定：内容仓命名、定时还是 `repository_dispatch`、失物图片是否一起同步
-  - 内容仓的入口说明草稿已写好：`AGENTS-content.md`（拆分时复制成内容仓的 `AGENTS.md`）
-  - 现状：目前仍用一把仓库级 deploy key，靠提示词约束
 
 ## 5. 备查：Bing 每日壁纸
 先记着，暂时没用。
@@ -83,6 +105,7 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 - **2026-12-15 数据被覆盖**：改 `data/notices.json` 时没先拉远端，直接提交本地旧版，覆盖了另一人录的「高三月考安排」（n10）。从 git 历史恢复，并补了「先 pull、看 diff」的规则（见 AGENTS.md、README 第 6 节）。以后改 data 的硬性步骤都在那边。
 
 ## 6. 已知问题
+- 内容仓改动最长约 30 分钟同步到主站；急用可在主仓 Actions 手动跑「同步内容仓」
 - GitHub Pages 在国内时快时慢，偶尔打不开，属于线路问题；备用托管（腾讯 EdgeOne Pages）在准备中
 - 天气来自 Open-Meteo、更新日志来自 GitHub API，这两个请求会让对方看到访客 IP
 - **海报页光标会周期性顿挫**（2026-12-08 确认）：是 swarm-rebuild 库自身的任务调度节奏，与页面滚动无关。改滚动参数无法消除
