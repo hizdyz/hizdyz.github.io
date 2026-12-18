@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 把内容仓（hizdyz/zdyz-content）的内容同步进主仓。
+ * 把内容仓（hizdyz/ZDYZ_unofficial_content）的内容同步进主仓。
  * 只同步内容文件：notices / lost / materials / schedule / site-holiday + assets/lost。
  * 用法：node scripts/sync-content.mjs <内容仓目录>
  * 不做删除：内容仓删掉的失物图片会在主仓留成孤儿文件，不影响页面。

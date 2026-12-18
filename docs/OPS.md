@@ -33,14 +33,14 @@
 ## 3. 部署
 **普通内容 → 内容仓（推荐，日常录入用这个）**
 
-1. 打开 <https://github.com/hizdyz/zdyz-content>
+1. 打开 <https://github.com/hizdyz/ZDYZ_unofficial_content>
 2. 进 `data/`，点文件右上角铅笔
 3. 改完点 `Commit changes`，主仓最多 30 分钟自动同步；急用去主仓 Actions 手动跑「同步内容仓」
 
 本地改内容仓：
 
 ```bash
-git clone git@github.com:hizdyz/zdyz-content.git
+git clone git@github.com:hizdyz/ZDYZ_unofficial_content.git
 # 用内容仓的 deploy key（见第 4 节）；改文件
 node scripts/validate-data.mjs
 git commit -am "content: …"
@@ -66,7 +66,7 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 
 ## 4. 内容仓（2026-12-19 已拆）
 
-- 仓库：<https://github.com/hizdyz/zdyz-content>（公开）
+- 仓库：<https://github.com/hizdyz/ZDYZ_unofficial_content>（公开）
 - 放什么：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site-holiday.json`、`assets/lost/`，以及它自己的 `README.md` / `AGENTS.md` / `scripts/validate-data.mjs`
 - 不放：任何 HTML/CSS/JS/页面、成绩、表格下载、首页全屏公告、年级单独假期
 - 权限：

@@ -21,7 +21,7 @@
 
 ## 内容仓（内容录入入口）
 
-普通内容已拆到独立仓库：<https://github.com/hizdyz/zdyz-content>。
+普通内容已拆到独立仓库：<https://github.com/hizdyz/ZDYZ_unofficial_content>。
 
 - 通知、失物、资料、课表、全校假期 → 在**内容仓**改；本仓对应文件是定时同步来的镜像，**不要直接改**
 - 主仓仍管：页面/样式/脚本、成绩（OSS）、表格下载、首页全屏公告、年级单独假期、站点配置
@@ -35,7 +35,7 @@
 
 ### 你能改
 
-- 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/zdyz-content)
+- 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/ZDYZ_unofficial_content)
 - 主仓站点级内容：`data/site.json`（`holiday` 除外）、`data/notice.json`、`data/tables.json`、`assets/tables/`、`assets/mascot/`
 - 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.12）
 - 必要时 `README.md`、`docs/`；用户明确要求时才改 HTML/CSS/`scripts/`/`.github/`
@@ -62,7 +62,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 
 第一条不过就不要提交。它会明确告诉你哪个文件第几条、哪一项不合格。
 
-> 录普通内容请直接去[内容仓](https://github.com/hizdyz/zdyz-content)，按它的 `README.md` / `AGENTS.md` 操作；本文件第 3–7 节保留作字段对照和主仓任务说明。
+> 录普通内容请直接去[内容仓](https://github.com/hizdyz/ZDYZ_unofficial_content)，按它的 `README.md` / `AGENTS.md` 操作；本文件第 3–7 节保留作字段对照和主仓任务说明。
 
 ### 三条铁律
 
@@ -283,7 +283,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 ## 5. 常见录入任务
 
-> 标「内容仓」的任务去 <https://github.com/hizdyz/zdyz-content> 操作，本仓对应文件是镜像，不要直接改；未标「内容仓」的（成绩、表格下载、首页公告、年级单独假期）仍在本仓做。字段格式两边一致。
+> 标「内容仓」的任务去 <https://github.com/hizdyz/ZDYZ_unofficial_content> 操作，本仓对应文件是镜像，不要直接改；未标「内容仓」的（成绩、表格下载、首页公告、年级单独假期）仍在本仓做。字段格式两边一致。
 
 ### 5.1 加一条通知（内容仓）
 

@@ -22,7 +22,7 @@ jobs:
           node-version: '20'
 
       - name: 拉取内容仓
-        run: git clone --depth 1 https://github.com/hizdyz/zdyz-content.git /tmp/zdyz-content
+        run: git clone --depth 1 https://github.com/hizdyz/ZDYZ_unofficial_content.git /tmp/zdyz-content
 
       - name: 校验内容仓
         run: node /tmp/zdyz-content/scripts/validate-data.mjs

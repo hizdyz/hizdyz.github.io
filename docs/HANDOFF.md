@@ -16,7 +16,7 @@
 
 ## 内容仓
 
-- 普通内容（通知、失物、资料、课表、全校假期）已拆到 <https://github.com/hizdyz/zdyz-content>（公开仓库）
+- 普通内容（通知、失物、资料、课表、全校假期）已拆到 <https://github.com/hizdyz/ZDYZ_unofficial_content>（公开仓库）
 - 内容仓只放 `data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site-holiday.json`、`assets/lost/` 及自己的 README/AGENTS/校验脚本；没有页面/样式/脚本逻辑
 - 主仓对应文件是同步镜像，**不要手改**：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`
 - 主仓仍管：`data/site.json` 其他字段（含年级单独假期）、`data/notice.json`、`data/tables.json`、成绩（OSS）
