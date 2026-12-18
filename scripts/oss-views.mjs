@@ -3,7 +3,7 @@
  * 统计某一天的访问量：数 OSS 访问日志里 1×1 像素被请求了多少次。
  *
  * 用法：
- *   OSS_AK=xxx OSS_SK=yyy node scripts/oss-views.mjs [YYYY-MM-DD]
+ *   node scripts/oss-views.mjs [YYYY-MM-DD]   （自动读本机 .deploy/oss.env；Actions 里用 Secrets）
  *
  * 不传日期就统计昨天（以北京时间算）。
  *
@@ -15,6 +15,9 @@ import crypto from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadOssEnv } from './oss-env.mjs';
+
+loadOssEnv();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

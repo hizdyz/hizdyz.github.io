@@ -4,3 +4,8 @@ compare/
 
 # 成绩数据放阿里云 OSS（scores/scores.json），本地生成但不进仓库
 data/scores.json
+
+# 本机密钥文件，绝不进仓库
+.oss.env
+.env
+.env.*

@@ -112,10 +112,10 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 **更新模型**：模型同时存在仓库（兜底）和阿里云 OSS（主用，快）。改了模型要两边都更新：
 
 ```bash
-OSS_AK=<临时 AK> OSS_SK=<临时 SK> OSS_BUCKET=zdy-zmodel node scripts/upload-mascot.mjs
+node scripts/upload-mascot.mjs
 ```
 
-上传脚本会给每个文件加 `Cache-Control: immutable`，同一台设备只下载一次。上传完**立刻删掉临时 AccessKey**。
+上传脚本会给每个文件加 `Cache-Control: immutable`，同一台设备只下载一次。AK/SK 在 `/root/projects/.deploy/oss.env`（不在仓库里，600 权限），脚本自动读取；也可以临时用 `OSS_AK=… OSS_SK=…` 覆盖。
 
 OSS 侧有两个坑，配置一次就好：
 

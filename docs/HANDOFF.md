@@ -22,8 +22,10 @@
 - 更新成绩（3 步）：
   1. `python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 X 月月考" 2027-0X-XX`
   2. `node scripts/validate-data.mjs`
-  3. `OSS_AK=… OSS_SK=… OSS_BUCKET=zdy-zmodel node scripts/upload-scores.mjs`
-- Bucket `zdy-zmodel`（杭州），公共读 + CORS `*` / GET·HEAD 已配好；AK/SK 找站长要，**用完删临时 AK**（之前的曾在对话里出现过，建议轮换）
+  3. `node scripts/upload-scores.mjs`（自动读本机 `/root/projects/.deploy/oss.env`）
+- Bucket `zdy-zmodel`（杭州），公共读 + CORS `*` / GET·HEAD 已配好
+- **AK/SK 存在本机 `/root/projects/.deploy/oss.env`**（600 权限，不进仓库、不在预览目录里）；上传脚本 `scripts/oss-env.mjs` 自动加载，换 AK 只改这个文件；临时可用 `OSS_AK=… OSS_SK=…` 覆盖
+- 这个 AK 曾在旧对话里出现过，想更稳妥可以到阿里云轮换后只改 `oss.env`
 
 ## 本地预览 / 发布
 

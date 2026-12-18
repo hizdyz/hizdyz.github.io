@@ -3,7 +3,8 @@
  * 把 assets/mascot/ 上传到阿里云 OSS。
  *
  * 用法：
- *   OSS_AK=xxx OSS_SK=yyy OSS_BUCKET=zdy-zmodel node scripts/upload-mascot.mjs
+ *   node scripts/upload-mascot.mjs
+ *   （自动读本机 /root/projects/.deploy/oss.env；也可临时用 OSS_AK=... 覆盖）
  *
  * 环境变量：
  *   OSS_AK        AccessKey ID
@@ -22,6 +23,9 @@ import crypto from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadOssEnv } from './oss-env.mjs';
+
+loadOssEnv();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(root, 'assets/mascot');

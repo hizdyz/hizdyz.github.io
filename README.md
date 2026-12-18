@@ -386,9 +386,12 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 2026-12-14
 node scripts/validate-data.mjs
 
-# 2. 传到 OSS（用临时 AK，传完删掉）
-OSS_AK=<临时 AK> OSS_SK=<临时 SK> OSS_BUCKET=zdy-zmodel node scripts/upload-scores.mjs
+# 2. 传到 OSS（自动读本机 .deploy/oss.env，不用手敲 AK）
+node scripts/upload-scores.mjs
 ```
+
+- AK/SK 存在本机 `/root/projects/.deploy/oss.env`（**不在仓库里**，权限 600）；上传脚本会自动读它
+- 换 AK 只改那个文件；也可以临时 `OSS_AK=… OSS_SK=… node scripts/upload-scores.mjs` 覆盖
 
 - 上传地址：`https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json`
 - 上传脚本设 `Cache-Control: no-cache`；页面用 `cache: 'no-store'` 拉，更新即时生效，不用重新部署站点

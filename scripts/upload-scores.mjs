@@ -3,7 +3,8 @@
  * 把 data/scores.json 上传到阿里云 OSS（成绩查询页从这里取数据）。
  *
  * 用法：
- *   OSS_AK=xxx OSS_SK=yyy OSS_BUCKET=zdy-zmodel node scripts/upload-scores.mjs
+ *   node scripts/upload-scores.mjs
+ *   （自动读本机 /root/projects/.deploy/oss.env；也可临时用 OSS_AK=... 覆盖）
  *
  * 环境变量：
  *   OSS_AK        AccessKey ID
@@ -19,6 +20,9 @@ import crypto from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadOssEnv } from './oss-env.mjs';
+
+loadOssEnv();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = join(root, 'data/scores.json');
