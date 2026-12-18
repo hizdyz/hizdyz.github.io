@@ -208,18 +208,23 @@ try {
 }
 
 /* ---------------- scores.json ---------------- */
-try {
-  const d = read('data/scores.json');
-  if (!d.exam || !d.exam.name) err('scores.exam 缺少 name');
-  if (!Array.isArray(d.students) || !d.students.length) err('scores.students 为空');
-  (d.students || []).forEach((s, i) => {
-    const at = `scores.students[${i}]`;
-    if (!s.name) err(`${at} 缺少 name`);
-    if (!s.no) err(`${at} 缺少 no（考号）`);
-  });
-  privacyCheck('scores', d);
-} catch (e) {
-  err(`data/scores.json 解析失败：${e.message}`);
+/* 成绩数据在阿里云 OSS（scores/scores.json），仓库里不放；本地有这份文件就顺手校验 */
+if (existsSync(join(root, 'data/scores.json'))) {
+  try {
+    const d = read('data/scores.json');
+    if (!d.exam || !d.exam.name) err('scores.exam 缺少 name');
+    if (!Array.isArray(d.students) || !d.students.length) err('scores.students 为空');
+    (d.students || []).forEach((s, i) => {
+      const at = `scores.students[${i}]`;
+      if (!s.name) err(`${at} 缺少 name`);
+      if (!s.no) err(`${at} 缺少 no（考号）`);
+    });
+    privacyCheck('scores', d);
+  } catch (e) {
+    err(`data/scores.json 解析失败：${e.message}`);
+  }
+} else {
+  warn('仓库里没有 data/scores.json（成绩数据在 OSS），跳过成绩校验');
 }
 
 /* ---------------- notice.json（首页全屏公告） ---------------- */

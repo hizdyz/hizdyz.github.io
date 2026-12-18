@@ -1354,9 +1354,20 @@
                 b.addEventListener('click', () => setView(b.dataset.view));
             });
 
-            try {
-                DATA = await (await fetch('data/scores.json', { cache: 'no-store' })).json();
-            } catch (e) {
+            /* 成绩数据放阿里云 OSS（主用）；本地开发时没有 OSS 就回退到 data/scores.json */
+            const SCORES_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json';
+            for (const src of [SCORES_OSS, 'data/scores.json']) {
+                try {
+                    const r = await fetch(src, { cache: 'no-store' });
+                    if (!r.ok) throw new Error(String(r.status));
+                    DATA = await r.json();
+                    if (DATA && Array.isArray(DATA.students)) break;
+                    DATA = null;
+                } catch (e) {
+                    DATA = null;
+                }
+            }
+            if (!DATA || !Array.isArray(DATA.students)) {
                 listEl.innerHTML = '';
                 emptyEl.hidden = false;
                 emptyEl.textContent = '成绩数据加载失败，稍后再试';

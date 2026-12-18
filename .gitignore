@@ -1,0 +1,6 @@
+# 截图/对照图，只在本机看，不进仓库
+_shots/
+compare/
+
+# 成绩数据放阿里云 OSS（scores/scores.json），本地生成但不进仓库
+data/scores.json

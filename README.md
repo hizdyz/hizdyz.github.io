@@ -87,7 +87,7 @@ data/               ← 内容都在这，改内容不用碰代码
   schedule.json     班级课表
   materials.json    资料
   tables.json       表格下载
-  scores.json       成绩查询（由 xlsx 转换）
+  （成绩数据不在仓库，放阿里云 OSS：scores/scores.json）
   notice.json       首页全屏公告
   lost.json         失物招领
   changelog.json    更新日志兜底快照（自动生成）
@@ -116,7 +116,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `schedule.json` | 天、节次、各班课表 | 课表页、搜索 |
 | `materials.json` | 资料条目 | 资料页、搜索 |
 | `tables.json` | 表格下载条目 | 表格下载页 |
-| `scores.json` | 月考成绩（姓名/考号/各科/排名） | 成绩查询页 |
+| `scores.json` | 月考成绩（姓名/考号/各科/排名）；**不在仓库，放 OSS** | 成绩查询页（从 OSS 取） |
 | `notice.json` | 首页全屏公告 | 首页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
 
@@ -377,12 +377,23 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 
 ### 5.12 导入一次月考成绩
 
+成绩数据**不进 GitHub 仓库**，放阿里云 OSS：`scores/scores.json`。成绩页先拉 OSS，本地开发时 OSS 不可用才回退到 `data/scores.json`。
+
 试卷/成绩表是 xlsx（「打印到班」那种，含 总成绩 / 物理成绩分析 / 历史成绩分析 / 学科分析表 四个 sheet）。转换脚本只依赖 Python 标准库：
 
 ```bash
+# 1. 转成 data/scores.json（本地文件，已 gitignore）
 python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 2026-12-14
-# 生成 data/scores.json
+node scripts/validate-data.mjs
+
+# 2. 传到 OSS（用临时 AK，传完删掉）
+OSS_AK=<临时 AK> OSS_SK=<临时 SK> OSS_BUCKET=zdy-zmodel node scripts/upload-scores.mjs
 ```
+
+- 上传地址：`https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json`
+- 上传脚本设 `Cache-Control: no-cache`；页面用 `cache: 'no-store'` 拉，更新即时生效，不用重新部署站点
+- Bucket 需要公共读 + CORS（`*` + GET/HEAD），这套配置之前给模型用过，已经配好
+- `data/scores.json` 在 `.gitignore` 里；仓库里没有这份文件时，`validate-data.mjs` 会跳过成绩校验并给一条提醒
 
 脚本会：
 
@@ -390,7 +401,7 @@ python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 20
 - 只保留有姓名和考号的记录（4 个只出现在总成绩里的缺考同学也保留，只是没有排名）
 - 把「学科分析表」抽成 `analysis`（平均分/最高分/优秀率等）
 
-成绩页 `scores.html` 读 `data/scores.json`，顶部三个视图：
+成绩页 `scores.html` 从 OSS 的 `scores/scores.json` 取数，顶部三个视图：
 
 - **查分**：按姓名或考号搜索；同名全部列出；下方可展开年级学科概况，以及「各科人数分布」折线图（一分一段，左轴每分人数、右轴累计，标平均分/及格线，可滑动读数）
 - **按班级**：1–22 班切换，按班位排序的成绩表（原始分 + 化/生/政/地赋分列，横向滚动）
