@@ -82,7 +82,6 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
 | `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有特别入口卡片；不挂雪景） | `scores.json` |
 | `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景） | `assets/exams/` |
-| `new-year.html` | 2027 跨年庆祝页（全屏独立页，打开即播 60 秒；可重播） | 无 |
 | `lost.html` | 失物招领（7 天自动隐藏，图片点开才加载） | `lost.json` |
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
 | `about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
