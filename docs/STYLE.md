@@ -73,7 +73,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 - 雪量滑块只在选中「雪景」时显示
 - 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂
   - 这些页面只引 `fx.css` + `fx-auto.js`，由 `fx-auto.js` 自动注入背景/画布/山脊
-  - 例外：`poster.html`、`cell-division.html`、`english-writing.html`、`mascot.html`、`moon.html`、`poem-road-not-taken.html`、`exam-*.html`（试卷页，阅读优先）、`fx-lab*`
+  - 例外：`poster.html`、`cell-division.html`、`english-writing.html`、`mascot.html`、`moon.html`、`poem-road-not-taken.html`、`exam-*.html`（试卷页，阅读优先）、`scores.html`（成绩查询页，读表优先）、`fx-lab*`
 - `?fx=1` 临时开启、`?fx=0` 临时关闭；`?fxdebug=1` 显示 fps 与粒子数
 - 调试页：`fx-lab.html`（同一套效果，独立、不带首页布局，改坏了不影响首页）
 
