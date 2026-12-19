@@ -981,6 +981,7 @@
             const FULL = { '语文': 150, '数学': 150, '英语': 150, '日语': 150, '物理': 100, '化学': 100, '生物': 100, '政治': 100, '历史': 100, '地理': 100 };
             let distSubject = '语文';
             let chartState = null;
+            let chartWide = null;
 
             function lineData(subject) {
                 const vals = students
@@ -1045,7 +1046,12 @@
                 statsEl.textContent = `实考 ${d.total} 人 · 平均 ${d.avg.toFixed(2)} · 最高 ${d.max} · 最低 ${d.min} · 中位数 ${d.median} · 及格率 ${d.passRate}%`;
 
                 /* ---- SVG 折线图：横轴分数，左轴每分人数，右轴累计人数 ---- */
-                const W = 360, H = 200, L = 28, R = 36, T = 16, B = 28;
+                /* 宽屏铺满时用更扁的坐标系，避免 360×200 被整体放大 */
+                const wide = chartEl.clientWidth >= 800;
+                chartWide = wide;
+                const W = wide ? 800 : 360;
+                const H = wide ? 220 : 200;
+                const L = 28, R = 36, T = 16, B = 28;
                 const PW = W - L - R, PH = H - T - B;
                 const baseY = T + PH;
                 const maxCount = Math.max(1, ...d.counts);
@@ -1380,6 +1386,26 @@
             renderOverall();
             renderDist();
             setView('query');
+
+            /* 窗口跨过宽屏阈值时重算折线图坐标系 */
+            const distChartEl = document.getElementById('distChart');
+            if (window.ResizeObserver && distChartEl) {
+                new ResizeObserver(() => {
+                    if (!distChartEl.clientWidth) return;
+                    const wide = distChartEl.clientWidth >= 800;
+                    if (wide !== chartWide) renderDist();
+                }).observe(distChartEl);
+            } else if (distChartEl) {
+                let distResizeTimer = null;
+                window.addEventListener('resize', () => {
+                    clearTimeout(distResizeTimer);
+                    distResizeTimer = setTimeout(() => {
+                        if (!distChartEl.clientWidth) return;
+                        const wide = distChartEl.clientWidth >= 800;
+                        if (wide !== chartWide) renderDist();
+                    }, 150);
+                });
+            }
 
             qEl.addEventListener('input', () => {
                 clearTimeout(timer);
