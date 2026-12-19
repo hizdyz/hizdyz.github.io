@@ -784,14 +784,14 @@
     .sc-data {
         width: 100%;
         border-collapse: collapse;
-        font-size: 11.5px;
+        font-size: 12px;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
 
     .sc-data th,
     .sc-data td {
-        padding: 8px 9px;
+        padding: 9px 10px;
         text-align: center;
         border-bottom: 1px solid var(--line);
     }
@@ -800,14 +800,36 @@
         font-weight: 500;
         color: var(--muted);
         background: var(--bg-soft);
+        border-bottom-color: var(--line-strong);
     }
 
     .sc-data td { color: var(--ink-soft); }
-    .sc-data tr:last-child td { border-bottom: 0; }
-    .sc-data .name { text-align: left; color: var(--ink); font-weight: 500; }
+    .sc-data tbody tr:nth-child(even) { background: rgba(127, 127, 127, .035); }
+    .sc-data tbody tr:last-child td { border-bottom: 0; }
+
+    /* 姓名列固定在左侧，横向滑动看分数时不会丢 */
+    .sc-data .name {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        text-align: left;
+        color: var(--ink);
+        font-weight: 600;
+        background: var(--card);
+        border-right: 1px solid var(--line);
+    }
+
+    .sc-data th.name { z-index: 3; background: var(--bg-soft); }
     .sc-data .strong { color: var(--ink); font-weight: 600; }
     .sc-data .na { color: var(--line-strong); }
-    .sc-data tbody tr:nth-child(even) td { background: rgba(127, 127, 127, .035); }
+    .sc-data td.rank { color: var(--muted); }
+    .sc-data th.sep, .sc-data td.sep { border-left: 1px solid var(--line); }
+    .sc-data th.scaled, .sc-data td.scaled { color: var(--accent); }
+
+    @media (hover: hover) {
+        .sc-data tbody tr:hover { background: var(--accent-soft); }
+        .sc-data tbody tr:hover .name { background: var(--accent-soft); }
+    }
 
     .sc-table-note {
         font-size: 11.5px;
@@ -1247,51 +1269,60 @@
                 const has = (k) => rows.some((r) => r.scores && r.scores[k] != null);
                 const hasScaled = (k) => rows.some((r) => r.scaled && r.scaled[k] != null);
                 const cols = [];
+                cols.push({ key: 'name', label: '姓名', name: true });
                 if (mode === 'class') {
-                    cols.push({ key: 'classRank', label: '班位' });
-                    cols.push({ key: 'rank', label: '级位' });
+                    cols.push({ key: 'classRank', label: '班位', rank: true });
+                    cols.push({ key: 'rank', label: '级位', rank: true });
                 } else {
-                    cols.push({ key: 'rank', label: '级位' });
-                    cols.push({ key: 'classRank', label: '班位' });
+                    cols.push({ key: 'rank', label: '级位', rank: true });
+                    cols.push({ key: 'classRank', label: '班位', rank: true });
                 }
-                cols.push({ key: 'name', label: '姓名' });
                 cols.push(mode === 'class' ? { key: 'track', label: '选科' } : { key: 'cls', label: '班级' });
-                cols.push({ key: '语文', label: '语文', subj: '语文' });
+                cols.push({ key: '语文', label: '语文', subj: '语文', sep: true });
                 cols.push({ key: '数学', label: '数学', subj: '数学' });
                 cols.push({ key: '外语', label: '外语', foreign: true });
                 SUBJ_COLS.forEach(([k, sc]) => {
                     if (!has(k)) return;
-                    cols.push({ key: k, label: k, subj: k });
+                    cols.push({ key: k, label: k, subj: k, sep: true });
                     if (sc && hasScaled(k)) cols.push({ key: sc, label: sc, scaled: k });
                 });
-                cols.push({ key: 'total', label: '总分' });
-                cols.push({ key: 'scaledTotal', label: '赋分' });
+                cols.push({ key: 'total', label: '总分', strong: true, sep: true });
+                cols.push({ key: 'scaledTotal', label: '赋分', strong: true });
 
+                const classes = (c) => {
+                    const list = [];
+                    if (c.name) list.push('name');
+                    if (c.sep) list.push('sep');
+                    if (c.rank) list.push('rank');
+                    if (c.scaled) list.push('scaled');
+                    if (c.strong) list.push('strong');
+                    return list.length ? ` class="${list.join(' ')}"` : '';
+                };
+                const head = '<tr>' + cols.map((c) => `<th${classes(c)}>${esc(c.label)}</th>`).join('') + '</tr>';
                 const na = '<span class="na">—</span>';
-                const head = '<tr>' + cols.map((c) => `<th>${esc(c.label)}</th>`).join('') + '</tr>';
                 const body = rows.map((r) => {
                     const tds = cols.map((c) => {
-                        if (c.key === 'name') return `<td class="name">${esc(r.name)}</td>`;
-                        if (c.key === 'track') return `<td>${esc(r.track || '—')}</td>`;
-                        if (c.key === 'cls') return `<td>${r.cls ? esc(r.cls) + ' 班' : '—'}</td>`;
-                        if (c.foreign) {
+                        let content = '—';
+                        if (c.name) content = esc(r.name);
+                        else if (c.key === 'track') content = esc(r.track || '—');
+                        else if (c.key === 'cls') content = r.cls ? esc(r.cls) + ' 班' : '—';
+                        else if (c.foreign) {
                             const v = r.scores ? (r.scores['英语'] != null ? r.scores['英语'] : r.scores['日语']) : null;
-                            return `<td>${v != null ? esc(fmtNum(v)) : na}</td>`;
-                        }
-                        if (c.subj) {
+                            content = v != null ? esc(fmtNum(v)) : na;
+                        } else if (c.subj) {
                             const v = r.scores ? r.scores[c.subj] : null;
-                            return `<td>${v != null ? esc(fmtNum(v)) : na}</td>`;
-                        }
-                        if (c.scaled) {
+                            content = v != null ? esc(fmtNum(v)) : na;
+                        } else if (c.scaled) {
                             const v = r.scaled ? r.scaled[c.scaled] : null;
-                            return `<td>${v != null ? esc(fmtNum(v)) : na}</td>`;
+                            content = v != null ? esc(fmtNum(v)) : na;
+                        } else if (c.key === 'rank' || c.key === 'classRank') {
+                            content = r[c.key] != null ? esc(r[c.key]) : na;
+                        } else if (c.key === 'total') {
+                            content = r.total != null ? esc(fmtNum(r.total)) : na;
+                        } else if (c.key === 'scaledTotal') {
+                            content = r.scaledTotal != null ? esc(fmtNum(r.scaledTotal)) : na;
                         }
-                        if (c.key === 'rank' || c.key === 'classRank') {
-                            return `<td>${r[c.key] != null ? esc(r[c.key]) : na}</td>`;
-                        }
-                        if (c.key === 'total') return `<td class="strong">${r.total != null ? esc(fmtNum(r.total)) : na}</td>`;
-                        if (c.key === 'scaledTotal') return `<td class="strong">${r.scaledTotal != null ? esc(fmtNum(r.scaledTotal)) : na}</td>`;
-                        return '<td>—</td>';
+                        return `<td${classes(c)}>${content}</td>`;
                     }).join('');
                     return `<tr>${tds}</tr>`;
                 }).join('');
