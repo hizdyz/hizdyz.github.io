@@ -686,10 +686,10 @@
         line-height: 1.7;
     }
 
-    /* 班级各科均分对比（横条 + 年级均分竖线） */
+    /* 班级各科均分对比 */
     .sc-class-chart {
         margin: 0 0 12px;
-        padding: 12px 14px 10px;
+        padding: 14px 16px 12px;
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: var(--radius);
@@ -698,38 +698,52 @@
     .sc-class-head {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
-        gap: 4px 10px;
-        margin-bottom: 9px;
+        align-items: center;
+        gap: 4px 12px;
+        margin-bottom: 10px;
     }
 
     .sc-class-head b {
         font-family: var(--font-display);
-        font-size: 13.5px;
+        font-size: 14.5px;
         font-weight: 600;
         color: var(--ink);
     }
 
-    .sc-class-head span {
+    .sc-class-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        margin-left: auto;
         font-size: 10.5px;
         line-height: 1.5;
         color: var(--muted);
     }
 
-    .sc-class-rows { display: flex; flex-direction: column; gap: 7px; }
+    .sc-class-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .sc-class-legend i.class-key { width: 14px; height: 6px; border-radius: 999px; background: var(--accent); }
+    .sc-class-legend i.grade-key { width: 2px; height: 10px; border-radius: 2px; background: var(--ink-soft); }
+
+    .sc-class-cols { display: grid; grid-template-columns: 1fr; row-gap: 8px; }
+    .sc-class-rows { display: flex; flex-direction: column; gap: 8px; }
+
+    @media (min-width: 900px) {
+        .sc-class-cols { grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: 0; }
+    }
 
     .sc-class-row {
         display: grid;
-        grid-template-columns: 36px minmax(0, 1fr) 86px;
+        grid-template-columns: 38px minmax(0, 1fr) 64px;
         gap: 8px;
         align-items: center;
     }
 
-    .sc-class-subj { font-size: 11.5px; color: var(--ink-soft); }
+    .sc-class-subj { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
 
     .sc-class-track {
         position: relative;
-        height: 9px;
+        height: 10px;
         border-radius: 999px;
         background: var(--line);
         overflow: visible;
@@ -740,7 +754,7 @@
         inset: 0 auto 0 0;
         border-radius: inherit;
         background: var(--accent);
-        opacity: .78;
+        opacity: .86;
     }
 
     .sc-class-mark {
@@ -751,23 +765,28 @@
         margin-left: -1px;
         border-radius: 2px;
         background: var(--ink-soft);
+        box-shadow: 0 0 0 1.5px var(--card);
     }
 
     .sc-class-num {
         display: flex;
-        justify-content: flex-end;
-        align-items: baseline;
-        gap: 4px;
-        font-size: 10.5px;
-        color: var(--muted);
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 1px;
+        line-height: 1.25;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
 
-    .sc-class-num b { font-size: 11.5px; font-weight: 600; color: var(--ink); }
+    .sc-class-num i { font-style: normal; font-size: 9px; color: var(--muted); margin-right: 2px; }
+    .sc-class-v { display: inline-flex; align-items: baseline; font-size: 11.5px; color: var(--ink); font-weight: 600; }
+    .sc-class-g { display: inline-flex; align-items: baseline; font-size: 10px; color: var(--muted); }
+    .sc-class-v i { color: var(--accent); }
+    .sc-class-num b { font-weight: 600; }
 
     .sc-class-note {
-        margin: 8px 0 0;
+        margin: 9px 0 0;
         font-size: 10.5px;
         line-height: 1.6;
         color: var(--muted);
@@ -1495,18 +1514,26 @@
                     return;
                 }
                 el.hidden = false;
-                el.innerHTML = `<div class="sc-class-head"><b>各科均分对比</b><span>条形 = 班级得分率 · 竖线 = 年级得分率</span></div>
-                    <div class="sc-class-rows">${items.map((it) => {
-                        const cRate = Math.max(0, Math.min(100, it.classAvg / it.full * 100));
-                        const gRate = it.gradeAvg == null ? null : Math.max(0, Math.min(100, it.gradeAvg / it.full * 100));
-                        const label = `${it.subject}：班均 ${it.classAvg.toFixed(1)}，年级 ${it.gradeAvg == null ? '—' : it.gradeAvg.toFixed(1)}`;
-                        return `<div class="sc-class-row" title="${esc(label)}">
-                            <span class="sc-class-subj">${esc(it.subject)}</span>
-                            <span class="sc-class-track" aria-hidden="true"><i class="sc-class-fill" style="width:${cRate.toFixed(1)}%"></i>${gRate == null ? '' : `<i class="sc-class-mark" style="left:${gRate.toFixed(1)}%"></i>`}</span>
-                            <span class="sc-class-num"><b>${it.classAvg.toFixed(1)}</b><span>/ ${it.gradeAvg == null ? '—' : it.gradeAvg.toFixed(1)}</span></span>
-                        </div>`;
-                    }).join('')}</div>
-                    <p class="sc-class-note">数字为原始均分（班 / 年级）；条形按各科满分折算；外语含英语、日语。</p>`;
+
+                const half = Math.ceil(items.length / 2);
+                const groups = [items.slice(0, half), items.slice(half)].filter((g) => g.length);
+                const rowHtml = (it) => {
+                    const cRate = Math.max(0, Math.min(100, it.classAvg / it.full * 100));
+                    const gRate = it.gradeAvg == null ? null : Math.max(0, Math.min(100, it.gradeAvg / it.full * 100));
+                    const label = `${it.subject}：班均 ${it.classAvg.toFixed(1)}，年级 ${it.gradeAvg == null ? '—' : it.gradeAvg.toFixed(1)}`;
+                    return `<div class="sc-class-row" title="${esc(label)}">
+                        <span class="sc-class-subj">${esc(it.subject)}</span>
+                        <span class="sc-class-track" aria-hidden="true"><i class="sc-class-fill" style="width:${cRate.toFixed(1)}%"></i>${gRate == null ? '' : `<i class="sc-class-mark" style="left:${gRate.toFixed(1)}%"></i>`}</span>
+                        <span class="sc-class-num">
+                            <span class="sc-class-v"><i>班</i><b>${it.classAvg.toFixed(1)}</b></span>
+                            <span class="sc-class-g"><i>年</i>${it.gradeAvg == null ? '—' : it.gradeAvg.toFixed(1)}</span>
+                        </span>
+                    </div>`;
+                };
+
+                el.innerHTML = `<div class="sc-class-head"><b>各科均分对比</b><span class="sc-class-legend"><span><i class="class-key"></i>班级得分率</span><span><i class="grade-key"></i>年级得分率</span></span></div>
+                    <div class="sc-class-cols">${groups.map((group) => `<div class="sc-class-rows">${group.map(rowHtml).join('')}</div>`).join('')}</div>
+                    <p class="sc-class-note">条形按各科满分折算；数字为原始均分；外语含英语、日语。</p>`;
             }
 
             function renderClass() {
