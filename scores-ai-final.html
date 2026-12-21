@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 赋分最终参考 · ZDYZ Unofficial</title>
+<meta name="description" content="2027 届高三 12 月月考 AI 赋分最终参考：当前原表 vs 5% 档（非官方）。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=20261215o">
+<link rel="stylesheet" href="base.css?v=20261215b">
+<link rel="stylesheet" href="board.css?v=20261215b">
+<script src="page-nav.js"></script>
+<style>
+    /* AI 赋分参考页：独立页面，仅放本页独有样式 */
+    .ai-notice {
+        margin: 14px 0 0;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--warn);
+        border-radius: var(--radius);
+        background: var(--card);
+        color: var(--ink-soft);
+        box-shadow: var(--shadow-1);
+    }
+
+    .ai-notice h2 {
+        margin: 0 0 6px;
+        font-family: var(--font-display);
+        font-size: 15px;
+        line-height: 1.45;
+        color: var(--ink);
+    }
+
+    .ai-notice p {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        line-height: 1.65;
+    }
+
+    .ai-notice strong { color: var(--warn); }
+
+    .ai-panel {
+        margin: 16px 0;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        box-shadow: var(--shadow-1);
+    }
+
+    .ai-panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .ai-panel-head h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 16px;
+        color: var(--ink);
+    }
+
+    .ai-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: var(--radius-pill);
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 10.5px;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    .ai-lead {
+        margin: 4px 0 12px;
+        color: var(--muted);
+        font-size: 12.5px;
+        line-height: 1.65;
+    }
+
+    .ai-summary-wrap { overflow-x: auto; }
+
+    .ai-summary {
+        width: 100%;
+        min-width: 680px;
+        border-collapse: collapse;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ai-summary th,
+    .ai-summary td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+        white-space: nowrap;
+    }
+
+    .ai-summary th {
+        color: var(--muted);
+        font-weight: 500;
+        background: var(--card-soft);
+    }
+
+    .ai-summary tr:last-child td { border-bottom: 0; }
+    .ai-summary td:first-child { color: var(--ink); font-weight: 600; }
+
+    .ai-summary .ai-sum-scenario { display: block; font-weight: 600; }
+    .ai-summary .ai-sum-note { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+
+    .ai-caption {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.65;
+    }
+
+    .ai-method {
+        margin: 16px 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card-soft);
+    }
+
+    .ai-method > summary {
+        padding: 12px 14px;
+        cursor: pointer;
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        font-weight: 600;
+        list-style-position: inside;
+    }
+
+    .ai-method-body {
+        padding: 0 14px 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.75;
+    }
+
+    .ai-method-body p { margin: 7px 0; }
+    .ai-method-body ul { margin: 7px 0; padding-left: 18px; }
+    .ai-method-body li { margin: 3px 0; }
+    .ai-method-body strong { color: var(--ink-soft); }
+
+    .ai-formula {
+        margin: 8px 0;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xs);
+        background: var(--card);
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .ai-grade-table {
+        width: 100%;
+        min-width: 460px;
+        margin-top: 8px;
+        border-collapse: collapse;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ai-grade-table th,
+    .ai-grade-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .ai-grade-table th { color: var(--muted); font-weight: 500; }
+    .ai-grade-wrap { overflow-x: auto; }
+
+    .ai-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px;
+        margin: 18px 0 8px;
+    }
+
+    .ai-field {
+        display: flex;
+        flex: 1 1 150px;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 120px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .ai-field:first-child { flex: 2 1 210px; }
+
+    .ai-field input,
+    .ai-field select {
+        width: 100%;
+        min-height: 38px;
+        padding: 7px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12.5px;
+    }
+
+    .ai-field input:focus,
+    .ai-field select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+    }
+
+    .ai-reset {
+        min-height: 38px;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .ai-reset:hover { color: var(--ink); border-color: var(--line-strong); }
+
+    .ai-meta {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 11.5px;
+        line-height: 1.5;
+    }
+
+    .ai-meta strong { color: var(--ink-soft); font-weight: 600; }
+
+    .ai-table-wrap {
+        max-height: 70vh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--card);
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ai-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ai-table th,
+    .ai-table td {
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .ai-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--card-soft);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .ai-table thead th:first-child { z-index: 3; }
+
+    .ai-table th:first-child,
+    .ai-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--card);
+        text-align: left;
+        z-index: 1;
+    }
+
+    .ai-table thead th:first-child { background: var(--card-soft); }
+
+    .ai-table tbody tr:hover td { background: var(--accent-soft); }
+    .ai-table tbody tr:hover td:first-child { background: var(--accent-soft); }
+
+    .ai-table th.ai-col-sep,
+    .ai-table td.ai-col-sep { border-left: 1px solid var(--line); }
+
+    .ai-table th.ai-col-base,
+    .ai-table td.ai-col-base { background: rgba(127, 127, 127, .035); }
+
+    .ai-table th.ai-col-base { background: var(--card-soft); }
+
+    .ai-name-btn {
+        display: inline;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    .ai-name-btn:hover { color: var(--ink); }
+
+    .ai-no {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 400;
+    }
+
+    .ai-stu-cls,
+    .ai-stu-track { color: var(--ink-soft); }
+
+    .ai-val {
+        display: block;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .ai-rank {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.2;
+    }
+
+    .ai-col-base .ai-val { color: var(--ink-soft); }
+
+    .ai-empty {
+        padding: 46px 18px;
+        color: var(--muted);
+        font-size: 12.5px;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .ai-footnote {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.65;
+    }
+
+    /* 详情弹层 */
+    .ai-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+    .ai-modal[hidden] { display: none; }
+
+    .ai-modal-mask {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, .48);
+    }
+
+    .ai-modal-panel {
+        position: relative;
+        z-index: 1;
+        width: min(860px, 100%);
+        max-height: min(88vh, 900px);
+        overflow: auto;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--bg);
+        box-shadow: var(--shadow-2);
+    }
+
+    .ai-modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .ai-modal-head h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 20px;
+        line-height: 1.35;
+        color: var(--ink);
+    }
+
+    .ai-modal-meta {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .ai-modal-close {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--card);
+        color: var(--muted);
+        font: inherit;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .ai-modal-close:hover { color: var(--ink); border-color: var(--line-strong); }
+
+    .ai-detail-cards {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .ai-card {
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+    }
+
+    .ai-card-label {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .ai-card-value {
+        display: block;
+        margin-top: 5px;
+        color: var(--ink);
+        font-size: 19px;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ai-card-rank {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.3;
+    }
+
+    .ai-card.ai-card-current { border-color: var(--line-strong); }
+
+    .ai-detail-subjects {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+    }
+
+    .ai-detail-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ai-detail-table th,
+    .ai-detail-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .ai-detail-table th {
+        color: var(--muted);
+        font-size: 10.5px;
+        font-weight: 500;
+        background: var(--card-soft);
+    }
+
+    .ai-detail-table th:first-child,
+    .ai-detail-table td:first-child { text-align: left; }
+
+    .ai-detail-table tbody tr:last-child td { border-bottom: 0; }
+
+    .ai-detail-table .ai-subject { color: var(--ink-soft); font-weight: 600; }
+    .ai-detail-table .ai-absent { color: var(--warn); font-weight: 600; }
+    .ai-detail-table .ai-num { color: var(--ink); }
+    .ai-detail-table .ai-dash { color: var(--line-strong); }
+
+    .ai-detail-note {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.65;
+    }
+
+    @media (max-width: 760px) {
+        .ai-panel { padding: 13px; }
+        .ai-summary { min-width: 620px; }
+        .ai-detail-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .ai-modal { padding: 10px; }
+        .ai-modal-panel { padding: 14px; max-height: 92vh; }
+        .ai-modal-head h2 { font-size: 18px; }
+        .ai-table-wrap { max-height: 62vh; }
+        .ai-table { min-width: 720px; }
+    }
+
+    @media (max-width: 480px) {
+        .ai-field { flex-basis: 100%; }
+        .ai-reset { width: 100%; }
+        .ai-detail-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* 最终对比页新增 */
+    .af-cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 10px 0 12px;
+    }
+
+    .af-card {
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+    }
+
+    .af-card-label {
+        display: block;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.4;
+    }
+
+    .af-card-main {
+        display: block;
+        margin-top: 5px;
+        color: var(--ink);
+        font-size: 18px;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .af-card-main small {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+    .af-card-delta {
+        display: block;
+        margin-top: 4px;
+        color: var(--warn);
+        font-size: 11px;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .af-card-note {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+    }
+
+    .af-decomp {
+        margin: 0 0 14px;
+        padding: 9px 11px;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius-sm);
+        color: var(--ink-soft);
+        font-size: 11.5px;
+        line-height: 1.65;
+    }
+
+    .af-decomp strong { color: var(--ink); }
+
+    .af-section-label {
+        margin: 12px 0 4px;
+        color: var(--ink-soft);
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .af-good { color: var(--accent); }
+    .af-bad { color: var(--warn); }
+
+    .af-delta-score {
+        display: block;
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .af-detail-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .af-legend {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    @media (max-width: 760px) {
+        .af-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .af-detail-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 480px) {
+        .af-detail-cards { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body data-page="scores-ai-final">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="scores.html">← 成绩</a>
+        </header>
+
+        <div class="page-title">
+            <h1>AI 赋分最终参考</h1>
+            <p>2027 届高三 12 月月考 · 当前原表 vs 最终 5% 档 · 非官方</p>
+        </div>
+
+        <section class="ai-notice" aria-label="最终方案说明">
+            <h2>最终方案：A 比例按 5%，B/C/D/E 按官方形状，已修 A 上限与缺考占位</h2>
+            <p>当前原表的 A 等上限是 95；最终参考已把 A 等上限改回官方口径 100，并把 10 分缺考占位排除。A 等按 5%，B/C/D/E 按官方 35:35:13:2 的相对形状分配。</p>
+            <p>这不是官方赋分，也不是省排名预测。拿不到全校的联考位次，无法确定真实 A 率；5% 是之前 5%/8%/10% 三档里最保守的一档，作为最终保底参考。</p>
+            <p><strong>仍然高估的顶端：</strong>最终仍把本校最高原始分映射到 100。公开联考曲线提示本校最高原始分在省里可能对应更低；5% 档只改了 A 等人数，没有改这条顶端映射。</p>
+            <p><a href="scores-ai.html">查看 5%/8%/10% 全部情景、联考参照和方法说明 →</a></p>
+        </section>
+
+        <section class="ai-panel" aria-labelledby="afSummaryTitle">
+            <div class="ai-panel-head">
+                <h2 id="afSummaryTitle">当前 → 最终 5%</h2>
+                <span class="ai-tag">最终参考 · 非官方</span>
+            </div>
+            <p class="ai-lead">下表是当前原表与最终 5% 档的直接差异。分数差包含 A 上限 95→100 的修正；名次是物理类/历史类分开的校内参考名次，不是省排名。</p>
+            <div class="af-cards" id="afCards"></div>
+            <p class="af-decomp" id="afDecomp"></p>
+            <p class="af-section-label">各科变化</p>
+            <div class="ai-summary-wrap" id="afSubjectWrap"></div>
+            <p class="ai-caption" id="afSummaryCaption"></p>
+        </section>
+
+        <details class="ai-method">
+            <summary>最终方案的口径与限制</summary>
+            <div class="ai-method-body">
+                <p><strong>为什么取 5%：</strong>公开联考曲线差异很大，也拿不到本校在联考里的单科位次；5% 是之前三档里最保守的一档，作为“比校内原表更保守”的最终保底参考，不是对真实省 A 率的估计。</p>
+                <p><strong>等级比例：</strong>A 5%，B/C/D/E 按官方 35:35:13:2 的相对形状分配；原始分同分边界不拆，所以实际 A 人数会略偏离目标。</p>
+                <p><strong>赋分区间：</strong>A 86–100、B 85–71、C 70–56、D 55–41、E 40–30。最终已改 A 等上限 100。</p>
+                <p><strong>缺考：</strong>原始分 10 为缺考占位，不进入等级、赋分和学科统计；计分总分沿用原表（缺考按 0 计）。</p>
+                <p><strong>排名：</strong>按物理类/历史类分开、按赋分总分并列排名；使用与当前 rank 相同的 1063 名参排学生。</p>
+                <p><strong>顶端限制：</strong>最终仍按本校最高原始分映射到 100；如果本校顶端原始分在全省不够高，顶端绝对分仍会偏高。完整说明见 <a href="scores-ai.html">全部情景页</a>。</p>
+                <p>数据来自 2027 届高三 12 月月考年级打印表；如与班主任手里的成绩有出入，以班主任为准。</p>
+            </div>
+        </details>
+
+        <div class="ai-controls" aria-label="筛选学生">
+            <label class="ai-field" for="afSearch">姓名或考号
+                <input type="search" id="afSearch" placeholder="输入姓名或考号" autocomplete="off" enterkeyhint="search">
+            </label>
+            <label class="ai-field" for="afClass">班级
+                <select id="afClass"></select>
+            </label>
+            <label class="ai-field" for="afTrack">选科组合
+                <select id="afTrack"></select>
+            </label>
+            <button type="button" class="ai-reset" id="afReset">重置筛选</button>
+        </div>
+
+        <div class="ai-meta" id="afMeta"></div>
+        <div class="ai-table-wrap" id="afTableWrap" aria-live="polite">
+            <div class="ai-empty" id="afEmpty">正在读取参考数据…</div>
+        </div>
+
+        <p class="ai-footnote">“最终 5%”是按 5% 的 A 等比例重算的校内情景，不是官方赋分、省排名或录取预测。分数变化含 A 等上限修正；少数高分学生总分可能反而上升。含姓名和考号，仅作内部参考。</p>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="scores.html">成绩</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="scores-ai.html">全部情景</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+    </nav>
+
+    <div class="ai-modal" id="afModal" hidden>
+        <div class="ai-modal-mask" data-af-close></div>
+        <div class="ai-modal-panel" role="dialog" aria-modal="true" aria-labelledby="afModalTitle">
+            <div class="ai-modal-head">
+                <div>
+                    <h2 id="afModalTitle"></h2>
+                    <p class="ai-modal-meta" id="afModalMeta"></p>
+                </div>
+                <button type="button" class="ai-modal-close" id="afModalClose" aria-label="关闭">✕</button>
+            </div>
+            <div id="afModalBody"></div>
+        </div>
+    </div>
+
+<script>
+(function () {
+    'use strict';
+
+    var state = { data: null, students: [], filtered: [], query: '', cls: '', track: '', lastFocus: null };
+    var SUBJECTS = ['化学', '生物', '政治', '地理'];
+    var SUBJECT_ORDER = ['语文', '数学', '英语', '日语', '物理', '历史', '化学', '生物', '政治', '地理'];
+
+    var els = {
+        cards: document.getElementById('afCards'),
+        decomp: document.getElementById('afDecomp'),
+        subjectWrap: document.getElementById('afSubjectWrap'),
+        caption: document.getElementById('afSummaryCaption'),
+        search: document.getElementById('afSearch'),
+        classSel: document.getElementById('afClass'),
+        trackSel: document.getElementById('afTrack'),
+        reset: document.getElementById('afReset'),
+        meta: document.getElementById('afMeta'),
+        tableWrap: document.getElementById('afTableWrap'),
+        modal: document.getElementById('afModal'),
+        modalTitle: document.getElementById('afModalTitle'),
+        modalMeta: document.getElementById('afModalMeta'),
+        modalBody: document.getElementById('afModalBody'),
+        modalClose: document.getElementById('afModalClose')
+    };
+
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function fmt(n) {
+        if (n == null || Number.isNaN(Number(n))) return '—';
+        var num = Number(n);
+        return Number.isInteger(num) ? String(num) : num.toFixed(1);
+    }
+
+    function deltaScore(v) {
+        if (v == null || Number.isNaN(Number(v))) return '—';
+        var num = Number(v);
+        return (num > 0 ? '+' : '') + (Number.isInteger(num) ? String(num) : num.toFixed(1));
+    }
+
+    function rankText(rank) {
+        return rank == null ? '—' : '#' + rank;
+    }
+
+    function rankDelta(cur, fin) {
+        if (cur == null || fin == null) return { text: '—', cls: '' };
+        var d = fin - cur;
+        if (d === 0) return { text: '—', cls: '' };
+        if (d < 0) return { text: '↑ ' + (-d), cls: 'af-good' };
+        return { text: '↓ ' + d, cls: 'af-bad' };
+    }
+
+    function average(list) {
+        if (!list.length) return 0;
+        return list.reduce(function (a, b) { return a + b; }, 0) / list.length;
+    }
+
+    function currentRanked(data) {
+        return data.students.filter(function (s) { return s.current && s.current.rank != null; });
+    }
+
+    function computeSummary(data) {
+        var ranked = currentRanked(data);
+        var curVals = ranked.map(function (s) { return s.current.scaled_total; });
+        var finVals = ranked.map(function (s) { return s.scenarios.a5.scaled_total; });
+        var curMean = average(curVals);
+        var finMean = average(finVals);
+        var baseMean = data.summary.baseline15.ranked_scaled_total_mean;
+        var curA = {};
+        var curMeans = {};
+        SUBJECTS.forEach(function (subj) {
+            var vals = [];
+            data.students.forEach(function (s) {
+                var raw = s.raw_scores && s.raw_scores[subj];
+                var val = s.current && s.current.scaled_subjects && s.current.scaled_subjects[subj];
+                if (raw != null && val != null) vals.push(val);
+            });
+            curA[subj] = vals.filter(function (v) { return v >= 86; }).length;
+            curMeans[subj] = average(vals);
+        });
+        var finA = {};
+        var finMeans = {};
+        SUBJECTS.forEach(function (subj) {
+            finA[subj] = data.summary.a5.grade_counts[subj].A;
+            finMeans[subj] = data.summary.a5.per_subject[subj].mean;
+        });
+        var curAt = SUBJECTS.reduce(function (n, s) { return n + curA[s]; }, 0);
+        var finAt = SUBJECTS.reduce(function (n, s) { return n + finA[s]; }, 0);
+        var changes = [];
+        var improved = 0, worsened = 0, same = 0;
+        var scoreUp = 0, scoreDown = 0, scoreSame = 0;
+        ranked.forEach(function (s) {
+            var d = s.scenarios.a5.rank - s.current.rank;
+            changes.push(d);
+            if (d < 0) improved += 1; else if (d > 0) worsened += 1; else same += 1;
+            var ds = s.scenarios.a5.scaled_total - s.current.scaled_total;
+            if (ds > 0) scoreUp += 1; else if (ds < 0) scoreDown += 1; else scoreSame += 1;
+        });
+        var abs = changes.map(function (x) { return Math.abs(x); });
+        return {
+            n: ranked.length, curMean: curMean, finMean: finMean, baseMean: baseMean,
+            curA: curA, finA: finA, curMeans: curMeans, finMeans: finMeans,
+            curAt: curAt, finAt: finAt,
+            improved: improved, worsened: worsened, same: same,
+            changed: improved + worsened,
+            meanAbs: average(abs), maxAbs: Math.max.apply(null, abs),
+            atLeast10: abs.filter(function (x) { return x >= 10; }).length,
+            scoreUp: scoreUp, scoreDown: scoreDown, scoreSame: scoreSame
+        };
+    }
+
+    function renderSummary(data) {
+        var m = computeSummary(data);
+        els.cards.innerHTML =
+            '<div class="af-card"><span class="af-card-label">校均赋分总分</span>' +
+                '<b class="af-card-main">' + esc(fmt(m.curMean)) + ' <small>→</small> ' + esc(fmt(m.finMean)) + '</b>' +
+                '<span class="af-card-delta">' + esc(deltaScore(m.finMean - m.curMean)) + '</span>' +
+                '<span class="af-card-note">当前原表 A95 → 最终 5% A100</span></div>' +
+            '<div class="af-card"><span class="af-card-label">A 总人次</span>' +
+                '<b class="af-card-main">' + esc(m.curAt) + ' <small>→</small> ' + esc(m.finAt) + '</b>' +
+                '<span class="af-card-delta">' + esc(deltaScore(m.finAt - m.curAt)) + '</span>' +
+                '<span class="af-card-note">当前 104/91/44/86；最终 31/28/18/29</span></div>' +
+            '<div class="af-card"><span class="af-card-label">名次改变</span>' +
+                '<b class="af-card-main">' + esc(m.changed) + ' <small>/ ' + esc(m.n) + '</small></b>' +
+                '<span class="af-card-delta">↑' + esc(m.improved) + ' / ↓' + esc(m.worsened) + '</span>' +
+                '<span class="af-card-note">平均绝对变化 ' + esc(fmt(m.meanAbs)) + '；最大 ' + esc(m.maxAbs) + '；≥10名 ' + esc(m.atLeast10) + ' 人</span></div>' +
+            '<div class="af-card"><span class="af-card-label">分数变化</span>' +
+                '<b class="af-card-main">↓' + esc(m.scoreDown) + ' <small>↑' + esc(m.scoreUp) + '</small></b>' +
+                '<span class="af-card-delta">' + esc(m.scoreSame) + ' 人不变</span>' +
+                '<span class="af-card-note">含 A 上限 95→100 修正；少数高分学生可能上升</span></div>';
+
+        els.decomp.innerHTML = '校均赋分：<strong>' + esc(fmt(m.curMean)) + '</strong> → 修正15% <strong>' +
+            esc(fmt(m.baseMean)) + '</strong> → 最终5% <strong>' + esc(fmt(m.finMean)) + '</strong>。' +
+            '当前→修正15%：' + esc(deltaScore(m.baseMean - m.curMean)) + '（A 上限修复）；' +
+            '修正15%→最终5%：' + esc(deltaScore(m.finMean - m.baseMean)) + '（A 比例 5%）。';
+
+        var rows = SUBJECTS.map(function (subj) {
+            var meansDelta = m.finMeans[subj] - m.curMeans[subj];
+            return '<tr><td>' + esc(subj) + '</td>' +
+                '<td>' + esc(m.curA[subj]) + '</td>' +
+                '<td>' + esc(m.finA[subj]) + '</td>' +
+                '<td>' + esc(fmt(m.curMeans[subj])) + '</td>' +
+                '<td>' + esc(fmt(m.finMeans[subj])) + '</td>' +
+                '<td>' + esc(deltaScore(meansDelta)) + '</td></tr>';
+        }).join('');
+        els.subjectWrap.innerHTML = '<table class="ai-summary"><thead><tr>' +
+            '<th>科目</th><th>当前 A 人数</th><th>最终 A 人数</th><th>当前均分</th><th>最终均分</th><th>均分变化</th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table>';
+
+        els.caption.textContent = 'A 人数和均分按各科有效原始分统计（10 分为缺考占位，不计入）。当前列保留原表 A 等上限 95；最终列使用 A 等上限 100 和 A 比例 5%。名次为校内物理类/历史类参考名次，不是省排名。';
+    }
+
+    function renderFilters(data) {
+        var classes = [];
+        var tracks = [];
+        data.students.forEach(function (s) {
+            if (classes.indexOf(s.cls) === -1) classes.push(s.cls);
+            if (tracks.indexOf(s.track) === -1) tracks.push(s.track);
+        });
+        classes.sort(function (a, b) {
+            var na = Number(a), nb = Number(b);
+            if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+            return String(a).localeCompare(String(b));
+        });
+        tracks.sort();
+        els.classSel.innerHTML = '<option value="">全部班级</option>' + classes.map(function (c) {
+            return '<option value="' + esc(c) + '">' + esc(c) + ' 班</option>';
+        }).join('');
+        els.trackSel.innerHTML = '<option value="">全部组合</option>' + tracks.map(function (t) {
+            return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+        }).join('');
+    }
+
+    function compareStudents(a, b) {
+        var ra = a.current && a.current.rank;
+        var rb = b.current && b.current.rank;
+        if (ra == null && rb != null) return 1;
+        if (ra != null && rb == null) return -1;
+        if (ra != null && rb != null && ra !== rb) return ra - rb;
+        var ca = Number(a.cls), cb = Number(b.cls);
+        if (Number.isFinite(ca) && Number.isFinite(cb) && ca !== cb) return ca - cb;
+        return String(a.no).localeCompare(String(b.no));
+    }
+
+    function applyFilters() {
+        var q = state.query.trim().toLowerCase();
+        state.filtered = state.students.filter(function (s) {
+            if (state.cls && s.cls !== state.cls) return false;
+            if (state.track && s.track !== state.track) return false;
+            if (q) {
+                var hay = (String(s.name || '') + ' ' + String(s.no || '')).toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+        state.filtered.sort(compareStudents);
+        renderTable();
+    }
+
+    function cell(rec) {
+        if (!rec) return '<td><span class="ai-val">—</span><span class="ai-rank">—</span></td>';
+        return '<td><span class="ai-val">' + esc(fmt(rec.scaled_total)) + '</span>' +
+            '<span class="ai-rank">' + esc(rankText(rec.rank)) + '</span></td>';
+    }
+
+    function renderTable() {
+        if (!state.data) return;
+        var data = state.data;
+        var filtered = state.filtered;
+        if (!filtered.length) {
+            els.tableWrap.innerHTML = '<div class="ai-empty">没有符合筛选条件的学生。</div>';
+            els.meta.innerHTML = '共 ' + state.students.length + ' 人，当前显示 0 人。';
+            return;
+        }
+        var rows = filtered.map(function (s) {
+            var idx = data.students.indexOf(s);
+            var cur = s.current || {};
+            var fin = s.scenarios && s.scenarios.a5;
+            var ds = fin && cur.scaled_total != null && fin.scaled_total != null ? fin.scaled_total - cur.scaled_total : null;
+            var rd = rankDelta(cur.rank, fin && fin.rank);
+            return '<tr>' +
+                '<td><button type="button" class="ai-name-btn" data-af-index="' + idx + '">' + esc(s.name) + '</button>' +
+                    '<span class="ai-no">' + esc(s.no) + '</span></td>' +
+                '<td class="ai-stu-cls">' + esc(s.cls) + '</td>' +
+                '<td class="ai-stu-track">' + esc(s.track) + '</td>' +
+                cell(cur) + cell(fin) +
+                '<td><span class="ai-val af-delta-score">' + esc(deltaScore(ds)) + '</span>' +
+                    '<span class="ai-rank ' + rd.cls + '">' + esc(rd.text) + '</span></td>' +
+                '</tr>';
+        }).join('');
+        els.tableWrap.innerHTML = '<table class="ai-table"><thead><tr>' +
+            '<th>姓名</th><th>班级</th><th>组合</th><th>当前</th><th>最终 5%</th>' +
+            '<th>变化（当前→最终）<span class="af-legend">分 / 名次</span></th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table>';
+        els.meta.innerHTML = '共 <strong>' + state.students.length + '</strong> 人；有当前名次 <strong>' +
+            state.data.students.filter(function (s) { return s.current && s.current.rank != null; }).length +
+            '</strong> 人；当前显示 <strong>' + filtered.length + '</strong> 人。按当前名次排序；名次为空者排在后面。' +
+            '名次箭头：<span class="af-good">↑=上升</span>，<span class="af-bad">↓=下降</span>；分数差含 A 上限修正。';
+    }
+
+    function scenarioValue(student, key, subj) {
+        if (!student || !student.scenarios || !student.scenarios[key]) return null;
+        return student.scenarios[key].scaled_subjects && student.scenarios[key].scaled_subjects[subj] != null
+            ? student.scenarios[key].scaled_subjects[subj]
+            : null;
+    }
+
+    function renderDetail(student) {
+        var cur = student.current || {};
+        var fin = student.scenarios && student.scenarios.a5;
+        var base = student.scenarios && student.scenarios.baseline15;
+        var absent = student.absent || [];
+        var ds = fin && cur.scaled_total != null && fin.scaled_total != null ? fin.scaled_total - cur.scaled_total : null;
+        var rd = rankDelta(cur.rank, fin && fin.rank);
+
+        els.modalTitle.textContent = student.name + ' · 当前 vs 最终 5%';
+        els.modalMeta.textContent = student.cls + ' 班 · ' + student.track + ' · 考号 ' + student.no;
+
+        var cards =
+            '<div class="af-detail-cards ai-detail-cards">' +
+            '<div class="ai-card ai-card-current"><span class="ai-card-label">当前（原表）</span>' +
+                '<b class="ai-card-value">' + esc(fmt(cur.scaled_total)) + '</b>' +
+                '<span class="ai-card-rank">' + esc(rankText(cur.rank)) + '</span>' +
+                '<span class="ai-card-label">A 等上限 95</span></div>' +
+            '<div class="ai-card"><span class="ai-card-label">最终 5%</span>' +
+                '<b class="ai-card-value">' + esc(fmt(fin && fin.scaled_total)) + '</b>' +
+                '<span class="ai-card-rank">' + esc(rankText(fin && fin.rank)) + '</span>' +
+                '<span class="ai-card-label">A 等上限 100</span></div>' +
+            '<div class="ai-card"><span class="ai-card-label">变化（当前→最终）</span>' +
+                '<b class="ai-card-value">' + esc(deltaScore(ds)) + '</b>' +
+                '<span class="ai-card-rank ' + rd.cls + '">' + esc(rd.text) + '</span>' +
+                '<span class="ai-card-label">分 / 名次</span></div>' +
+            '</div>';
+
+        var subjects = [];
+        SUBJECT_ORDER.forEach(function (subj) {
+            if (student.raw_scores && Object.prototype.hasOwnProperty.call(student.raw_scores, subj)) subjects.push(subj);
+            else if (absent.indexOf(subj) !== -1) subjects.push(subj);
+        });
+
+        var tbody = subjects.map(function (subj) {
+            var raw = student.raw_scores && Object.prototype.hasOwnProperty.call(student.raw_scores, subj)
+                ? fmt(student.raw_scores[subj])
+                : '<span class="ai-absent">缺考</span>';
+            function value(obj) {
+                if (!obj || obj.scaled_subjects == null) return '<span class="ai-dash">—</span>';
+                if (obj.scaled_subjects[subj] == null) return '<span class="ai-dash">—</span>';
+                return '<span class="ai-num">' + esc(fmt(obj.scaled_subjects[subj])) + '</span>';
+            }
+            var currentVal;
+            if (cur.scaled_subjects && cur.scaled_subjects[subj] != null && absent.indexOf(subj) === -1) {
+                currentVal = '<span class="ai-num">' + esc(fmt(cur.scaled_subjects[subj])) + '</span>';
+            } else {
+                currentVal = '<span class="ai-dash">—</span>';
+            }
+            return '<tr><td class="ai-subject">' + esc(subj) + '</td><td>' + raw + '</td>' +
+                '<td>' + currentVal + '</td>' +
+                '<td>' + value(base) + '</td>' +
+                '<td>' + value(fin) + '</td></tr>';
+        }).join('');
+
+        var absentNote = absent.length
+            ? '<p class="ai-detail-note">原表缺考/占位：' + esc(absent.join('、')) + '。修正/最终列不计入；当前列对缺考科目显示“—”。</p>'
+            : '';
+
+        els.modalBody.innerHTML = cards +
+            '<div class="ai-detail-subjects"><table class="ai-detail-table"><thead><tr>' +
+            '<th>科目</th><th>原始分</th><th>当前</th><th>修正15%</th><th>最终 5%</th>' +
+            '</tr></thead><tbody>' + tbody + '</tbody></table></div>' +
+            '<p class="ai-detail-note">当前列保留原表 A 等上限 95；修正15%和最终5%使用 A 等上限 100 并剔除10分缺考占位。非再选科目不赋分，赋分列显示“—”。名次为校内物理类/历史类参考名次，不是省排名。</p>' +
+            absentNote;
+
+        state.lastFocus = document.activeElement;
+        els.modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        els.modalClose.focus();
+    }
+
+    function closeModal() {
+        if (els.modal.hidden) return;
+        els.modal.hidden = true;
+        document.body.style.overflow = '';
+        if (state.lastFocus && typeof state.lastFocus.focus === 'function') state.lastFocus.focus();
+        state.lastFocus = null;
+    }
+
+    function debounce(fn, ms) {
+        var t;
+        return function () {
+            clearTimeout(t);
+            t = setTimeout(fn, ms);
+        };
+    }
+
+    var AI_DATA_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores-ai.json';
+
+    function fetchReferenceData() {
+        return fetch(AI_DATA_OSS, { cache: 'no-store' })
+            .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .catch(function () {
+                return fetch('data/scores-ai.json', { cache: 'no-store' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    });
+            });
+    }
+
+    function load() {
+        fetchReferenceData()
+            .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(function (data) {
+                state.data = data;
+                state.students = data.students;
+                renderSummary(data);
+                renderFilters(data);
+                els.search.addEventListener('input', debounce(function () {
+                    state.query = els.search.value;
+                    applyFilters();
+                }, 120));
+                els.classSel.addEventListener('change', function () {
+                    state.cls = els.classSel.value;
+                    applyFilters();
+                });
+                els.trackSel.addEventListener('change', function () {
+                    state.track = els.trackSel.value;
+                    applyFilters();
+                });
+                els.reset.addEventListener('click', function () {
+                    els.search.value = '';
+                    els.classSel.value = '';
+                    els.trackSel.value = '';
+                    state.query = '';
+                    state.cls = '';
+                    state.track = '';
+                    applyFilters();
+                });
+                els.tableWrap.addEventListener('click', function (e) {
+                    var btn = e.target.closest('.ai-name-btn');
+                    if (!btn) return;
+                    var idx = Number(btn.getAttribute('data-af-index'));
+                    if (Number.isInteger(idx) && state.students[idx]) renderDetail(state.students[idx]);
+                });
+                els.modalClose.addEventListener('click', closeModal);
+                els.modal.addEventListener('click', function (e) {
+                    if (e.target.closest('[data-af-close]')) closeModal();
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && !els.modal.hidden) closeModal();
+                });
+                applyFilters();
+            })
+            .catch(function () {
+                els.tableWrap.innerHTML = '<div class="ai-empty">最终参考数据加载失败，请稍后再试。</div>';
+                els.meta.textContent = '';
+                els.cards.innerHTML = '';
+                els.decomp.textContent = '';
+                els.subjectWrap.innerHTML = '';
+                els.caption.textContent = '';
+            });
+    }
+
+    load();
+})();
+</script>
+</body>
+</html>

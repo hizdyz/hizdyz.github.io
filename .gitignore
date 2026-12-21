@@ -9,3 +9,6 @@ data/scores.json
 .oss.env
 .env
 .env.*
+
+# AI 赋分参考数据同样放 OSS（scores/scores-ai.json），不进仓库
+data/scores-ai.json

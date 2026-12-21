@@ -858,6 +858,25 @@
     }
 
     .sc-note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+    /* ---------- AI 赋分参考入口 ---------- */
+    .sc-ai-entry { margin: 10px 0 0; }
+    .sc-ai-entry a {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        max-width: 100%;
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 12.5px;
+        line-height: 1.4;
+        text-decoration: none;
+        transition: border-color .15s, color .15s;
+    }
+    .sc-ai-entry a:hover { border-color: var(--line-strong); color: var(--accent); }
 </style>
 <script src="page-nav.js"></script>
 </head>
@@ -875,6 +894,10 @@
         <div class="page-title">
             <h1>成绩查询</h1>
             <p id="examLine">2027 届高三 12 月月考 · 输入姓名或考号查询</p>
+        </div>
+
+        <div class="sc-ai-entry">
+            <a href="scores-ai-final.html">AI 赋分参考（最终 5% 档，非官方） →</a>
         </div>
 
         <div class="sc-tabs" id="scTabs" role="tablist" aria-label="查看方式">
