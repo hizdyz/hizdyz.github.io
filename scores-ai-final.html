@@ -1117,10 +1117,6 @@
 
     function load() {
         fetchReferenceData()
-            .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.json();
-            })
             .then(function (data) {
                 state.data = data;
                 state.students = data.students;
