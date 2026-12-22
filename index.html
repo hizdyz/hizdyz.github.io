@@ -1064,7 +1064,8 @@
             function renderRumors() {
                 const anyOfficial = usableGrades.some((g) => {
                     const ph = phaseOf(holidayOf(g));
-                    return ph !== 'none';
+                    // 只挡未来的/进行中的官方假期；已返校的旧记录不再遮住小道消息
+                    return ph === 'before' || ph === 'on' || ph === 'ongoing';
                 });
                 if (anyOfficial || !notices.rumors.length) {
                     rumorBox.hidden = true;
