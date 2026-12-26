@@ -19,6 +19,7 @@
 - `data/notice.json` —— 首页全屏公告
 - `data/tables.json`、`assets/tables/` —— 表格下载
 - `data/scores.json` —— 本地生成后上传 OSS（不进仓库）
+- `ui-kit/` —— 公共组件库（`ui-kit.css` 控件、`ui-kit.js` 交互；改前先读 `ui-kit/README.md`）
 - `assets/mascot/` —— Live2D 模型（换模型时目录名和 `site.json` 的 `mascot.model` 要一致）
 - 用户明确要求时：`README.md`、`docs/`、`scripts/`、`.github/`、HTML/CSS
 
@@ -28,7 +29,7 @@
 
 ## 不要动（除非用户明确要求）
 
-- `*.html` 的结构、`base.css` / `theme.css` / `board.css`
+- `*.html` 的结构、`theme.css` / `base.css` / `board.css` 与 `ui-kit/`（公共控件统一在 ui-kit，base.css 只留外框与列表）
 - `scripts/`、`.github/`（同步脚本和内容校对属于运维，非用户明确要求不要碰）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
@@ -60,6 +61,7 @@ node scripts/validate-data.mjs
 
 - 内容录入（通知/失物/资料/课表/假期）→ 内容仓的 `README.md`、`AGENTS.md`
 - 主仓字段含义、必填规则 → [README.md](README.md)「4. 字段速查」
+- 公共组件用法、API、改动边界 → [ui-kit/README.md](ui-kit/README.md)
 - 成绩导入 → README「5.12」；表格下载 → README「5.8.1」；首页公告 → README「5.13」
 - 样式为什么不能动 → `docs/STYLE.md`
 - 部署、自动化、待办 → `docs/OPS.md`

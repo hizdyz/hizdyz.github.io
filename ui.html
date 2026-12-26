@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#f7f7f4">
 <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=20261215o">
-<link rel="stylesheet" href="base.css?v=20261215b">
+<link rel="stylesheet" href="theme.css?v=20261226a">
+<link rel="stylesheet" href="base.css?v=20261226a">
 <link rel="stylesheet" href="board.css?v=20261215b">
-<link rel="stylesheet" href="ui-kit/ui-kit.css">
+<link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226a">
 <script src="page-nav.js"></script>
 <style>
     /* 本页只是组件库的展示页，页面布局样式单独放这里 */
@@ -229,7 +229,7 @@
                             <span class="ui-badge">零依赖</span>
                         </div>
                         <h2>一套给站内页面用的小组件</h2>
-                        <p>不是第三方框架，也没有构建步骤。只使用 <span class="ui-guide-inline-code">theme.css</span> 里的变量，自动继承默认、纸感和深色主题；类名统一以 <span class="ui-guide-inline-code">ui-</span> 开头，不会覆盖 <span class="ui-guide-inline-code">base.css</span> 的公共组件。</p>
+                        <p>不是第三方框架，也没有构建步骤。只使用 <span class="ui-guide-inline-code">theme.css</span> 里的变量，自动继承默认、纸感和深色主题；类名统一以 <span class="ui-guide-inline-code">ui-</span> 开头，已是全站页面的统一组件层。</p>
                         <pre class="ui-guide-pre"><code>&lt;link rel="stylesheet" href="theme.css"&gt;
 &lt;link rel="stylesheet" href="ui-kit/ui-kit.css"&gt;
 &lt;script src="ui-kit/ui-kit.js" defer&gt;&lt;/script&gt;</code></pre>
@@ -620,15 +620,15 @@
                         <div class="ui-accordion">
                             <details class="ui-accordion__item" open>
                                 <summary class="ui-accordion__summary">什么时候用这套组件？</summary>
-                                <div class="ui-accordion__content">页面需要比 base.css 更完整的基础控件时用；能沿用现有 base.css 的公共结构就不要重复造。</div>
+                                <div class="ui-accordion__content">站内页面的公共控件统一在这里；旧页面里重复造的标签、胶囊、按钮、卡片、空态、骨架都已并入本库。</div>
                             </details>
                             <details class="ui-accordion__item">
                                 <summary class="ui-accordion__summary">怎么做一个新的页面？</summary>
-                                <div class="ui-accordion__content">先引 theme.css 和 ui-kit.css，再按需引 base.css；脚本放在页面末尾，组件会自动初始化。</div>
+                                <div class="ui-accordion__content">按顺序引 theme.css、base.css、ui-kit.css；需要交互组件时再引 ui-kit.js，脚本放页面末尾即可自动初始化。</div>
                             </details>
                             <details class="ui-accordion__item">
                                 <summary class="ui-accordion__summary">会影响现有页面吗？</summary>
-                                <div class="ui-accordion__content">不会。组件全部使用 ui- 前缀，不会改 base.css、theme.css 或已有页面的样式。</div>
+                                <div class="ui-accordion__content">已经合并。base.css 现在只保留外框、列表和过渡；控件样式统一在本库，页面不再重复定义组件。</div>
                             </details>
                         </div>
                     </div>
@@ -723,7 +723,7 @@
         </div>
     </div>
 
-    <script src="ui-kit/ui-kit.js"></script>
+    <script src="ui-kit/ui-kit.js?v=20261226a"></script>
     <script>
         (function () {
             'use strict';

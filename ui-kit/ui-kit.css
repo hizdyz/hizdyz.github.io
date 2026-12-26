@@ -1,8 +1,8 @@
 /* ============================================================
    ZDYZ Unofficial · UI Kit
-   站内专用、零依赖、沿用 theme.css 变量的组件库。
-   只使用 .ui-* 命名，不覆盖 base.css 的通用组件。
-   新页面先引 theme.css，再引本文件即可；需要站点外框时再引 base.css。
+   站内专用、零依赖、沿用 theme.css 变量的组件库（全站唯一公共组件层）。
+   只使用 .ui-* 命名；base.css 只保留外框与列表结构。
+   页面按 theme.css → base.css → 本文件的顺序引入；需要交互时再引 ui-kit.js。
    ============================================================ */
 
 :root {
@@ -860,6 +860,8 @@
 .ui-skeleton--title { height: 20px; width: 48%; margin: 8px 0; }
 .ui-skeleton--circle { width: 42px; height: 42px; border-radius: 50%; }
 .ui-skeleton--card { height: 120px; border-radius: var(--ui-control-radius); }
+.ui-skeleton--row { height: 58px; margin-bottom: 8px; border-radius: var(--radius); }
+.ui-skeleton--row-tall { height: 96px; }
 .ui-skeleton-stack { display: flex; flex-direction: column; gap: 9px; }
 
 .ui-spinner {

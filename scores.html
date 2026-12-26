@@ -7,9 +7,10 @@
 <meta name="description" content="2027 届高三 12 月月考成绩查询（按姓名或考号）">
 <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css?v=20261215o">
-<link rel="stylesheet" href="base.css?v=20261215b">
+<link rel="stylesheet" href="theme.css?v=20261226a">
+<link rel="stylesheet" href="base.css?v=20261226a">
 <link rel="stylesheet" href="board.css?v=20261215b">
+<link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226a">
 <style>
     /* 成绩查询页：页面独有样式 */
     /* 查询卡片：和资料页查分入口同色系，但更轻——
@@ -292,17 +293,6 @@
         color: var(--accent);
     }
 
-    .sc-empty {
-        background: var(--card);
-        border: 1px dashed var(--line-strong);
-        border-radius: var(--radius);
-        padding: 30px 18px;
-        text-align: center;
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.9;
-    }
-
     .sc-overall {
         margin-top: 22px;
         background: var(--card);
@@ -401,31 +391,6 @@
         margin: 0 0 10px;
     }
 
-    .sc-dist-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 12px;
-    }
-
-    .sc-dist-chips button {
-        font: inherit;
-        font-size: 12.5px;
-        padding: 5px 11px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: transparent;
-        color: var(--ink-soft);
-        cursor: pointer;
-        transition: background .15s, color .15s, border-color .15s;
-    }
-
-    .sc-dist-chips button.active {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-    }
-
     .sc-dist-stats {
         font-size: 12px;
         color: var(--muted);
@@ -486,189 +451,6 @@
         min-height: 30px;
         font-variant-numeric: tabular-nums;
         line-height: 1.5;
-    }
-
-    /* ---------- 视图切换：查分 / 按班级 / 按组合 ---------- */
-    .sc-tabs {
-        display: inline-flex;
-        gap: 4px;
-        margin: 16px 0 16px;
-        padding: 4px;
-        background: var(--bg-soft);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        max-width: 100%;
-        overflow-x: auto;
-    }
-
-    .sc-tabs button {
-        font: inherit;
-        font-size: 13px;
-        padding: 7px 16px;
-        border: 0;
-        border-radius: 999px;
-        background: transparent;
-        color: var(--muted);
-        cursor: pointer;
-        white-space: nowrap;
-        transition: background .15s, color .15s;
-    }
-
-    .sc-tabs button.active {
-        background: var(--ink);
-        color: var(--bg);
-    }
-
-    .sc-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 12px;
-    }
-
-    .sc-chips button {
-        font: inherit;
-        font-size: 12.5px;
-        padding: 5px 11px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: transparent;
-        color: var(--ink-soft);
-        cursor: pointer;
-        transition: background .15s, color .15s, border-color .15s;
-    }
-
-    .sc-chips button.active {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-    }
-
-    /* 班级 / 组合 选择器：沿用课表那套 —— 按钮 + 底部弹层列表 */
-    .picker {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin: 2px 0 10px;
-    }
-
-    .cls-btn {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        width: 100%;
-        font: inherit;
-        font-size: 14.5px;
-        color: var(--ink);
-        background: var(--card);
-        border: 1px solid var(--line-control);
-        border-radius: var(--radius);
-        padding: 11px 14px;
-        cursor: pointer;
-        text-align: left;
-    }
-
-    .cls-btn:active { transform: scale(.995); }
-
-    .cls-btn .arrow {
-        color: var(--muted);
-        transition: transform .2s var(--ease-out, ease-out);
-    }
-
-    .cls-btn[aria-expanded="true"] .arrow { transform: rotate(180deg); }
-
-    .sheet {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-    }
-
-    @media (min-width: 640px) {
-        .sheet { align-items: center; }
-    }
-
-    .sheet[hidden] { display: none; }
-
-    .sheet-mask {
-        position: absolute;
-        inset: 0;
-        background: rgba(10, 12, 16, .38);
-        -webkit-backdrop-filter: blur(4px);
-        backdrop-filter: blur(4px);
-        opacity: 0;
-        transition: opacity .2s ease;
-    }
-
-    .sheet.show .sheet-mask { opacity: 1; }
-
-    .sheet-panel {
-        position: relative;
-        width: min(520px, calc(100% - 24px));
-        max-height: min(70vh, 520px);
-        display: flex;
-        flex-direction: column;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-        padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-        transform: translateY(14px);
-        opacity: 0;
-        transition: transform .22s var(--ease-out, ease-out), opacity .2s ease;
-    }
-
-    @media (min-width: 640px) {
-        .sheet-panel { border-radius: var(--radius-xl); padding-bottom: 8px; }
-    }
-
-    .sheet.show .sheet-panel { transform: none; opacity: 1; }
-
-    .sheet-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 18px 8px;
-        font-size: 13px;
-        color: var(--muted);
-    }
-
-    .sheet-head b { color: var(--ink); font-size: 14px; font-weight: 600; }
-
-    .sheet-list {
-        list-style: none;
-        margin: 0;
-        flex: 1 1 auto;
-        min-height: 0;             /* flex 子项默认 min-height:auto：不加这行列表撑出弹层、滚不动，22 班就看不见 */
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 4px 8px 8px;
-    }
-
-    .sheet-list button {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        font: inherit;
-        font-size: 14.5px;
-        color: var(--ink);
-        background: none;
-        border: 0;
-        border-radius: var(--radius-sm);
-        padding: 12px 10px;
-        cursor: pointer;
-        text-align: left;
-    }
-
-    .sheet-list button:hover { background: var(--bg-soft); }
-
-    .sheet-list button.current {
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-weight: 600;
     }
 
     .sc-view-hint {
@@ -879,6 +661,7 @@
     .sc-ai-entry a:hover { border-color: var(--line-strong); color: var(--accent); }
 </style>
 <script src="page-nav.js"></script>
+<script src="ui-kit/ui-kit.js?v=20261226a"></script>
 </head>
 
 <body data-page="scores">
@@ -900,13 +683,17 @@
             <a href="scores-ai-final.html">AI 赋分参考（最终 5% 档，非官方） →</a>
         </div>
 
-        <div class="sc-tabs" id="scTabs" role="tablist" aria-label="查看方式">
-            <button type="button" data-view="query" class="active" role="tab" aria-selected="true">查分</button>
-            <button type="button" data-view="class" role="tab" aria-selected="false">按班级</button>
-            <button type="button" data-view="combo" role="tab" aria-selected="false">按组合</button>
-        </div>
-
-        <div id="viewQuery">
+        <div class="ui-tabs" id="scTabs" data-ui-tabs>
+            <div class="ui-tabs__list" role="tablist" aria-label="查看方式">
+                <button class="ui-tab" type="button" role="tab" id="tabQuery"
+                    aria-selected="true" aria-controls="viewQuery" tabindex="0" data-view="query">查分</button>
+                <button class="ui-tab" type="button" role="tab" id="tabClass"
+                    aria-selected="false" aria-controls="viewClass" tabindex="-1" data-view="class">按班级</button>
+                <button class="ui-tab" type="button" role="tab" id="tabCombo"
+                    aria-selected="false" aria-controls="viewCombo" tabindex="-1" data-view="combo">按组合</button>
+            </div>
+            <div class="ui-tabs__panels">
+            <section class="ui-tab-panel" id="viewQuery" role="tabpanel" aria-labelledby="tabQuery" tabindex="0">
         <div class="sc-lookup">
             <span class="sc-lookup-title">输入姓名或考号</span>
             <div class="sc-search">
@@ -921,7 +708,7 @@
 
         <div class="sc-count" id="count"></div>
         <div class="sc-list" id="list"></div>
-        <div class="sc-empty" id="empty" hidden></div>
+        <div class="ui-empty" id="empty" hidden></div>
 
         <details class="sc-overall" id="overall">
             <summary>
@@ -937,7 +724,7 @@
         <section class="sc-dist" id="dist">
             <h2>各科人数分布</h2>
             <p class="sc-dist-sub">按原始分逐人统计（化学、生物、政治、地理不含赋分）；缺考、部分科目的人会让实考人数比年级分析表多 1–2 人。点科目切换。</p>
-            <div class="sc-dist-chips" id="distChips"></div>
+            <div class="ui-chips sc-dist-chips" id="distChips"></div>
             <div class="sc-dist-stats" id="distStats"></div>
             <div class="sc-chart" id="distChart"></div>
             <div class="sc-legend">
@@ -947,39 +734,59 @@
             </div>
             <div class="sc-dist-tip" id="distTip">在图上滑动，查看每个分数档的人数和累计人数。</div>
         </section>
-        </div>
+            </section>
 
-        <div id="viewClass" hidden>
+            <section class="ui-tab-panel" id="viewClass" role="tabpanel" aria-labelledby="tabClass" tabindex="0" hidden>
             <p class="sc-view-hint">选择班级查看该班成绩表，默认按班位排序；缺考、未参与排名的同学排在最后。</p>
-            <div class="picker">
-                <button class="cls-btn" id="classBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-                    <span id="classValue">1 班</span>
-                    <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
+            <div class="ui-picker" id="classPicker" data-ui-picker>
+                <button class="ui-select__trigger" id="classBtn" type="button" data-ui-picker-trigger
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="classPickerSheet" aria-label="选择班级">
+                    <span class="ui-select__value" id="classValue">1 班</span>
+                    <svg class="ui-icon ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </button>
+                <div class="ui-sheet" id="classPickerSheet" data-ui-picker-sheet hidden>
+                    <div class="ui-sheet__mask" data-ui-picker-close></div>
+                    <div class="ui-sheet__panel" role="dialog" aria-modal="true"
+                        aria-labelledby="classPickerTitle" tabindex="-1">
+                        <div class="ui-sheet__head">
+                            <b id="classPickerTitle">选择班级</b>
+                            <span class="ui-sheet__count" data-ui-picker-count></span>
+                        </div>
+                        <ul class="ui-sheet__list" role="listbox" aria-label="班级" data-ui-picker-list></ul>
+                    </div>
+                </div>
             </div>
             <div class="sc-view-meta" id="classMeta"></div>
             <div class="sc-class-chart" id="classChart" hidden></div>
             <div class="sc-data-wrap" id="classTable"></div>
             <p class="sc-table-note">左右滑动查看完整表格。各科为原始分，化学/生物/政治/地理另列赋分；外语含英语、日语；总分是原始总分，赋分是赋分总分。</p>
-        </div>
+            </section>
 
-        <div id="viewCombo" hidden>
+            <section class="ui-tab-panel" id="viewCombo" role="tabpanel" aria-labelledby="tabCombo" tabindex="0" hidden>
             <p class="sc-view-hint">按选科组合查看成绩表，默认按级位排序。</p>
-            <div class="picker">
-                <button class="cls-btn" id="comboBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-                    <span id="comboValue">物化生</span>
-                    <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
+            <div class="ui-picker" id="comboPicker" data-ui-picker>
+                <button class="ui-select__trigger" id="comboBtn" type="button" data-ui-picker-trigger
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="comboPickerSheet" aria-label="选择组合">
+                    <span class="ui-select__value" id="comboValue">物化生</span>
+                    <svg class="ui-icon ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </button>
+                <div class="ui-sheet" id="comboPickerSheet" data-ui-picker-sheet hidden>
+                    <div class="ui-sheet__mask" data-ui-picker-close></div>
+                    <div class="ui-sheet__panel" role="dialog" aria-modal="true"
+                        aria-labelledby="comboPickerTitle" tabindex="-1">
+                        <div class="ui-sheet__head">
+                            <b id="comboPickerTitle">选择组合</b>
+                            <span class="ui-sheet__count" data-ui-picker-count></span>
+                        </div>
+                        <ul class="ui-sheet__list" role="listbox" aria-label="组合" data-ui-picker-list></ul>
+                    </div>
+                </div>
             </div>
             <div class="sc-view-meta" id="comboMeta"></div>
             <div class="sc-data-wrap" id="comboTable"></div>
             <p class="sc-table-note">左右滑动查看完整表格。各科为原始分，化学/生物/政治/地理另列赋分；外语含英语、日语；总分是原始总分，赋分是赋分总分。</p>
+            </section>
+            </div>
         </div>
 
 
@@ -997,16 +804,6 @@
     </div>
 
 
-        <div class="sheet" id="pickSheet" hidden>
-            <div class="sheet-mask" data-close></div>
-            <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
-                <div class="sheet-head">
-                    <b id="pickTitle">选择班级</b>
-                    <span id="pickCount"></span>
-                </div>
-                <ul class="sheet-list" id="pickList" role="listbox"></ul>
-            </div>
-        </div>
 
     <nav class="tabbar">
         <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
@@ -1180,9 +977,10 @@
                 const subjects = SUBJ_ORDER.filter((k) => students.some((s) => s.scores && s.scores[k] != null));
                 if (!subjects.includes(distSubject)) distSubject = subjects[0];
                 chipsEl.innerHTML = subjects.map((k) =>
-                    `<button type="button" data-subj="${esc(k)}" class="${k === distSubject ? 'active' : ''}">${esc(k)}</button>`
+                    `<button class="ui-chip${k === distSubject ? ' is-active' : ''}" type="button"
+                        aria-pressed="${k === distSubject}" data-subj="${esc(k)}">${esc(k)}</button>`
                 ).join('');
-                chipsEl.querySelectorAll('button').forEach((b) => {
+                chipsEl.querySelectorAll('.ui-chip').forEach((b) => {
                     b.addEventListener('click', () => {
                         distSubject = b.dataset.subj;
                         renderDist();
@@ -1378,14 +1176,7 @@
                 return `${label} · ${rows.length} 人 · 平均 ${avg.toFixed(1)}（赋分） · 最高 ${vals[vals.length - 1]} · 最低 ${vals[0]}`;
             }
 
-            /* ---------- 班级 / 组合 选择弹层（和课表同款交互） ---------- */
-            const pickSheet = document.getElementById('pickSheet');
-            const pickTitle = document.getElementById('pickTitle');
-            const pickCount = document.getElementById('pickCount');
-            const pickList = document.getElementById('pickList');
-            let pickMode = 'class';
-            let pickHideTimer = null;
-
+            /* ---------- 班级 / 组合 选择弹层（ui-sheetPicker） ---------- */
             function classList() {
                 return [...new Set(students.map((s) => s.cls).filter(Boolean))]
                     .sort((a, b) => Number(a) - Number(b));
@@ -1399,74 +1190,18 @@
                     });
             }
 
-            function renderPick() {
-                if (!pickList || !students.length) return;
-                if (pickMode === 'class') {
-                    const classes = classList();
-                    if (!classes.includes(classNow)) classNow = classes[0];
-                    pickTitle.textContent = '选择班级';
-                    pickCount.textContent = `${classes.length} 个班级`;
-                    pickList.innerHTML = classes.map((c) =>
-                        `<li><button type="button" data-v="${esc(c)}" class="${c === classNow ? 'current' : ''}">${esc(c)} 班</button></li>`
-                    ).join('');
-                } else {
-                    const tracks = trackList();
-                    if (!tracks.includes(comboNow)) comboNow = tracks[0];
-                    pickTitle.textContent = '选择组合';
-                    pickCount.textContent = `${tracks.length} 种组合`;
-                    pickList.innerHTML = tracks.map((t) =>
-                        `<li><button type="button" data-v="${esc(t)}" class="${t === comboNow ? 'current' : ''}">${esc(t)}</button></li>`
-                    ).join('');
-                }
-            }
-
-            function openPick(mode) {
-                pickMode = mode;
-                clearTimeout(pickHideTimer);
-                renderPick();
-                pickSheet.hidden = false;
-                requestAnimationFrame(() => pickSheet.classList.add('show'));
-                const btn = document.getElementById(mode === 'class' ? 'classBtn' : 'comboBtn');
-                if (btn) btn.setAttribute('aria-expanded', 'true');
-                document.body.style.overflow = 'hidden';
-                setTimeout(() => {
-                    const cur = pickList.querySelector('.current');
-                    if (cur) cur.scrollIntoView({ block: 'center' });
-                }, 60);
-            }
-
-            function closePick() {
-                pickSheet.classList.remove('show');
-                ['classBtn', 'comboBtn'].forEach((id) => {
-                    const b = document.getElementById(id);
-                    if (b) b.setAttribute('aria-expanded', 'false');
-                });
-                document.body.style.overflow = '';
-                pickHideTimer = setTimeout(() => { pickSheet.hidden = true; }, 220);
-            }
-
-            if (pickSheet) {
-                document.getElementById('classBtn').addEventListener('click', () => openPick('class'));
-                document.getElementById('comboBtn').addEventListener('click', () => openPick('combo'));
-                pickSheet.addEventListener('click', (e) => {
-                    if (e.target.hasAttribute('data-close')) closePick();
-                });
-                pickList.addEventListener('click', (e) => {
-                    const it = e.target.closest('button[data-v]');
-                    if (!it) return;
-                    if (pickMode === 'class') {
-                        classNow = it.dataset.v;
-                        renderClass();
-                    } else {
-                        comboNow = it.dataset.v;
-                        renderCombo();
-                    }
-                    closePick();
-                });
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && !pickSheet.hidden) closePick();
-                });
-            }
+            const classPicker = UI.sheetPicker(document.getElementById('classPicker'), {
+                placeholder: '选择班级',
+                countUnit: '个班级',
+                options: [],
+                onChange(value) { classNow = value; renderClass(); }
+            });
+            const comboPicker = UI.sheetPicker(document.getElementById('comboPicker'), {
+                placeholder: '选择组合',
+                countUnit: '种组合',
+                options: [],
+                onChange(value) { comboNow = value; renderCombo(); }
+            });
 
             /* ---------- 班级各科均分对比 ---------- */
             const CLASS_SUBJECTS = ['语文', '数学', '外语', '物理', '化学', '生物', '政治', '历史', '地理'];
@@ -1560,56 +1295,46 @@
             }
 
             function renderClass() {
-                const valEl = document.getElementById('classValue');
                 const metaEl = document.getElementById('classMeta');
                 const tableEl = document.getElementById('classTable');
                 if (!students.length) return;
 
                 const classes = classList();
                 if (!classes.includes(classNow)) classNow = classes[0];
-                if (valEl) valEl.textContent = `${classNow} 班`;
+                classPicker.setOptions(classes.map((c) => ({ value: c, label: `${c} 班` })), classNow);
 
                 const rows = students.filter((s) => s.cls === classNow).sort((a, b) =>
                     (a.classRank ?? 1e9) - (b.classRank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
                 );
                 metaEl.textContent = metaOf(rows, `${classNow} 班`);
                 renderClassChart(rows);
-                tableEl.innerHTML = rows.length ? tableHtml(rows, 'class') : '<div class="sc-empty">这个班没有数据</div>';
+                tableEl.innerHTML = rows.length ? tableHtml(rows, 'class') : '<div class="ui-empty">这个班没有数据</div>';
             }
 
             function renderCombo() {
-                const valEl = document.getElementById('comboValue');
                 const metaEl = document.getElementById('comboMeta');
                 const tableEl = document.getElementById('comboTable');
                 if (!students.length) return;
 
                 const tracks = trackList();
                 if (!tracks.includes(comboNow)) comboNow = tracks[0];
-                if (valEl) valEl.textContent = comboNow;
+                comboPicker.setOptions(tracks.map((t) => ({ value: t, label: t })), comboNow);
 
                 const rows = students.filter((s) => s.track === comboNow).sort((a, b) =>
                     (a.rank ?? 1e9) - (b.rank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
                 );
                 metaEl.textContent = metaOf(rows, comboNow);
-                tableEl.innerHTML = rows.length ? tableHtml(rows, 'combo') : '<div class="sc-empty">这个组合没有数据</div>';
+                tableEl.innerHTML = rows.length ? tableHtml(rows, 'combo') : '<div class="ui-empty">这个组合没有数据</div>';
             }
 
             function setView(v) {
                 viewNow = v;
-                document.getElementById('viewQuery').hidden = v !== 'query';
-                document.getElementById('viewClass').hidden = v !== 'class';
-                document.getElementById('viewCombo').hidden = v !== 'combo';
-                document.querySelectorAll('#scTabs button').forEach((b) => {
-                    const on = b.dataset.view === v;
-                    b.classList.toggle('active', on);
-                    b.setAttribute('aria-selected', on ? 'true' : 'false');
-                });
                 if (v === 'class') renderClass();
                 if (v === 'combo') renderCombo();
             }
 
-            document.querySelectorAll('#scTabs button').forEach((b) => {
-                b.addEventListener('click', () => setView(b.dataset.view));
+            document.getElementById('scTabs').addEventListener('ui:tabchange', (e) => {
+                setView(e.detail.tab.dataset.view);
             });
 
             /* 成绩数据放阿里云 OSS（主用）；本地开发时没有 OSS 就回退到 data/scores.json */

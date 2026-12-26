@@ -7,11 +7,12 @@
     <title>ZDYZ Unofficial</title>
     <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
     <meta name="theme-color" content="#f7f7f4">
-    <link rel="stylesheet" href="theme.css?v=20261215o">
-    <link rel="stylesheet" href="base.css?v=20261215b">
+    <link rel="stylesheet" href="theme.css?v=20261226a">
+    <link rel="stylesheet" href="base.css?v=20261226a">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css">
     <link rel="stylesheet" href="board.css?v=20261215b">
+    <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226a">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
     <style>
@@ -498,7 +499,7 @@
         }
 
         /* 行内标签不参与压缩（其余样式来自 base.css） */
-        .row .tag { flex: 0 0 auto; }
+        .row .ui-tag { flex: 0 0 auto; }
 
         /* ---------- 首页全屏公告 ---------- */
         .fs-overlay {
@@ -813,7 +814,7 @@
         <div class="countdown">
             <div class="cd-head">
                 <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
-                <div class="chips" id="gradeChips" role="tablist" aria-label="年级"></div>
+                <div class="ui-chips" id="gradeChips" role="group" aria-label="年级"></div>
             </div>
 
             <div id="cdBody"></div>
@@ -846,14 +847,14 @@
                 <h2>最新通知</h2>
                 <a href="notices.html">全部 →</a>
             </div>
-            <ul id="newsList" class="stagger"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
+            <ul id="newsList" class="stagger"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
         </section>
 
         <section class="sec-talk">
             <div class="sec-head">
                 <h2>杂谈</h2>
             </div>
-            <ul id="talkList"><li class="sk"></li></ul>
+            <ul id="talkList"><li class="ui-skeleton ui-skeleton--row"></li></ul>
         </section>
 
         <section class="sec-go">
@@ -1030,9 +1031,9 @@
 
             function renderChips() {
                 chipsEl.innerHTML = usableGrades.map((g) => `
-                    <button class="chip${g.id === currentGrade ? ' active' : ''}" type="button"
-                        data-grade="${g.id}" role="tab">${g.name}</button>`).join('');
-                chipsEl.querySelectorAll('.chip').forEach((c) => {
+                    <button class="ui-chip${g.id === currentGrade ? ' is-active' : ''}" type="button" aria-pressed="${g.id === currentGrade}"
+                        data-grade="${g.id}">${g.name}</button>`).join('');
+                chipsEl.querySelectorAll('.ui-chip').forEach((c) => {
                     c.addEventListener('click', () => {
                         currentGrade = c.dataset.grade;
                         renderChips();
@@ -1210,7 +1211,7 @@
                 }
                 el.innerHTML = items.map((it, i) => `
                     <li class="row" style="--i:${i}">
-                        <span class="tag${it.warn ? ' warn' : ''}">${it.tag}</span>
+                        <span class="ui-tag${it.warn ? ' ui-tag--warn' : ''}">${it.tag}</span>
                         <span class="txt">${it.text}<small>${it.note || ''}</small></span>
                         ${it.end ? `<span class="end">${it.end}</span>` : ''}
                     </li>`).join('');
@@ -1447,7 +1448,7 @@
                 talkList.className = talks.length ? 'stagger' : '';
                 talkList.innerHTML = talks.length
                     ? talks.map((t, i) => {
-                        const head = `<span class="tag">${t.tag || '杂谈'}</span>` +
+                        const head = `<span class="ui-tag">${t.tag || '杂谈'}</span>` +
                             `<span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>`;
                         /* 独立页（诗歌）走 url；普通杂谈走 essay.html?id= */
                         const href = t.url || (t.body ? `essay.html?id=${t.id}` : '');
@@ -1492,7 +1493,7 @@
                 newsEl.innerHTML = freshNews.map((n, i) => `
                     <li class="news-item" style="--i:${i}">
                         <button class="row" type="button" aria-expanded="false">
-                            <span class="tag">${n.tag}</span>
+                            <span class="ui-tag">${n.tag}</span>
                             <span class="txt">${n.title}<small>${n.source} · ${n.date}${n.time ? ' ' + n.time : ''}</small></span>
                             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

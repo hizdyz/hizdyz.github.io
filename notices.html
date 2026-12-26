@@ -9,11 +9,12 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="theme.css?v=20261215o">
-    <link rel="stylesheet" href="base.css?v=20261215b">
+    <link rel="stylesheet" href="theme.css?v=20261226a">
+    <link rel="stylesheet" href="base.css?v=20261226a">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css">
     <link rel="stylesheet" href="board.css?v=20261215b">
+    <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226a">
     <style>
         .notice {
             background: var(--card);
@@ -112,11 +113,11 @@
         }
 
         /* 来源等级 */
-        .tag.lv { border: 1px solid transparent; }
-        .tag.lv-0 { background: var(--bg-soft); color: var(--muted); }
-        .tag.lv-1 { background: var(--accent-soft); color: var(--accent); }
-        .tag.lv-2 { background: var(--warn-soft); color: var(--warn); }
-        .tag.lv-3 { background: transparent; border-color: var(--line-strong); color: var(--muted); }
+        .ui-tag.lv { border: 1px solid transparent; }
+        .ui-tag.lv-0 { background: var(--bg-soft); color: var(--muted); }
+        .ui-tag.lv-1 { background: var(--accent-soft); color: var(--accent); }
+        .ui-tag.lv-2 { background: var(--warn-soft); color: var(--warn); }
+        .ui-tag.lv-3 { background: transparent; border-color: var(--line-strong); color: var(--muted); }
 
         .meta .upd { color: var(--accent); }
         .ver { font-size: 10.5px; color: var(--muted); }
@@ -132,7 +133,7 @@
         .pill.rev { background: var(--warn-soft); color: var(--warn); }
 
         .notice.worn .title,
-        .notice.worn .tag { opacity: .62; }
+        .notice.worn .ui-tag { opacity: .62; }
 
         .notice.rev .title { text-decoration: line-through; opacity: .6; }
 
@@ -180,7 +181,7 @@
             margin-top: 16px;
         }
 
-        .grade-filter .chip { font-size: 12.5px; }
+        .grade-filter .ui-chip { font-size: 12.5px; }
 
         .updated {
             margin: 14px 2px 10px;
@@ -206,10 +207,10 @@
             <p>从教务处、政教处和公众号整理过来的，点开看摘要。以学校正式通知为准。</p>
         </div>
 
-        <div class="chips grade-filter" id="gradeFilter"></div>
+        <div class="ui-chips grade-filter" id="gradeFilter"></div>
         <div class="updated" id="updated"></div>
-        <div id="list" class="stagger"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-        <div id="empty" class="empty" hidden>暂时没有通知</div>
+        <div id="list" class="stagger"><div class="ui-skeleton ui-skeleton--row"></div><div class="ui-skeleton ui-skeleton--row"></div><div class="ui-skeleton ui-skeleton--row"></div></div>
+        <div id="empty" class="ui-empty" hidden>暂时没有通知</div>
 
         <footer>
             <a class="foot-link" href="index.html">首页</a>
@@ -290,9 +291,9 @@
                 function renderFilter() {
                     const box = document.getElementById('gradeFilter');
                     box.innerHTML = ['全部', ...GRADES].map((g) =>
-                        `<button class="chip${g === gradeFilter ? ' active' : ''}" type="button"
-                            data-grade="${g}">${g}</button>`).join('');
-                    box.querySelectorAll('.chip').forEach((b) => {
+                        `<button class="ui-chip${g === gradeFilter ? ' is-active' : ''}" type="button"
+                            aria-pressed="${g === gradeFilter}" data-grade="${g}">${g}</button>`).join('');
+                    box.querySelectorAll('.ui-chip').forEach((b) => {
                         b.addEventListener('click', () => {
                             gradeFilter = b.dataset.grade;
                             try {
@@ -318,8 +319,8 @@
                 function metaOf(n) {
                     const lv = levelOf(n);
                     const out = [
-                        `<span class="tag mute">${n.grade || '全校'}</span>`,
-                        `<span class="tag lv lv-${lv}">${LEVEL_TEXT[lv]}</span>`,
+                        `<span class="ui-tag ui-tag--outline">${n.grade || '全校'}</span>`,
+                        `<span class="ui-tag lv lv-${lv}">${LEVEL_TEXT[lv]}</span>`,
                         `<span>${n.source}</span>`,
                         `<span${n.updated && n.updated !== n.date ? ' class="upd"' : ''}>` +
                             `${n.updated && n.updated !== n.date ? '更新 ' + n.updated : n.date}` +
@@ -336,7 +337,7 @@
                     <div class="notice${expired(n) ? ' worn' : ''}${revoked(n) ? ' rev' : ''}"
                         data-id="${n.id}" style="--i:${i + offset}">
                         <button class="notice-head" type="button" aria-expanded="false">
-                            <span class="tag">${n.tag}</span>
+                            <span class="ui-tag">${n.tag}</span>
                             <span class="body">
                                 <span class="title">${n.title}</span>
                                 <span class="meta">${metaOf(n)}</span>

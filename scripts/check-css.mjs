@@ -28,6 +28,7 @@ function selectors(css) {
 }
 
 const base = selectors(readFileSync(join(root, 'base.css'), 'utf8'));
+const kit = new Set([...selectors(readFileSync(join(root, 'ui-kit', 'ui-kit.css'), 'utf8'))].filter((s) => s.includes('.ui-')));
 const problems = [];
 
 /* 这些页面故意自带一套样式，不参与归属检查：
@@ -44,15 +45,17 @@ for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
     if (!m) continue;
     const page = selectors(m[1]);
     const dup = [...page].filter((sel) => base.has(sel));
-    if (dup.length) problems.push({ file, dup });
+    const dupKit = [...page].filter((sel) => kit.has(sel));
+    if (dup.length) problems.push({ file, kind: 'base.css', dup });
+    if (dupKit.length) problems.push({ file, kind: 'ui-kit.css', dup: dupKit });
 }
 
 if (problems.length) {
-    for (const { file, dup } of problems) {
-        console.log(`❌ ${file} 重复定义了 base.css 里的选择器：`);
+    for (const { file, kind, dup } of problems) {
+        console.log(`❌ ${file} 重复定义了 ${kind} 里的选择器：`);
         dup.forEach((d) => console.log(`    ${d}`));
     }
-    console.log('\n组件样式请放 base.css，页面只保留自己的布局。');
+    console.log('\n公共组件样式请放 ui-kit/ui-kit.css，页面只保留自己的布局。');
     process.exit(1);
 }
 

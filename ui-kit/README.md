@@ -1,11 +1,12 @@
 # ZDYZ UI Kit
 
-站内页面共用的一套零依赖小组件。它和 `base.css` 不是替代关系，而是补充：
+站内页面共用的一套零依赖组件库，**已合并为全站唯一的公共组件层**（2026-12-26 起）：
 
 - `theme.css` 负责颜色、圆角、字体、阴影和动效变量；组件只消费这些变量。
-- `base.css` 继续负责站点外框、卡片、列表、顶栏、底部导航等公共结构。
-- `ui-kit.css` 提供带 `.ui-` 前缀的一整套基础控件，不覆盖 `base.css` 的选择器。
+- `base.css` 只保留站点外框（顶栏、页脚、底部导航、页面过渡）、列表/条目等结构。
+- `ui-kit.css` 提供带 `.ui-` 前缀的全部公共控件（按钮、标签、胶囊、卡片、表单、标签页、弹层、表格、骨架、空状态等）。
 - `ui-kit.js` 只处理需要状态的交互，不引入任何第三方库、不打包。
+- 旧页面自带的 `.tag` / `.chip` / `.chips` / `.btn` / `.card` / `.empty` / `.sk` 已迁移到 `ui-*` 或 `ui-skeleton--row`，基样式已从 `base.css` 移除，页面不要再用旧类。
 
 展示页：[`../ui.html`](../ui.html)。
 
@@ -323,7 +324,7 @@ Toast 容器会自动创建在 `body` 尾部；提示本身不带按钮（关闭
 ### 空状态 / 骨架 / 加载
 
 - `ui-empty`，内部 `ui-empty__title`、`ui-empty__text`
-- `ui-skeleton`，尺寸变体 `ui-skeleton--text`、`ui-skeleton--title`、`ui-skeleton--card`、`ui-skeleton--circle`
+- `ui-skeleton`，尺寸变体 `ui-skeleton--text`、`ui-skeleton--title`、`ui-skeleton--card`、`ui-skeleton--circle`；列表行占位用 `ui-skeleton--row`、`ui-skeleton--row-tall`
 - `ui-spinner`，可用 `ui-loading` 包裹文字；块级居中加 `ui-loading--block`
 
 ### 分页
@@ -395,7 +396,7 @@ UI.sheetPicker(root, config); // 初始化底部弹层选择器，返回 api（�
 ## 本站页面上的注意点
 
 - 页面如果引了 `page-nav.js`，它会给所有 `<a href>` 挂页面过渡；**页内锚点导航不要用 `<a href="#...">`**，用按钮 + `scrollIntoView()`，或者在页面里自己拦截。展示页的目录就是这样做的。
-- 不要把本库的 `.ui-*` 规则改回 `base.css` 的 `.card`、`.btn`、`.tag` 这类公共类名；两者可以同时存在，但职责要分开。
+- 公共控件一律用本库的 `.ui-*`；`base.css` 的旧组件类（`.card`、`.btn`、`.tag`、`.chip`、`.empty`、`.sk`）已删除，不要再新造同名类。
 - 不要在页面 `<style>` 里重新定义 `ui-kit.css` 的组件；页面样式只写本页独有的布局。
 - 新增组件先补展示页，再补本文件；新组件继续用 `ui-` 前缀。
 

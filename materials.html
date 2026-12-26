@@ -9,11 +9,12 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="theme.css?v=20261215o">
-    <link rel="stylesheet" href="base.css?v=20261215b">
+    <link rel="stylesheet" href="theme.css?v=20261226a">
+    <link rel="stylesheet" href="base.css?v=20261226a">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css">
     <link rel="stylesheet" href="board.css?v=20261215b">
+    <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226a">
     <style>
         .filter-bar {
             display: flex;
@@ -26,7 +27,7 @@
         }
 
         .filter-bar::-webkit-scrollbar { display: none; }
-        .filter-bar .chip { flex: 0 0 auto; }
+        .filter-bar .ui-chip { flex: 0 0 auto; }
 
         .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
 
@@ -291,11 +292,11 @@
             <span class="se-go">去查分 →</span>
         </a>
 
-        <div class="filter-bar" id="filters"></div>
+        <div class="filter-bar ui-chips" id="filters"></div>
 
         <div class="count" id="count"></div>
-        <ul class="list stagger" id="list"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ul>
-        <div id="empty" class="empty" hidden>这个科目还没有资料，等你来补</div>
+        <ul class="list stagger" id="list"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
+        <div id="empty" class="ui-empty" hidden>这个科目还没有资料，等你来补</div>
 
         <div class="note">
             所有资源版权归原作者。如果这里的内容侵犯了你的权益，发邮件到
@@ -341,9 +342,9 @@
 
             function renderFilters() {
                 filtersEl.innerHTML = SUBJECTS.map((s) => `
-                    <button class="chip${s === current ? ' active' : ''}" type="button" data-subject="${s}">${s}</button>
+                    <button class="ui-chip${s === current ? ' is-active' : ''}" type="button" aria-pressed="${s === current}" data-subject="${s}">${s}</button>
                 `).join('');
-                filtersEl.querySelectorAll('.chip').forEach((c) => {
+                filtersEl.querySelectorAll('.ui-chip').forEach((c) => {
                     c.addEventListener('click', () => {
                         current = c.dataset.subject;
                         renderFilters();
@@ -367,8 +368,8 @@
                             <span class="body">
                                 <span class="title">${m.title}</span>
                                 <span class="meta">
-                                    <span class="tag">${m.subject}</span>
-                                    <span class="tag mute">${m.grade}</span>
+                                    <span class="ui-tag">${m.subject}</span>
+                                    <span class="ui-tag ui-tag--outline">${m.grade}</span>
                                     <span>${m.type}</span>
                                     <span>${m.size}</span>
                                     <span>${m.date}</span>

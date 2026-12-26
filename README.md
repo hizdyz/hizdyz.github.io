@@ -17,6 +17,7 @@
 |---|---|---|
 | `README.md`（本文件） | 字段、录入任务、录入规范 | 录内容的人 / AI |
 | [`docs/STYLE.md`](docs/STYLE.md) | 样式、主题、动效、特效、桌面版 | 改页面的人 |
+| [`ui-kit/README.md`](ui-kit/README.md) | 公共组件库的用法、API 与注意事项 | 改页面的人 / AI |
 | [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
 
 ## 内容仓（内容录入入口）
@@ -37,13 +38,14 @@
 
 - 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/ZDYZ_unofficial_content)
 - 主仓站点级内容：`data/site.json`（`holiday` 除外）、`data/notice.json`、`data/tables.json`、`assets/tables/`、`assets/mascot/`
+- 公共组件：`ui-kit/`（`ui-kit.css` 控件样式、`ui-kit.js` 交互；改前先读 [`ui-kit/README.md`](ui-kit/README.md)）
 - 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.12）
 - 必要时 `README.md`、`docs/`；用户明确要求时才改 HTML/CSS/`scripts/`/`.github/`
 
 ### 不要动
 
 - **内容仓同步镜像**：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`
-- `*.html` 的结构、`base.css`、`theme.css`、`board.css`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md)（用户明确要求除外）
+- `*.html` 的结构、`theme.css`、`base.css`、`board.css` 与 `ui-kit/`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md) 和 [`ui-kit/README.md`](ui-kit/README.md)（用户明确要求除外）
 - `scripts/`、`.github/`：校验和 CI（用户明确要求除外）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
@@ -88,6 +90,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
 | `mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
 | `poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
+| `ui.html` | 站内 UI 组件库展示页（开发对照用，不在导航） | `ui-kit/` |
 | `404.html` | 404 | 无 |
 
 ---
@@ -109,8 +112,10 @@ assets/lost/       失物图片
 assets/exams/      试卷图片（webp，单张 ≤200KB）
 assets/tables/     可下载表格（xlsx / csv）
 
-theme.css          设计变量（颜色/圆角/间距/字体）
-base.css           公共组件（顶栏、卡片、列表、标签、导航）
+theme.css          设计变量（颜色/圆角/间距/字体/动效）
+base.css           站点骨架（顶栏、列表/条目、页脚、底部导航、过渡）
+ui-kit/            公共组件库（ui-kit.css 控件、ui-kit.js 交互、README.md）
+ui.html            UI 组件库展示页（不在导航）
 board.css          大屏与平板断点
 mail-guide.js      发邮件分步引导
 page-nav.js        页面切换动画 + 主题记忆

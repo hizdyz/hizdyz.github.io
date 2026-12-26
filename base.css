@@ -1,7 +1,7 @@
-/* 职责：公共组件与页面骨架（顶栏、卡片、列表、标签、按钮、页脚、导航、过渡）。
-   页面里不该再出现同名的组件样式，改组件只改这里。 */
+/* 职责：站点骨架与结构（顶栏、页脚、底部导航、页面过渡、列表/条目）。
+   公共控件样式已合并到 ui-kit/ui-kit.css，这里不再保留重复的组件类。 */
 
-/* ZDYZ Unofficial · 结构与组件
+/* ZDYZ Unofficial · 骨架与结构
    只引用 theme.css 里的变量，不写死颜色和圆角。 */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -84,15 +84,6 @@ header {
 
 .page-title p { margin-top: var(--sp-1); font-size: 13px; color: var(--muted); }
 
-/* ---------- 卡片 ---------- */
-.card {
-    background: var(--card);
-    border: var(--border-w) solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-1);
-    padding: var(--sp-3);
-}
-
 section { margin-top: var(--sp-3); }
 
 .sec-head {
@@ -112,46 +103,6 @@ section { margin-top: var(--sp-3); }
 }
 
 .sec-head .hint { font-size: var(--fs-meta); color: var(--muted); }
-
-/* ---------- 标签 / 胶囊 ---------- */
-.tag {
-    display: inline-block;
-    font-size: var(--fs-tiny);
-    padding: 3px 8px;
-    border-radius: var(--radius-xs);
-    background: var(--accent-soft);
-    color: var(--accent);
-    letter-spacing: .04em;
-    white-space: nowrap;
-}
-
-.tag.warn { background: var(--warn-soft); color: var(--warn); }
-.tag.ok { background: var(--ok-soft); color: var(--ok); }
-.tag.mute { background: transparent; border: 1px solid var(--line); color: var(--muted); }
-
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-
-.chip {
-    font: inherit;
-    font-size: 12px;
-    padding: 5px 11px;
-    border-radius: var(--radius-pill);
-    border: var(--border-w) solid var(--line);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
-    white-space: nowrap;
-}
-
-.chip.active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
-    font-weight: 600;
-}
-
-.chip:not(.active):hover { border-color: var(--muted); color: var(--ink); }
 
 /* ---------- 列表 ---------- */
 .list { list-style: none; }
@@ -203,33 +154,6 @@ section { margin-top: var(--sp-3); }
 }
 
 .item .right { flex: 0 0 auto; font-size: 12px; color: var(--muted); }
-
-/* ---------- 空状态 ---------- */
-.empty {
-    padding: 34px var(--sp-3);
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-/* ---------- 按钮 ---------- */
-.btn {
-    font: inherit;
-    font-size: 13.5px;
-    padding: 10px 16px;
-    border-radius: var(--radius-sm);
-    border: var(--border-w) solid transparent;
-    cursor: pointer;
-    transition: transform var(--dur-fast), opacity var(--dur-fast);
-    text-decoration: none;
-    display: inline-block;
-    text-align: center;
-}
-
-.btn:active { transform: scale(.98); }
-.btn.primary { background: var(--ink); color: var(--bg); font-weight: 600; }
-.btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
 
 /* ---------- 页脚 ---------- */
 footer {
@@ -351,27 +275,6 @@ html.page-enter .wrap {
 
 @media (prefers-reduced-motion: reduce) {
     .stagger > *, .fade-in { animation: none; }
-}
-
-/* ---------- 加载骨架 ---------- */
-.sk {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    height: 58px;
-    margin-bottom: 8px;
-    animation: sk-pulse 1.2s ease-in-out infinite;
-}
-
-.sk.tall { height: 96px; }
-
-@keyframes sk-pulse {
-    0%, 100% { opacity: .5; }
-    50% { opacity: .95; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sk { animation: none; opacity: .6; }
 }
 
 /* 搜索框用自绘的清空按钮，去掉浏览器自带那个叉 */
