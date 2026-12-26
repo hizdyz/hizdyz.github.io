@@ -13,9 +13,6 @@ data/scores.json
 # AI 赋分参考数据同样放 OSS（scores/scores-ai.json），不进仓库
 data/scores-ai.json
 
-# 历史成绩同样放 OSS（scores/history/），本地目录不进仓库
-data/scores-history/
-
 # Python 缓存
 __pycache__/
 *.pyc

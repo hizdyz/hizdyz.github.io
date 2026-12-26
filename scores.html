@@ -601,22 +601,33 @@
             const SUBJ_ORDER = ['语文', '数学', '英语', '日语', '物理', '化学', '生物', '政治', '历史', '地理'];
             const SCALED = { '化学': '化赋', '生物': '生赋', '政治': '政赋', '地理': '地赋' };
 
-            /* 历史场次：scores.html?exam=<id>，数据在 OSS scores/history/<id>.json */
+            /* 历史场次：scores.html?exam=<id>，数据随主仓走 GitHub Pages（data/scores-history/<id>.json） */
             const examId = (new URLSearchParams(location.search).get('exam') || '').trim();
             const isHistory = !!examId;
             const EXAM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
-            const HISTORY_OSS_BASE = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/history/';
+            const HISTORY_FILE_BASE = 'data/scores-history/';
 
             let DATA = null;
             let students = [];
             let timer = null;
+            let historySettled = false;
+            let historySlowTimer = null;
+
+            function settleHistory() {
+                historySettled = true;
+                if (historySlowTimer) { clearTimeout(historySlowTimer); historySlowTimer = null; }
+            }
 
             if (isHistory) {
                 if (backLinkEl) { backLinkEl.href = 'history.html'; backLinkEl.textContent = '← 历史成绩'; }
                 if (pageTitleEl) pageTitleEl.textContent = '历史成绩查询';
                 if (aiEntryEl) aiEntryEl.hidden = true;
                 document.title = '历史成绩查询 · ZDYZ Unofficial';
-                if (examLineEl) examLineEl.textContent = '正在加载这场考试的成绩…';
+                if (examLineEl) examLineEl.textContent = '历史成绩加载中… 数据托管在 GitHub Pages，国内可能较慢';
+                historySlowTimer = setTimeout(() => {
+                    if (historySettled || !examLineEl) return;
+                    examLineEl.textContent = '加载较慢… 历史成绩托管在 GitHub Pages，国内访问可能需要更久，请稍候';
+                }, 4000);
             }
 
             function esc(s) {
@@ -1054,13 +1065,11 @@
                 setView(e.detail.tab.dataset.view);
             });
 
-            /* 当前成绩：OSS scores/scores.json；历史场次：OSS scores/history/<id>.json
-               本地开发时没有 OSS 就回退到 data/scores.json 或 data/scores-history/<id>.json */
+            /* 当前成绩：OSS scores/scores.json（本地兜底 data/scores.json）；
+               历史场次：同源 GitHub Pages data/scores-history/<id>.json（不走 OSS，省下行流量，国内可能慢） */
             const SCORES_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json';
             const sources = isHistory
-                ? (EXAM_ID_RE.test(examId)
-                    ? [HISTORY_OSS_BASE + encodeURIComponent(examId) + '.json', 'data/scores-history/' + examId + '.json']
-                    : [])
+                ? (EXAM_ID_RE.test(examId) ? [HISTORY_FILE_BASE + examId + '.json'] : [])
                 : [SCORES_OSS, 'data/scores.json'];
             for (const src of sources) {
                 try {
@@ -1074,6 +1083,7 @@
                 }
             }
             if (!DATA || !Array.isArray(DATA.students)) {
+                if (isHistory) settleHistory();
                 listEl.innerHTML = '';
                 emptyEl.hidden = false;
                 if (isHistory) {
@@ -1102,13 +1112,16 @@
                 return;
             }
 
+            if (isHistory) settleHistory();
             students = Array.isArray(DATA.students) ? DATA.students : [];
             const ex = DATA.exam || {};
-            if (ex.name) {
-                examLineEl.textContent = isHistory
+            if (isHistory) {
+                examLineEl.textContent = ex.name
                     ? `历史成绩 · ${ex.name} · 输入姓名或考号查询`
-                    : `${ex.name} · 输入姓名或考号查询`;
-                if (isHistory) document.title = `${ex.name} · 历史成绩查询 · ZDYZ Unofficial`;
+                    : '历史成绩 · 输入姓名或考号查询';
+                if (ex.name) document.title = `${ex.name} · 历史成绩查询 · ZDYZ Unofficial`;
+            } else if (ex.name) {
+                examLineEl.textContent = `${ex.name} · 输入姓名或考号查询`;
             }
             if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
             renderOverall();

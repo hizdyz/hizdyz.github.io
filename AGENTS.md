@@ -18,7 +18,8 @@
 - `data/site.json` 除 `holiday` 外的字段（站名、邮箱、年级、网址、mascot）
 - `data/notice.json` —— 首页全屏公告
 - `data/tables.json`、`assets/tables/` —— 表格下载
-- `data/scores.json`、`data/scores-history/` —— 成绩/历史成绩，本地生成后上传 OSS（不进仓库；格式见 README 5.12）
+- `data/scores.json` —— 当前成绩，本地生成后上传 OSS（不进仓库）
+- `data/scores-history/` —— 历史成绩清单与每场 JSON（进仓库，GitHub Pages 托管，不走 OSS；格式见 README 5.12）
 - `ui-kit/` —— 公共组件库（`ui-kit.css` 控件、`ui-kit.js` 交互；改前先读 `ui-kit/README.md`）
 - `assets/mascot/` —— Live2D 模型（换模型时目录名和 `site.json` 的 `mascot.model` 要一致）
 - 用户明确要求时：`README.md`、`docs/`、`scripts/`、`.github/`、HTML/CSS

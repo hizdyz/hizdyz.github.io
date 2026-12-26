@@ -227,8 +227,8 @@ if (existsSync(join(root, 'data/scores.json'))) {
   warn('仓库里没有 data/scores.json（成绩数据在 OSS），跳过成绩校验');
 }
 
-/* ---------------- scores-history（历史成绩，同样放 OSS：scores/history/） ---------------- */
-/* 本地目录 data/scores-history/ 不进仓库；index.json 列场次，<id>.json 是那场的成绩（结构同 scores.json） */
+/* ---------------- scores-history（历史成绩，进主仓由 GitHub Pages 托管，不走 OSS） ---------------- */
+/* data/scores-history/：index.json 列场次，<id>.json 是那场的成绩（结构同 scores.json） */
 const HISTORY_DIR = 'data/scores-history';
 const EXAM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
 if (existsSync(join(root, HISTORY_DIR))) {
@@ -282,7 +282,7 @@ if (existsSync(join(root, HISTORY_DIR))) {
     }
   }
 } else {
-  warn('仓库里没有 data/scores-history/（历史成绩在 OSS），跳过历史成绩校验');
+  warn('仓库里没有 data/scores-history/（历史成绩随主仓走 GitHub Pages），跳过历史成绩校验');
 }
 
 /* ---------------- notice.json（首页全屏公告） ---------------- */

@@ -21,6 +21,15 @@
             color: var(--muted);
         }
 
+        .history-loading {
+            margin: 0 2px 10px;
+            font-size: 11.5px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .history-loading.is-slow { color: var(--accent); }
+
         .history-foot {
             margin-top: 18px;
             font-size: 12.5px;
@@ -61,6 +70,7 @@
         </div>
 
         <div class="history-count" id="count"></div>
+        <p class="history-loading" id="loading" role="status">正在加载历史成绩… 数据托管在 GitHub Pages，国内访问可能较慢</p>
 
         <ul class="list stagger" id="examList">
             <li class="ui-skeleton ui-skeleton--row"></li>
@@ -96,10 +106,25 @@
             const countEl = document.getElementById('count');
             const emptyEl = document.getElementById('empty');
             const footEl = document.getElementById('historyFoot');
+            const loadingEl = document.getElementById('loading');
 
-            /* 历史成绩清单放 OSS；本地开发时没有 OSS 就回退到 data/scores-history/index.json */
-            const INDEX_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/history/index.json';
+            /* 历史成绩随主仓走 GitHub Pages（不走 OSS，省下行流量）；国内加载可能偏慢 */
+            const INDEX_URL = 'data/scores-history/index.json';
             const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
+
+            /* 超过 4 秒还没回来就提示慢加载，避免以为卡死 */
+            let loadingDone = false;
+            const slowTimer = setTimeout(() => {
+                if (loadingDone || !loadingEl) return;
+                loadingEl.classList.add('is-slow');
+                loadingEl.textContent = '加载较慢… 历史成绩托管在 GitHub Pages，国内访问可能需要更久，请再等等';
+            }, 4000);
+
+            function finishLoading() {
+                loadingDone = true;
+                clearTimeout(slowTimer);
+                if (loadingEl) loadingEl.hidden = true;
+            }
 
             function esc(s) {
                 return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -108,6 +133,7 @@
             }
 
             function showEmpty(html) {
+                finishLoading();
                 listEl.innerHTML = '';
                 countEl.textContent = '';
                 countEl.hidden = true;
@@ -117,19 +143,22 @@
             }
 
             let raw = null;
-            for (const src of [INDEX_OSS, 'data/scores-history/index.json']) {
-                try {
-                    const r = await fetch(src, { cache: 'no-store' });
-                    if (!r.ok) throw new Error(String(r.status));
-                    const d = await r.json();
-                    const exams = Array.isArray(d) ? d : (d && Array.isArray(d.exams) ? d.exams : null);
-                    if (exams) { raw = exams; break; }
-                } catch (e) {
-                    raw = null;
-                }
+            try {
+                const r = await fetch(INDEX_URL, { cache: 'no-store' });
+                if (!r.ok) throw new Error(String(r.status));
+                const d = await r.json();
+                const exams = Array.isArray(d) ? d : (d && Array.isArray(d.exams) ? d.exams : null);
+                if (exams) raw = exams;
+            } catch (e) {
+                raw = null;
             }
 
-            const exams = (raw || [])
+            if (!raw) {
+                showEmpty('历史成绩没加载到，可能网络较慢或还在整理中。<br><a href="history.html">重新加载</a> · <a href="scores.html">先看最近一次 →</a>');
+                return;
+            }
+
+            const exams = raw
                 .filter((ex) => ex && ex.id && ID_RE.test(String(ex.id)) && ex.name)
                 .map((ex) => ({
                     id: String(ex.id),
@@ -147,6 +176,7 @@
                 return;
             }
 
+            finishLoading();
             emptyEl.hidden = true;
             footEl.hidden = false;
             countEl.hidden = false;

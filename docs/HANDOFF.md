@@ -30,7 +30,7 @@
 - 内容仓改完先校验 `node scripts/validate-data.mjs`，再提交；字段和规范见内容仓的 `README.md` / `AGENTS.md`
 - **成绩数据不在仓库**：`data/scores.json` 已 gitignore，线上从
   `https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json` 拉取；页面先 OSS，本地兜底 `data/scores.json`
-- **历史成绩**（`data/scores-history/` 已 gitignore）：OSS `scores/history/index.json`（场次清单）+ `scores/history/<id>.json`（结构同 `scores.json`）；页面 `history.html` → `scores.html?exam=<id>`；上传 `node scripts/upload-history.mjs`
+- **历史成绩**（`data/scores-history/`，随主仓走 GitHub Pages，**不走 OSS**，省下行流量）：`index.json` 场次清单 + `<id>.json` 每场成绩（结构同 `scores.json`）；页面 `history.html` → `scores.html?exam=<id>`；加载超过 4 秒会提示「加载较慢」（GitHub Pages 国内可能慢）；改动进仓库即可，无需传 OSS
 - 更新成绩（3 步）：
   1. `python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 X 月月考" 2027-0X-XX`
   2. `node scripts/validate-data.mjs`
@@ -54,7 +54,7 @@
 - 内容仓改动最长约 30 分钟同步到主站；急用手动触发主仓「同步内容仓」
 - 内容仓只同步通知/失物/资料/课表/全校假期；表格下载、首页公告、成绩、年级单独假期仍在主仓
 - `data/scores.json` 旧副本仍在 git 历史里（数据不保密，暂未处理）
-- 历史成绩页面已就绪，等待往期成绩数据：按 README 5.12「历史成绩」准备 `data/scores-history/index.json` 与 `<id>.json`，跑 `node scripts/upload-history.mjs` 上传 OSS
+- 历史成绩页面已就绪，等待往期成绩数据：按 README 5.12「历史成绩」准备 `data/scores-history/index.json` 与 `<id>.json` 并提交主仓（GitHub Pages 托管，不走 OSS）
 - 大屏 ≥1600 与笔记本共用一套字号；平板档 900–1199 与桌面档可合并（暂未做）
 - 手机 WebView 毛玻璃性能已通过去阴影/去每秒重绘/减 blur 解决；如再卡优先查卡片阴影与定时器
 - 几张对照截图在 `_shots/`（不进仓库）

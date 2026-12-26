@@ -21,7 +21,7 @@
 
 **组件层（2026-12-26 合并）**：`ui-kit/` 是全站唯一公共组件层（`ui-kit.css` + `ui-kit.js`）；`base.css` 只保留外框、列表、过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker/tabs/modal/toast 等）的页面再引 `ui-kit.js`（当前：`timetable.html`、`scores.html`、`ui.html`）。
 
-**成绩数据（OSS）**：当前成绩 `scores/scores.json`（`upload-scores.mjs`）；历史成绩 `scores/history/index.json` + `scores/history/<id>.json`（`upload-history.mjs`，本地目录 `data/scores-history/` 已 gitignore，校验脚本一并检查）。`scores.html` 无参数查当前场次，`?exam=<id>` 复用同一页面查历史场次。
+**成绩数据**：当前成绩放 OSS `scores/scores.json`（`upload-scores.mjs`）；历史成绩随主仓放 `data/scores-history/index.json` + `<id>.json`（GitHub Pages，**不走 OSS**，省下行流量；校验脚本一并检查）。`scores.html` 无参数查当前场次，`?exam=<id>` 复用同一页面查历史场次；历史数据加载超过 4 秒提示「加载较慢」。
 
 ---
 
