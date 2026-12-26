@@ -200,9 +200,10 @@ html[data-fx="on"] :is(
     .tb-item, .tb-empty, .tb-tip
 ) {
     /* 手机 GPU 顶不住 16px：先给 8px，大屏再用 14px。
-       嵌套玻璃（卡片里的 .cd-fact、按钮、标签）不单独开层，省一半合成开销 */
-    -webkit-backdrop-filter: blur(8px) saturate(1.4);
-    backdrop-filter: blur(8px) saturate(1.4);
+       嵌套玻璃（卡片里的 .cd-fact、按钮、标签）不单独开层，省一半合成开销
+       模糊度走 --fx-blur / --fx-blur-lg，烟花主题会调低（6px / 10px） */
+    -webkit-backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4);
+    backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4);
 }
 
 @media (min-width: 900px) {
@@ -214,8 +215,8 @@ html[data-fx="on"] :is(
     .sc-card, .sc-search, .sc-dist, .sc-overall, .ui-empty, .sc-dist-tip, .sc-subj,
     .tb-item, .tb-empty, .tb-tip
     ) {
-        -webkit-backdrop-filter: blur(14px) saturate(1.5);
-        backdrop-filter: blur(14px) saturate(1.5);
+        -webkit-backdrop-filter: blur(var(--fx-blur-lg, 14px)) saturate(1.5);
+        backdrop-filter: blur(var(--fx-blur-lg, 14px)) saturate(1.5);
     }
 }
 
@@ -228,6 +229,34 @@ html[data-fx="on"] :is(
         --line-strong: rgba(255, 255, 255, .22);
         --tabbar-bg: rgba(12, 17, 24, .6);
     }
+}
+
+/* ---------- 夜空烟花（html[data-fx="on"][data-fx-mode="fireworks"]） ----------
+   夜空是深色，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
+   模糊度比雪景低（--fx-blur 6px / 桌面 10px），烟花的光才透得过卡片 */
+html[data-fx="on"][data-fx-mode="fireworks"] {
+    --bg: #0d0f13;
+    --bg-soft: rgba(16, 22, 31, .45);
+    --card: rgba(16, 22, 31, .55);
+    --card-soft: rgba(16, 22, 31, .4);
+    --ink: #f2f4f8;
+    --ink-soft: #d7dce5;
+    --muted: #98a1b0;
+    --line: rgba(255, 255, 255, .14);
+    --line-strong: rgba(255, 255, 255, .22);
+    --line-control: rgba(255, 255, 255, .4);
+    --accent: #0090fe;
+    --accent-ink: #0090fe;
+    --accent-soft: rgba(0, 144, 254, .12);
+    --warn: #f0a640;
+    --warn-soft: rgba(240, 166, 64, .14);
+    --ok: #4ade80;
+    --ok-soft: rgba(74, 222, 128, .14);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .3);
+    --shadow-2: 0 20px 60px rgba(0, 0, 0, .55);
+    --tabbar-bg: rgba(12, 17, 24, .6);
+    --fx-blur: 6px;
+    --fx-blur-lg: 10px;
 }
 
 /* 雪景下的减法：倒计时卡片是唯一带大阴影的卡片，

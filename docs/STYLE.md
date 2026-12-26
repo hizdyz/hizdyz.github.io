@@ -70,17 +70,22 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 
 参考实现：`poem.css` 里的 `line-in` 和 `page-in`。
 
-## 3. 冬季雪景
-首页的季节特效用**分层视差**：背景 SVG、远景雪、内容、近景雪、超近景雪。
+## 3. 季节特效：雪景 / 夜空烟花
 
-- 风格三选一：**关于页 → 换个风格 → 默认 / 纸感 / 雪景**，互斥；雪景写 `zdyz.fx=on` 且主题为默认，纸感写 `theme=ink` 且雪关闭
-- 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖
-- 雪量滑块只在选中「雪景」时显示
-- 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂
-  - 这些页面只引 `fx.css` + `fx-auto.js`，由 `fx-auto.js` 自动注入背景/画布/山脊
-  - 例外：`poster.html`、`cell-division.html`、`english-writing.html`、`mascot.html`、`moon.html`、`poem-road-not-taken.html`、`exam-*.html`（试卷页，阅读优先）、`scores.html`（成绩查询页，读表优先）、`fx-lab*`
-- `?fx=1` 临时开启、`?fx=0` 临时关闭；`?fxdebug=1` 显示 fps 与粒子数
-- 调试页：`fx-lab.html`（同一套效果，独立、不带首页布局，改坏了不影响首页）
+首页等页面的季节特效用全屏背景层：雪景是**分层视差**（背景 SVG、远景雪、内容、近景雪、超近景雪）；夜空烟花是夜空、烟花、城市天际线加三级泛光（**全屏 fixed、不做视差、不随滚动变化**）。
+
+- 风格四选一：**关于页 → 换个风格 → 默认 / 纸感 / 雪景 / 烟花**，互斥
+  - 雪景：`zdyz.fx=on` + `zdyz.fx.mode=snow`（旧数据没写 mode 也按雪景），主题为默认
+  - 烟花：`zdyz.fx=on` + `zdyz.fx.mode=fireworks`，主题为默认；**12-31 和 1-1（东八区）没选过时默认开启**（不写存储，1-2 自动回到默认；显式选过默认 / 纸感 / 雪景就不再默认）
+  - 纸感：`theme=ink` + `zdyz.fx=off`
+- 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示
+- 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
+  - 这些页面只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`
+  - 首页 HTML 自带雪景背景，脚本末尾同时引入 `fireworks.js` 与 `fx.js`，各自按模式决定跑不跑
+  - 例外：`poster.html`、`cell-division.html`、`english-writing.html`、`mascot.html`、`moon.html`、`poem-road-not-taken.html`、`exam-*.html`（试卷页，阅读优先）、`scores.html`、`scores-ai.html`、`scores-ai-final.html`、`history.html`（读表优先）、`fx-lab*`
+- `?fx=1` 临时开雪景、`?fx=0` 临时关闭、`?fx=fireworks` 或 `?fxmode=fireworks` 临时开烟花；`?fxdebug=1` 显示 fps 与粒子数
+- 状态判定统一在 `page-nav.js` 的 `readFx()`（暴露 `window.zdyzFxRead` / `window.zdyzFxNow`），首屏就把 `data-fx`、`data-fx-mode` 写到 `<html>`，避免毛玻璃闪一下；只在引入 `fx.css` 的页面生效，禁用页不会被套上玻璃
+- 调试页：`fx-lab.html`（同一套雪景效果，独立、不带首页布局，改坏了不影响首页）
 
 实现要点：
 
@@ -89,10 +94,11 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 | 山脊 | `index.html` 里的生成器按种子随机生成，平滑后用 `V1500H-60Z` 收底 |
 | 雪花 | 前后两个 canvas；粒子按 `z` 分 far/mid/near/ultra，视差按屏幕坐标进出场 |
 | 模糊 | 启动时把雪花预渲染成三档虚实贴图，运行时不调 `filter` |
-| 视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.24 |
-| 性能 | DPR ≤ 2；切后台暂停；减少动态效果时不加载；画布高度只增不减 |
+| 雪景视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.24 |
+| 烟花画面 | 星 / 烟雾 / 烟花 / 城市天际线四层 canvas + 三级缩小泛光；只保留画面，去掉原实验页的文案、声音、点击发射 |
+| 烟花性能 | DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；窗口 resize 防抖重算；**不监听 scroll** |
 
-文件：`fx.css`、`fx.js`。
+文件：`fx.css`、`fx.js`、`fireworks.css`、`fireworks.js`、`fx-auto.js`。
 
 ## 4. 海报页的「光标重建」动画
 `poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
@@ -135,16 +141,18 @@ OSS 侧有两个坑，配置一次就好：
 
 | 组 | 选项 | 性质 |
 |---|---|---|
-| 风格 `#styleRow` | 默认 / 纸感 / 雪景 | **三选一**，互斥；雪景 = 默认主题 + 雪，纸感 = 纸感主题 + 无雪 |
+| 风格 `#styleRow` | 默认 / 纸感 / 雪景 / 烟花 | **四选一**，互斥；雪景 / 烟花 = 默认主题 + 对应特效，纸感 = 纸感主题 + 无特效；烟花 12-31、1-1 未选择时默认开启 |
 | 主题色 `#accentBox` | iOS 风单行 6 个色点（`.theme-color-opt`）：蓝 / 青 / 绿 / 橙 / 紫 / 玫红，左侧标签「主题色」 | **六选一**，选中色点带外圈色环（无文字/对勾，色名放 `ui-sr-only`）；只在默认主题显示；纸感隐藏并保持橙棕强调、雪景隐藏并保持默认蓝；存 `zdyz.accent` |
 | 布局 `#layoutRow` | 桌面版 | 开关；只在窄屏（<900px）显示，桌面宽度下整行隐藏 |
 
-## 5.7 雪景的毛玻璃
+## 5.7 雪景 / 烟花的毛玻璃
 
-`html[data-fx="on"]` 时（雪景主题）：
+`html[data-fx="on"]` 时（雪景、烟花共用同一套白名单）：
 
-- 所有用 `--card` / `--card-soft` / `--bg-soft` / `--tabbar-bg` 做背景的盒子（卡片、行、条目、通知、搜索框、表格、标签等）统一加 `backdrop-filter: blur(14px) saturate(1.35)`；规则是一个 `:is(...)` 列表，漏了就往里加
-- 同时把 `--card` 等变量改成半透明值（`rgba(255,255,255,.58)`；深色 `rgba(16,22,31,.55)`），否则 blur 看不到背景
+- 所有用 `--card` / `--card-soft` / `--bg-soft` / `--tabbar-bg` 做背景的盒子（卡片、行、条目、通知、搜索框、表格、标签等）统一加 `backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4)`，≥900px 用 `blur(var(--fx-blur-lg, 14px)) saturate(1.5)`；规则是一个 `:is(...)` 列表，漏了就往里加
+- 同时把 `--card` 等变量改成半透明值（雪景浅色 `rgba(255,255,255,.5)`、深色 `rgba(16,22,31,.55)`），否则 blur 看不到背景
+- 烟花（`html[data-fx="on"][data-fx-mode="fireworks"]`）：夜空是深色，**内容层强制用深色毛玻璃那套变量**（同雪景深色玻璃的值，并覆盖 `--bg/--ink/--muted/--accent/--warn/--ok` 等深色 token），不跟系统浅色；同时 `--fx-blur: 6px; --fx-blur-lg: 10px`，**模糊度比雪景低**，让烟花的光能透出来
+- 烟花模式在 `fireworks.css` 里还会隐藏雪景的 `.fx` / `.fx-snow`，并把首页全屏公告 `.fs-card` 强制成深色（免浅底配浅字）
 - 按钮、输入框、标签不变，只改“盒子”
 
 ## 5.8 纸感主题的衬线字体

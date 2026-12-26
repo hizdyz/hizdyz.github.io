@@ -79,7 +79,7 @@
 
 ## 主题色（仅默认主题）
 
-只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
+只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景、烟花（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
 
 从 macOS Accent 色板截图直接取样的 6 个色（`--palette-*`，蓝为默认）。`--accent` 用在填充 / 图形（进度条、开关、勾选、图表线、色块、边框），浅色 / 深色都直接用取样值，和色点所见一致；**文字强调一律写 `color: var(--accent-ink)`**（浅色用同色系加深版，深色直接用取样值），保证文字和淡底标签过 4.5:1（取样亮色在白底只有 1.7–3.7:1，不能直接当正文强调）：
 

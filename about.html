@@ -9,13 +9,13 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="theme.css?v=20261226i">
+    <link rel="stylesheet" href="theme.css?v=20261227a">
     <link rel="stylesheet" href="base.css?v=20261226b">
-    <link rel="stylesheet" href="fx.css?v=20261215f">
+    <link rel="stylesheet" href="fx.css?v=20261227a">
     <link rel="stylesheet" href="mail-guide.css?v=20261226c">
     <link rel="stylesheet" href="board.css?v=20261226b">
     <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226d">
-    <script src="page-nav.js?v=20261226d"></script>
+    <script src="page-nav.js?v=20261227a"></script>
     <style>
         .ui-card + .ui-card { margin-top: 12px; }
 
@@ -610,8 +610,9 @@
                     <button type="button" data-style="default">默认</button>
                     <button type="button" data-style="ink">纸感</button>
                     <button type="button" data-style="snow">雪景</button>
+                    <button type="button" data-style="fireworks">烟花</button>
                 </div>
-                <p class="theme-hint">风格三选一，会记在这台设备上。雪景是冬季限定，只在首页，选中或改雪量后刷新首页生效。</p>
+                <p class="theme-hint">风格四选一，会记在这台设备上；雪景、烟花切换后刷新页面生效。烟花是 2027 跨年限定，12-31 和 1-1 没选过时默认开启。</p>
 
                 <div class="theme-color-box" id="accentBox">
                     <span class="theme-color-label">主题色</span>
@@ -629,7 +630,7 @@
                         <button class="theme-color-opt" type="button" data-accent="pink"
                             aria-label="玫红" aria-pressed="false" title="玫红"></button>
                     </div>
-                    <p class="theme-hint">仅默认主题下可换主题色；纸感固定橙棕强调，雪景保持默认蓝。</p>
+                    <p class="theme-hint">仅默认主题下可换主题色；纸感固定橙棕强调，雪景、烟花保持默认蓝。</p>
                     <span class="ui-sr-only" id="accentName" aria-live="polite">蓝色</span>
                 </div>
 
@@ -873,8 +874,13 @@
             function readTheme() {
                 try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
             }
+            /* 雪景 / 烟花：和 page-nav.js 的 readFx 同一套规则（含 12-31、1-1 默认烟花） */
             function readFx() {
-                try { return localStorage.getItem('zdyz.fx') === 'on'; } catch (e) { return false; }
+                if (window.zdyzFxRead) return window.zdyzFxRead();
+                try {
+                    var mode = localStorage.getItem('zdyz.fx.mode') === 'fireworks' ? 'fireworks' : 'snow';
+                    return { on: localStorage.getItem('zdyz.fx') === 'on', mode: mode };
+                } catch (e) { return { on: false, mode: 'snow' }; }
             }
 
             const snowRow = document.getElementById('snowRow');
@@ -948,7 +954,8 @@
             }
 
             function paint() {
-                const name = readFx() ? 'snow' : readTheme();
+                const fx = readFx();
+                const name = fx.on ? fx.mode : readTheme();
                 row.querySelectorAll('button[data-style]').forEach((b) => {
                     b.classList.toggle('active', b.dataset.style === name);
                 });
@@ -964,15 +971,17 @@
                 b.addEventListener('click', () => {
                     const name = b.dataset.style;
 
-                    /* 三种风格互斥：雪景 = 默认主题 + 雪；纸感 = 纸感 + 无雪 */
+                    /* 四种风格互斥：雪景 / 烟花 = 默认主题 + 对应特效；纸感 = 纸感 + 无特效 */
                     const theme = name === 'ink' ? 'ink' : 'default';
-                    const fx = name === 'snow' ? 'on' : 'off';
+                    const fxOn = name === 'snow' || name === 'fireworks';
+                    const mode = name === 'snow' ? 'snow' : name === 'fireworks' ? 'fireworks' : null;
 
                     if (theme === 'default') root.removeAttribute('data-theme');
                     else root.setAttribute('data-theme', theme);
                     try {
                         localStorage.setItem('theme', theme);
-                        localStorage.setItem('zdyz.fx', fx);
+                        localStorage.setItem('zdyz.fx', fxOn ? 'on' : 'off');
+                        if (mode) localStorage.setItem('zdyz.fx.mode', mode);
                     } catch (e) { }
 
                     paint();
@@ -984,7 +993,7 @@
 
     </script>
     <script src="mail-guide.js?v=20261226b"></script>
-    <script src="fx-auto.js?v=20261215a"></script>
+    <script src="fx-auto.js?v=20261227a"></script>
 </body>
 
 </html>

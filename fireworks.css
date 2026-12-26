@@ -1,0 +1,49 @@
+/* 夜空烟花 · 2027（季节主题「烟花」）
+   背景层：全屏 fixed，不随滚动、不做视差；内容层的毛玻璃在 theme.css。
+   canvas 顺序：星 → 烟雾 → 烟花 → 城市天际线 → 泛光叠加 */
+
+.fw {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(#010207 0%, #02040b 60%, #070d1c 100%);
+}
+
+.fw canvas {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: block;
+}
+
+.fw-sk,
+.fw-sm,
+.fw-c { top: 0; height: 100%; }
+
+.fw-cy { bottom: 0; }
+
+.fw-bl {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.fw-bl canvas { top: 0; height: 100%; }
+
+.fw-g1 { filter: blur(3px) brightness(1.5); }
+.fw-g2 { filter: blur(12px) brightness(1.7); }
+.fw-g3 { filter: blur(28px) brightness(2); }
+
+/* 烟花模式下不画雪景那一套（首页的 .fx 在 HTML 里） */
+html[data-fx-mode="fireworks"] .fx,
+html[data-fx-mode="fireworks"] .fx-snow { display: none; }
+
+/* 首页全屏公告卡片：烟花模式下跟深色玻璃一致，别用浅色 */
+html[data-fx-mode="fireworks"] .fs-card { background: rgba(14, 19, 28, .9); }
+
+@media (prefers-reduced-motion: reduce) {
+    .fw { display: none; }
+}

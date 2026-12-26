@@ -82,9 +82,9 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
 | `materials.html` | 资料（按科目筛） | `materials.json` |
 | `tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
-| `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
+| `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景/烟花） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
 | `history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
-| `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景） | `assets/exams/` |
+| `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
 | `lost.html` | 失物招领（7 天自动隐藏，图片点开才加载） | `lost.json` |
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
 | `about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |

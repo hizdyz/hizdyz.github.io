@@ -68,6 +68,53 @@
         } catch (e) { }
         if (ACCENTS.indexOf(accent) < 0) accent = 'blue';
         root.setAttribute('data-accent', accent);
+
+        /* 季节特效（雪景 / 烟花）：首屏就写好 html 属性，避免毛玻璃闪一下。
+           zdyz.fx = on/off；zdyz.fx.mode = snow/fireworks（没写按 snow）。
+           没选过时，12-31 和 1-1（东八区）默认开启烟花；只在引入 fx.css 的页面生效（禁用页保持原样）。 */
+        function readFx() {
+            var on = false, mode = 'snow', set = false;
+            try {
+                var v = localStorage.getItem('zdyz.fx');
+                if (v === 'on') { on = true; set = true; }
+                else if (v === 'off') { on = false; set = true; }
+                var m = localStorage.getItem('zdyz.fx.mode');
+                if (m === 'fireworks' || m === 'snow') mode = m;
+            } catch (e) { }
+            var fq = null, fq2 = null;
+            try {
+                var sp = new URLSearchParams(location.search);
+                fq = sp.get('fx'); fq2 = sp.get('fxmode');
+            } catch (e) { }
+            if (fq === '1' || fq === 'on') { on = true; set = true; }
+            else if (fq === '0' || fq === 'off') { on = false; set = true; }
+            else if (fq === 'snow' || fq === 'fireworks') { on = true; set = true; mode = fq; }
+            if (fq2 === 'snow' || fq2 === 'fireworks') { mode = fq2; if (!set) { on = true; set = true; } }
+            if (!set) {
+                var th = 'default';
+                try { th = localStorage.getItem('theme') || 'default'; } catch (e) { }
+                if (th !== 'ink') {
+                    var day = '';
+                    try {
+                        day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+                    } catch (e) {
+                        day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+                    }
+                    if (/-12-31$/.test(day) || /-01-01$/.test(day)) { on = true; mode = 'fireworks'; }
+                }
+            }
+            return { on: on, mode: mode };
+        }
+        window.zdyzFxRead = readFx;
+        var fcfg = readFx();
+        window.zdyzFxNow = fcfg;
+        try {
+            if (fcfg.on && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                document.querySelector('link[href*="fx.css"]')) {
+                root.setAttribute('data-fx', 'on');
+                if (fcfg.mode === 'fireworks') root.setAttribute('data-fx-mode', 'fireworks');
+            }
+        } catch (e) { }
     })();
 
     function currentFile() {
