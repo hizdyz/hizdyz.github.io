@@ -20,7 +20,7 @@
 
 深色模式由 `prefers-color-scheme` 自动切，每套主题各带一份深色值。
 
-**主题色**：默认主题和雪景下可选 6 个主题色——`html[data-accent="blue|cyan|green|orange|purple|pink"]`。调色板写在 `:root` / 深色 `:root` 的 `--palette-*`，选中的 `--accent` / `--accent-soft` 由 `html[data-accent="…"]:not([data-theme="ink"])` 覆盖；纸感（`data-theme="ink"`）不参与，始终墨色强调。选择存 `localStorage` 的 `zdyz.accent`，由 `page-nav.js` 首屏前套用；`?accent=purple` 可临时预览。`check-contrast.mjs` 会一并验 5 个非默认色的浅色 / 深色主色与淡底标签。
+**主题色**：仅默认主题下可选 6 个主题色——`html[data-accent="blue|cyan|green|orange|purple|pink"]`。调色板写在 `:root` / 深色 `:root` 的 `--palette-*`，选中的 `--accent` / `--accent-soft` 由 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])` 覆盖；纸感（`data-theme="ink"`）不参与，始终墨色强调；雪景（`data-fx="on"`）也不参与，保持默认蓝。选择存 `localStorage` 的 `zdyz.accent`，由 `page-nav.js` 首屏前套用；`?accent=purple` 可临时预览。`check-contrast.mjs` 会一并验 5 个非默认色的浅色 / 深色主色与淡底标签。
 
 ---
 
@@ -136,7 +136,7 @@ OSS 侧有两个坑，配置一次就好：
 | 组 | 选项 | 性质 |
 |---|---|---|
 | 风格 `#styleRow` | 默认 / 纸感 / 雪景 | **三选一**，互斥；雪景 = 默认主题 + 雪，纸感 = 纸感主题 + 无雪 |
-| 主题色 `#accentBox` | 6 个色点：蓝 / 青 / 绿 / 橙 / 紫 / 玫红 | **六选一**，只在默认主题 / 雪景显示；纸感隐藏并保持墨色；存 `zdyz.accent` |
+| 主题色 `#accentBox` | 6 个色点：蓝 / 青 / 绿 / 橙 / 紫 / 玫红 | **六选一**，只在默认主题显示；纸感隐藏并保持墨色、雪景隐藏并保持默认蓝；存 `zdyz.accent` |
 | 布局 `#layoutRow` | 桌面版 | 开关；只在窄屏（<900px）显示，桌面宽度下整行隐藏 |
 
 ## 5.7 雪景的毛玻璃

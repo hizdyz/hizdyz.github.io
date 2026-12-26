@@ -51,7 +51,7 @@ const ACCENTS = [
     { key: 'purple', label: '紫' },
     { key: 'pink', label: '玫红' }
 ];
-const accentBlock = (text, key) => vars(blockAt(text, `html[data-accent="${key}"]:not([data-theme="ink"]) {`));
+const accentBlock = (text, key) => vars(blockAt(text, `html[data-accent="${key}"]:not([data-theme="ink"]):not([data-fx="on"]) {`));
 const accentThemes = ACCENTS.flatMap(({ key, label }) => [
     { name: `浅色·${label}`, t: { ...lightRoot, ...accentBlock(css, key) } },
     { name: `深色·${label}`, t: { ...darkRoot, ...accentBlock(css, key), ...accentBlock(css.slice(darkStart), key) } }

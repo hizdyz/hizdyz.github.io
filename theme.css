@@ -144,25 +144,25 @@ html[data-theme="ink"] {
 }
 
 /* ---------- 主题色：html[data-accent] ----------
-   只在默认主题和雪景下生效（纸感保持自己的墨色强调）。
+   只在默认主题下生效；纸感保持自己的墨色强调，雪景保持默认蓝。
    默认蓝不写 data-accent 即可；6 个值：blue / cyan / green / orange / purple / pink */
-html[data-accent="cyan"]:not([data-theme="ink"]) {
+html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) {
     --accent: var(--palette-cyan);
     --accent-soft: rgba(11, 110, 136, .12);
 }
-html[data-accent="green"]:not([data-theme="ink"]) {
+html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) {
     --accent: var(--palette-green);
     --accent-soft: rgba(14, 122, 79, .10);
 }
-html[data-accent="orange"]:not([data-theme="ink"]) {
+html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) {
     --accent: var(--palette-orange);
     --accent-soft: rgba(181, 61, 10, .10);
 }
-html[data-accent="purple"]:not([data-theme="ink"]) {
+html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) {
     --accent: var(--palette-purple);
     --accent-soft: rgba(124, 58, 237, .10);
 }
-html[data-accent="pink"]:not([data-theme="ink"]) {
+html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) {
     --accent: var(--palette-pink);
     --accent-soft: rgba(190, 24, 93, .10);
 }
@@ -293,9 +293,9 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
         --deco-image: radial-gradient(rgba(240, 233, 220, .06) 1px, transparent 1px);
     }
 
-    html[data-accent="cyan"]:not([data-theme="ink"]) { --accent-soft: rgba(92, 207, 224, .14); }
-    html[data-accent="green"]:not([data-theme="ink"]) { --accent-soft: rgba(111, 208, 143, .14); }
-    html[data-accent="orange"]:not([data-theme="ink"]) { --accent-soft: rgba(255, 173, 102, .14); }
-    html[data-accent="purple"]:not([data-theme="ink"]) { --accent-soft: rgba(185, 162, 255, .14); }
-    html[data-accent="pink"]:not([data-theme="ink"]) { --accent-soft: rgba(255, 143, 184, .14); }
+    html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent-soft: rgba(92, 207, 224, .14); }
+    html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent-soft: rgba(111, 208, 143, .14); }
+    html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent-soft: rgba(255, 173, 102, .14); }
+    html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent-soft: rgba(185, 162, 255, .14); }
+    html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent-soft: rgba(255, 143, 184, .14); }
 }
