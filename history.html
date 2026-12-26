@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>历史成绩查询 · ZDYZ Unofficial</title>
+    <meta name="description" content="曾都一中非官方历史成绩查询：按考试场次选择，查看历次月考各科分数、排名与分布。">
+    <meta name="theme-color" content="#f7f7f4">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="theme.css?v=20261226f">
+    <link rel="stylesheet" href="base.css?v=20261226a">
+    <link rel="stylesheet" href="board.css?v=20261226b">
+    <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226c">
+    <style>
+        /* 历史成绩：只放这一页独有的列表间距与小字 */
+        .history-count {
+            margin: 14px 2px 8px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .history-foot {
+            margin-top: 18px;
+            font-size: 12.5px;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        .history-foot a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .history-foot a:hover { text-decoration: underline; }
+
+        .ui-empty a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .ui-empty a:hover { text-decoration: underline; }
+    </style>
+    <script src="page-nav.js?v=20261226d"></script>
+</head>
+
+<body data-page="history">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="materials.html">← 资料</a>
+        </header>
+
+        <div class="page-title">
+            <h1>历史成绩</h1>
+            <p>选择一场考试查看成绩；查分方式与成绩查询页一致。</p>
+        </div>
+
+        <div class="history-count" id="count"></div>
+
+        <ul class="list stagger" id="examList">
+            <li class="ui-skeleton ui-skeleton--row"></li>
+            <li class="ui-skeleton ui-skeleton--row"></li>
+            <li class="ui-skeleton ui-skeleton--row"></li>
+        </ul>
+        <div id="empty" class="ui-empty" hidden>历史成绩整理中，先看最近一次 →</div>
+
+        <p class="history-foot" id="historyFoot" hidden>想查最近一次月考？<a href="scores.html">去成绩查询 →</a></p>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="materials.html">资料</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+    </nav>
+
+    <script>
+        (async function () {
+            const listEl = document.getElementById('examList');
+            const countEl = document.getElementById('count');
+            const emptyEl = document.getElementById('empty');
+            const footEl = document.getElementById('historyFoot');
+
+            /* 历史成绩清单放 OSS；本地开发时没有 OSS 就回退到 data/scores-history/index.json */
+            const INDEX_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/history/index.json';
+            const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[c]));
+            }
+
+            function showEmpty(html) {
+                listEl.innerHTML = '';
+                countEl.textContent = '';
+                countEl.hidden = true;
+                emptyEl.hidden = false;
+                emptyEl.innerHTML = html;
+                footEl.hidden = true;
+            }
+
+            let raw = null;
+            for (const src of [INDEX_OSS, 'data/scores-history/index.json']) {
+                try {
+                    const r = await fetch(src, { cache: 'no-store' });
+                    if (!r.ok) throw new Error(String(r.status));
+                    const d = await r.json();
+                    const exams = Array.isArray(d) ? d : (d && Array.isArray(d.exams) ? d.exams : null);
+                    if (exams) { raw = exams; break; }
+                } catch (e) {
+                    raw = null;
+                }
+            }
+
+            const exams = (raw || [])
+                .filter((ex) => ex && ex.id && ID_RE.test(String(ex.id)) && ex.name)
+                .map((ex) => ({
+                    id: String(ex.id),
+                    name: String(ex.name),
+                    date: ex.date ? String(ex.date) : '',
+                    updated: ex.updated ? String(ex.updated) : '',
+                    grade: ex.grade ? String(ex.grade) : '',
+                    count: ex.count != null && ex.count !== '' ? String(ex.count) : '',
+                    note: ex.note ? String(ex.note) : ''
+                }))
+                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+            if (!exams.length) {
+                showEmpty('历史成绩还在整理中，先看最近一次 → <a href="scores.html">成绩查询</a>');
+                return;
+            }
+
+            emptyEl.hidden = true;
+            footEl.hidden = false;
+            countEl.hidden = false;
+            countEl.textContent = `往期考试 · ${exams.length} 场`;
+
+            listEl.innerHTML = exams.map((ex, i) => {
+                const meta = [];
+                if (ex.grade) meta.push(`<span class="ui-tag">${esc(ex.grade)}</span>`);
+                if (ex.date) meta.push(`<span class="ui-tag ui-tag--outline">${esc(ex.date)}</span>`);
+                if (ex.count) meta.push(`<span>${esc(ex.count)} 人</span>`);
+                if (ex.updated) meta.push(`<span>更新 ${esc(ex.updated)}</span>`);
+                if (!meta.length && ex.note) meta.push(`<span>${esc(ex.note)}</span>`);
+                return `<li class="stagger-child" style="--i:${i}">
+                    <a class="item" href="scores.html?exam=${encodeURIComponent(ex.id)}">
+                        <span class="body">
+                            <span class="title">${esc(ex.name)}</span>
+                            <span class="meta">${meta.join('')}</span>
+                        </span>
+                        <span class="right arrow">查分 →</span>
+                    </a>
+                </li>`;
+            }).join('');
+        })();
+    </script>
+</body>
+
+</html>

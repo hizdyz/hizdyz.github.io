@@ -39,7 +39,7 @@
             display: flex;
             align-items: center;
             gap: 14px;
-            margin: 16px 0 4px;
+            margin: 0;
             padding: 18px 18px;
             border-radius: var(--radius);
             overflow: hidden;
@@ -188,7 +188,122 @@
             .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
         }
 
-        /* 纸感（ink）：查分卡片跟着纸面走，深色蓝渐变换成纸色，文字/描边用主题 token */
+        /* 成绩入口行：手机上下排；≥640px 并排，当前查分占 2/3，历史成绩占 1/3 */
+    .score-entries {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 16px 0 4px;
+    }
+
+    .score-entries .score-entry {
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    .history-entry {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 14px 16px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background: var(--card);
+        box-shadow: var(--shadow-1);
+        color: var(--ink);
+        text-decoration: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .history-entry:hover {
+        border-color: var(--line-strong);
+        box-shadow: 0 10px 26px rgba(16, 24, 40, .10);
+    }
+
+    .history-entry:active { box-shadow: 0 4px 14px rgba(16, 24, 40, .08); }
+
+    .he-ico {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .he-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .he-kicker {
+        font-size: 10px;
+        letter-spacing: .12em;
+        color: var(--muted);
+        line-height: 1.4;
+    }
+
+    .he-title {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--ink);
+        margin-top: 1px;
+    }
+
+    .he-sub {
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    .he-go {
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-size: 15px;
+        transition: transform .2s, color .2s;
+    }
+
+    .history-entry:hover .he-go { transform: translateX(3px); color: var(--accent); }
+
+    @media (min-width: 640px) {
+        .score-entries {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .score-entries .score-entry {
+            padding: 16px 14px;
+            gap: 10px;
+        }
+
+        .score-entries .score-entry .se-go { display: none; }
+        .score-entries .score-entry .se-ico { width: 40px; height: 40px; border-radius: 12px; }
+        .score-entries .score-entry .se-kicker { font-size: 9.5px; letter-spacing: .08em; }
+        .score-entries .score-entry .se-title { font-size: 17px; }
+        .score-entries .score-entry .se-sub { font-size: 11px; margin-top: 2px; }
+
+        .score-entries .history-entry {
+            padding: 14px 12px;
+            gap: 9px;
+        }
+
+        .score-entries .history-entry .he-ico { width: 34px; height: 34px; border-radius: 10px; }
+        .score-entries .history-entry .he-title { font-size: 15px; }
+        .score-entries .history-entry .he-go { display: none; }
+    }
+
+    /* 纸感（ink）：查分卡片跟着纸面走，深色蓝渐变换成纸色，文字/描边用主题 token */
         html[data-theme="ink"] .score-entry {
             color: var(--ink);
             box-shadow: 0 10px 26px rgba(27, 26, 23, .12);
@@ -273,24 +388,40 @@
             <p>真题、讲义、笔记，都是同学之间传的。找到能用的就拿走，有更好的欢迎投递。</p>
         </div>
 
-        <a class="score-entry" href="scores.html">
-            <span class="se-clip" aria-hidden="true">
-                <span class="se-bg"></span>
-                <span class="se-glow"></span>
-            </span>
-            <span class="se-ring" aria-hidden="true"></span>
-            <span class="se-ico" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5h16"/><path d="M7 16V11"/><path d="M12 16V6"/><path d="M17 16V9"/>
-                </svg>
-            </span>
-            <span class="se-text">
-                <span class="se-kicker">成绩查询 · 2027 届高三 12 月月考</span>
-                <b class="se-title">查分</b>
-                <span class="se-sub">输入姓名或考号，看各科分数、级位班位和一分一段分布</span>
-            </span>
-            <span class="se-go">去查分 →</span>
-        </a>
+        <div class="score-entries">
+            <a class="score-entry" href="scores.html">
+                <span class="se-clip" aria-hidden="true">
+                    <span class="se-bg"></span>
+                    <span class="se-glow"></span>
+                </span>
+                <span class="se-ring" aria-hidden="true"></span>
+                <span class="se-ico" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5h16"/><path d="M7 16V11"/><path d="M12 16V6"/><path d="M17 16V9"/>
+                    </svg>
+                </span>
+                <span class="se-text">
+                    <span class="se-kicker">成绩查询 · 2027 届高三 12 月月考</span>
+                    <b class="se-title">查分</b>
+                    <span class="se-sub">输入姓名或考号，看各科分数、级位班位和一分一段分布</span>
+                </span>
+                <span class="se-go">去查分 →</span>
+            </a>
+
+            <a class="history-entry" href="history.html">
+                <span class="he-ico" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.8V12l2.8 1.7"/>
+                    </svg>
+                </span>
+                <span class="he-text">
+                    <span class="he-kicker">往期存档</span>
+                    <b class="he-title">历史成绩</b>
+                    <span class="he-sub">按考试场次查分</span>
+                </span>
+                <span class="he-go" aria-hidden="true">→</span>
+            </a>
+        </div>
 
         <div class="filter-bar ui-chips" id="filters"></div>
 

@@ -82,7 +82,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
 | `materials.html` | 资料（按科目筛） | `materials.json` |
 | `tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
-| `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有特别入口卡片；不挂雪景） | `scores.json` |
+| `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景） | `scores.json` / OSS `scores/history/` |
+| `history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | OSS `scores/history/index.json` |
 | `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景） | `assets/exams/` |
 | `lost.html` | 失物招领（7 天自动隐藏，图片点开才加载） | `lost.json` |
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
@@ -103,7 +104,7 @@ data/               ← 内容都在这，改内容不用碰代码
   schedule.json     班级课表
   materials.json    资料
   tables.json       表格下载
-  （成绩数据不在仓库，放阿里云 OSS：scores/scores.json）
+  （成绩数据不在仓库，放阿里云 OSS：scores/scores.json、scores/history/）
   notice.json       首页全屏公告
   lost.json         失物招领
   changelog.json    更新日志兜底快照（自动生成）
@@ -135,6 +136,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 | `materials.json` | 资料条目 | 资料页、搜索 |
 | `tables.json` | 表格下载条目 | 表格下载页 |
 | `scores.json` | 月考成绩（姓名/考号/各科/排名）；**不在仓库，放 OSS** | 成绩查询页（从 OSS 取） |
+| `scores/history/` | 历史成绩清单 `index.json` 与每场 `<id>.json`（结构同 `scores.json`）；**不在仓库，放 OSS** | 历史成绩页、`scores.html?exam=<id>` |
 | `notice.json` | 首页全屏公告 | 首页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
 
@@ -434,6 +436,31 @@ node scripts/upload-scores.mjs
 - **按组合**：物化生 / 政历地 / 物化地 / 物生地 / 物化政 / 物生政，按级位排序的成绩表
 
 > 成绩数据是公开文件。发布前确认站长同意；不要额外加手机号、身份证号。
+
+#### 历史成绩（往期月考）
+
+资料页查分卡右侧的「历史成绩」入口 → `history.html`（选哪一场考试）→ `scores.html?exam=<id>`（页面与成绩查询完全一致：查分 / 按班级 / 按组合 / 分数分布）。
+
+数据同样不进仓库，放 OSS；本地开发/校验目录是 `data/scores-history/`（已 gitignore）：
+
+```text
+scores/history/index.json       场次清单
+scores/history/<id>.json        每场成绩，结构同 scores.json（exam / analysis / students）
+```
+
+- `index.json`：`{ "exams": [{ "id": "2026-2027-t1", "name": "2027 届高三 10 月月考", "date": "2026-10-15", "updated": "2026-10-17", "count": 36, "grade": "高三" }] }`；`id` 只能用字母数字 `.` `_` `-`，最长 49 位；列表按 `date` 倒序显示
+- `<id>.json`：`exam.name` 必填（页面会显示「历史成绩 · 场次名」）；`students` 每项至少有 `name`、`no`，其余与 `scores.json` 相同（分数、赋分、排名、选科）
+- 列表页和成绩页都先拉 OSS，失败才回退本地 `data/scores-history/`；某场文件缺失时，`scores.html?exam=<id>` 显示「暂时查不到」并可回列表
+- 从 xlsx 导入一场历史：
+
+```bash
+python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 10 月月考" 2026-10-15 data/scores-history/2026-2027-t1.json
+node scripts/validate-data.mjs
+node scripts/upload-history.mjs   # 上传 index.json 与清单里的每场 <id>.json
+```
+
+- `validate-data.mjs` 会校验本地 `data/scores-history/` 的清单、每场文件与隐私；没有该目录则跳过并提示
+- 历史场次页隐藏「AI 赋分参考」入口（那是当前场次的参考），返回链接改为「← 历史成绩」，其余查分/图表/表格逻辑共用 `scores.html` 同一套脚本
 
 ### 5.13 首页全屏公告（重要通知弹窗）
 

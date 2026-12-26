@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """把「打印到班」成绩 xlsx 转成 data/scores.json。
-用法：python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 2026-12-14
+用法：python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 2026-12-14 [输出路径]
+      历史成绩：输出到 data/scores-history/<id>.json，再补 index.json
 只依赖标准库（zipfile + xml）。
 """
 import json
@@ -105,6 +106,7 @@ def main():
     path = sys.argv[1]
     exam = sys.argv[2] if len(sys.argv) > 2 else '月考'
     date = sys.argv[3] if len(sys.argv) > 3 else ''
+    out = sys.argv[4] if len(sys.argv) > 4 else 'data/scores.json'
     sheets = read_sheets(path)
 
     total = dicts(sheets.get('总成绩', []))
@@ -183,7 +185,6 @@ def main():
         'analysis': analysis,
         'students': students,
     }
-    out = 'data/scores.json'
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
     print(f'{out}: {len(students)} 人，{len(analysis)} 个学科，{round(len(json.dumps(data, ensure_ascii=False))/1024)} KB')

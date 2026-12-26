@@ -406,6 +406,9 @@
 
     /* ---------- AI 赋分参考入口 ---------- */
     .sc-ai-entry { margin: 10px 0 0; }
+    .ui-empty a { color: var(--accent); text-decoration: none; }
+    .ui-empty a:hover { text-decoration: underline; }
+
     .sc-ai-entry a {
         display: inline-flex;
         align-items: center;
@@ -434,15 +437,15 @@
                 <div class="mark">Z</div>
                 <div><b>ZDYZ</b><span>Unofficial</span></div>
             </a>
-            <a class="back" href="materials.html">← 资料</a>
+            <a class="back" id="backLink" href="materials.html">← 资料</a>
         </header>
 
         <div class="page-title">
-            <h1>成绩查询</h1>
+            <h1 id="pageTitle">成绩查询</h1>
             <p id="examLine">2027 届高三 12 月月考 · 输入姓名或考号查询</p>
         </div>
 
-        <div class="sc-ai-entry">
+        <div class="sc-ai-entry" id="aiEntry">
             <a href="scores-ai-final.html">AI 赋分参考（最终 5% 档，非官方） →</a>
         </div>
 
@@ -589,13 +592,32 @@
             const examLineEl = document.getElementById('examLine');
             const overallEl = document.getElementById('overall');
             const overallBodyEl = document.getElementById('overallBody');
+            const backLinkEl = document.getElementById('backLink');
+            const pageTitleEl = document.getElementById('pageTitle');
+            const aiEntryEl = document.getElementById('aiEntry');
+            const tabsEl = document.getElementById('scTabs');
+            const distEl = document.getElementById('dist');
 
             const SUBJ_ORDER = ['语文', '数学', '英语', '日语', '物理', '化学', '生物', '政治', '历史', '地理'];
             const SCALED = { '化学': '化赋', '生物': '生赋', '政治': '政赋', '地理': '地赋' };
 
+            /* 历史场次：scores.html?exam=<id>，数据在 OSS scores/history/<id>.json */
+            const examId = (new URLSearchParams(location.search).get('exam') || '').trim();
+            const isHistory = !!examId;
+            const EXAM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
+            const HISTORY_OSS_BASE = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/history/';
+
             let DATA = null;
             let students = [];
             let timer = null;
+
+            if (isHistory) {
+                if (backLinkEl) { backLinkEl.href = 'history.html'; backLinkEl.textContent = '← 历史成绩'; }
+                if (pageTitleEl) pageTitleEl.textContent = '历史成绩查询';
+                if (aiEntryEl) aiEntryEl.hidden = true;
+                document.title = '历史成绩查询 · ZDYZ Unofficial';
+                if (examLineEl) examLineEl.textContent = '正在加载这场考试的成绩…';
+            }
 
             function esc(s) {
                 return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -1032,9 +1054,15 @@
                 setView(e.detail.tab.dataset.view);
             });
 
-            /* 成绩数据放阿里云 OSS（主用）；本地开发时没有 OSS 就回退到 data/scores.json */
+            /* 当前成绩：OSS scores/scores.json；历史场次：OSS scores/history/<id>.json
+               本地开发时没有 OSS 就回退到 data/scores.json 或 data/scores-history/<id>.json */
             const SCORES_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json';
-            for (const src of [SCORES_OSS, 'data/scores.json']) {
+            const sources = isHistory
+                ? (EXAM_ID_RE.test(examId)
+                    ? [HISTORY_OSS_BASE + encodeURIComponent(examId) + '.json', 'data/scores-history/' + examId + '.json']
+                    : [])
+                : [SCORES_OSS, 'data/scores.json'];
+            for (const src of sources) {
                 try {
                     const r = await fetch(src, { cache: 'no-store' });
                     if (!r.ok) throw new Error(String(r.status));
@@ -1048,13 +1076,40 @@
             if (!DATA || !Array.isArray(DATA.students)) {
                 listEl.innerHTML = '';
                 emptyEl.hidden = false;
-                emptyEl.textContent = '成绩数据加载失败，稍后再试';
+                if (isHistory) {
+                    emptyEl.innerHTML = '这场考试的成绩暂时查不到，可能还没上传或链接有误。<br>' +
+                        '<a href="history.html">← 回历史成绩列表</a> · <a href="scores.html">看最近一次</a>';
+                    if (examLineEl) examLineEl.textContent = '未找到这场考试的成绩';
+                    if (tabsEl) {
+                        const tabList = tabsEl.querySelector('.ui-tabs__list');
+                        if (tabList) tabList.hidden = true;
+                    }
+                    const viewClassEl = document.getElementById('viewClass');
+                    const viewComboEl = document.getElementById('viewCombo');
+                    const viewQueryEl = document.getElementById('viewQuery');
+                    if (viewClassEl) viewClassEl.hidden = true;
+                    if (viewComboEl) viewComboEl.hidden = true;
+                    if (viewQueryEl) viewQueryEl.hidden = false;
+                    const lookupEl = document.querySelector('.sc-lookup');
+                    if (lookupEl) lookupEl.hidden = true;
+                    if (overallEl) overallEl.hidden = true;
+                    if (distEl) distEl.hidden = true;
+                    if (hintEl) hintEl.hidden = true;
+                    if (noteEl) noteEl.hidden = true;
+                } else {
+                    emptyEl.textContent = '成绩数据加载失败，稍后再试';
+                }
                 return;
             }
 
             students = Array.isArray(DATA.students) ? DATA.students : [];
             const ex = DATA.exam || {};
-            if (ex.name) examLineEl.textContent = `${ex.name} · 输入姓名或考号查询`;
+            if (ex.name) {
+                examLineEl.textContent = isHistory
+                    ? `历史成绩 · ${ex.name} · 输入姓名或考号查询`
+                    : `${ex.name} · 输入姓名或考号查询`;
+                if (isHistory) document.title = `${ex.name} · 历史成绩查询 · ZDYZ Unofficial`;
+            }
             if (ex.note) noteEl.textContent = ex.note + (ex.updated ? `（更新 ${ex.updated}）` : '');
             renderOverall();
             renderDist();

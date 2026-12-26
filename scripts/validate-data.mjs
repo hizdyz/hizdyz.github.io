@@ -227,6 +227,64 @@ if (existsSync(join(root, 'data/scores.json'))) {
   warn('仓库里没有 data/scores.json（成绩数据在 OSS），跳过成绩校验');
 }
 
+/* ---------------- scores-history（历史成绩，同样放 OSS：scores/history/） ---------------- */
+/* 本地目录 data/scores-history/ 不进仓库；index.json 列场次，<id>.json 是那场的成绩（结构同 scores.json） */
+const HISTORY_DIR = 'data/scores-history';
+const EXAM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
+if (existsSync(join(root, HISTORY_DIR))) {
+  if (!existsSync(join(root, HISTORY_DIR, 'index.json'))) {
+    err(`${HISTORY_DIR}/index.json 不存在（历史成绩目录必须有场次清单）`);
+  } else {
+    try {
+      const idx = JSON.parse(readFileSync(join(root, HISTORY_DIR, 'index.json'), 'utf8'));
+      const exams = Array.isArray(idx) ? idx : (idx && Array.isArray(idx.exams) ? idx.exams : null);
+      if (!Array.isArray(exams) || !exams.length) {
+        err(`${HISTORY_DIR}/index.json 需要非空的 exams 数组`);
+      } else {
+        const seen = new Set();
+        exams.forEach((ex, i) => {
+          const at = `${HISTORY_DIR}/index.exams[${i}]`;
+          if (!ex || !ex.id) {
+            err(`${at} 缺少 id`);
+            return;
+          }
+          if (!EXAM_ID_RE.test(String(ex.id))) err(`${at}.id 只能用字母数字 . _ -，最长 49 位`);
+          else if (seen.has(String(ex.id))) err(`${at}.id 重复：${ex.id}`);
+          else seen.add(String(ex.id));
+          if (!ex.name) err(`${at} 缺少 name`);
+          if (ex.date != null && ex.date !== '' && !YMD.test(ex.date)) err(`${at}.date 需要 YYYY-MM-DD`);
+          if (ex.updated != null && ex.updated !== '' && !YMD.test(ex.updated)) err(`${at}.updated 需要 YYYY-MM-DD`);
+
+          if (EXAM_ID_RE.test(String(ex.id))) {
+            const rel = `${HISTORY_DIR}/${ex.id}.json`;
+            if (!existsSync(join(root, rel))) {
+              err(`${rel} 不存在（清单里有这场考试）`);
+            } else {
+              try {
+                const d = JSON.parse(readFileSync(join(root, rel), 'utf8'));
+                if (!d.exam || !d.exam.name) err(`${rel} 缺少 exam.name`);
+                if (!Array.isArray(d.students) || !d.students.length) err(`${rel} students 为空`);
+                (d.students || []).forEach((s, j) => {
+                  const p = `${rel}.students[${j}]`;
+                  if (!s.name) err(`${p} 缺少 name`);
+                  if (!s.no) err(`${p} 缺少 no（考号）`);
+                });
+                privacyCheck(rel, d);
+              } catch (e) {
+                err(`${rel} 解析失败：${e.message}`);
+              }
+            }
+          }
+        });
+      }
+    } catch (e) {
+      err(`${HISTORY_DIR}/index.json 解析失败：${e.message}`);
+    }
+  }
+} else {
+  warn('仓库里没有 data/scores-history/（历史成绩在 OSS），跳过历史成绩校验');
+}
+
 /* ---------------- notice.json（首页全屏公告） ---------------- */
 try {
   const d = read('data/notice.json');

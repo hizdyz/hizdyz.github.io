@@ -8,10 +8,11 @@
 - 最近提交：内容仓拆分与同步（2026-12-19，`git log -1` 可看）；工作区干净
 - 已上线内容：首页（倒计时/天气/通知/杂谈）、课表（按班级）、资料、失物、搜索、关于、404
 - 特色页：
-  - `scores.html` 成绩查询：查分 / 按班级（各科均分对比图 + 成绩表）/ 按组合 / 各科人数分布折线（一分一段）
+  - `scores.html` 成绩查询：查分 / 按班级（各科均分对比图 + 成绩表）/ 按组合 / 各科人数分布折线（一分一段）；`?exam=<id>` 复用为历史场次查分
+  - `history.html` 历史成绩：资料页查分卡右侧入口（桌面并排 2:1、手机叠放）→ 选场次 → `scores.html?exam=<id>`
   - `exam-math-2026-12.html` 高三 12 月月考数学试题（4 页图片，不挂雪景）
   - `tables.html` 表格下载（入口已从资料页撤掉，只有直链）
-- 组件层：`ui-kit/` 已合并为全站唯一公共组件层（`ui-kit.css` + 按需 `ui-kit.js`），`base.css` 只留骨架；旧 `.card/.btn/.tag/.chip/.empty/.sk` 已迁移并从 base.css 删除；CSS/JS 版本号：`theme` 为 `20261226e`，`page-nav` 为 `20261226d`，`base/board/mail-guide` 为 `20261226b`，`ui-kit` 为 `20261226c`（改动哪个 bump 哪个）；仅默认主题支持 6 个主题色（`data-accent`，关于页 `#accentBox`，存 `zdyz.accent`），纸感与雪景不参与
+- 组件层：`ui-kit/` 已合并为全站唯一公共组件层（`ui-kit.css` + 按需 `ui-kit.js`），`base.css` 只留骨架；旧 `.card/.btn/.tag/.chip/.empty/.sk` 已迁移并从 base.css 删除；CSS/JS 版本号：`theme` 为 `20261226f`，`page-nav` 为 `20261226d`，`base/board/mail-guide` 为 `20261226b`，`ui-kit` 为 `20261226c`（改动哪个 bump 哪个）；仅默认主题支持 6 个主题色（`data-accent`，关于页 `#accentBox`，存 `zdyz.accent`），纸感固定橙棕强调、雪景保持默认蓝
 - 主题：默认 / 纸感 / 雪景（关于页三选一）；雪景全站生效（除海报/演示/月相/诗歌/试卷/成绩查询/fx-lab 等特殊页），卡片毛玻璃；系统深浅色跟随
 - 首页全屏公告：`data/notice.json` 控制，当前开着一条「12 月月考成绩可以查了」，`until 2026-12-25`；同 id 只弹一次
 
@@ -29,6 +30,7 @@
 - 内容仓改完先校验 `node scripts/validate-data.mjs`，再提交；字段和规范见内容仓的 `README.md` / `AGENTS.md`
 - **成绩数据不在仓库**：`data/scores.json` 已 gitignore，线上从
   `https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json` 拉取；页面先 OSS，本地兜底 `data/scores.json`
+- **历史成绩**（`data/scores-history/` 已 gitignore）：OSS `scores/history/index.json`（场次清单）+ `scores/history/<id>.json`（结构同 `scores.json`）；页面 `history.html` → `scores.html?exam=<id>`；上传 `node scripts/upload-history.mjs`
 - 更新成绩（3 步）：
   1. `python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 X 月月考" 2027-0X-XX`
   2. `node scripts/validate-data.mjs`
@@ -52,6 +54,7 @@
 - 内容仓改动最长约 30 分钟同步到主站；急用手动触发主仓「同步内容仓」
 - 内容仓只同步通知/失物/资料/课表/全校假期；表格下载、首页公告、成绩、年级单独假期仍在主仓
 - `data/scores.json` 旧副本仍在 git 历史里（数据不保密，暂未处理）
+- 历史成绩页面已就绪，等待往期成绩数据：按 README 5.12「历史成绩」准备 `data/scores-history/index.json` 与 `<id>.json`，跑 `node scripts/upload-history.mjs` 上传 OSS
 - 大屏 ≥1600 与笔记本共用一套字号；平板档 900–1199 与桌面档可合并（暂未做）
 - 手机 WebView 毛玻璃性能已通过去阴影/去每秒重绘/减 blur 解决；如再卡优先查卡片阴影与定时器
 - 几张对照截图在 `_shots/`（不进仓库）

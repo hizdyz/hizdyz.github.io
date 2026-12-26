@@ -11,7 +11,7 @@
 | 来源等级 | `level` 0 本站 / 1 官方 / 2 老师 / 3 投稿；不写按 `source` 推断 |
 | 过期提示 | `until` 过期打灰标、降透明度、排到同组末尾、不进首页 |
 | 撤销状态 | `status: revoked` 打「已作废」、加删除线、沉底但不删 |
-| 数据校验 | `scripts/validate-data.mjs`：日期格式、标签词表、status/kind 取值、手机号身份证、图片是否存在 |
+| 数据校验 | `scripts/validate-data.mjs`：日期格式、标签词表、status/kind 取值、手机号身份证、图片是否存在；本地有 `data/scores.json` / `data/scores-history/` 时顺带校验成绩与历史场次清单 |
 | 样式归属 | `scripts/check-css.mjs`：页面不许重复定义 `base.css` 或 `ui-kit.css` 里的组件 |
 | 对比度 | `scripts/check-contrast.mjs`：三套主题的文字/标签/控件边框对比度 |
 | 更新日志 | 关于页优先调 GitHub API，失败退回 `data/changelog.json`（`scripts/snapshot-changelog.mjs` 刷新） |
@@ -20,6 +20,8 @@
 三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。内容仓有自己的一份 `validate.yml`，push 时跑内容校验。
 
 **组件层（2026-12-26 合并）**：`ui-kit/` 是全站唯一公共组件层（`ui-kit.css` + `ui-kit.js`）；`base.css` 只保留外框、列表、过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker/tabs/modal/toast 等）的页面再引 `ui-kit.js`（当前：`timetable.html`、`scores.html`、`ui.html`）。
+
+**成绩数据（OSS）**：当前成绩 `scores/scores.json`（`upload-scores.mjs`）；历史成绩 `scores/history/index.json` + `scores/history/<id>.json`（`upload-history.mjs`，本地目录 `data/scores-history/` 已 gitignore，校验脚本一并检查）。`scores.html` 无参数查当前场次，`?exam=<id>` 复用同一页面查历史场次。
 
 ---
 
