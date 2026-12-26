@@ -141,7 +141,7 @@
     padding: 7px 9px;
     border-radius: 8px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     font-family: var(--font-mono);
     font-size: 10.5px;
     text-align: center;
@@ -241,7 +241,7 @@
 .mg-comp-head b { color: var(--ink); font-size: 12px; }
 
 .mg-send {
-    color: var(--accent);
+    color: var(--accent-ink);
     font-weight: 600;
 }
 
@@ -334,7 +334,7 @@
 .mg-hint button {
     border: 0;
     background: none;
-    color: var(--accent);
+    color: var(--accent-ink);
     font: inherit;
     cursor: pointer;
     padding: 0 2px;
@@ -383,7 +383,7 @@
 
 .mg-app.hot i {
     background: var(--card);
-    color: var(--accent);
+    color: var(--accent-ink);
     border: 1.5px solid var(--accent);
 }
 
@@ -429,7 +429,7 @@
     height: 42px;
     border-radius: 10px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     display: grid;
     place-items: center;
     flex: 0 0 auto;
@@ -475,7 +475,7 @@
     margin: 0 auto 8px;
     border-radius: 12px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     display: grid;
     place-items: center;
 }
@@ -514,7 +514,7 @@
 
 .mg-login-btn.hot i {
     border: 1.5px solid var(--accent);
-    color: var(--accent);
+    color: var(--accent-ink);
     background: var(--card);
 }
 
@@ -621,7 +621,7 @@
 
 .mg-acct.hot i {
     background: var(--card);
-    color: var(--accent);
+    color: var(--accent-ink);
     border: 1px solid var(--accent);
 }
 

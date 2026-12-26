@@ -26,18 +26,19 @@
     /* 可交互控件的边界要 ≥3:1，装饰性分隔线用 --line 就行 */
     --line-control: rgba(20, 22, 26, .5);
 
-    /* 三个强调色按「文字压在自己的淡底上 ≥4.5:1」定值，别随手调浅 */
-    --accent: #0a69d2;
-    --accent-soft: rgba(10, 105, 210, .10);
     /* 主题色：从 macOS Accent 色板截图直接取样（蓝 / 青 / 绿 / 橙 / 紫 / 玫红）。
-       --palette-* 是色点的真实取样色（深色主题强调色也直接用它）；
-       浅色主题的 --accent 用同色系加深版，保证文字/淡底标签过 4.5:1 对比度。 */
+       --palette-* 是色点的真实取样色；--accent 用于填充/图形，浅深色都直接用取样色，
+       和色点所见一致；--accent-ink 专给文字（同色系加深版），保证压在白底/淡底上 ≥4.5:1。 */
     --palette-blue: #0090fe;
     --palette-cyan: #34d3fb;
     --palette-green: #31d059;
     --palette-orange: #ff912d;
     --palette-purple: #d832ee;
     --palette-pink: #ff345b;
+
+    --accent: var(--palette-blue);
+    --accent-ink: #0a69d2;
+    --accent-soft: rgba(0, 144, 254, .12);
     --warn: #a34a08;
     --warn-soft: rgba(163, 74, 8, .12);
     --ok: #146c34;
@@ -125,6 +126,7 @@ html[data-theme="ink"] {
     --font-reading: var(--font-serif);
 
     --accent: #9a4a18;
+    --accent-ink: #9a4a18;
     --accent-soft: rgba(154, 74, 24, .12);
     --warn: #8a3f0c;
     --warn-soft: rgba(165, 86, 31, .14);
@@ -148,26 +150,32 @@ html[data-theme="ink"] {
 /* ---------- 主题色：html[data-accent] ----------
    只在默认主题下生效；纸感固定橙棕强调，雪景保持默认蓝。
    默认蓝不写 data-accent 即可；6 个值：blue / cyan / green / orange / purple / pink */
-/* 浅色主题：文字强调用对比度安全版（取样亮色在白底只有 1.7–3.7:1） */
+/* 浅色主题：--accent 仍是取样亮色（色块/图表/按钮填充所见即所得），
+   文字统一走 --accent-ink（加深版，取样亮色在白底只有 1.7–3.7:1，不能直接当正文） */
 html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) {
-    --accent: #0b7286;
-    --accent-soft: rgba(11, 114, 134, .10);
+    --accent: var(--palette-cyan);
+    --accent-ink: #0b7286;
+    --accent-soft: rgba(52, 211, 251, .14);
 }
 html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) {
-    --accent: #157a36;
-    --accent-soft: rgba(21, 122, 54, .10);
+    --accent: var(--palette-green);
+    --accent-ink: #157a36;
+    --accent-soft: rgba(49, 208, 89, .14);
 }
 html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) {
-    --accent: #ad4c0a;
-    --accent-soft: rgba(173, 76, 10, .10);
+    --accent: var(--palette-orange);
+    --accent-ink: #ad4c0a;
+    --accent-soft: rgba(255, 145, 45, .14);
 }
 html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) {
-    --accent: #7c3fd6;
-    --accent-soft: rgba(124, 63, 214, .10);
+    --accent: var(--palette-purple);
+    --accent-ink: #7c3fd6;
+    --accent-soft: rgba(216, 50, 238, .12);
 }
 html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) {
-    --accent: #c51b56;
-    --accent-soft: rgba(197, 27, 86, .10);
+    --accent: var(--palette-pink);
+    --accent-ink: #c51b56;
+    --accent-soft: rgba(255, 52, 91, .12);
 }
 
 /* ============================================================
@@ -260,6 +268,7 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
         --line-control: rgba(255, 255, 255, .4);
 
         --accent: #0090fe;
+        --accent-ink: #0090fe;
         --accent-soft: rgba(0, 144, 254, .12);
         --warn: #f0a640;
         --warn-soft: rgba(240, 166, 64, .14);
@@ -281,6 +290,7 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
         --muted: #9d937f;
         --line: rgba(240, 233, 220, .12);
         --accent: #e8a26a;
+        --accent-ink: #e8a26a;
         --accent-soft: rgba(232, 162, 106, .14);
         --warn: #e0a26b;
         --warn-soft: rgba(224, 162, 107, .14);
@@ -291,9 +301,9 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
     }
 
     /* 深色主题：直接用截图取样色，淡底透明度按各自对比度微调 */
-    html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #34d3fb; --accent-soft: rgba(52, 211, 251, .14); }
-    html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #31d059; --accent-soft: rgba(49, 208, 89, .14); }
-    html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #ff912d; --accent-soft: rgba(255, 145, 45, .14); }
-    html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #d832ee; --accent-soft: rgba(216, 50, 238, .05); }
-    html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #ff345b; --accent-soft: rgba(255, 52, 91, .10); }
+    html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #34d3fb; --accent-ink: #34d3fb; --accent-soft: rgba(52, 211, 251, .14); }
+    html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #31d059; --accent-ink: #31d059; --accent-soft: rgba(49, 208, 89, .14); }
+    html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #ff912d; --accent-ink: #ff912d; --accent-soft: rgba(255, 145, 45, .14); }
+    html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #d832ee; --accent-ink: #d832ee; --accent-soft: rgba(216, 50, 238, .05); }
+    html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #ff345b; --accent-ink: #ff345b; --accent-soft: rgba(255, 52, 91, .10); }
 }

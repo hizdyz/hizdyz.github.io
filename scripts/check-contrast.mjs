@@ -43,7 +43,8 @@ const themes = [
     { name: '深色', t: darkRoot }
 ];
 
-/* 可选主题色（html[data-accent]）：浅色 / 深色各验主色与淡底标签 */
+/* 可选主题色（html[data-accent]）：浅色 / 深色各验文字强调色（--accent-ink）与淡底标签。
+   浅色下 --accent 是取样亮色，只用于填充/图形，不直接做文字；文字一律用 --accent-ink。 */
 const ACCENTS = [
     { key: 'cyan', label: '青' },
     { key: 'green', label: '绿' },
@@ -132,10 +133,10 @@ function checkOnSoft(theme, label, fgVar, softVar, need) {
 for (const theme of themes) {
     check(theme, '正文 ink', '--ink', 'card', 4.5);
     check(theme, '次要 muted', '--muted', 'card', 4.5);
-    check(theme, '主色 accent', '--accent', 'card', 4.5);
+    check(theme, '文字 accent-ink', '--accent-ink', 'card', 4.5);
     check(theme, '警告 warn', '--warn', 'card', 4.5);
     check(theme, '成功 ok', '--ok', 'card', 4.5);
-    checkOnSoft(theme, '标签·主色', '--accent', '--accent-soft', 4.5);
+    checkOnSoft(theme, '标签·主色', '--accent-ink', '--accent-soft', 4.5);
     checkOnSoft(theme, '标签·警告', '--warn', '--warn-soft', 4.5);
     checkOnSoft(theme, '标签·成功', '--ok', '--ok-soft', 4.5);
     check(theme, '控件边框', '--line-control', 'card', 3);
@@ -144,8 +145,8 @@ for (const theme of themes) {
 }
 
 for (const theme of accentThemes) {
-    check(theme, '主色 accent', '--accent', 'card', 4.5);
-    checkOnSoft(theme, '标签·主色', '--accent', '--accent-soft', 4.5);
+    check(theme, '文字 accent-ink', '--accent-ink', 'card', 4.5);
+    checkOnSoft(theme, '标签·主色', '--accent-ink', '--accent-soft', 4.5);
     console.log('');
 }
 

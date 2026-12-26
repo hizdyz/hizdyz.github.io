@@ -20,7 +20,7 @@
 
 深色模式由 `prefers-color-scheme` 自动切，每套主题各带一份深色值。
 
-**主题色**：仅默认主题下可选 6 个主题色——`html[data-accent="blue|cyan|green|orange|purple|pink"]`。调色板写在 `:root` / 深色 `:root` 的 `--palette-*`，选中的 `--accent` / `--accent-soft` 由 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])` 覆盖；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景（`data-fx="on"`）也不参与，保持默认蓝。选择存 `localStorage` 的 `zdyz.accent`，由 `page-nav.js` 首屏前套用；`?accent=purple` 可临时预览。`check-contrast.mjs` 会一并验 5 个非默认色的浅色 / 深色主色与淡底标签。
+**主题色**：仅默认主题下可选 6 个主题色——`html[data-accent="blue|cyan|green|orange|purple|pink"]`。调色板写在 `:root` 的 `--palette-*`；填充 / 图形用 `--accent`（浅深色都用取样值，和色点一致），**文字一律用 `var(--accent-ink)`**（浅色为同色系加深版，深色同取样值），淡底用 `--accent-soft`，由 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])` 覆盖；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景（`data-fx="on"`）也不参与，保持默认蓝。选择存 `localStorage` 的 `zdyz.accent`，由 `page-nav.js` 首屏前套用；`?accent=purple` 可临时预览。`check-contrast.mjs` 会一并验 5 个非默认色的浅色 / 深色 `--accent-ink` 与淡底标签。
 
 ---
 

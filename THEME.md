@@ -28,7 +28,7 @@
 - `--card` / `--card-soft`：卡片
 - `--ink` / `--ink-soft` / `--muted`：文字三级
 - `--line` / `--line-strong`：描边
-- `--accent` / `--accent-soft`：主色
+- `--accent`：主色（填充 / 图形，取样色）；`--accent-ink`：主色文字（浅色为同色系加深版）；`--accent-soft`：主色淡底
 - `--warn` / `--ok` 及各自的 `-soft`：状态色
 
 **形状**
@@ -81,9 +81,9 @@
 
 只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
 
-从 macOS Accent 色板截图直接取样的 6 个色（`--palette-*`，蓝为默认）。色点的背景色和深色主题的强调色直接用取样值；浅色主题的 `--accent` 文字强调用同色系加深版，保证文字和淡底标签过 4.5:1（取样亮色在白底只有 1.7–3.7:1，不能直接当正文强调）：
+从 macOS Accent 色板截图直接取样的 6 个色（`--palette-*`，蓝为默认）。`--accent` 用在填充 / 图形（进度条、开关、勾选、图表线、色块、边框），浅色 / 深色都直接用取样值，和色点所见一致；**文字强调一律写 `color: var(--accent-ink)`**（浅色用同色系加深版，深色直接用取样值），保证文字和淡底标签过 4.5:1（取样亮色在白底只有 1.7–3.7:1，不能直接当正文强调）：
 
-| data-accent | 名称 | 色板取样（色点 / 深色 accent） | 浅色文字 accent |
+| data-accent | 名称 | 取样色（色点 / `--accent` / 深色 `--accent-ink`） | 浅色 `--accent-ink` |
 |---|---|---|---|
 | 不写 / `blue` | 蓝（默认，Blue） | `#0090fe` | `#0a69d2` |
 | `cyan` | 青（Cyan） | `#34d3fb` | `#0b7286` |
@@ -92,6 +92,8 @@
 | `purple` | 紫（Purple） | `#d832ee` | `#7c3fd6` |
 | `pink` | 玫红（Pink） | `#ff345b` | `#c51b56` |
 
+浅色 `--accent-soft` 用取样色的 rgba（约 12–14%），深色按对比度微调；纸感两个值都是橙棕。
+
 - 关于页「换个风格」下方是 iOS 风 6 个色点，标签「主题色」独占一行、色点另起一行铺满（`.theme-color-opt`，选中显示 45% 透明度的外圈色环，色名只给读屏），默认主题下显示，存在 `localStorage` 的 `zdyz.accent`，`page-nav.js` 首屏前套用
-- `?accent=purple` 可临时预览；`check-contrast.mjs` 会验证每个色的主色与淡底标签 ≥4.5:1
-- 新增色：在 `:root` 与深色 `:root` 加 `--palette-xxx`，补一段 `html[data-accent="xxx"]:not([data-theme="ink"]):not([data-fx="on"])` 的 `--accent-soft`，再在关于页加一个 `.theme-color-opt` 按钮和 `ACCENT_NAMES`
+- `?accent=purple` 可临时预览；`check-contrast.mjs` 会验证每个主题（默认 / 纸感 / 深色及 5 个非默认色 × 浅深）的 `--accent-ink` 与淡底标签 ≥4.5:1
+- 新增色：在 `:root` 加 `--palette-xxx`，浅色 / 深色各补一段 `html[data-accent="xxx"]:not([data-theme="ink"]):not([data-fx="on"])`（浅色 `--accent` / `--accent-soft` / `--accent-ink` 加深版；深色 `--accent` / `--accent-ink` 取样值、`--accent-soft`），再在关于页加一个 `.theme-color-opt` 按钮和 `ACCENT_NAMES`
