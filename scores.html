@@ -416,16 +416,20 @@
         gap: 5px;
         max-width: 100%;
         padding: 7px 13px;
-        border: 1px solid var(--line);
+        border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
         border-radius: 999px;
-        background: var(--card);
-        color: var(--ink);
+        background: var(--accent-soft);
+        color: var(--accent-ink);
         font-size: 12.5px;
         line-height: 1.4;
         text-decoration: none;
-        transition: border-color .15s, color .15s;
+        transition: border-color .15s, background .15s, color .15s;
     }
-    .sc-ai-entry a:hover { border-color: var(--line-strong); color: var(--accent-ink); }
+    .sc-ai-entry a:hover {
+        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent-ink);
+    }
 </style>
 <script src="page-nav.js?v=20261226d"></script>
 <script src="ui-kit/ui-kit.js?v=20261226c"></script>
