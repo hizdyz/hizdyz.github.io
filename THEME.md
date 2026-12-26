@@ -71,7 +71,7 @@
 | data-theme | 风格 |
 |---|---|
 | 不写（`:root`） | 默认：中性灰底、常规圆角 |
-| `ink` | 纸感：微暖底、墨色标签、圆角收紧、点阵纹理 |
+| `ink` | 纸感：微暖底、橙棕标签、圆角收紧、点阵纹理 |
 
 在关于页底部可以切换，选择存在 localStorage，全站生效。
 
@@ -79,7 +79,7 @@
 
 ## 主题色（仅默认主题）
 
-只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，始终墨色强调；雪景（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
+只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
 
 | data-accent | 名称 | 浅色主色 | 深色主色 |
 |---|---|---|---|

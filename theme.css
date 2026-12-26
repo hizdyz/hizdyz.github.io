@@ -29,7 +29,7 @@
     /* 三个强调色按「文字压在自己的淡底上 ≥4.5:1」定值，别随手调浅 */
     --accent: #255de0;
     --accent-soft: rgba(37, 93, 224, .1);
-    /* 可选主题色（默认主题 / 雪景下切换；纸感保持墨色强调） */
+    /* 可选主题色（仅默认主题下切换；纸感固定橙棕强调） */
     --palette-blue: #255de0;
     --palette-cyan: #0b6e88;
     --palette-green: #0e7a4f;
@@ -122,8 +122,8 @@ html[data-theme="ink"] {
     --font-display: var(--font-serif);
     --font-reading: var(--font-serif);
 
-    --accent: #2f4858;
-    --accent-soft: rgba(47, 72, 88, .12);
+    --accent: #9a4a18;
+    --accent-soft: rgba(154, 74, 24, .12);
     --warn: #8a3f0c;
     --warn-soft: rgba(165, 86, 31, .14);
     --ok: #3f6b4a;
@@ -144,7 +144,7 @@ html[data-theme="ink"] {
 }
 
 /* ---------- 主题色：html[data-accent] ----------
-   只在默认主题下生效；纸感保持自己的墨色强调，雪景保持默认蓝。
+   只在默认主题下生效；纸感固定橙棕强调，雪景保持默认蓝。
    默认蓝不写 data-accent 即可；6 个值：blue / cyan / green / orange / purple / pink */
 html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) {
     --accent: var(--palette-cyan);
@@ -283,8 +283,8 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
         --ink-soft: #d8cfc0;
         --muted: #9d937f;
         --line: rgba(240, 233, 220, .12);
-        --accent: #9fb8c8;
-        --accent-soft: rgba(159, 184, 200, .14);
+        --accent: #e8a26a;
+        --accent-soft: rgba(232, 162, 106, .14);
         --warn: #e0a26b;
         --warn-soft: rgba(224, 162, 107, .14);
         --ok: #8fbf9a;
