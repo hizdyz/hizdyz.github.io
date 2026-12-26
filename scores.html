@@ -850,7 +850,9 @@
                     if (sc && hasScaled(k)) cols.push({ key: sc, label: sc, scaled: k });
                 });
                 cols.push({ key: 'total', label: '总分', strong: true, sep: true });
-                cols.push({ key: 'scaledTotal', label: '赋分', strong: true });
+                if (rows.some((r) => r.scaledTotal != null)) {
+                    cols.push({ key: 'scaledTotal', label: '赋分', strong: true });
+                }
 
                 const classes = (c) => {
                     const list = [];
@@ -893,10 +895,11 @@
             }
 
             function metaOf(rows, label) {
-                const vals = rows.map((r) => r.scaledTotal).filter((v) => v != null).sort((a, b) => a - b);
+                const hasScaled = rows.some((r) => r.scaledTotal != null);
+                const vals = rows.map((r) => (hasScaled ? r.scaledTotal : r.total)).filter((v) => v != null).sort((a, b) => a - b);
                 if (!vals.length) return `${label} · ${rows.length} 人`;
                 const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-                return `${label} · ${rows.length} 人 · 平均 ${avg.toFixed(1)}（赋分） · 最高 ${vals[vals.length - 1]} · 最低 ${vals[0]}`;
+                return `${label} · ${rows.length} 人 · 平均 ${avg.toFixed(1)}（${hasScaled ? '赋分' : '原始'}） · 最高 ${vals[vals.length - 1]} · 最低 ${vals[0]}`;
             }
 
             /* ---------- 班级 / 组合 选择弹层（ui-sheetPicker） ---------- */
@@ -1032,7 +1035,8 @@
                 classPicker.setOptions(classes.map((c) => ({ value: c, label: `${c} 班` })), classNow);
 
                 const rows = students.filter((s) => s.cls === classNow).sort((a, b) =>
-                    (a.classRank ?? 1e9) - (b.classRank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
+                    (a.classRank ?? 1e9) - (b.classRank ?? 1e9) ||
+                    (b.scaledTotal ?? b.total ?? 0) - (a.scaledTotal ?? a.total ?? 0)
                 );
                 metaEl.textContent = metaOf(rows, `${classNow} 班`);
                 renderClassChart(rows);
@@ -1049,7 +1053,8 @@
                 comboPicker.setOptions(tracks.map((t) => ({ value: t, label: t })), comboNow);
 
                 const rows = students.filter((s) => s.track === comboNow).sort((a, b) =>
-                    (a.rank ?? 1e9) - (b.rank ?? 1e9) || (b.scaledTotal ?? 0) - (a.scaledTotal ?? 0)
+                    (a.rank ?? 1e9) - (b.rank ?? 1e9) ||
+                    (b.scaledTotal ?? b.total ?? 0) - (a.scaledTotal ?? a.total ?? 0)
                 );
                 metaEl.textContent = metaOf(rows, comboNow);
                 tableEl.innerHTML = rows.length ? tableHtml(rows, 'combo') : '<div class="ui-empty">这个组合没有数据</div>';
