@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="theme.css?v=20261226f">
+    <link rel="stylesheet" href="theme.css?v=20261226g">
     <link rel="stylesheet" href="base.css?v=20261226a">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css?v=20261226b">
@@ -104,27 +104,19 @@
             background: var(--bg-soft);
         }
 
-        .theme-color-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
         .theme-color-label {
-            flex: 0 0 auto;
+            display: block;
             font-size: 13px;
             line-height: 1.4;
             color: var(--ink);
         }
 
         .theme-color-row {
-            display: flex;
-            flex: 1 1 auto;
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            justify-items: center;
             align-items: center;
-            justify-content: flex-end;
-            gap: clamp(4px, 2vw, 9px);
-            min-width: 0;
+            margin-top: 10px;
         }
 
         .theme-color-opt {
@@ -149,7 +141,7 @@
         .theme-color-opt[aria-pressed="true"] {
             box-shadow:
                 0 0 0 2px var(--bg-soft),
-                0 0 0 4px var(--sw);
+                0 0 0 4px color-mix(in srgb, var(--sw) 45%, transparent);
         }
 
         .theme-color-opt:focus-visible {
@@ -164,13 +156,7 @@
         .theme-color-opt[data-accent="purple"] { --sw: var(--palette-purple); }
         .theme-color-opt[data-accent="pink"] { --sw: var(--palette-pink); }
 
-        .theme-color-box .theme-hint { margin-top: 9px; }
-
-        @media (max-width: 360px) {
-            .theme-color-box { padding-left: 10px; padding-right: 10px; }
-            .theme-color-row { gap: 4px; }
-            .theme-color-opt { width: 24px; height: 24px; }
-        }
+        .theme-color-box .theme-hint { margin-top: 12px; }
 
         @media (prefers-reduced-motion: reduce) {
             .theme-color-opt { transition: none; }
@@ -628,22 +614,20 @@
                 <p class="theme-hint">风格三选一，会记在这台设备上。雪景是冬季限定，只在首页，选中或改雪量后刷新首页生效。</p>
 
                 <div class="theme-color-box" id="accentBox">
-                    <div class="theme-color-bar">
-                        <span class="theme-color-label">主题色</span>
-                        <div class="theme-color-row" id="accentRow" role="group" aria-label="主题色">
-                            <button class="theme-color-opt" type="button" data-accent="blue"
-                                aria-label="蓝色" aria-pressed="true" title="蓝色"></button>
-                            <button class="theme-color-opt" type="button" data-accent="cyan"
-                                aria-label="青色" aria-pressed="false" title="青色"></button>
-                            <button class="theme-color-opt" type="button" data-accent="green"
-                                aria-label="绿色" aria-pressed="false" title="绿色"></button>
-                            <button class="theme-color-opt" type="button" data-accent="orange"
-                                aria-label="橙色" aria-pressed="false" title="橙色"></button>
-                            <button class="theme-color-opt" type="button" data-accent="purple"
-                                aria-label="紫色" aria-pressed="false" title="紫色"></button>
-                            <button class="theme-color-opt" type="button" data-accent="pink"
-                                aria-label="玫红" aria-pressed="false" title="玫红"></button>
-                        </div>
+                    <span class="theme-color-label">主题色</span>
+                    <div class="theme-color-row" id="accentRow" role="group" aria-label="主题色">
+                        <button class="theme-color-opt" type="button" data-accent="blue"
+                            aria-label="蓝色" aria-pressed="true" title="蓝色"></button>
+                        <button class="theme-color-opt" type="button" data-accent="cyan"
+                            aria-label="青色" aria-pressed="false" title="青色"></button>
+                        <button class="theme-color-opt" type="button" data-accent="green"
+                            aria-label="绿色" aria-pressed="false" title="绿色"></button>
+                        <button class="theme-color-opt" type="button" data-accent="orange"
+                            aria-label="橙色" aria-pressed="false" title="橙色"></button>
+                        <button class="theme-color-opt" type="button" data-accent="purple"
+                            aria-label="紫色" aria-pressed="false" title="紫色"></button>
+                        <button class="theme-color-opt" type="button" data-accent="pink"
+                            aria-label="玫红" aria-pressed="false" title="玫红"></button>
                     </div>
                     <p class="theme-hint">仅默认主题下可换主题色；纸感固定橙棕强调，雪景保持默认蓝。</p>
                     <span class="ui-sr-only" id="accentName" aria-live="polite">蓝色</span>
