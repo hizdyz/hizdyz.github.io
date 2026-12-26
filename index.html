@@ -1681,6 +1681,7 @@
                 const markSeen = () => {
                     try { localStorage.setItem(KEY, d.id); } catch (e) { }
                 };
+                if (d.link) link.addEventListener('click', markSeen);
                 document.getElementById('fsOk').addEventListener('click', () => { markSeen(); close(); });
                 document.getElementById('fsClose').addEventListener('click', () => { markSeen(); close(); });
                 box.addEventListener('click', (e) => { if (e.target === box) { markSeen(); close(); } });
