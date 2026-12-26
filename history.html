@@ -30,6 +30,27 @@
 
         .history-loading.is-slow { color: var(--accent); }
 
+        /* 历史场次条目：整条上下居中，右侧只留箭头（不再加「查分」字样） */
+        #examList .item { align-items: center; }
+
+        #examList .item .right {
+            padding-left: 4px;
+            font-size: 16px;
+            line-height: 1;
+            color: var(--muted);
+            transition: transform var(--dur-fast), color var(--dur-fast);
+        }
+
+        #examList .item:hover .right {
+            color: var(--accent);
+            transform: translateX(3px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #examList .item .right { transition: none; }
+            #examList .item:hover .right { transform: none; }
+        }
+
         .history-foot {
             margin-top: 18px;
             font-size: 12.5px;
@@ -190,12 +211,13 @@
                 if (ex.updated) meta.push(`<span>更新 ${esc(ex.updated)}</span>`);
                 if (!meta.length && ex.note) meta.push(`<span>${esc(ex.note)}</span>`);
                 return `<li class="stagger-child" style="--i:${i}">
-                    <a class="item" href="scores.html?exam=${encodeURIComponent(ex.id)}">
+                    <a class="item" href="scores.html?exam=${encodeURIComponent(ex.id)}"
+                        aria-label="查看 ${esc(ex.name)} 成绩">
                         <span class="body">
                             <span class="title">${esc(ex.name)}</span>
                             <span class="meta">${meta.join('')}</span>
                         </span>
-                        <span class="right arrow">查分 →</span>
+                        <span class="right arrow" aria-hidden="true">→</span>
                     </a>
                 </li>`;
             }).join('');
