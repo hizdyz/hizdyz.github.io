@@ -109,14 +109,14 @@
     --hero-mark-fg: var(--bg);
 }
 
-/* ---------- 超圆角（squircle） ----------
-   圆角从正圆弧改成超椭圆（iOS 风格连续曲率）。Chrome / Edge 139+ 支持
-   corner-shape；不支持的浏览器整块忽略，仍按普通 border-radius 渲染。
+/* ---------- 超圆角（superellipse 1.4） ----------
+   圆角从正圆弧改成超椭圆（iOS 风格连续曲率），比 squircle(=superellipse(2)) 更柔和一点。
+   Chrome / Edge 139+ 支持 corner-shape；不支持的浏览器整块忽略，仍按普通 border-radius 渲染。
    corner-shape 不继承，所以用通配选择器铺到全站所有带圆角的元素（四套主题共用）；
    正圆元素（border-radius: 50% 的色点、单选、开关钮、滑块拇指、圆点等）在各自规则里写 corner-shape: round 保持正圆。 */
-@supports (corner-shape: squircle) {
+@supports (corner-shape: superellipse(1.4)) {
     *, *::before, *::after {
-        corner-shape: squircle;
+        corner-shape: superellipse(1.4);
     }
 }
 
