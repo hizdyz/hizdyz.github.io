@@ -130,7 +130,15 @@
             margin-bottom: 12px;
         }
 
-        .count { font-size: 11.5px; color: var(--muted); margin: 16px 2px 8px; }
+        .lost-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 16px 2px 8px;
+        }
+
+        .count { font-size: 11.5px; color: var(--muted); margin: 0; }
     </style>
     <script src="page-nav.js?v=20261227a"></script>
 </head>
@@ -153,7 +161,10 @@
 
         <div class="tabs ui-chips" id="tabs"></div>
 
-        <div class="count" id="count"></div>
+        <div class="lost-bar">
+            <div class="count" id="count"></div>
+            <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" id="histToggle" hidden aria-expanded="false">查看历史记录</button>
+        </div>
         <ul class="list stagger" id="list"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
         <div id="empty" class="ui-empty" hidden>这里还没有记录</div>
 
@@ -211,10 +222,11 @@
 
             const FILTERS = ['全部', '寻找', '拾到'];
             let current = '全部';
+            let showHistory = false;
 
             function renderTabs() {
                 tabsEl.innerHTML = FILTERS.map((f) => {
-                    const pool = ITEMS.filter(fresh);
+                    const pool = showHistory ? ITEMS : ITEMS.filter(fresh);
                     const n = f === '全部' ? pool.length : pool.filter((i) => i.kind === f).length;
                     return `<button class="ui-chip${f === current ? ' is-active' : ''}" type="button" aria-pressed="${f === current}" data-filter="${f}">
                         ${f}<span style="opacity:.6;margin-left:4px">${n}</span>
@@ -230,7 +242,7 @@
                 });
             }
 
-            /* 只展示 7 天内的，过期的自动隐藏 */
+            /* 默认只展示 7 天内的；更早的默认收起，可点「查看历史记录」展开全部 */
             const KEEP_DAYS = 7;
 
             function daysAgo(str) {
@@ -244,6 +256,15 @@
 
             function fresh(item) {
                 return daysAgo(item.date) <= KEEP_DAYS;
+            }
+
+            const histBtn = document.getElementById('histToggle');
+            if (histBtn) {
+                histBtn.addEventListener('click', () => {
+                    showHistory = !showHistory;
+                    renderTabs();
+                    renderList();
+                });
             }
 
             const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
@@ -299,18 +320,31 @@
             }
 
             function renderList() {
+                const oldCount = ITEMS.filter((i) => !fresh(i)).length;
+                if (histBtn) {
+                    histBtn.hidden = oldCount === 0;
+                    histBtn.textContent = showHistory ? `只看近 ${KEEP_DAYS} 天` : `查看历史记录（${oldCount} 条）`;
+                    histBtn.setAttribute('aria-expanded', showHistory ? 'true' : 'false');
+                }
+
                 const items = ITEMS
-                    .filter(fresh)
+                    .filter((i) => showHistory || fresh(i))
                     .filter((i) => current === '全部' || i.kind === current);
 
-                countEl.textContent = items.length
-                    ? `共 ${items.length} 条 · 只展示 ${KEEP_DAYS} 天内的`
-                    : `只展示 ${KEEP_DAYS} 天内的记录`;
+                countEl.textContent = showHistory
+                    ? `共 ${items.length} 条 · 含历史记录`
+                    : (items.length ? `共 ${items.length} 条 · 只展示 ${KEEP_DAYS} 天内的` : `只展示 ${KEEP_DAYS} 天内的`);
                 emptyEl.hidden = items.length > 0;
+                if (!items.length) {
+                    emptyEl.innerHTML = (!showHistory && oldCount > 0)
+                        ? `最近 ${KEEP_DAYS} 天没有新记录<br>可以点上方「查看历史记录」看更早的`
+                        : '这里还没有记录';
+                }
 
                 listEl.innerHTML = items.map((item, idx) => {
                     const i = item;
                     const resolved = i.status === '已找回';
+                    const stale = !fresh(i);
                     const tagCls = i.kind === '寻找' ? 'warn' : 'ok';
                     return `
                     <li style="--i:${idx}">
@@ -322,6 +356,7 @@
                                     <span>${i.place}</span>
                                     <span>${i.date}</span>
                                     <span>${i.status}</span>
+                                    ${stale ? `<span class="ui-tag ui-tag--neutral">超过 ${KEEP_DAYS} 天</span>` : ''}
                                 </span>
                                 <span class="contact">联系方式：${i.contact}</span>
                                 ${i.note ? `<span class="note">${i.note}</span>` : ''}

@@ -96,7 +96,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景/烟花） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
 | `history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
 | `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
-| `lost.html` | 失物招领（7 天自动隐藏，图片点开才加载） | `lost.json` |
+| `lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
 | `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
 | `about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
 | `cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
@@ -293,7 +293,7 @@ scripts/           校验脚本（数据、样式归属、对比度、日志快�
 |---|---|
 | `kind` | 只能是 `寻找` / `拾到` |
 | `status` | `进行中` / `已找回` / `待认领` / `已上交` |
-| `date` | 决定什么时候消失：**只显示 7 天内**，过期自动隐藏，不用手动删 |
+| `date` | 默认只显示 7 天内；更早的自动收进「查看历史记录」，不用手动删 |
 | `imgs` | 数组，可多张；**不点开不加载**。图片放 `assets/lost/`，压到 200KB 内 |
 | `contact` | 写可执行的（「送到高二(8)班」），不写手机号 |
 | `note` | 进展补充，显示为橙色小字 |
