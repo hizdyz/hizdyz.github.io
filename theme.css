@@ -29,6 +29,13 @@
     /* 三个强调色按「文字压在自己的淡底上 ≥4.5:1」定值，别随手调浅 */
     --accent: #255de0;
     --accent-soft: rgba(37, 93, 224, .1);
+    /* 可选主题色（默认主题 / 雪景下切换；纸感保持墨色强调） */
+    --palette-blue: #255de0;
+    --palette-cyan: #0b6e88;
+    --palette-green: #0e7a4f;
+    --palette-orange: #b53d0a;
+    --palette-purple: #7c3aed;
+    --palette-pink: #be185d;
     --warn: #a34a08;
     --warn-soft: rgba(163, 74, 8, .12);
     --ok: #146c34;
@@ -136,6 +143,30 @@ html[data-theme="ink"] {
     --deco-opacity: .7;
 }
 
+/* ---------- 主题色：html[data-accent] ----------
+   只在默认主题和雪景下生效（纸感保持自己的墨色强调）。
+   默认蓝不写 data-accent 即可；6 个值：blue / cyan / green / orange / purple / pink */
+html[data-accent="cyan"]:not([data-theme="ink"]) {
+    --accent: var(--palette-cyan);
+    --accent-soft: rgba(11, 110, 136, .12);
+}
+html[data-accent="green"]:not([data-theme="ink"]) {
+    --accent: var(--palette-green);
+    --accent-soft: rgba(14, 122, 79, .10);
+}
+html[data-accent="orange"]:not([data-theme="ink"]) {
+    --accent: var(--palette-orange);
+    --accent-soft: rgba(181, 61, 10, .10);
+}
+html[data-accent="purple"]:not([data-theme="ink"]) {
+    --accent: var(--palette-purple);
+    --accent-soft: rgba(124, 58, 237, .10);
+}
+html[data-accent="pink"]:not([data-theme="ink"]) {
+    --accent: var(--palette-pink);
+    --accent-soft: rgba(190, 24, 93, .10);
+}
+
 /* ============================================================
    雪景（html[data-fx="on"]）：盒子改毛玻璃，背景透出雪景
    只改卡片类表面，不改按钮/输入框；背景色一起半透明，否则 blur 看不出
@@ -227,6 +258,12 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
 
         --accent: #6b9bff;
         --accent-soft: rgba(107, 155, 255, .14);
+        --palette-blue: #6b9bff;
+        --palette-cyan: #5ccfe0;
+        --palette-green: #6fd08f;
+        --palette-orange: #ffad66;
+        --palette-purple: #b9a2ff;
+        --palette-pink: #ff8fb8;
         --warn: #f0a640;
         --warn-soft: rgba(240, 166, 64, .14);
         --ok: #4ade80;
@@ -255,4 +292,10 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
         --tabbar-bg: rgba(14, 13, 10, .88);
         --deco-image: radial-gradient(rgba(240, 233, 220, .06) 1px, transparent 1px);
     }
+
+    html[data-accent="cyan"]:not([data-theme="ink"]) { --accent-soft: rgba(92, 207, 224, .14); }
+    html[data-accent="green"]:not([data-theme="ink"]) { --accent-soft: rgba(111, 208, 143, .14); }
+    html[data-accent="orange"]:not([data-theme="ink"]) { --accent-soft: rgba(255, 173, 102, .14); }
+    html[data-accent="purple"]:not([data-theme="ink"]) { --accent-soft: rgba(185, 162, 255, .14); }
+    html[data-accent="pink"]:not([data-theme="ink"]) { --accent-soft: rgba(255, 143, 184, .14); }
 }

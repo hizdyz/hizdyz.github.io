@@ -35,13 +35,34 @@ function blockAt(text, marker, from = 0) {
 const vars = (t) => Object.fromEntries([...t.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 
 const darkStart = css.indexOf('@media (prefers-color-scheme: dark)');
+const lightRoot = vars(blockAt(css, ':root {'));
+const darkRoot = vars(blockAt(css.slice(darkStart), ':root {'));
 const themes = [
-    { name: '默认浅色', t: vars(blockAt(css, ':root {')) },
+    { name: '默认浅色', t: lightRoot },
     { name: '纸感', t: vars(blockAt(css, 'html[data-theme="ink"] {')) },
-    { name: '深色', t: vars(blockAt(css.slice(darkStart), ':root {')) }
+    { name: '深色', t: darkRoot }
 ];
 
+/* 可选主题色（html[data-accent]）：浅色 / 深色各验主色与淡底标签 */
+const ACCENTS = [
+    { key: 'cyan', label: '青' },
+    { key: 'green', label: '绿' },
+    { key: 'orange', label: '橙' },
+    { key: 'purple', label: '紫' },
+    { key: 'pink', label: '玫红' }
+];
+const accentBlock = (text, key) => vars(blockAt(text, `html[data-accent="${key}"]:not([data-theme="ink"]) {`));
+const accentThemes = ACCENTS.flatMap(({ key, label }) => [
+    { name: `浅色·${label}`, t: { ...lightRoot, ...accentBlock(css, key) } },
+    { name: `深色·${label}`, t: { ...darkRoot, ...accentBlock(css, key), ...accentBlock(css.slice(darkStart), key) } }
+]);
+
 /* ---------- 颜色工具 ---------- */
+function resolveVar(theme, value, depth = 0) {
+    const m = /^var\((--[\w-]+)\)$/.exec(String(value || '').trim());
+    if (!m || depth > 6) return value;
+    return resolveVar(theme, theme[m[1]], depth + 1);
+}
 const hex = (v) => {
     const m = /^#([0-9a-f]{6})$/i.exec(v || '');
     return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null;
@@ -75,9 +96,9 @@ function check(theme, label, fgVar, bgVar, need) {
         return;
     }
 
-    let fg = hex(t[fgVar]);
+    let fg = hex(resolveVar(t, t[fgVar]));
     if (!fg) {
-        const r = rgba(t[fgVar]);
+        const r = rgba(resolveVar(t, t[fgVar]));
         if (!r) {
             fails.push(`${theme.name} · ${label}：${fgVar} 不是可解析的颜色`);
             return;
@@ -95,8 +116,8 @@ function check(theme, label, fgVar, bgVar, need) {
 function checkOnSoft(theme, label, fgVar, softVar, need) {
     const t = theme.t;
     const card = hex(t['--card']);
-    const fg = hex(t[fgVar]);
-    const soft = rgba(t[softVar]);
+    const fg = hex(resolveVar(t, t[fgVar]));
+    const soft = rgba(resolveVar(t, t[softVar]));
     if (!card || !fg || !soft) {
         fails.push(`${theme.name} · ${label}：--${fgVar.replace('--', '')} 或 ${softVar} 不可解析`);
         return;
@@ -119,6 +140,12 @@ for (const theme of themes) {
     checkOnSoft(theme, '标签·成功', '--ok', '--ok-soft', 4.5);
     check(theme, '控件边框', '--line-control', 'card', 3);
     check(theme, '深色卡片层次', '--card', '--bg', 1.0);
+    console.log('');
+}
+
+for (const theme of accentThemes) {
+    check(theme, '主色 accent', '--accent', 'card', 4.5);
+    checkOnSoft(theme, '标签·主色', '--accent', '--accent-soft', 4.5);
     console.log('');
 }
 

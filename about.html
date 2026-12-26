@@ -9,13 +9,13 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="theme.css?v=20261226b">
+    <link rel="stylesheet" href="theme.css?v=20261226d">
     <link rel="stylesheet" href="base.css?v=20261226a">
     <link rel="stylesheet" href="fx.css?v=20261215f">
     <link rel="stylesheet" href="mail-guide.css?v=20261226b">
     <link rel="stylesheet" href="board.css?v=20261226b">
     <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226c">
-    <script src="page-nav.js"></script>
+    <script src="page-nav.js?v=20261226d"></script>
     <style>
         .ui-card + .ui-card { margin-top: 12px; }
 
@@ -94,6 +94,39 @@
             font-size: 11.5px;
             color: var(--muted);
         }
+
+        .theme-color-box { margin-top: 12px; }
+        .theme-color-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .theme-color-name { font-variant-numeric: tabular-nums; }
+        .theme-color-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .theme-color-row button {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            border: 2px solid var(--card);
+            background: var(--sw);
+            box-shadow: 0 0 0 1px var(--line-strong);
+            cursor: pointer;
+            transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+        }
+        .theme-color-row button[data-accent="blue"] { --sw: var(--palette-blue); }
+        .theme-color-row button[data-accent="cyan"] { --sw: var(--palette-cyan); }
+        .theme-color-row button[data-accent="green"] { --sw: var(--palette-green); }
+        .theme-color-row button[data-accent="orange"] { --sw: var(--palette-orange); }
+        .theme-color-row button[data-accent="purple"] { --sw: var(--palette-purple); }
+        .theme-color-row button[data-accent="pink"] { --sw: var(--palette-pink); }
+        .theme-color-row button:hover { transform: scale(1.08); }
+        .theme-color-row button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+        .theme-color-row button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
         .log {
             list-style: none;
@@ -544,6 +577,22 @@
                 </div>
                 <p class="theme-hint">风格三选一，会记在这台设备上。雪景是冬季限定，只在首页，选中或改雪量后刷新首页生效。</p>
 
+                <div class="theme-color-box" id="accentBox">
+                    <div class="theme-color-head">
+                        <span>主题色</span>
+                        <span class="theme-color-name" id="accentName">蓝色</span>
+                    </div>
+                    <div class="theme-color-row" id="accentRow" role="group" aria-label="主题色">
+                        <button type="button" data-accent="blue" aria-label="蓝色" title="蓝色"></button>
+                        <button type="button" data-accent="cyan" aria-label="青色" title="青色"></button>
+                        <button type="button" data-accent="green" aria-label="绿色" title="绿色"></button>
+                        <button type="button" data-accent="orange" aria-label="橙色" title="橙色"></button>
+                        <button type="button" data-accent="purple" aria-label="紫色" title="紫色"></button>
+                        <button type="button" data-accent="pink" aria-label="玫红" title="玫红"></button>
+                    </div>
+                    <p class="theme-hint">默认主题和雪景下可换主题色；纸感保持墨色强调。</p>
+                </div>
+
                 <div class="snow-row" id="snowRow" hidden>
                     <div class="snow-head">
                         <label for="snowLevel">雪量</label>
@@ -801,6 +850,38 @@
             }
 
             const snowTicks = document.getElementById('snowTicks');
+            const accentBox = document.getElementById('accentBox');
+            const accentRow = document.getElementById('accentRow');
+            const accentName = document.getElementById('accentName');
+            const ACCENT_NAMES = { blue: '蓝色', cyan: '青色', green: '绿色', orange: '橙色', purple: '紫色', pink: '玫红' };
+
+            function readAccent() {
+                try {
+                    const a = localStorage.getItem('zdyz.accent');
+                    return ACCENT_NAMES[a] ? a : 'blue';
+                } catch (e) { return 'blue'; }
+            }
+
+            function paintAccent() {
+                const a = readAccent();
+                if (accentName) accentName.textContent = ACCENT_NAMES[a] || '蓝色';
+                if (accentRow) {
+                    accentRow.querySelectorAll('button[data-accent]').forEach((b) => {
+                        b.setAttribute('aria-pressed', b.dataset.accent === a ? 'true' : 'false');
+                    });
+                }
+            }
+
+            if (accentRow) {
+                accentRow.querySelectorAll('button[data-accent]').forEach((b) => {
+                    b.addEventListener('click', () => {
+                        const a = ACCENT_NAMES[b.dataset.accent] ? b.dataset.accent : 'blue';
+                        try { localStorage.setItem('zdyz.accent', a); } catch (e) { }
+                        root.setAttribute('data-accent', a);
+                        paintAccent();
+                    });
+                });
+            }
 
             function paintLevel() {
                 const v = readLevel();
@@ -833,6 +914,8 @@
                 });
                 if (snowRow) snowRow.hidden = name !== 'snow';
                 if (snowOut) paintLevel();
+                if (accentBox) accentBox.hidden = name === 'ink';
+                paintAccent();
             }
 
             snowInput.addEventListener('input', () => setLevel(snowInput.value));

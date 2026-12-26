@@ -76,3 +76,20 @@
 在关于页底部可以切换，选择存在 localStorage，全站生效。
 
 注意主题选择器写的是 `html[data-theme="xxx"]`，不是 `[data-theme="xxx"]`——否则页面里任何带同名属性的元素都会被套上主题变量。
+
+## 主题色（默认主题 / 雪景）
+
+默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，始终墨色强调。写在 `html[data-accent="…"]:not([data-theme="ink"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
+
+| data-accent | 名称 | 浅色主色 | 深色主色 |
+|---|---|---|---|
+| 不写 / `blue` | 蓝（默认） | `#255de0` | `#6b9bff` |
+| `cyan` | 青 | `#0b6e88` | `#5ccfe0` |
+| `green` | 绿 | `#0e7a4f` | `#6fd08f` |
+| `orange` | 橙 | `#b53d0a` | `#ffad66` |
+| `purple` | 紫 | `#7c3aed` | `#b9a2ff` |
+| `pink` | 玫红 | `#be185d` | `#ff8fb8` |
+
+- 关于页「换个风格」下方的 6 个色点切换，存在 `localStorage` 的 `zdyz.accent`，`page-nav.js` 首屏前套用
+- `?accent=purple` 可临时预览；`check-contrast.mjs` 会验证每个色的主色与淡底标签 ≥4.5:1
+- 新增色：在 `:root` 与深色 `:root` 加 `--palette-xxx`，补一段 `html[data-accent="xxx"]:not([data-theme="ink"])` 的 `--accent-soft`，再在关于页加色点和 `ACCENT_NAMES`

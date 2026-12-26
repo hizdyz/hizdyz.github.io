@@ -57,6 +57,17 @@
             if (t === 'ink') root.setAttribute('data-theme', 'ink');
             else if (t && t !== 'default') localStorage.removeItem('theme');
         } catch (e) { }
+
+        /* 主题色：默认主题 / 雪景下可换，纸感由 CSS 忽略；不存就在这里也能用 ?accent= 预览 */
+        var ACCENTS = ['blue', 'cyan', 'green', 'orange', 'purple', 'pink'];
+        var accent = 'blue';
+        try { accent = localStorage.getItem('zdyz.accent') || 'blue'; } catch (e) { }
+        try {
+            var aq = new URLSearchParams(location.search).get('accent');
+            if (aq && ACCENTS.indexOf(aq) >= 0) accent = aq;
+        } catch (e) { }
+        if (ACCENTS.indexOf(accent) < 0) accent = 'blue';
+        root.setAttribute('data-accent', accent);
     })();
 
     function currentFile() {
