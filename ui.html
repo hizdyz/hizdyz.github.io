@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="theme.css?v=20261226b">
 <link rel="stylesheet" href="base.css?v=20261226a">
 <link rel="stylesheet" href="board.css?v=20261226b">
-<link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226a">
+<link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226c">
 <script src="page-nav.js"></script>
 <style>
     /* 本页只是组件库的展示页，页面布局样式单独放这里 */
@@ -217,6 +217,7 @@
                     <button type="button" data-target="accordion">折叠</button>
                     <button type="button" data-target="states">状态</button>
                     <button type="button" data-target="pagination">分页</button>
+                    <button type="button" data-target="charts">图表</button>
                 </nav>
             </aside>
 
@@ -558,6 +559,31 @@
                         </div>
                         <p class="ui-table__note">示例数据，仅展示表格排版；正式成绩请以成绩页为准。</p>
                     </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">数据表格变体：首列固定、窄屏横向滑动、隔行底色、分组分隔线</span>
+                        <div class="ui-table-wrap ui-table-wrap--data">
+                            <table class="ui-table ui-table--data">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="ui-table__cell--name">姓名</th>
+                                        <th scope="col">语文</th>
+                                        <th scope="col">数学</th>
+                                        <th scope="col" class="ui-table__cell--sep">物理</th>
+                                        <th scope="col">化学</th>
+                                        <th scope="col" class="ui-table__cell--scaled">化学赋分</th>
+                                        <th scope="col" class="ui-table__cell--sep ui-table__cell--strong">总分</th>
+                                        <th scope="col" class="ui-table__cell--strong">赋分</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="ui-table__cell--name">示例同学 A</td><td>102</td><td>118</td><td class="ui-table__cell--sep">76</td><td>81</td><td class="ui-table__cell--scaled">88</td><td class="ui-table__cell--sep ui-table__cell--strong">512</td><td class="ui-table__cell--strong">558</td></tr>
+                                    <tr><td class="ui-table__cell--name">示例同学 B</td><td>110</td><td>105</td><td class="ui-table__cell--sep">68</td><td>90</td><td class="ui-table__cell--scaled">94</td><td class="ui-table__cell--sep ui-table__cell--strong">505</td><td class="ui-table__cell--strong">562</td></tr>
+                                    <tr><td class="ui-table__cell--name">示例同学 C</td><td>98</td><td>96</td><td class="ui-table__cell--sep">82</td><td>74</td><td class="ui-table__cell--scaled">81</td><td class="ui-table__cell--sep ui-table__cell--strong">494</td><td class="ui-table__cell--strong">541</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="ui-table__note">示例数据；姓名列在横向滑动时固定在左侧。</p>
+                    </div>
                 </section>
 
                 <section class="ui-guide-section" id="stats">
@@ -675,6 +701,25 @@
                         </nav>
                     </div>
                 </section>
+
+                <section class="ui-guide-section" id="charts">
+                    <h2><span class="ui-guide-index">14</span>图表</h2>
+                    <p class="ui-guide-desc">零依赖 SVG / HTML 图表：折线（面积 + 标线 + 滑动读数）和得分率条形对比，只消费 theme.css 变量。</p>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">折线 / 面积 + 双轴 + 标线（在图上滑动查看读数）</span>
+                        <div id="demo-line-chart"></div>
+                        <div class="ui-chart__legend">
+                            <span><i class="ui-chart__key"></i>每分人数</span>
+                            <span><i class="ui-chart__key ui-chart__key--ok"></i>该分以上累计</span>
+                            <span><i class="ui-chart__key ui-chart__key--warn"></i>及格线</span>
+                        </div>
+                        <div class="ui-chart__tip" id="demo-line-tip">在图上滑动，查看每个分数档的人数和累计人数。</div>
+                    </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">条形对比（条形为班级得分率，竖线为年级得分率）</span>
+                        <div id="demo-bar-chart"></div>
+                    </div>
+                </section>
             </main>
         </div>
 
@@ -723,7 +768,7 @@
         </div>
     </div>
 
-    <script src="ui-kit/ui-kit.js?v=20261226a"></script>
+    <script src="ui-kit/ui-kit.js?v=20261226c"></script>
     <script>
         (function () {
             'use strict';
@@ -774,6 +819,63 @@
             if (seg && out) {
                 seg.addEventListener('ui:segmentchange', function (e) {
                     out.textContent = e.detail.item.textContent.trim();
+                });
+            }
+
+            var demoLine = document.getElementById('demo-line-chart');
+            var demoLineTip = document.getElementById('demo-line-tip');
+            if (demoLine && window.UI && UI.chart) {
+                var xs = [], counts = [], total = 0, sum = 0;
+                for (var s = 50; s <= 100; s++) {
+                    var c = Math.round(26 * Math.exp(-Math.pow((s - 78) / 10, 2)));
+                    xs.push(s); counts.push(c); total += c; sum += s * c;
+                }
+                var cum = [], run = 0;
+                for (var j = counts.length - 1; j >= 0; j--) { run += counts[j]; cum[j] = run; }
+                UI.chart(demoLine, {
+                    type: 'line',
+                    ariaLabel: '示例分数分布折线图',
+                    x: xs,
+                    series: [
+                        { values: counts, axis: 'left', tone: 'accent', area: true },
+                        { values: cum, axis: 'right', tone: 'ok' }
+                    ],
+                    left: { max: Math.max.apply(null, counts), ticks: 4 },
+                    right: { max: total, ticks: 2 },
+                    marks: [
+                        { at: sum / total, label: '均 ' + (sum / total).toFixed(1), tone: 'muted' },
+                        { at: 60, label: '及格 60', tone: 'warn', labelOffset: 20 }
+                    ],
+                    size: [360, 200],
+                    wideSize: [800, 220],
+                    wideAt: 800,
+                    tip: demoLineTip,
+                    idleText: '在图上滑动，查看每个分数档的人数和累计人数。',
+                    describe: function (i) {
+                        return xs[i] + ' 分档：' + counts[i] + ' 人 · 该分及以上累计 ' + cum[i] + ' 人（' + (cum[i] / total * 100).toFixed(1) + '%）';
+                    }
+                });
+            }
+
+            var demoBars = document.getElementById('demo-bar-chart');
+            if (demoBars && window.UI && UI.chart) {
+                UI.chart(demoBars, {
+                    type: 'bars',
+                    title: '各科得分率对比',
+                    legend: [
+                        { shape: 'bar', label: '班级得分率' },
+                        { shape: 'mark', label: '年级得分率' }
+                    ],
+                    columns: 2,
+                    items: [
+                        { label: '语文', value: 86, compare: 79, valueText: '129', compareText: '118', valuePrefix: '班', comparePrefix: '年' },
+                        { label: '数学', value: 72, compare: 64, valueText: '108', compareText: '96', valuePrefix: '班', comparePrefix: '年' },
+                        { label: '外语', value: 80, compare: 74, valueText: '120', compareText: '111', valuePrefix: '班', comparePrefix: '年' },
+                        { label: '物理', value: 76, compare: 71, valueText: '76', compareText: '71', valuePrefix: '班', comparePrefix: '年' },
+                        { label: '化学', value: 81, compare: 77, valueText: '81', compareText: '77', valuePrefix: '班', comparePrefix: '年' },
+                        { label: '生物', value: 78, compare: 82, valueText: '78', compareText: '82', valuePrefix: '班', comparePrefix: '年' }
+                    ],
+                    note: '示例数据；条形按各科满分折算为得分率，数字为原始均分。'
                 });
             }
 

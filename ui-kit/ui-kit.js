@@ -817,11 +817,262 @@
         });
     }
 
+    /* ---------- 图表（折线/面积 + 条形对比） ---------- */
+    function escHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function toneCls(prefix, tone) {
+        return tone && tone !== 'accent' ? ' ' + prefix + '--' + tone : '';
+    }
+
+    function maxOfSeries(series) {
+        var max = 0;
+        (series || []).forEach(function (s) {
+            (s.values || []).forEach(function (v) {
+                if (typeof v === 'number' && isFinite(v) && v > max) max = v;
+            });
+        });
+        return max || 1;
+    }
+
+    function renderLineChart(root, opts) {
+        var x = Array.isArray(opts.x) ? opts.x.slice() : [];
+        var series = Array.isArray(opts.series) ? opts.series : [];
+        if (!x.length || !series.length) {
+            root.innerHTML = '';
+            return null;
+        }
+
+        var wide = !!(opts.wideSize && root.clientWidth >= (opts.wideAt || 800));
+        var size = wide ? opts.wideSize : (opts.size || [360, 200]);
+        var W = size[0], H = size[1];
+        var L = 28, R = 36, T = 16, B = 28;
+        var PW = W - L - R, PH = H - T - B, baseY = T + PH;
+        var n = x.length;
+        var numericX = x.every(function (v) { return typeof v === 'number' && isFinite(v); });
+        var xMin = numericX ? x[0] : 0;
+        var xMax = numericX ? x[n - 1] : n - 1;
+        function xOf(i) { return L + (n > 1 ? (i / (n - 1)) * PW : PW / 2); }
+        function xAt(v) {
+            if (numericX) {
+                var t = (Number(v) - xMin) / ((xMax - xMin) || 1);
+                return L + Math.max(0, Math.min(1, t)) * PW;
+            }
+            var idx = x.indexOf(v);
+            return xOf(idx < 0 ? 0 : idx);
+        }
+
+        var leftOpts = opts.left || {};
+        var rightOpts = opts.right || {};
+        var leftSeries = series.filter(function (s) { return (s.axis || 'left') !== 'right'; });
+        var rightSeries = series.filter(function (s) { return s.axis === 'right'; });
+        var leftMax = leftOpts.max != null ? leftOpts.max : maxOfSeries(leftSeries);
+        var rightMax = rightOpts.max != null ? rightOpts.max : (rightSeries.length ? maxOfSeries(rightSeries) : 1);
+        function yLeft(v) { return T + PH - (v / (leftMax || 1)) * PH; }
+        function yRight(v) { return T + PH - (v / (rightMax || 1)) * PH; }
+
+        var g = '';
+        var leftTicks = leftOpts.ticks != null ? leftOpts.ticks : 4;
+        for (var k = 0; k <= leftTicks; k++) {
+            var val = (leftMax * k) / leftTicks;
+            var y = yLeft(val);
+            g += '<line class="ui-chart__grid" x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (L + PW) + '" y2="' + y.toFixed(1) + '"/>';
+            g += '<text class="ui-chart__axis" x="' + (L - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + Math.round(val) + '</text>';
+        }
+        if (rightSeries.length) {
+            var rightTicks = rightOpts.ticks != null ? rightOpts.ticks : 2;
+            for (var r = 0; r <= rightTicks; r++) {
+                var rv = (rightMax * r) / rightTicks;
+                g += '<text class="ui-chart__axis" x="' + (L + PW + 4) + '" y="' + (yRight(rv) + 3).toFixed(1) + '">' + Math.round(rv) + '</text>';
+            }
+        }
+
+        var tickVals = [];
+        if (Array.isArray(opts.ticks)) {
+            tickVals = opts.ticks.slice();
+        } else if (numericX) {
+            var span = xMax - xMin;
+            var step = opts.tickStep || (span > 70 ? 20 : span > 35 ? 10 : 5);
+            var first = Math.ceil(xMin / step) * step;
+            for (var v = first; v <= xMax + 1e-9; v += step) tickVals.push(v);
+        } else if (n <= 8) {
+            tickVals = x.slice();
+        } else {
+            var every = Math.ceil(n / 6);
+            for (var ti = 0; ti < n; ti += every) tickVals.push(x[ti]);
+        }
+        tickVals.forEach(function (tv) {
+            var px = xAt(tv);
+            g += '<line class="ui-chart__grid" x1="' + px.toFixed(1) + '" y1="' + baseY + '" x2="' + px.toFixed(1) + '" y2="' + (baseY + 3) + '"/>';
+            g += '<text class="ui-chart__axis" x="' + px.toFixed(1) + '" y="' + (baseY + 13).toFixed(1) + '" text-anchor="middle">' + escHtml(tv) + '</text>';
+        });
+
+        var marks = '';
+        (opts.marks || []).forEach(function (mark) {
+            if (mark == null || mark.at == null) return;
+            var mx = xAt(mark.at);
+            var tone = mark.tone || 'muted';
+            var labelY = T + (mark.labelOffset != null ? mark.labelOffset : 9);
+            marks += '<line class="ui-chart__mark' + toneCls('ui-chart__mark', tone) + '" x1="' + mx.toFixed(1) + '" y1="' + T + '" x2="' + mx.toFixed(1) + '" y2="' + baseY + '"/>';
+            if (mark.label) {
+                marks += '<text class="ui-chart__mark-label' + toneCls('ui-chart__mark-label', tone) + '" x="' + (mx + 3).toFixed(1) + '" y="' + labelY + '">' + escHtml(mark.label) + '</text>';
+            }
+        });
+
+        var paths = '';
+        var dots = '';
+        series.forEach(function (s, si) {
+            var isRight = s.axis === 'right';
+            var yFn = isRight ? yRight : yLeft;
+            var tone = s.tone || (si === 0 ? 'accent' : 'ok');
+            var pts = (s.values || []).map(function (val, idx) { return [xOf(idx), yFn(val == null ? 0 : val)]; });
+            var line = pts.map(function (pt, idx) { return (idx ? 'L' : 'M') + pt[0].toFixed(1) + ',' + pt[1].toFixed(1); }).join(' ');
+            if (s.area) {
+                var area = line + ' L' + xOf(n - 1).toFixed(1) + ',' + baseY + ' L' + xOf(0).toFixed(1) + ',' + baseY + ' Z';
+                paths += '<path class="ui-chart__area' + toneCls('ui-chart__area', tone) + '" d="' + area + '"/>';
+            }
+            paths += '<path class="ui-chart__line' + toneCls('ui-chart__line', tone) + '" d="' + line + '"/>';
+            dots += '<circle class="ui-chart__dot' + toneCls('ui-chart__dot', tone) + '" r="3.2" style="display:none"/>';
+        });
+
+        root.classList.add('ui-chart', 'ui-chart--line');
+        root.innerHTML = '<svg class="ui-chart__svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escHtml(opts.ariaLabel || '') + '">' +
+            g + marks + paths +
+            '<line class="ui-chart__guide" x1="0" y1="' + T + '" x2="0" y2="' + baseY + '" style="display:none"/>' +
+            dots + '</svg>';
+
+        var svg = root.querySelector('svg');
+        var guide = root.querySelector('.ui-chart__guide');
+        var dotEls = root.querySelectorAll('.ui-chart__dot');
+        var tipEl = opts.tip ? (typeof opts.tip === 'string' ? document.querySelector(opts.tip) : opts.tip) : null;
+        var idleText = opts.idleText != null ? String(opts.idleText) : '';
+        if (tipEl && idleText) tipEl.textContent = idleText;
+
+        function showAt(index) {
+            var i = Math.max(0, Math.min(n - 1, index));
+            var px = xOf(i);
+            guide.setAttribute('x1', px.toFixed(1));
+            guide.setAttribute('x2', px.toFixed(1));
+            guide.style.display = '';
+            var di = 0;
+            series.forEach(function (s) {
+                var dot = dotEls[di++];
+                if (!dot) return;
+                var yFn = s.axis === 'right' ? yRight : yLeft;
+                var val = (s.values || [])[i];
+                dot.setAttribute('cx', px.toFixed(1));
+                dot.setAttribute('cy', yFn(val == null ? 0 : val).toFixed(1));
+                dot.style.display = '';
+            });
+            if (tipEl) {
+                if (typeof opts.describe === 'function') {
+                    tipEl.textContent = opts.describe(i);
+                } else {
+                    tipEl.textContent = x[i] + ': ' + series.map(function (s) {
+                        var v = (s.values || [])[i];
+                        return (s.name ? s.name + ' ' : '') + (v == null ? '—' : v);
+                    }).join(' · ');
+                }
+            }
+            if (typeof opts.onInspect === 'function') opts.onInspect(i);
+        }
+        function hide() {
+            guide.style.display = 'none';
+            Array.prototype.forEach.call(dotEls, function (dot) { dot.style.display = 'none'; });
+            if (tipEl && idleText) tipEl.textContent = idleText;
+            if (typeof opts.onInspect === 'function') opts.onInspect(null);
+        }
+        function move(ev) {
+            var rect = svg.getBoundingClientRect();
+            if (!rect.width) return;
+            var clientX = ev.touches && ev.touches.length ? ev.touches[0].clientX : ev.clientX;
+            var xv = ((clientX - rect.left) / rect.width) * W;
+            showAt(Math.round(((xv - L) / PW) * (n - 1)));
+        }
+        if (opts.interactive !== false) {
+            svg.addEventListener('pointermove', move);
+            svg.addEventListener('pointerdown', move);
+            svg.addEventListener('pointerleave', hide);
+            svg.addEventListener('pointercancel', hide);
+        }
+        hide();
+        return root;
+    }
+
+    function renderBarChart(root, opts) {
+        var items = Array.isArray(opts.items) ? opts.items : [];
+        root.classList.add('ui-chart', 'ui-chart--bars');
+        if (!items.length) {
+            root.innerHTML = '';
+            return null;
+        }
+        var columns = Math.max(1, Math.min(3, opts.columns || 1));
+        var groups = [];
+        if (columns > 1) {
+            var per = Math.ceil(items.length / columns);
+            for (var c = 0; c < columns; c++) {
+                var part = items.slice(c * per, (c + 1) * per);
+                if (part.length) groups.push(part);
+            }
+        } else {
+            groups.push(items);
+        }
+
+        var legendHtml = '';
+        if (Array.isArray(opts.legend) && opts.legend.length) {
+            legendHtml = '<span class="ui-chart__legend">' + opts.legend.map(function (l) {
+                var shape = l.shape === 'mark' ? ' ui-chart__key--mark' : (l.shape === 'bar' ? ' ui-chart__key--bar' : '');
+                var tone = l.tone && l.tone !== 'accent' ? ' ui-chart__key--' + l.tone : '';
+                return '<span><i class="ui-chart__key' + shape + tone + '"></i>' + escHtml(l.label) + '</span>';
+            }).join('') + '</span>';
+        }
+
+        var html = '';
+        if (opts.title || legendHtml) {
+            html += '<div class="ui-chart__head">' +
+                (opts.title ? '<b class="ui-chart__title">' + escHtml(opts.title) + '</b>' : '') + legendHtml + '</div>';
+        }
+        html += '<div class="ui-chart__cols' + (columns > 1 ? ' ui-chart__cols--' + columns : '') + '">' + groups.map(function (group) {
+            return '<div class="ui-chart__col">' + group.map(function (it) {
+                var rate = Math.max(0, Math.min(100, Number(it.value) || 0));
+                var hasCmp = it.compare != null && it.compare !== '';
+                var cmpRate = hasCmp ? Math.max(0, Math.min(100, Number(it.compare) || 0)) : null;
+                var valText = it.valueText != null ? it.valueText : rate.toFixed(1);
+                var cmpText = hasCmp ? (it.compareText != null ? it.compareText : cmpRate.toFixed(1)) : '—';
+                var title = it.title || (it.label + '：' + valText + (hasCmp ? ' / ' + cmpText : ''));
+                return '<div class="ui-chart__row" title="' + escHtml(title) + '">' +
+                    '<span class="ui-chart__label">' + escHtml(it.label) + '</span>' +
+                    '<span class="ui-chart__track" aria-hidden="true">' +
+                    '<i class="ui-chart__fill" style="width:' + rate.toFixed(1) + '%"></i>' +
+                    (hasCmp ? '<i class="ui-chart__bar-mark" style="left:' + cmpRate.toFixed(1) + '%"></i>' : '') +
+                    '</span>' +
+                    '<span class="ui-chart__num">' +
+                    '<span class="ui-chart__val">' + (it.valuePrefix ? '<i>' + escHtml(it.valuePrefix) + '</i>' : '') + '<b>' + escHtml(valText) + '</b></span>' +
+                    '<span class="ui-chart__cmp">' + (it.comparePrefix ? '<i>' + escHtml(it.comparePrefix) + '</i>' : '') + escHtml(cmpText) + '</span>' +
+                    '</span></div>';
+            }).join('') + '</div>';
+        }).join('') + '</div>';
+        if (opts.note) html += '<p class="ui-chart__note">' + escHtml(opts.note) + '</p>';
+        root.innerHTML = html;
+        return root;
+    }
+
+    function chart(root, options) {
+        if (!root) return null;
+        var opts = options || {};
+        if (opts.type === 'bars') return renderBarChart(root, opts);
+        return renderLineChart(root, opts);
+    }
+
     UI.init = init;
     UI.toast = toast;
     UI.openModal = openModal;
     UI.closeModal = closeModal;
     UI.sheetPicker = sheetPicker;
+    UI.chart = chart;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { init(); });

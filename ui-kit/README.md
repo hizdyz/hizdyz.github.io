@@ -260,6 +260,40 @@ picker.close();
 - `ui-table--compact` 紧凑行
 - 说明文字用 `ui-table__note`
 
+### 数据表格（宽表）
+
+宽表（成绩表这类列多、要横向滑动的表）再加两个类即可，首列姓名会固定在左侧：
+
+```html
+<div class="ui-table-wrap ui-table-wrap--data">
+  <table class="ui-table ui-table--data">
+    <thead>
+      <tr>
+        <th class="ui-table__cell--name">姓名</th>
+        <th>语文</th>
+        <th class="ui-table__cell--sep">物理</th>
+        <th class="ui-table__cell--scaled">化学赋分</th>
+        <th class="ui-table__cell--sep ui-table__cell--strong">总分</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="ui-table__cell--name">示例同学</td>
+        <td>102</td>
+        <td class="ui-table__cell--sep">76</td>
+        <td class="ui-table__cell--scaled">88</td>
+        <td class="ui-table__cell--sep ui-table__cell--strong">512</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- 表头粘顶、隔行底色、整行 hover、居中数字、`white-space: nowrap`
+- 单元格修饰：`ui-table__cell--name`（首列固定、加粗、左对齐）、`ui-table__cell--sep`（分组左侧分隔线）、`ui-table__cell--rank`（名次弱化）、`ui-table__cell--scaled`（赋分强调色）、`ui-table__cell--strong`（总分加粗）、`ui-table__cell--num` / `--text`（右 / 左对齐）
+- 缺失值占位用 `<span class="ui-table__na">—</span>`
+- 概览类窄表用 `ui-table--compact` 即可，不需要 `--data`
+
 ### 指标 / 进度
 
 - `ui-stats` 自动排成指标卡网格，子项 `ui-stat`
@@ -327,6 +361,69 @@ Toast 容器会自动创建在 `body` 尾部；提示本身不带按钮（关闭
 - `ui-skeleton`，尺寸变体 `ui-skeleton--text`、`ui-skeleton--title`、`ui-skeleton--card`、`ui-skeleton--circle`；列表行占位用 `ui-skeleton--row`、`ui-skeleton--row-tall`
 - `ui-spinner`，可用 `ui-loading` 包裹文字；块级居中加 `ui-loading--block`
 
+### 图表（`UI.chart`）
+
+零依赖，两种模式都只消费 `theme.css` 变量；宽度变化后重新调用一次即可重绘。
+
+**折线 / 面积图**（双轴、标线、滑动读数）：
+
+```html
+<div id="score-chart"></div>
+<div class="ui-chart__tip" id="score-tip">在图上滑动查看每个分数档。</div>
+```
+
+```js
+UI.chart(document.getElementById('score-chart'), {
+  type: 'line',
+  ariaLabel: '语文 分数分布折线图',
+  x: [60, 61, 62, /* … */ 150],            // 横轴均匀点（数字或字符串）
+  series: [
+    { values: counts, axis: 'left', tone: 'accent', area: true },
+    { values: cum, axis: 'right', tone: 'ok' }
+  ],
+  left: { max: maxCount, ticks: 4 },
+  right: { max: total, ticks: 2 },
+  marks: [
+    { at: avg, label: '均 105.1', tone: 'muted' },
+    { at: 90, label: '及格 90', tone: 'warn', labelOffset: 20 }
+  ],
+  size: [360, 200],          // 窄容器坐标系
+  wideSize: [800, 220],      // 容器宽度 ≥ wideAt 时换成更扁的坐标系
+  wideAt: 800,
+  tip: document.getElementById('score-tip'),
+  idleText: '在图上滑动查看每个分数档。',
+  describe: (i) => `${x[i]} 分档：${counts[i]} 人`
+});
+```
+
+- `series`：`{ values, axis: 'left'|'right', tone: 'accent'|'ok'|'warn'|'muted', area?, name? }`；`tone` 决定线/点/面积颜色，`ok` `warn` `muted` 为虚线
+- `left` / `right` 支持 `{ max, ticks }`；不给 `max` 自动取该轴系列最大值
+- 标线 `marks`：`{ at, label, tone, labelOffset }`；`at` 按横轴数值定位
+- 指针在图上移动 / 按下会显示竖线、各系列圆点，并把 `describe(i)` 文案写进 `tip`；`pointerleave` 恢复 `idleText`；传 `interactive: false` 关闭交互
+- 图例可自写：`<div class="ui-chart__legend"><span><i class="ui-chart__key"></i>每分人数</span><span><i class="ui-chart__key ui-chart__key--ok"></i>累计</span></div>`；`--ok` / `--warn` 为虚线，`--bar` / `--mark` 给条形图用
+
+**条形对比图**（左右两组、条形 + 对比竖线 + 双行数字）：
+
+```js
+UI.chart(el, {
+  type: 'bars',
+  title: '各科均分对比',
+  legend: [{ shape: 'bar', label: '班级得分率' }, { shape: 'mark', label: '年级得分率' }],
+  columns: 2,
+  items: [{
+    label: '语文', value: 86, compare: 79,
+    valueText: '129', compareText: '118',
+    valuePrefix: '班', comparePrefix: '年',
+    title: '语文：班均 129，年级 118'
+  }],
+  note: '条形按各科满分折算；数字为原始均分。'
+});
+```
+
+- `value` / `compare` 是 0–100 的宽度百分比，`valueText` / `compareText` 是右侧显示的数字
+- `columns: 2` 时自动把条目对半分两栏（≥900px 并排，窄屏上下排）；`compare` 为 `null` 时只画条形，右侧显示 `—`
+- 外层自动加 `ui-chart ui-chart--bars`，自带卡片边框与内边距
+
 ### 分页
 
 `ui-pagination` 外层，子按钮 `ui-pagination__btn`，当前页用 `aria-current="page"`，禁用用原生 `disabled`；省略号用 `ui-pagination__ellipsis`。
@@ -374,6 +471,7 @@ UI.toast(message, options); // { tone: 'ok'|'warn', duration: 2600 }
 UI.openModal(element);      // 打开某个 .ui-modal
 UI.closeModal(element);     // 关闭某个 .ui-modal
 UI.sheetPicker(root, config); // 初始化底部弹层选择器，返回 api（见“大列表选择器”）
+UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形对比图（type:'bars'）
 ```
 
 自动初始化时机是 `DOMContentLoaded`；脚本放在 `defer` 或页面末尾都可以。若内容是由接口后插入的，插入后调用一次 `UI.init(容器)`。`UI.sheetPicker` 不走自动初始化，需要显式调用一次。
@@ -405,5 +503,5 @@ UI.sheetPicker(root, config); // 初始化底部弹层选择器，返回 api（�
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
-- 没有构建步骤、没有自动打包、没有第三方图标字体；图表（折线/柱状/分布）、复杂数据表格（横向滚动 + 固定表头）、倒计时/天气、通知折叠卡、图片懒加载画廊等目前仍是页内自建（`scores.html`、`index.html`、`notices.html`、`lost.html`），尚未纳入本库，需要时再单独抽组件
+- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），课表网格、倒计时/天气、通知折叠卡、图片懒加载画廊、检索框、主题切换、首页全屏公告等仍是页内自建（`index.html`、`notices.html`、`lost.html`、`about.html`），需要时再单独抽组件
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退
