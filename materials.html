@@ -33,8 +33,8 @@
 
         /* 成绩查询：资料页上唯一的「特别入口」卡片
            分层：外层只负责圆角/裁剪/阴影 → 内层 .se-clip 装底色+光斑 → .se-ring 独立置顶描边 → 内容 z1
-           配色全部跟随主题色：背景/光斑/描边用 --accent 混色，图标与按钮文字用 --accent-ink
-           浅色：淡主题色渐变卡；深色：深色卡 + 主题色光斑；纸感与雪景另有覆盖 */
+           浅色模式：浅蓝白卡 + 深字 + 墨色按钮；深色模式：深蓝渐变卡 + 浅字 + 白按钮
+           只有背景渐变与炫光（.se-bg / .se-glow）跟随主题色，其余配色保持原样 */
         .score-entry {
             position: relative;
             display: flex;
@@ -45,7 +45,7 @@
             border-radius: var(--radius);
             overflow: hidden;
             box-shadow: 0 10px 28px rgba(16, 24, 40, .10);
-            color: var(--ink);
+            color: #172130;
             text-decoration: none;
             transition: box-shadow .2s;
         }
@@ -87,7 +87,7 @@
             z-index: 2;
             border-radius: inherit;
             box-shadow:
-                inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+                inset 0 0 0 1px rgba(16, 24, 40, .12),
                 inset 0 1px 0 rgba(255, 255, 255, .9);
             pointer-events: none;
         }
@@ -109,9 +109,9 @@
             border-radius: 14px;
             display: grid;
             place-items: center;
-            background: color-mix(in srgb, var(--accent) 12%, var(--card));
-            border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
-            color: var(--accent-ink);
+            background: rgba(255, 255, 255, .75);
+            border: 1px solid rgba(16, 24, 40, .12);
+            color: #2f5b8a;
         }
 
         .se-text { flex: 1 1 auto; min-width: 0; }
@@ -120,7 +120,7 @@
             display: block;
             font-size: 10.5px;
             letter-spacing: .14em;
-            color: var(--muted);
+            color: #5b6c80;
             margin-bottom: 3px;
         }
 
@@ -130,14 +130,14 @@
             font-size: 18px;
             line-height: 1.35;
             letter-spacing: .02em;
-            color: var(--ink);
+            color: #172130;
         }
 
         .se-sub {
             display: block;
             font-size: 11.5px;
             line-height: 1.6;
-            color: var(--muted);
+            color: #4a5a70;
             margin-top: 4px;
         }
 
@@ -149,8 +149,8 @@
             font-size: 12.5px;
             padding: 8px 12px;
             border-radius: 999px;
-            background: var(--accent-ink);
-            color: var(--card);
+            background: #172130;
+            color: #fff;
             white-space: nowrap;
         }
 
@@ -159,10 +159,10 @@
             .se-go { width: 100%; justify-content: center; margin-top: 4px; }
         }
 
-        /* 深色模式：深色卡 + 主题色光斑与描边 */
+        /* 深色模式：回到深蓝渐变卡 */
         @media (prefers-color-scheme: dark) {
             .score-entry {
-                color: var(--ink);
+                color: #f3f7fc;
                 box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
             }
             .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
@@ -170,24 +170,23 @@
             .se-bg {
                 background:
                     radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 55%),
-                    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 50%),
                     linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, var(--accent) 7%, var(--card)) 55%, color-mix(in srgb, var(--accent) 15%, var(--card)) 100%);
             }
             .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
             .se-ring {
                 box-shadow:
-                    inset 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
-                    inset 0 1px 0 rgba(255, 255, 255, .22);
+                    inset 0 0 0 1px rgba(255, 255, 255, .18),
+                    inset 0 1px 0 rgba(255, 255, 255, .30);
             }
             .se-ico {
-                background: color-mix(in srgb, var(--accent) 14%, transparent);
-                border-color: color-mix(in srgb, var(--accent) 26%, transparent);
-                color: var(--accent-ink);
+                background: rgba(255, 255, 255, .1);
+                border-color: rgba(255, 255, 255, .16);
+                color: #cfe0ff;
             }
-            .se-kicker { color: var(--muted); }
-            .se-title { color: var(--ink); }
-            .se-sub { color: var(--muted); }
-            .se-go { background: var(--accent); color: var(--bg); }
+            .se-kicker { color: rgba(207, 224, 255, .72); }
+            .se-title { color: #f6f9ff; }
+            .se-sub { color: rgba(226, 236, 250, .68); }
+            .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
         }
 
         /* 成绩入口行：手机上下排；≥640px 并排，当前查分占 2/3，历史成绩占 1/3 */

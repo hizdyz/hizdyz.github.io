@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261226d">
 <style>
     /* 成绩查询页：页面独有样式 */
-    /* 查询卡片：配色跟随主题色，和资料页查分入口同一套 token——
-       背景/光斑/描边用 --accent 混色，图标与文字按钮用 --accent-ink
-       浅色：淡主题色渐变卡；深色：深色卡 + 主题色光斑；纸感与雪景另有覆盖
+    /* 查询卡片：和资料页查分入口同色系，但更轻——
+       浅色：浅蓝白卡 + 深字 + 墨蓝文字按钮；深色：深蓝渐变卡 + 浅字 + 淡蓝文字按钮
+       只有背景渐变与炫光跟随主题色，其余配色保持原样
        输入区做成内嵌块，按钮是文字按钮「查询 →」 */
     .sc-lookup {
         position: relative;
@@ -23,7 +23,7 @@
         padding: 24px 22px 22px;
         border-radius: var(--radius);
         overflow: hidden;
-        color: var(--ink);
+        color: #172130;
         background:
             radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 55%),
             radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 50%),
@@ -38,7 +38,7 @@
         inset: 0;
         border-radius: inherit;
         box-shadow:
-            inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+            inset 0 0 0 1px rgba(16, 24, 40, .12),
             inset 0 1px 0 rgba(255, 255, 255, .9);
         pointer-events: none;
         z-index: 2;
@@ -53,7 +53,7 @@
         font-size: 20px;
         line-height: 1.4;
         letter-spacing: .02em;
-        color: var(--ink);
+        color: #172130;
         margin-bottom: 16px;
     }
 
@@ -62,18 +62,18 @@
         align-items: center;
         gap: 8px;
         padding: 6px 8px 6px 14px;
-        background: color-mix(in srgb, var(--card) 78%, transparent);
-        border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+        background: rgba(255, 255, 255, .78);
+        border: 1px solid rgba(16, 24, 40, .10);
         border-radius: calc(var(--radius) - 4px);
         transition: background .18s, border-color .18s;
     }
 
     .sc-search:focus-within {
-        background: var(--card);
-        border-color: color-mix(in srgb, var(--accent-ink) 45%, transparent);
+        background: #fff;
+        border-color: rgba(47, 91, 138, .45);
     }
 
-    .sc-search svg { flex: 0 0 auto; color: var(--accent-ink); }
+    .sc-search svg { flex: 0 0 auto; color: #4a6a8c; }
 
     .sc-search input {
         flex: 1 1 auto;
@@ -81,19 +81,19 @@
         height: 44px;
         border: 0;
         background: transparent;
-        color: var(--ink);
+        color: #172130;
         font-size: 15.5px;
         outline: none;
     }
 
-    .sc-search input::placeholder { color: var(--muted); }
+    .sc-search input::placeholder { color: #7a8798; }
     .sc-search input::-webkit-search-cancel-button { display: none; }
 
     .sc-search #clear {
         flex: 0 0 auto;
         border: 0;
         background: transparent;
-        color: var(--muted);
+        color: #7a8798;
         font-size: 15px;
         padding: 6px;
         cursor: pointer;
@@ -107,7 +107,7 @@
         gap: 4px;
         border: 0;
         background: transparent;
-        color: var(--accent-ink);
+        color: #2f5b8a;
         font: inherit;
         font-size: 14px;
         letter-spacing: .04em;
@@ -117,13 +117,13 @@
         transition: color .18s;
     }
 
-    .sc-go:hover { color: var(--ink); }
+    .sc-go:hover { color: #172130; }
     .sc-go:active { opacity: .75; }
 
-    /* 深色模式：深色卡 + 主题色光斑 */
+    /* 深色模式：深蓝渐变卡 + 浅色文字 */
     @media (prefers-color-scheme: dark) {
         .sc-lookup {
-            color: var(--ink);
+            color: #f3f7fc;
             background:
                 radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 55%),
                 radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 50%),
@@ -132,18 +132,18 @@
         }
         .sc-lookup::after {
             box-shadow:
-                inset 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
-                inset 0 1px 0 rgba(255, 255, 255, .22);
+                inset 0 0 0 1px rgba(255, 255, 255, .18),
+                inset 0 1px 0 rgba(255, 255, 255, .30);
         }
-        .sc-lookup-title { color: var(--ink); }
-        .sc-search { background: color-mix(in srgb, var(--bg) 55%, transparent); border-color: color-mix(in srgb, var(--accent) 16%, transparent); }
-        .sc-search:focus-within { background: color-mix(in srgb, var(--bg) 72%, transparent); border-color: color-mix(in srgb, var(--accent) 48%, transparent); }
-        .sc-search svg { color: var(--accent-ink); }
-        .sc-search input { color: var(--ink); }
-        .sc-search input::placeholder { color: var(--muted); }
-        .sc-search #clear { color: var(--muted); }
-        .sc-go { color: var(--accent-ink); }
-        .sc-go:hover { color: var(--ink); }
+        .sc-lookup-title { color: #f6f9ff; }
+        .sc-search { background: rgba(8, 14, 24, .42); border-color: rgba(255, 255, 255, .10); }
+        .sc-search:focus-within { background: rgba(8, 14, 24, .55); border-color: rgba(255, 255, 255, .24); }
+        .sc-search svg { color: rgba(207, 224, 255, .78); }
+        .sc-search input { color: #f6f9ff; }
+        .sc-search input::placeholder { color: rgba(226, 236, 250, .5); }
+        .sc-search #clear { color: rgba(226, 236, 250, .55); }
+        .sc-go { color: #cfe0ff; }
+        .sc-go:hover { color: #fff; }
     }
 
     /* 纸感（ink）：纸面 + 墨色文字；输入内块用浅墨底，按钮用橙棕 */
@@ -416,20 +416,16 @@
         gap: 5px;
         max-width: 100%;
         padding: 7px 13px;
-        border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+        border: 1px solid var(--line);
         border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-ink);
+        background: var(--card);
+        color: var(--ink);
         font-size: 12.5px;
         line-height: 1.4;
         text-decoration: none;
-        transition: border-color .15s, background .15s, color .15s;
+        transition: border-color .15s, color .15s;
     }
-    .sc-ai-entry a:hover {
-        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
-        background: color-mix(in srgb, var(--accent) 18%, transparent);
-        color: var(--accent-ink);
-    }
+    .sc-ai-entry a:hover { border-color: var(--line-strong); color: var(--accent-ink); }
 </style>
 <script src="page-nav.js?v=20261226d"></script>
 <script src="ui-kit/ui-kit.js?v=20261226c"></script>
