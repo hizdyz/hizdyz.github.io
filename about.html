@@ -95,38 +95,144 @@
             color: var(--muted);
         }
 
-        .theme-color-box { margin-top: 12px; }
+        .theme-color-box {
+            margin-top: 14px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--bg-soft);
+        }
+
         .theme-color-head {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: space-between;
             gap: 10px;
             font-size: 12px;
             color: var(--muted);
         }
-        .theme-color-name { font-variant-numeric: tabular-nums; }
-        .theme-color-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-        .theme-color-row button {
-            width: 30px;
-            height: 30px;
-            padding: 0;
-            flex: 0 0 auto;
-            border-radius: 50%;
-            border: 2px solid var(--card);
-            background: var(--sw);
-            box-shadow: 0 0 0 1px var(--line-strong);
-            cursor: pointer;
-            transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+
+        .theme-color-head em {
+            margin-left: 5px;
+            font-style: normal;
+            font-size: 11px;
+            color: var(--muted);
         }
-        .theme-color-row button[data-accent="blue"] { --sw: var(--palette-blue); }
-        .theme-color-row button[data-accent="cyan"] { --sw: var(--palette-cyan); }
-        .theme-color-row button[data-accent="green"] { --sw: var(--palette-green); }
-        .theme-color-row button[data-accent="orange"] { --sw: var(--palette-orange); }
-        .theme-color-row button[data-accent="purple"] { --sw: var(--palette-purple); }
-        .theme-color-row button[data-accent="pink"] { --sw: var(--palette-pink); }
-        .theme-color-row button:hover { transform: scale(1.08); }
-        .theme-color-row button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
-        .theme-color-row button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+        .theme-color-name {
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.6;
+            transition: background var(--dur-fast), color var(--dur-fast);
+        }
+
+        .theme-color-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .theme-color-opt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 62px;
+            padding: 8px 4px 7px;
+            font: inherit;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            color: var(--muted);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+        }
+
+        .theme-color-opt:hover {
+            border-color: var(--line-strong);
+            color: var(--ink);
+            transform: translateY(-1px);
+        }
+
+        .theme-color-opt:active { transform: scale(.97); }
+
+        .theme-color-opt[aria-pressed="true"] {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .theme-color-opt:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .theme-color-dot {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--sw);
+            color: var(--bg);
+            box-shadow:
+                inset 0 0 0 1px rgba(0, 0, 0, .08),
+                inset 0 2px 4px rgba(255, 255, 255, .22);
+        }
+
+        .theme-color-dot svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+            transform: scale(.45);
+            transition: opacity var(--dur-fast), transform var(--dur-fast);
+        }
+
+        .theme-color-opt[aria-pressed="true"] .theme-color-dot svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .theme-color-text {
+            font-size: 11.5px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .theme-color-opt[aria-pressed="true"] .theme-color-text { font-weight: 600; }
+
+        .theme-color-opt[data-accent="blue"] { --sw: var(--palette-blue); }
+        .theme-color-opt[data-accent="cyan"] { --sw: var(--palette-cyan); }
+        .theme-color-opt[data-accent="green"] { --sw: var(--palette-green); }
+        .theme-color-opt[data-accent="orange"] { --sw: var(--palette-orange); }
+        .theme-color-opt[data-accent="purple"] { --sw: var(--palette-purple); }
+        .theme-color-opt[data-accent="pink"] { --sw: var(--palette-pink); }
+
+        .theme-color-box .theme-hint { margin-top: 10px; }
+
+        @media (min-width: 600px) {
+            .theme-color-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .theme-color-opt,
+            .theme-color-dot svg,
+            .theme-color-name { transition: none; }
+            .theme-color-opt:hover,
+            .theme-color-opt:active { transform: none; }
+        }
 
         .log {
             list-style: none;
@@ -579,16 +685,40 @@
 
                 <div class="theme-color-box" id="accentBox">
                     <div class="theme-color-head">
-                        <span>主题色</span>
-                        <span class="theme-color-name" id="accentName">蓝色</span>
+                        <span class="theme-color-label">主题色<em>6 色可选</em></span>
+                        <span class="theme-color-name" id="accentName" aria-live="polite">蓝色</span>
                     </div>
                     <div class="theme-color-row" id="accentRow" role="group" aria-label="主题色">
-                        <button type="button" data-accent="blue" aria-label="蓝色" title="蓝色"></button>
-                        <button type="button" data-accent="cyan" aria-label="青色" title="青色"></button>
-                        <button type="button" data-accent="green" aria-label="绿色" title="绿色"></button>
-                        <button type="button" data-accent="orange" aria-label="橙色" title="橙色"></button>
-                        <button type="button" data-accent="purple" aria-label="紫色" title="紫色"></button>
-                        <button type="button" data-accent="pink" aria-label="玫红" title="玫红"></button>
+                        <button class="theme-color-opt" type="button" data-accent="blue"
+                            aria-label="蓝色" aria-pressed="true" title="蓝色">
+                            <span class="theme-color-dot" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.3 11.2 12.6 4.8" /></svg></span>
+                            <span class="theme-color-text">蓝色</span>
+                        </button>
+                        <button class="theme-color-opt" type="button" data-accent="cyan"
+                            aria-label="青色" aria-pressed="false" title="青色">
+                            <span class="theme-color-dot" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.3 11.2 12.6 4.8" /></svg></span>
+                            <span class="theme-color-text">青色</span>
+                        </button>
+                        <button class="theme-color-opt" type="button" data-accent="green"
+                            aria-label="绿色" aria-pressed="false" title="绿色">
+                            <span class="theme-color-dot" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.3 11.2 12.6 4.8" /></svg></span>
+                            <span class="theme-color-text">绿色</span>
+                        </button>
+                        <button class="theme-color-opt" type="button" data-accent="orange"
+                            aria-label="橙色" aria-pressed="false" title="橙色">
+                            <span class="theme-color-dot" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.3 11.2 12.6 4.8" /></svg></span>
+                            <span class="theme-color-text">橙色</span>
+                        </button>
+                        <button class="theme-color-opt" type="button" data-accent="purple"
+                            aria-label="紫色" aria-pressed="false" title="紫色">
+                            <span class="theme-color-dot" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.3 11.2 12.6 4.8" /></svg></span>
+                            <span class="theme-color-text">紫色</span>
+                        </button>
+                        <button class="theme-color-opt" type="button" data-accent="pink"
+                            aria-label="玫红" aria-pressed="false" title="玫红">
+                            <span class="theme-color-dot" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8.4 6.3 11.2 12.6 4.8" /></svg></span>
+                            <span class="theme-color-text">玫红</span>
+                        </button>
                     </div>
                     <p class="theme-hint">仅默认主题下可换主题色；纸感保持墨色强调，雪景保持默认蓝。</p>
                 </div>

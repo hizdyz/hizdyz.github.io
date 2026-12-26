@@ -90,6 +90,6 @@
 | `purple` | 紫 | `#7c3aed` | `#b9a2ff` |
 | `pink` | 玫红 | `#be185d` | `#ff8fb8` |
 
-- 关于页「换个风格」下方的 6 个色点在默认主题下显示，存在 `localStorage` 的 `zdyz.accent`，`page-nav.js` 首屏前套用
+- 关于页「换个风格」下方的 6 个色板按钮（`.theme-color-opt`，色点 + 名称，选中显示对勾）在默认主题下显示，存在 `localStorage` 的 `zdyz.accent`，`page-nav.js` 首屏前套用
 - `?accent=purple` 可临时预览；`check-contrast.mjs` 会验证每个色的主色与淡底标签 ≥4.5:1
-- 新增色：在 `:root` 与深色 `:root` 加 `--palette-xxx`，补一段 `html[data-accent="xxx"]:not([data-theme="ink"]):not([data-fx="on"])` 的 `--accent-soft`，再在关于页加色点和 `ACCENT_NAMES`
+- 新增色：在 `:root` 与深色 `:root` 加 `--palette-xxx`，补一段 `html[data-accent="xxx"]:not([data-theme="ink"]):not([data-fx="on"])` 的 `--accent-soft`，再在关于页加一个 `.theme-color-opt` 按钮和 `ACCENT_NAMES`
