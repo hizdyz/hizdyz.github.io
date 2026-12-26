@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夜空烟花 · 2027 · ZDYZ Unofficial</title>
+<meta name="description" content="2027 跨年夜空烟花纯享版：轻点夜空发射烟花，可开关声音。">
+<meta name="theme-color" content="#02030a">
+<link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<style>
+:root,:root[data-theme=dark]{--bg:#02030a;--fg:#f5f5f7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#02030a;--fg:#f5f5f7}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background-color:var(--bg);background-image:linear-gradient(#010207 0%,#02040b 60%,#070d1c 100%)}
+*{margin:0;box-sizing:border-box}
+body{height:100%;overflow:hidden;color:var(--fg);font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+canvas{position:fixed;left:0;width:100%}
+#sk,#sm,#c{top:0;height:100%}
+#cy{bottom:0;pointer-events:none}
+#bl{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen}
+#g1,#g2,#g3{top:0;height:100%}
+#g1{filter:blur(3px) brightness(1.5)}
+#g2{filter:blur(12px) brightness(1.7)}
+#g3{filter:blur(28px) brightness(2)}
+.t{position:fixed;left:0;right:0;text-align:center;pointer-events:none;letter-spacing:.3em;padding-left:.3em;font-size:13px}
+#a{top:calc(18px + env(safe-area-inset-top,0px));color:#ffffff99}
+#b{bottom:calc(16px + env(safe-area-inset-bottom,0px));color:#ffffffcc;animation:h 9s 1s both}
+#sd,#hm{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));font:inherit;font-size:12px;color:#fffc;background:#ffffff1f;border:0;border-radius:99px;padding:7px 12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-decoration:none}
+#sd{right:calc(12px + env(safe-area-inset-right,0px))}
+#hm{left:calc(12px + env(safe-area-inset-left,0px))}
+@keyframes h{0%{opacity:0}10%,70%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="sk"></canvas><canvas id="sm"></canvas><canvas id="c"></canvas><canvas id="cy"></canvas>
+<div id="bl"><canvas id="g1"></canvas><canvas id="g2"></canvas><canvas id="g3"></canvas></div>
+<div class="t" id="a">2027 · 新年快乐</div>
+<div class="t" id="b">轻点夜空，点燃烟花</div>
+<button id="sd">🔇 声音</button>
+<a id="hm" href="index.html">← 首页</a>
+<script>
+const $=q=>document.querySelector(q),SK=$('#sk'),SM=$('#sm'),C=$('#c'),CY=$('#cy'),X=C.getContext('2d'),S=SK.getContext('2d'),M=SM.getContext('2d'),
+D=Math.min(devicePixelRatio||1,2),SP=[],SS=[],P=[],R=[],CT=[],HU=[42,42,38,30,-1,-1,2,125,215,275];
+let FL=[],SMK=[],W=0,H=0,Q=1,CH=100,ST=[],TP,tm=0,nx=.6,lt=7,fn=36,lb=1,last=performance.now(),AC,MG,NB,SON=0;
+/* 发光点 / 烟雾精灵（13 个色相，最后一个为白） */
+function mk(z,st){const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d'),r=g.createRadialGradient(z/2,z/2,0,z/2,z/2,z/2);st.forEach(([o,k])=>r.addColorStop(o,k));g.fillStyle=r;g.fillRect(0,0,z,z);return c}
+for(let i=0;i<13;i++){const h=i*30,s=i<12?100:0;
+ SP.push(mk(32,[[0,`hsla(${h},${s}%,92%,1)`],[.25,`hsla(${h},${s}%,62%,.7)`],[1,`hsla(${h},${s}%,50%,0)`]]));
+ SS.push(mk(64,[[0,`hsla(${h},70%,62%,.5)`],[1,`hsla(${h},70%,60%,0)`]]))}
+/* 颜色表：[色相][白热/上色][透明度] */
+for(let h=0;h<25;h++){CT[h]=[];for(let s=0;s<2;s++){CT[h][s]=[];for(let a=0;a<8;a++)CT[h][s][a]=`hsla(${h*15},${h==24?0:s?90:30}%,${h==24?92:s?62:90}%,${(a+1)/9})`}}
+const BLOOM=1,GE=[$('#g1'),$('#g2'),$('#g3')],GX=GE.map(c=>c.getContext('2d')),GB=[.5,.4,.35],GF=[.5,.6,.8],GG=[1,2,3],GL=[],LI=[];
+/* 泛光：把当前帧的烟花画面逐级缩小（1/2、1/4…），取三个尺度叠回全屏；每帧重算、整块清空，不留残影 */
+function pyr(){GL.length=0;LI.length=0;const TH=[W/3,W/10,W/36];let w=C.width,h=C.height,n=0;
+ while(n<3&&GL.length<12){w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2));const c=document.createElement('canvas');c.width=w;c.height=h;GL.push({c,x:c.getContext('2d')});
+  while(n<3&&w<=TH[n]){LI.push(GL.length-1);GE[n].width=w;GE[n].height=h;n++}}}
+function bloom(){
+ let F=0;for(const f of FL)if(f.w)F+=f.a;F=Math.min(1,F);let s=C;
+ for(const L of GL){L.x.clearRect(0,0,L.c.width,L.c.height);L.x.drawImage(s,0,0,L.c.width,L.c.height);s=L.c}
+ GE.forEach((g,i)=>{const L=GL[LI[i]];if(!L)return;const x=GX[i];x.globalCompositeOperation='source-over';x.clearRect(0,0,g.width,g.height);
+  for(let k=0;k<GG[i];k++){x.drawImage(L.c,0,0);x.globalCompositeOperation='lighter'}
+  g.style.opacity=Math.min(1,(GB[i]+F*GF[i])*BLOOM)})}
+function city(){const h=Math.max(90,H*.16),g=CY.getContext('2d');CH=h;CY.width=W*D;CY.height=h*D;CY.style.height=h+'px';g.setTransform(D,0,0,D,0,0);
+ for(let x=0;x<W;){const w=14+Math.random()*34,b=h*(.25+Math.random()*.7);g.fillStyle='#03050c';g.fillRect(x,h-b,w+1,b);
+  for(let y=h-b+6;y<h-4;y+=7)for(let u=x+4;u<x+w-4;u+=6)if(Math.random()<.18){g.fillStyle='rgba(255,200,110,'+(.25+Math.random()*.4)+')';g.fillRect(u,y,2.2,3)}
+  x+=w}}
+function rs(){W=innerWidth;H=innerHeight;Q=Math.max(.7,Math.min(W,H)/560);
+ for(const c of [SK,SM,C]){c.width=W*D;c.height=H*D}X.setTransform(D,0,0,D,0,0);S.setTransform(D,0,0,D,0,0);M.setTransform(D,0,0,D,0,0);
+ ST=Array.from({length:Math.round(W*H/5000)},()=>({x:Math.random()*W,y:Math.random()*H*.8,r:Math.random()*1.2+.4,p:Math.random()*6.3,s:Math.random()*2+.5}));city();pyr()}
+addEventListener('resize',rs);rs();
+/* 声音：合成的升空嗖声、延迟的爆炸闷响和噼啪声 */
+function snd(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();MG=AC.createGain();MG.gain.value=.7;MG.connect(c);c.connect(AC.destination);
+ NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=0}}
+function nz(t,d,v,ty,f0,f1){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ty;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random()*.6);s.stop(t+d)}
+function th(t,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(32,t+.5);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.8)}
+function sfx(k,dl){if(!SON||!AC)return;const t=AC.currentTime+dl;
+ if(k=='l')nz(t,.9,.18,'bandpass',500,2200);
+ else{th(t,.9);nz(t,1.3,.6,'lowpass',1200,100);for(let i=0;i<(k=='g'?14:6);i++)nz(t+.1+Math.random()*1.2,.04,.25,'highpass',4000,4001)}}
+const sd=$('#sd');sd.onpointerdown=e=>e.stopPropagation();
+sd.onclick=()=>{SON=!SON;if(SON){snd();if(AC){AC.resume();sfx('b',.05)}}sd.textContent=SON?'🔊 声音':'🔇 声音'};
+/* 粒子（星体）：沿运动方向画光带，颜色先白热、再上色、最后暗淡 */
+const sp=(x,y,vx,vy,t,h,s,k,g,o)=>{if(P.length<1800||(o&&o.dot))P.push(Object.assign({x,y,tx:x,ty:y,mx:x,my:y,vx,vy,t,m:t,h,s,k,g},o))};
+const dir=()=>{const z=2*Math.random()-1,a=Math.random()*6.283,r=Math.sqrt(1-z*z);return[r*Math.cos(a),r*Math.sin(a),z]};
+const pick=()=>{const r=Math.random();return r<.3?'c':r<.5?'p':r<.62?'g':r<.76?'w':r<.88?'r':'x'};
+function pts(){if(!TP){const c=document.createElement('canvas'),w=200,h=70,g=c.getContext('2d');c.width=w;c.height=h;
+ g.font='800 64px system-ui,-apple-system,"PingFang SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('2027',w/2,h/2);
+ const d=g.getImageData(0,0,w,h).data;TP=[];for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>128)TP.push([x-w/2,y-h/2])}return TP}
+function burst(x,y,kd){
+ const h1=HU[Math.random()*10|0],h2=HU[Math.random()*10|0],v=(330+Math.random()*100)*Q,g=90*Q,A=()=>Math.random()*6.283,r=Math.random;
+ FL.push({x,y,h:42,a:.55,r:7,w:1});lb=Math.round(Math.max(h1,0)/30)%12;
+ 
+ sfx(kd=='g'?'g':'b',.2+r()*.35);
+ if(kd=='w')for(let i=0;i<100;i++){const a=A(),s=v*.75*(.3+.7*r());sp(x,y,Math.cos(a)*s,Math.sin(a)*s,3.4+r()*1.4,42,1.7,1.8,100*Q,{tr:.1,fl:1})}
+ else if(kd=='r'){const e=Math.cos(r()*1.2),ph=r()*3.14,cs=Math.cos(ph),sn=Math.sin(ph);
+  for(let i=0;i<80;i++){const a=i/80*6.283,ex=Math.cos(a)*v,ey=Math.sin(a)*v*e;sp(x,y,ex*cs-ey*sn,ex*sn+ey*cs,2.2,h1,1.9,2.6,g,{fl:i%3==0})}
+  for(let i=0;i<40;i++){const a=A();sp(x,y,Math.cos(a)*v*.3,Math.sin(a)*v*.3,1.2,h2,1.6,3,g)}}
+ else if(kd=='x')for(let i=0;i<30;i++){const[a,b]=dir();sp(x,y,a*v*.8,b*v*.8,1.6,h1,2,2.2,g,{xs:1,h2})}
+ else if(kd=='t'){const f=Math.min(W*.36,260)*2.76/72;pts().forEach(([px,py],i)=>sp(x,y,px*f,py*f,3.8,i%2?42:-1,1.6,2.76,10*Q,{dot:1,fl:i%9==0}))}
+ else{const c=kd=='c',n=c?150:120;
+  for(let i=0;i<n;i++){const[a,b,z]=dir(),s=v*(.9+.1*r());sp(x,y,a*s,b*s,(c?2.4:1.8)+r()*.5,i%4?h1:h2,1.5+(z+1)*.35,2.6,g,{tr:c?.06:0,gl:kd=='g'?1:0,fl:kd=='g'})}
+  if(r()<.4)for(let i=0;i<50;i++){const[a,b]=dir();sp(x,y,a*v*.38,b*v*.38,1.2,h2,1.6,3,g)}}}
+function launch(tx,ty,k){
+ const x0=Math.max(20,Math.min(W-20,tx==null?W*(.12+.76*Math.random()):tx+(Math.random()-.5)*W*.2)),y0=H-CH*.5,
+ xt=tx==null?x0+(Math.random()-.5)*W*.3:tx,yt=Math.min(ty==null?H*(.16+.4*Math.random()):ty,H-CH-70),
+ g=H*.85,vy=-Math.sqrt(2*g*Math.max(60,y0-yt));
+ R.push({x:x0,y:y0,vx:(xt-x0)/(-vy/g),vy,g,k:k||pick()});sfx('l',0)}
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min((now-last)/1e3,.05);last=now;tm+=dt;const Wd=14*Q*Math.sin(tm*.23);
+ if(tm>nx){const n=Math.random()<.2?2+(Math.random()*2|0):1;for(let i=0;i<n;i++)setTimeout(()=>launch(),i*260);nx=tm+(n>1?2.4:.7)+Math.random()*1.4}
+ if(tm>lt){launch(W/2,H*.3,'t');lt=tm+26}
+ if(tm>fn){for(let i=0;i<14;i++)setTimeout(()=>launch(),i*210);fn=tm+48}
+ S.clearRect(0,0,W,H);S.fillStyle='#fff';for(const a of ST){S.globalAlpha=.22+.2*Math.sin(tm*a.s+a.p);S.fillRect(a.x,a.y,a.r,a.r)}
+ let gl=0;for(const f of FL){f.a-=dt*f.r;if(!f.w)gl+=f.a}FL=FL.filter(f=>f.a>0);gl=Math.min(1,gl);
+ /* 烟雾：平时几乎看不见，被爆炸的光照亮时才显出来 */
+ M.clearRect(0,0,W,H);M.globalCompositeOperation='lighter';
+ for(const s of SMK){s.t-=dt;s.x+=(s.vx+Wd)*dt;s.y+=s.vy*dt;s.r+=7*dt;M.globalAlpha=Math.min(1,s.t/s.m*3)*Math.min(1,(s.m-s.t)*1.5)*(.006+gl*.5);M.drawImage(SS[lb],s.x-s.r,s.y-s.r,s.r*2,s.r*2)}
+ SMK=SMK.filter(s=>s.t>0);
+ X.globalAlpha=1;X.globalCompositeOperation='source-over';X.clearRect(0,0,W,H);
+ X.globalCompositeOperation='lighter';X.lineCap='round';
+ for(const f of FL){const rr=Math.min(W,H)*(f.w?.06:.6),g=X.createRadialGradient(f.x,f.y,0,f.x,f.y,rr);
+  g.addColorStop(0,f.w?`hsla(${f.h},40%,92%,${f.a})`:`hsla(${f.h},100%,60%,${f.a*.35})`);g.addColorStop(1,'hsla(0,0%,0%,0)');X.fillStyle=g;X.fillRect(f.x-rr,f.y-rr,rr*2,rr*2)}
+ for(let i=R.length-1;i>=0;i--){const r=R[i];r.vy+=r.g*dt;r.vx+=(Math.random()-.5)*60*dt;r.x+=(r.vx+Wd*.3)*dt;r.y+=r.vy*dt;
+  for(let j=0;j<2;j++)sp(r.x,r.y,(Math.random()-.5)*36,20+Math.random()*50,.35+Math.random()*.35,42,.9,1.5,130*Q,{fl:1});
+  if(r.vy>=-15){burst(r.x,r.y,r.k);R.splice(i,1)}}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.t-=dt;
+  if(p.t<=0||(p.xs&&p.t<p.m*.5)){
+   if(p.xs&&p.t>0){const a0=Math.atan2(p.vy,p.vx);for(let j=0;j<4;j++){const a=a0+.785+j*1.571;sp(p.x,p.y,Math.cos(a)*150*Q,Math.sin(a)*150*Q,.9,p.h2,1.6,3,75*Q)}}
+   if(p.gl)for(let j=0;j<3;j++)sp(p.x,p.y,(Math.random()-.5)*90,(Math.random()-.5)*90,.5,-1,.9,2,60,{fl:1});
+   P[i]=P[P.length-1];P.pop();continue}
+  const k=Math.exp(-p.k*dt);p.vx=p.vx*k+Wd*dt;p.vy=p.vy*k+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const c1=1-Math.exp(-dt*7),c2=1-Math.exp(-dt*22);p.tx+=(p.x-p.tx)*c1;p.ty+=(p.y-p.ty)*c1;p.mx+=(p.x-p.mx)*c2;p.my+=(p.y-p.my)*c2;
+  if(p.tr&&Math.random()<p.tr)sp(p.x,p.y,0,0,.5,p.h,.9,2,90*Q);
+  const f=p.t/p.m;if(p.fl&&f<.6&&Math.random()<.45)continue;
+  const al=Math.min(7,(Math.min(1,f*2.5)*8)|0);
+  const cc=CT[p.h<0?24:Math.round(p.h/15)%24][f>.88?0:1][al];if(p.dot){X.fillStyle=cc;X.fillRect(p.x-1.2,p.y-1.2,2.4,2.4);continue}const w=p.s*Q*(.4+.4*f);X.strokeStyle=cc;X.lineWidth=w*.6;X.globalAlpha=.55;X.beginPath();X.moveTo(p.tx,p.ty);X.lineTo(p.mx,p.my);X.stroke();X.globalAlpha=1;X.lineWidth=w;X.beginPath();X.moveTo(p.mx,p.my);X.lineTo(p.x,p.y);X.stroke();
+  if(p.s>1.3&&f>.15){const r=p.s*1.5*Q;X.globalAlpha=.3*Math.min(1,f*2.5);X.drawImage(SP[p.h<0?12:Math.round(p.h/30)%12],p.x-r,p.y-r,r*2,r*2);X.globalAlpha=1}}
+ X.globalAlpha=.6;for(const r of R)X.drawImage(SP[12],r.x-3.5,r.y-3.5,7,7);X.globalAlpha=1;bloom()}
+addEventListener('pointerdown',e=>launch(e.clientX,e.clientY));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

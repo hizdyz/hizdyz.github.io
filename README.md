@@ -91,6 +91,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
 | `mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
 | `poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
+| `fireworks.html` | 「夜空烟花 · 2027」纯享版（全屏独立页，点击夜空发射，可开声音；入口在首页页脚「烟花纯享版」） | 无 |
 | `ui.html` | 站内 UI 组件库展示页（开发对照用，不在导航） | `ui-kit/` |
 | `404.html` | 404 | 无 |
 

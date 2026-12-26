@@ -35,8 +35,9 @@ const problems = [];
    poster.html   截图用海报
    cell-division.html  独立的 Canvas 演示，不跟随站点主题
    poem-*.html         诗歌页，课本排版，样式在 poem.css
-   fx-lab.html         雪景实验室，独立样式，不跟主题 */
-const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html']);
+   fx-lab.html         雪景实验室，独立样式，不跟主题
+   fireworks.html      「夜空烟花 · 2027」纯享版，独立样式，不跟主题 */
+const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html']);
 
 for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
     if (STANDALONE.has(file)) continue;
