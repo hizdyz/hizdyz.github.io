@@ -14,6 +14,8 @@
 
 > 2026-12-26 合并：旧公共类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已迁到 `ui-kit`（`-.sk` → `ui-skeleton--row`），并从 `base.css` 删除；新代码不要再用旧类名。
 
+**任何新页面 / 新板块的公共控件都必须用 `ui-kit` 的 `ui-*` 组件**（不要自造按钮、卡片、标签、输入框）；页面 `<style>` 不得覆写组件外观（圆角、内边距、字号、颜色等），要改就改 `ui-kit/ui-kit.css` 并同步 `ui.html` 与 `ui-kit/README.md`。详见 [ui-kit/README.md](../ui-kit/README.md) 的「本站页面上的注意点」与主仓 README「新增内容必须符合组件库规范」。
+
 `poster.html`、`cell-division.html` 豁免检查：它们自带一整套样式。
 
 改配色前先跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。历史教训：警告标签在浅色下只有 2.81:1，11px 字在教室里基本糊成一片。

@@ -49,6 +49,17 @@
 - `scripts/`、`.github/`：校验和 CI（用户明确要求除外）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
+### 新增内容必须符合组件库规范
+
+新页面、新板块、新卡片 / 按钮 / 表单等**任何新内容**，公共控件一律用 `ui-kit` 现成的 `ui-*` 组件，不要自己另造一套：
+
+- **用组件**：按钮 `ui-btn`（变体 `ui-btn--primary/secondary/ghost/danger/link`，尺寸 `ui-btn--sm/lg`）、卡片 `ui-card`、标签 `ui-tag` / 状态徽标 `ui-badge`、胶囊 `ui-chip`、输入 `ui-input` / `ui-textarea` / `ui-select` / `ui-search`、弹层 `ui-modal` / `ui-sheet` / `ui-menu` / `ui-picker`、提示 `ui-callout`、表格 `ui-table`、标签页 `ui-tabs`、骨架 `ui-skeleton`、空态 `ui-empty`、分页 `ui-pagination` 等；完整清单和 API 看 [`ui-kit/README.md`](ui-kit/README.md)，可交互示例看 `ui.html`。旧类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已删除，不要再用。
+- **页面样式只管布局**：页面 `<style>` 只写该页独有的布局和业务样式，**不得覆写 `ui-kit` 组件的外观**（圆角、内边距、字号、颜色、边框等——例如给 `ui-btn` 加自定义胶囊圆角、改 padding）；要改或新增组件外观就改 `ui-kit/ui-kit.css`，并同步 `ui.html` 展示页与 `ui-kit/README.md`。
+- **视觉值只用变量**：颜色、圆角、间距、字体、阴影、动效曲线全从 `theme.css` 的变量取，不写死色值；文字强调用 `--accent-ink`、填充/图形用 `--accent`、淡底用 `--accent-soft`（见 `docs/STYLE.md` 第 1 节）。
+- **图标与交互**：图标用带 `ui-icon` 类的内联 SVG；带状态的组件（Tabs、Modal、Select、Picker、Menu、Toast 等）直接用 `ui-kit.js` 已封装的初始化，不重复造交互；表单字段要有 `label` / `aria-label`。
+- 新组件 / 新变体必须先用 `ui-` 前缀加进 `ui-kit`，并补 `ui.html` 与 `ui-kit/README.md`，不要只写在某个页面里。
+- 改完照旧跑下面的校验（至少 `check-css.mjs` 与 `check-contrast.mjs`）。
+
 ### 五分钟上手
 
 1. 读「3. 数据文件总览」，知道哪个文件装什么

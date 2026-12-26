@@ -34,6 +34,15 @@
 - `scripts/`、`.github/`（同步脚本和内容校对属于运维，非用户明确要求不要碰）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
+## 新增内容必须符合组件库规范
+
+新页面 / 新板块 / 新控件的公共控件一律用 `ui-kit` 的 `ui-*` 组件（按钮 `ui-btn`、卡片 `ui-card`、标签 `ui-tag`、输入 `ui-input` / `ui-search`、弹层、表格、骨架、空态等，清单见 `ui-kit/README.md`，示例见 `ui.html`）：
+
+- 页面 `<style>` 只写本页独有的布局/业务样式，**不得覆写 `ui-kit` 组件外观**（圆角、内边距、字号、颜色等）
+- 颜色、圆角、间距、字体、阴影、动效曲线只用 `theme.css` 变量，不写死色值；文字强调 `--accent-ink`、填充/图形 `--accent`、淡底 `--accent-soft`
+- 图标用 `ui-icon` 内联 SVG；带状态的组件用 `ui-kit.js` 的既有初始化；旧类 `.card/.btn/.tag/.chip/.chips/.empty/.sk` 不要再用
+- 要新组件或组件变体：先进 `ui-kit`（`ui-` 前缀），并同步 `ui.html` 与 `ui-kit/README.md`；不要只在页面里自造
+
 ## 改完必须跑
 
 ```bash
