@@ -95,7 +95,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 | 雪花 | 前后两个 canvas；粒子按 `z` 分 far/mid/near/ultra，视差按屏幕坐标进出场 |
 | 模糊 | 启动时把雪花预渲染成三档虚实贴图，运行时不调 `filter` |
 | 雪景视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.24 |
-| 烟花画面 | 星 / 烟雾 / 烟花 / 城市天际线四层 canvas + 三级缩小泛光；只保留画面，去掉原实验页的文案、声音、点击发射 |
+| 烟花画面 | 星 / 烟雾 / 烟花 / 城市天际线四层 canvas + 三级缩小泛光；去掉原实验页的文案和声音；保留点击 / 触碰夜空发射（`pointerdown`，passive，不拦点击） |
 | 烟花性能 | DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；窗口 resize 防抖重算；**不监听 scroll** |
 
 文件：`fx.css`、`fx.js`、`fireworks.css`、`fireworks.js`、`fx-auto.js`。

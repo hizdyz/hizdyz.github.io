@@ -361,6 +361,12 @@
         resizeTimer = setTimeout(function () { rs(); }, 160);
     }, { passive: true });
 
+    /* 点击 / 触碰夜空发射烟花（和原实验页一致；passive，不拦默认点击行为） */
+    window.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        launch(e.clientX, e.clientY);
+    }, { passive: true });
+
     /* 切到后台就停，回来再继续（省电，也不让 rAF 积压） */
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
