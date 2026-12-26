@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UI 组件库 · ZDYZ Unofficial</title>
+<meta name="description" content="ZDYZ 站内页面共用的一套零依赖 UI 组件库。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css?v=20261215o">
+<link rel="stylesheet" href="base.css?v=20261215b">
+<link rel="stylesheet" href="board.css?v=20261215b">
+<link rel="stylesheet" href="ui-kit/ui-kit.css">
+<script src="page-nav.js"></script>
+<style>
+    /* 本页只是组件库的展示页，页面布局样式单独放这里 */
+    .ui-guide { margin-top: 16px; }
+    .ui-guide-side {
+        position: sticky;
+        top: 0;
+        z-index: 15;
+        margin: 0 calc(var(--page-x) * -1) 14px;
+        padding: 8px var(--page-x);
+        background: var(--tabbar-bg);
+        -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+        backdrop-filter: blur(var(--blur)) saturate(160%);
+        border-bottom: 1px solid var(--line);
+    }
+    .ui-guide-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .ui-guide-nav::-webkit-scrollbar { display: none; }
+    .ui-guide-nav button {
+        flex: 0 0 auto;
+        font: inherit;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        background: var(--card);
+        color: var(--muted);
+        font-size: 11.5px;
+        line-height: 1.4;
+        text-align: left;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background var(--dur-fast) var(--default-bezier-end), color var(--dur-fast) var(--default-bezier-end), border-color var(--dur-fast) var(--default-bezier-end);
+    }
+    .ui-guide-nav button:hover { color: var(--ink); border-color: var(--line-strong); transition-timing-function: var(--default-bezier-start); }
+    .ui-guide-nav button.is-active { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; transition-timing-function: var(--default-bezier-start); }
+
+    .ui-guide-section { margin: 28px 0 0; scroll-margin-top: 72px; }
+    .ui-guide-section:first-child { margin-top: 0; }
+    .ui-guide-section > h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 0 5px;
+        font-family: var(--font-display);
+        font-size: 19px;
+        line-height: 1.35;
+        letter-spacing: -.01em;
+        color: var(--ink);
+    }
+    .ui-guide-index { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+    .ui-guide-desc { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+
+    .ui-demo {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--card);
+        box-shadow: var(--shadow-1);
+        box-sizing: border-box;
+    }
+    .ui-demo + .ui-demo { margin-top: 10px; }
+    .ui-demo__label {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.4;
+        letter-spacing: .05em;
+    }
+    .ui-demo__label:last-child { margin-bottom: 0; }
+
+    .ui-guide-cols { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .ui-guide-cols--3 { grid-template-columns: 1fr; }
+    .ui-guide-col { min-width: 0; }
+
+    .ui-guide-hero { padding: 22px; }
+    .ui-guide-hero h2 {
+        margin: 10px 0 6px;
+        font-family: var(--font-display);
+        font-size: clamp(22px, 5vw, 30px);
+        line-height: 1.25;
+        letter-spacing: -.03em;
+        color: var(--ink);
+    }
+    .ui-guide-hero p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .ui-guide-hero__meta { margin-top: 12px; color: var(--muted); font-size: 11.5px; line-height: 1.7; }
+    .ui-guide-theme-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+    .ui-guide-pre {
+        margin: 12px 0 0;
+        padding: 11px 12px;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-soft);
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.65;
+        white-space: pre;
+    }
+    .ui-guide-pre code { font-family: inherit; }
+    .ui-guide-inline-code {
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: var(--bg-soft);
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: .92em;
+    }
+
+    .ui-guide-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 7px; }
+    .ui-guide-swatch {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+    }
+    .ui-guide-swatch__color { height: 44px; border-bottom: 1px solid var(--line); }
+    .ui-guide-swatch__label { padding: 6px 8px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.4; }
+
+    .ui-guide-code {
+        margin-top: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-soft);
+    }
+    .ui-guide-code > summary { padding: 9px 11px; color: var(--muted); font-size: 11.5px; cursor: pointer; }
+    .ui-guide-code .ui-guide-pre { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: transparent; }
+
+    .ui-guide-wide-pre { max-height: 310px; }
+
+    @media (min-width: 620px) {
+        .ui-guide-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .ui-guide-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+        .ui-guide-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+
+    @media (min-width: 900px) {
+        .ui-guide { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 26px; align-items: start; }
+        .ui-guide-side {
+            position: sticky;
+            top: 18px;
+            z-index: auto;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            border-bottom: 0;
+        }
+        .ui-guide-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 6px;
+            overflow: visible;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--card);
+            box-shadow: var(--shadow-1);
+        }
+        .ui-guide-nav button { border-color: transparent; border-radius: var(--radius-xs); background: transparent; }
+        .ui-guide-nav button:hover { border-color: transparent; background: var(--card-soft); }
+        .ui-guide-nav button.is-active { border-color: transparent; }
+        .ui-guide-section { scroll-margin-top: 24px; }
+        .ui-guide-section:first-child { margin-top: 0; }
+    }
+</style>
+</head>
+<body data-page="ui">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="materials.html">← 资料</a>
+        </header>
+
+        <div class="page-title">
+            <h1>UI 组件库</h1>
+            <p>站内页面共用的小组件 · 零依赖 · 跟随浅色 / 纸感 / 深色</p>
+        </div>
+
+        <div class="ui-guide">
+            <aside class="ui-guide-side">
+                <nav class="ui-guide-nav" aria-label="组件目录">
+                    <button type="button" data-target="start">开始</button>
+                    <button type="button" data-target="colors">基础</button>
+                    <button type="button" data-target="buttons">按钮</button>
+                    <button type="button" data-target="tags">标签</button>
+                    <button type="button" data-target="cards">卡片</button>
+                    <button type="button" data-target="forms">表单</button>
+                    <button type="button" data-target="tabs">标签页</button>
+                    <button type="button" data-target="toolbar">工具栏</button>
+                    <button type="button" data-target="table">表格</button>
+                    <button type="button" data-target="stats">指标</button>
+                    <button type="button" data-target="overlays">浮层</button>
+                    <button type="button" data-target="accordion">折叠</button>
+                    <button type="button" data-target="states">状态</button>
+                    <button type="button" data-target="pagination">分页</button>
+                </nav>
+            </aside>
+
+            <main class="ui-guide-main">
+                <section class="ui-guide-section" id="start">
+                    <div class="ui-demo ui-guide-hero">
+                        <div class="ui-cluster ui-cluster--sm">
+                            <span class="ui-eyebrow">ZDYZ DESIGN SYSTEM</span>
+                            <span class="ui-badge ui-badge--accent">v1.0</span>
+                            <span class="ui-badge">零依赖</span>
+                        </div>
+                        <h2>一套给站内页面用的小组件</h2>
+                        <p>不是第三方框架，也没有构建步骤。只使用 <span class="ui-guide-inline-code">theme.css</span> 里的变量，自动继承默认、纸感和深色主题；类名统一以 <span class="ui-guide-inline-code">ui-</span> 开头，不会覆盖 <span class="ui-guide-inline-code">base.css</span> 的公共组件。</p>
+                        <pre class="ui-guide-pre"><code>&lt;link rel="stylesheet" href="theme.css"&gt;
+&lt;link rel="stylesheet" href="ui-kit/ui-kit.css"&gt;
+&lt;script src="ui-kit/ui-kit.js" defer&gt;&lt;/script&gt;</code></pre>
+                        <p class="ui-guide-hero__meta">
+                            需要站点外框时再引 <span class="ui-guide-inline-code">base.css</span> / <span class="ui-guide-inline-code">board.css</span>。源码在 <span class="ui-guide-inline-code">ui-kit/</span>，完整用法见 <a class="ui-guide-theme-link" href="ui-kit/README.md">ui-kit/README.md</a>。<br>
+                            主题预览：<a class="ui-guide-theme-link" href="?theme=ink">纸感</a> · <a class="ui-guide-theme-link" href="?theme=default">默认</a>；深色随系统设置切换。
+                        </p>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="colors">
+                    <h2><span class="ui-guide-index">01</span>基础</h2>
+                    <p class="ui-guide-desc">组件不写死颜色和圆角；下面这些变量来自 <span class="ui-guide-inline-code">theme.css</span>，切换主题时整页自动变化。</p>
+                    <div class="ui-demo">
+                        <div class="ui-guide-swatches">
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--bg)"></div><div class="ui-guide-swatch__label">--bg</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--card)"></div><div class="ui-guide-swatch__label">--card</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--ink)"></div><div class="ui-guide-swatch__label">--ink</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--muted)"></div><div class="ui-guide-swatch__label">--muted</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--accent)"></div><div class="ui-guide-swatch__label">--accent</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--warn)"></div><div class="ui-guide-swatch__label">--warn</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--ok)"></div><div class="ui-guide-swatch__label">--ok</div></div>
+                            <div class="ui-guide-swatch"><div class="ui-guide-swatch__color" style="background:var(--line-strong)"></div><div class="ui-guide-swatch__label">--line-strong</div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="buttons">
+                    <h2><span class="ui-guide-index">02</span>按钮</h2>
+                    <p class="ui-guide-desc">常用操作按钮、图标按钮和加载态。主按钮只给页面里最重要的那个动作。</p>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">变体</span>
+                        <div class="ui-cluster">
+                            <button class="ui-btn ui-btn--primary" type="button">主要操作</button>
+                            <button class="ui-btn ui-btn--secondary" type="button">次要操作</button>
+                            <button class="ui-btn ui-btn--ghost" type="button">幽灵按钮</button>
+                            <button class="ui-btn ui-btn--danger" type="button">危险操作</button>
+                            <button class="ui-btn ui-btn--link" type="button">文字按钮</button>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">尺寸、禁用与加载</span>
+                        <div class="ui-cluster">
+                            <button class="ui-btn ui-btn--sm" type="button">小号</button>
+                            <button class="ui-btn" type="button">默认</button>
+                            <button class="ui-btn ui-btn--lg" type="button">大号</button>
+                            <button class="ui-btn" type="button" disabled>禁用</button>
+                            <button class="ui-btn ui-btn--primary" type="button" disabled><span class="ui-btn__spinner" aria-hidden="true"></span>处理中</button>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">图标按钮</span>
+                        <div class="ui-cluster">
+                            <button class="ui-icon-btn" type="button" aria-label="搜索">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+                            </button>
+                            <button class="ui-icon-btn" type="button" aria-label="添加">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            </button>
+                            <button class="ui-icon-btn ui-icon-btn--ghost" type="button" aria-label="更多">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+                            </button>
+                            <button class="ui-icon-btn ui-icon-btn--sm" type="button" aria-label="关闭">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                            </button>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">整行按钮</span>
+                        <button class="ui-btn ui-btn--primary ui-btn--block" type="button">整行主按钮</button>
+                        <details class="ui-guide-code">
+                            <summary>查看 HTML</summary>
+                            <pre class="ui-guide-pre"><code>&lt;button class="ui-btn ui-btn--primary" type="button"&gt;
+    主要操作
+&lt;/button&gt;</code></pre>
+                        </details>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="tags">
+                    <h2><span class="ui-guide-index">03</span>标签与状态</h2>
+                    <p class="ui-guide-desc">标签负责分类，徽标负责状态，过滤胶囊负责筛选；颜色含义全站保持一致。</p>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">标签</span>
+                        <div class="ui-cluster">
+                            <span class="ui-tag">默认标签</span>
+                            <span class="ui-tag ui-tag--neutral">中性</span>
+                            <span class="ui-tag ui-tag--outline">描边</span>
+                            <span class="ui-tag ui-tag--ok">已完成</span>
+                            <span class="ui-tag ui-tag--warn">需注意</span>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">状态徽标</span>
+                        <div class="ui-cluster">
+                            <span class="ui-badge ui-badge--ok"><i class="ui-dot ui-dot--ok"></i>正常</span>
+                            <span class="ui-badge ui-badge--warn"><i class="ui-dot ui-dot--warn"></i>待处理</span>
+                            <span class="ui-badge ui-badge--accent"><i class="ui-dot ui-dot--accent"></i>进行中</span>
+                            <span class="ui-badge"><i class="ui-dot"></i>未开始</span>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">过滤胶囊（点击切换选中态）</span>
+                        <div class="ui-chips" data-ui-chip-group>
+                            <button class="ui-chip" type="button" aria-pressed="true" data-ui-chip>全部</button>
+                            <button class="ui-chip" type="button" aria-pressed="false" data-ui-chip>考试</button>
+                            <button class="ui-chip" type="button" aria-pressed="false" data-ui-chip>通知</button>
+                            <button class="ui-chip" type="button" aria-pressed="false" data-ui-chip>资料</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="cards">
+                    <h2><span class="ui-guide-index">04</span>卡片与提示</h2>
+                    <p class="ui-guide-desc">卡片承载一块独立内容；提示条用左侧色条区分信息和警告。</p>
+                    <div class="ui-demo">
+                        <div class="ui-guide-cols">
+                            <div class="ui-card">
+                                <div class="ui-card__header">
+                                    <div>
+                                        <h3 class="ui-card__title">月考成绩查询</h3>
+                                        <p class="ui-card__subtitle">2027 届 · 12 月</p>
+                                    </div>
+                                    <span class="ui-tag">已有更新</span>
+                                </div>
+                                <div class="ui-card__body">支持按姓名或考号查询，提供原始分与赋分两套口径。</div>
+                                <div class="ui-card__footer">
+                                    <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button">稍后</button>
+                                    <button class="ui-btn ui-btn--primary ui-btn--sm" type="button">查看</button>
+                                </div>
+                            </div>
+                            <div class="ui-card ui-card--interactive">
+                                <div class="ui-card__header">
+                                    <div>
+                                        <h3 class="ui-card__title">可交互卡片</h3>
+                                        <p class="ui-card__subtitle">作为入口使用</p>
+                                    </div>
+                                </div>
+                                <div class="ui-card__body">整张卡片可以做成链接或可点击区域，hover 时轻微上浮。</div>
+                            </div>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">提示条</span>
+                        <div class="ui-stack">
+                            <div class="ui-callout ui-callout--info"><span class="ui-callout__title">信息</span><span class="ui-callout__body">这是一条普通信息，用于补充上下文。</span></div>
+                            <div class="ui-callout ui-callout--ok"><span class="ui-callout__title">已完成</span><span class="ui-callout__body">修改已经保存，可以继续下一步。</span></div>
+                            <div class="ui-callout ui-callout--warn"><span class="ui-callout__title">注意</span><span class="ui-callout__body">这个操作会影响其他页面，请确认后再提交。</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="forms">
+                    <h2><span class="ui-guide-index">05</span>表单</h2>
+                    <p class="ui-guide-desc">输入框、选择器、大列表弹层选择、文本域、搜索、勾选、单选、开关和滑动条；错误信息放在控件下方。</p>
+                    <div class="ui-demo">
+                        <div class="ui-form-grid">
+                            <div class="ui-field">
+                                <label class="ui-label" for="demo-title">标题</label>
+                                <input class="ui-input" id="demo-title" type="text" placeholder="例如：高三月考安排">
+                            </div>
+                            <div class="ui-field">
+                                <label class="ui-label" for="demo-category">分类</label>
+                                <div class="ui-menu ui-select" data-ui-menu data-ui-select>
+                                    <button class="ui-select__trigger" id="demo-category" type="button" role="combobox" data-ui-menu-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="demo-category-list">
+                                        <span class="ui-select__value">考试</span>
+                                        <svg class="ui-icon ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </button>
+                                    <div class="ui-menu__list ui-select__list" id="demo-category-list" role="listbox" aria-label="分类" hidden>
+                                        <button class="ui-menu__item ui-select__option" type="button" role="option" aria-selected="true" data-value="考试">考试</button>
+                                        <button class="ui-menu__item ui-select__option" type="button" role="option" aria-selected="false" data-value="通知">通知</button>
+                                        <button class="ui-menu__item ui-select__option" type="button" role="option" aria-selected="false" data-value="资料">资料</button>
+                                    </div>
+                                    <input type="hidden" name="category" value="考试">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ui-field" style="margin-top:10px;">
+                            <label class="ui-label" for="demo-desc">说明 <span class="ui-label__hint">可选</span></label>
+                            <textarea class="ui-textarea" id="demo-desc" placeholder="补充一两句说明"></textarea>
+                        </div>
+                        <div class="ui-form-grid" style="margin-top:10px;">
+                            <div class="ui-field">
+                                <label class="ui-label" for="demo-id">编号</label>
+                                <input class="ui-input" id="demo-id" type="text" value="A-01" aria-invalid="true" aria-describedby="demo-id-error">
+                                <span class="ui-error" id="demo-id-error">编号已存在，请换一个。</span>
+                            </div>
+                            <div class="ui-field">
+                                <label class="ui-label" for="demo-search">搜索</label>
+                                <div class="ui-search">
+                                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+                                    <input id="demo-search" type="search" placeholder="搜索科目或班级" autocomplete="off">
+                                </div>
+                                <span class="ui-help">搜索框自带图标和焦点环。</span>
+                            </div>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">勾选、单选与开关</span>
+                        <div class="ui-cluster">
+                            <label class="ui-check"><input type="checkbox" checked> 接收更新</label>
+                            <label class="ui-check"><input type="checkbox"> 仅站内</label>
+                            <label class="ui-radio"><input type="radio" name="demo-share" checked> 共享</label>
+                            <label class="ui-radio"><input type="radio" name="demo-share"> 私有</label>
+                            <label class="ui-switch">
+                                <input type="checkbox" checked>
+                                <span class="ui-switch__track" aria-hidden="true"></span>
+                                <span>启用通知</span>
+                            </label>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">滑动条</span>
+                        <div class="ui-field">
+                            <div class="ui-cluster ui-cluster--between">
+                                <label class="ui-label" for="demo-slider">音量</label>
+                                <output class="ui-note" id="demo-slider-out" for="demo-slider">60%</output>
+                            </div>
+                            <input class="ui-slider" id="demo-slider" type="range" min="0" max="100" step="1" value="60" data-ui-slider-output="demo-slider-out" data-ui-slider-suffix="%">
+                            <div class="ui-cluster ui-cluster--between">
+                                <span class="ui-note">0</span>
+                                <span class="ui-note">50</span>
+                                <span class="ui-note">100</span>
+                            </div>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">大列表选择（底部弹层）</span>
+                        <div class="ui-field">
+                            <label class="ui-label" for="demo-sheet-picker-trigger">班级</label>
+                            <div class="ui-picker" id="demo-sheet-picker" data-ui-picker>
+                                <button class="ui-select__trigger" id="demo-sheet-picker-trigger" type="button" data-ui-picker-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="demo-sheet-picker-sheet">
+                                    <span class="ui-select__value">选择班级</span>
+                                    <svg class="ui-icon ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div class="ui-sheet" id="demo-sheet-picker-sheet" data-ui-picker-sheet hidden>
+                                    <div class="ui-sheet__mask" data-ui-picker-close></div>
+                                    <div class="ui-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="demo-sheet-picker-title" tabindex="-1">
+                                        <div class="ui-sheet__head">
+                                            <b id="demo-sheet-picker-title">选择班级</b>
+                                            <span class="ui-sheet__count" data-ui-picker-count></span>
+                                        </div>
+                                        <ul class="ui-sheet__list" role="listbox" aria-label="班级" data-ui-picker-list></ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="ui-help">选项较多时用底部弹层；点击遮罩或按 Esc 关闭。</span>
+                        </div>
+                        <div class="ui-form-actions">
+                            <button class="ui-btn ui-btn--primary" type="button" data-ui-toast="表单已提交" data-ui-toast-tone="ok">提交</button>
+                            <button class="ui-btn ui-btn--ghost" type="button">取消</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="tabs">
+                    <h2><span class="ui-guide-index">06</span>标签页与分段</h2>
+                    <p class="ui-guide-desc">标签页切换内容面板，分段按钮用于互斥选项；都可以只用键盘左右方向键切换。</p>
+                    <div class="ui-demo">
+                        <div class="ui-tabs" data-ui-tabs>
+                            <div class="ui-tabs__list" role="tablist" aria-label="示例视图">
+                                <button class="ui-tab" type="button" role="tab" id="demo-tab-overview" aria-selected="true" aria-controls="demo-panel-overview" tabindex="0">概览</button>
+                                <button class="ui-tab" type="button" role="tab" id="demo-tab-detail" aria-selected="false" aria-controls="demo-panel-detail" tabindex="-1">明细</button>
+                                <button class="ui-tab" type="button" role="tab" id="demo-tab-settings" aria-selected="false" aria-controls="demo-panel-settings" tabindex="-1">设置</button>
+                            </div>
+                            <div class="ui-tabs__panels">
+                                <section class="ui-tab-panel" id="demo-panel-overview" role="tabpanel" aria-labelledby="demo-tab-overview" tabindex="0">
+                                    <div class="ui-callout ui-callout--info"><span class="ui-callout__body">当前在「概览」面板。标签页的值会通过 <span class="ui-guide-inline-code">ui:tabchange</span> 事件派发。</span></div>
+                                </section>
+                                <section class="ui-tab-panel" id="demo-panel-detail" role="tabpanel" aria-labelledby="demo-tab-detail" tabindex="0" hidden>
+                                    <div class="ui-callout ui-callout--ok"><span class="ui-callout__body">「明细」面板已显示。</span></div>
+                                </section>
+                                <section class="ui-tab-panel" id="demo-panel-settings" role="tabpanel" aria-labelledby="demo-tab-settings" tabindex="0" hidden>
+                                    <div class="ui-callout"><span class="ui-callout__body">「设置」面板已显示。</span></div>
+                                </section>
+                            </div>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:18px;">分段按钮</span>
+                        <div class="ui-cluster">
+                            <div class="ui-segmented" id="demo-segmented" data-ui-segmented role="group" aria-label="统计周期">
+                                <button class="ui-segmented__item" type="button" aria-pressed="true">周测</button>
+                                <button class="ui-segmented__item" type="button" aria-pressed="false">月考</button>
+                                <button class="ui-segmented__item" type="button" aria-pressed="false">学期</button>
+                            </div>
+                            <span class="ui-note">当前选择：<strong id="segmentedValue">周测</strong></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="toolbar">
+                    <h2><span class="ui-guide-index">07</span>工具栏</h2>
+                    <p class="ui-guide-desc">搜索、筛选和主操作放在同一行；窄屏自动换行。</p>
+                    <div class="ui-demo">
+                        <div class="ui-toolbar">
+                            <div class="ui-search">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+                                <input type="search" placeholder="搜索..." aria-label="搜索示例">
+                            </div>
+                            <div class="ui-menu ui-select" data-ui-menu data-ui-select>
+                                <button class="ui-select__trigger" type="button" role="combobox" data-ui-menu-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="toolbar-filter-list" aria-label="筛选示例">
+                                    <span class="ui-select__value">全部班级</span>
+                                    <svg class="ui-icon ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div class="ui-menu__list ui-select__list" id="toolbar-filter-list" role="listbox" aria-label="筛选示例" hidden>
+                                    <button class="ui-menu__item ui-select__option" type="button" role="option" aria-selected="true" data-value="全部班级">全部班级</button>
+                                    <button class="ui-menu__item ui-select__option" type="button" role="option" aria-selected="false" data-value="高三(1)班">高三(1)班</button>
+                                    <button class="ui-menu__item ui-select__option" type="button" role="option" aria-selected="false" data-value="高三(2)班">高三(2)班</button>
+                                </div>
+                                <input type="hidden" name="filter" value="全部班级">
+                            </div>
+                            <span class="ui-toolbar__spacer"></span>
+                            <button class="ui-btn ui-btn--secondary" type="button">重置</button>
+                            <button class="ui-btn ui-btn--primary" type="button">导出</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="table">
+                    <h2><span class="ui-guide-index">08</span>表格</h2>
+                    <p class="ui-guide-desc">数字列右对齐、表头可滚动固定；表格外使用圆角边框，窄屏横向滑动。</p>
+                    <div class="ui-demo">
+                        <div class="ui-table-wrap ui-table-wrap--scroll">
+                            <table class="ui-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">科目</th>
+                                        <th scope="col" class="ui-num">参考人数</th>
+                                        <th scope="col" class="ui-num">均分</th>
+                                        <th scope="col" class="ui-num">A 人数</th>
+                                        <th scope="col" class="ui-num">变化</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>语文</td><td class="ui-num">1065</td><td class="ui-num">105.99</td><td class="ui-num">—</td><td class="ui-num">—</td></tr>
+                                    <tr><td>数学</td><td class="ui-num">1062</td><td class="ui-num">71.89</td><td class="ui-num">—</td><td class="ui-num">—</td></tr>
+                                    <tr><td>英语</td><td class="ui-num">1035</td><td class="ui-num">76.39</td><td class="ui-num">—</td><td class="ui-num">—</td></tr>
+                                    <tr><td>物理</td><td class="ui-num">794</td><td class="ui-num">42.18</td><td class="ui-num">—</td><td class="ui-num">—</td></tr>
+                                    <tr><td>化学</td><td class="ui-num">701</td><td class="ui-num">42.30</td><td class="ui-num">104</td><td class="ui-num">+2</td></tr>
+                                    <tr><td>生物</td><td class="ui-num">581</td><td class="ui-num">54.88</td><td class="ui-num">91</td><td class="ui-num">−2</td></tr>
+                                    <tr><td>政治</td><td class="ui-num">319</td><td class="ui-num">56.91</td><td class="ui-num">44</td><td class="ui-num">+1</td></tr>
+                                    <tr><td>地理</td><td class="ui-num">523</td><td class="ui-num">59.19</td><td class="ui-num">86</td><td class="ui-num">0</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="ui-table__note">示例数据，仅展示表格排版；正式成绩请以成绩页为准。</p>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="stats">
+                    <h2><span class="ui-guide-index">09</span>指标与进度</h2>
+                    <p class="ui-guide-desc">三个以内指标用数字卡；进度条标明比例，颜色可以跟随状态。</p>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">示例指标</span>
+                        <div class="ui-stats">
+                            <div class="ui-stat"><span class="ui-stat__label">组件组</span><strong class="ui-stat__value">14</strong><span class="ui-stat__meta">样式与交互</span></div>
+                            <div class="ui-stat"><span class="ui-stat__label">支持主题</span><strong class="ui-stat__value">3</strong><span class="ui-stat__meta">默认 / 纸感 / 深色</span></div>
+                            <div class="ui-stat"><span class="ui-stat__label">外部依赖</span><strong class="ui-stat__value">0</strong><span class="ui-stat__meta">纯 CSS + 原生 JS</span></div>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">进度</span>
+                        <div class="ui-stack">
+                            <div>
+                                <div class="ui-cluster ui-cluster--between"><span class="ui-note">样式覆盖</span><span class="ui-note">100%</span></div>
+                                <div class="ui-progress"><div class="ui-progress__bar" style="width:100%"></div></div>
+                            </div>
+                            <div>
+                                <div class="ui-cluster ui-cluster--between"><span class="ui-note">文档覆盖</span><span class="ui-note">72%</span></div>
+                                <div class="ui-progress ui-progress--warn"><div class="ui-progress__bar" style="width:72%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="overlays">
+                    <h2><span class="ui-guide-index">10</span>浮层与反馈</h2>
+                    <p class="ui-guide-desc">弹层、Toast 和下拉菜单。弹层会锁住焦点，Esc 或点击遮罩关闭；Toast 自动消失。</p>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">弹层</span>
+                        <div class="ui-cluster">
+                            <button class="ui-btn ui-btn--primary" type="button" data-ui-modal-open="demo-modal" aria-haspopup="dialog">打开弹层</button>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">Toast</span>
+                        <div class="ui-cluster">
+                            <button class="ui-btn ui-btn--secondary" type="button" data-ui-toast="已保存" data-ui-toast-duration="6000">普通提示</button>
+                            <button class="ui-btn ui-btn--secondary" type="button" data-ui-toast="操作成功" data-ui-toast-tone="ok" data-ui-toast-duration="6000">成功提示</button>
+                            <button class="ui-btn ui-btn--secondary" type="button" data-ui-toast="请先检查表单" data-ui-toast-tone="warn" data-ui-toast-duration="6000">警告提示</button>
+                        </div>
+                        <span class="ui-demo__label" style="margin-top:16px;">下拉菜单</span>
+                        <div class="ui-cluster">
+                            <div class="ui-menu" data-ui-menu>
+                                <button class="ui-btn ui-btn--secondary" type="button" data-ui-menu-trigger aria-haspopup="menu" aria-expanded="false">更多操作</button>
+                                <div class="ui-menu__list" role="menu" hidden>
+                                    <button class="ui-menu__item" type="button" role="menuitem" data-ui-toast="已复制链接">复制链接</button>
+                                    <button class="ui-menu__item" type="button" role="menuitem" data-ui-toast="已导出">导出</button>
+                                    <div class="ui-menu__separator" role="separator"></div>
+                                    <button class="ui-menu__item ui-menu__item--danger" type="button" role="menuitem" data-ui-toast="已删除" data-ui-toast-tone="warn">删除</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="accordion">
+                    <h2><span class="ui-guide-index">11</span>折叠面板</h2>
+                    <p class="ui-guide-desc">基于原生 <span class="ui-guide-inline-code">&lt;details&gt;</span>，不依赖脚本；一次只开一个可用原生 name 属性。</p>
+                    <div class="ui-demo">
+                        <div class="ui-accordion">
+                            <details class="ui-accordion__item" open>
+                                <summary class="ui-accordion__summary">什么时候用这套组件？</summary>
+                                <div class="ui-accordion__content">页面需要比 base.css 更完整的基础控件时用；能沿用现有 base.css 的公共结构就不要重复造。</div>
+                            </details>
+                            <details class="ui-accordion__item">
+                                <summary class="ui-accordion__summary">怎么做一个新的页面？</summary>
+                                <div class="ui-accordion__content">先引 theme.css 和 ui-kit.css，再按需引 base.css；脚本放在页面末尾，组件会自动初始化。</div>
+                            </details>
+                            <details class="ui-accordion__item">
+                                <summary class="ui-accordion__summary">会影响现有页面吗？</summary>
+                                <div class="ui-accordion__content">不会。组件全部使用 ui- 前缀，不会改 base.css、theme.css 或已有页面的样式。</div>
+                            </details>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="states">
+                    <h2><span class="ui-guide-index">12</span>状态</h2>
+                    <p class="ui-guide-desc">空状态、骨架屏和加载指示。</p>
+                    <div class="ui-demo">
+                        <div class="ui-guide-cols ui-guide-cols--3">
+                            <div class="ui-guide-col">
+                                <span class="ui-demo__label">空状态</span>
+                                <div class="ui-empty"><span class="ui-empty__title">暂时没有内容</span><span class="ui-empty__text">换个筛选条件，或者稍后再试。</span></div>
+                            </div>
+                            <div class="ui-guide-col">
+                                <span class="ui-demo__label">骨架屏</span>
+                                <div class="ui-stack">
+                                    <div class="ui-skeleton ui-skeleton--title"></div>
+                                    <div class="ui-skeleton ui-skeleton--text"></div>
+                                    <div class="ui-skeleton ui-skeleton--text" style="width:76%"></div>
+                                    <div class="ui-skeleton ui-skeleton--card" style="height:64px"></div>
+                                </div>
+                            </div>
+                            <div class="ui-guide-col">
+                                <span class="ui-demo__label">加载</span>
+                                <div class="ui-loading"><span class="ui-spinner" aria-hidden="true"></span>正在读取数据…</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="ui-guide-section" id="pagination">
+                    <h2><span class="ui-guide-index">13</span>分页</h2>
+                    <p class="ui-guide-desc">当前页用填充态；不可用按钮降低透明度。</p>
+                    <div class="ui-demo">
+                        <nav class="ui-pagination" aria-label="分页示例">
+                            <button class="ui-pagination__btn" type="button" disabled>上一页</button>
+                            <button class="ui-pagination__btn" type="button" aria-current="page">1</button>
+                            <button class="ui-pagination__btn" type="button">2</button>
+                            <button class="ui-pagination__btn" type="button">3</button>
+                            <span class="ui-pagination__ellipsis">…</span>
+                            <button class="ui-pagination__btn" type="button">12</button>
+                            <button class="ui-pagination__btn" type="button">下一页</button>
+                        </nav>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <a class="foot-link" href="index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="about.html">关于</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="scores.html">成绩</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <nav class="tabbar">
+        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+    </nav>
+
+    <div class="ui-modal" id="demo-modal" data-ui-modal hidden>
+        <div class="ui-modal__backdrop" data-ui-modal-close></div>
+        <div class="ui-modal__panel" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" tabindex="-1">
+            <div class="ui-modal__header">
+                <div>
+                    <h2 class="ui-modal__title" id="demo-modal-title">弹层示例</h2>
+                    <p class="ui-note">焦点会进入弹层，Tab 不会跑到页面后面。</p>
+                </div>
+                <button class="ui-icon-btn ui-icon-btn--ghost" type="button" aria-label="关闭" data-ui-modal-close>
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <div class="ui-modal__body">
+                <div class="ui-field">
+                    <label class="ui-label" for="demo-modal-note">备注</label>
+                    <input class="ui-input" id="demo-modal-note" type="text" placeholder="随便写一点">
+                </div>
+                <div class="ui-callout ui-callout--info" style="margin-top:12px;"><span class="ui-callout__body">按 Esc、点遮罩或下面的按钮都可以关闭。</span></div>
+            </div>
+            <div class="ui-modal__footer">
+                <button class="ui-btn ui-btn--ghost" type="button" data-ui-modal-close>取消</button>
+                <button class="ui-btn ui-btn--primary" type="button" data-ui-modal-close data-ui-toast="已保存" data-ui-toast-tone="ok">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="ui-kit/ui-kit.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            var nav = document.querySelector('.ui-guide-nav');
+            if (nav) {
+                var links = Array.prototype.slice.call(nav.querySelectorAll('button[data-target]'));
+                var pairs = links.map(function (link) {
+                    var id = link.getAttribute('data-target');
+                    return { link: link, section: document.getElementById(id) };
+                }).filter(function (pair) { return pair.section; });
+                var ticking = false;
+                var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                function setActive(id) {
+                    pairs.forEach(function (pair) {
+                        var on = pair.link.getAttribute('data-target') === id;
+                        pair.link.classList.toggle('is-active', on);
+                        if (on) pair.link.setAttribute('aria-current', 'location');
+                        else pair.link.removeAttribute('aria-current');
+                    });
+                }
+                function update() {
+                    var current = pairs[0];
+                    pairs.forEach(function (pair) {
+                        if (pair.section.getBoundingClientRect().top <= 100) current = pair;
+                    });
+                    if (current) setActive(current.link.getAttribute('data-target'));
+                    ticking = false;
+                }
+                pairs.forEach(function (pair) {
+                    pair.link.addEventListener('click', function () {
+                        pair.section.scrollIntoView({
+                            behavior: reduceMotion ? 'auto' : 'smooth',
+                            block: 'start'
+                        });
+                        setActive(pair.link.getAttribute('data-target'));
+                    });
+                });
+                window.addEventListener('scroll', function () {
+                    if (ticking) return;
+                    ticking = true;
+                    requestAnimationFrame(update);
+                }, { passive: true });
+                update();
+            }
+
+            var seg = document.getElementById('demo-segmented');
+            var out = document.getElementById('segmentedValue');
+            if (seg && out) {
+                seg.addEventListener('ui:segmentchange', function (e) {
+                    out.textContent = e.detail.item.textContent.trim();
+                });
+            }
+
+            var demoSheetPicker = document.getElementById('demo-sheet-picker');
+            if (demoSheetPicker && window.UI && UI.sheetPicker) {
+                var demoClasses = [];
+                for (var i = 1; i <= 12; i++) {
+                    demoClasses.push({
+                        value: 'g3-' + i,
+                        label: '高三(' + i + ')班',
+                        meta: i > 10 ? '未录入' : ''
+                    });
+                }
+                UI.sheetPicker(demoSheetPicker, {
+                    placeholder: '选择班级',
+                    countUnit: '个班',
+                    options: demoClasses,
+                    value: 'g3-1'
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

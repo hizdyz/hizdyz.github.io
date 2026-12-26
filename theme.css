@@ -82,6 +82,11 @@
     /* ---------- 动效 ---------- */
     --ease-out: cubic-bezier(.33, 1, .68, 1);
     --ease-soft: cubic-bezier(.5, 0, .25, 1);
+    /* UI Kit 四套统一曲线：进入/展开用 start，离开/收起用 end，进度条宽度用 ios 两份 */
+    --default-bezier-start: cubic-bezier(.5, 0, .25, 1);
+    --default-bezier-end: cubic-bezier(.5, 0, .5, 1);
+    --default-bezier-ios-start: cubic-bezier(.25, 1, .25, 1);
+    --default-bezier-ios-end: cubic-bezier(.48, 1.23, .25, 1);
     --dur-fast: .18s;
     --dur: .26s;
 
