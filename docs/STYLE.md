@@ -149,7 +149,7 @@ OSS 侧有两个坑，配置一次就好：
 `html[data-theme="ink"]` 下：
 
 - `--font-display` / `--font-reading` 都指向 `--font-serif`（宋体系）
-- 标题（`.page-title h1`、`.sec-head h2`、`.card h2`、`.item .title`、`.row .txt`、`.notice-head .title`）、长文（`.notice-body p`、`.essay .body`）、倒计时数字改用衬线
+- 标题（`.page-title h1`、`.sec-head h2`、`.ui-card h2`、`.item .title`、`.row .txt`、`.notice-head .title`）、长文（`.notice-body p`、`.essay .body`）、倒计时数字改用衬线
 - UI 控件（按钮、chip、标签、导航、meta）仍是无衬线
 - 宋体字距比黑体紧，所以标题的 `letter-spacing` 单独放到了 0 / `.03em`，行高 `--lh-tight` 也调到 1.3
 - 调试：`?theme=ink` 可临时看纸感

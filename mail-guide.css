@@ -316,9 +316,9 @@
     padding: 4px 18px 4px;
 }
 
-.mg-foot .btn { flex: 1; }
+.mg-foot .ui-btn { flex: 1; }
 
-.mg-foot .btn[disabled] {
+.mg-foot .ui-btn[disabled] {
     opacity: .4;
     pointer-events: none;
 }

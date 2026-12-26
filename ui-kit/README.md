@@ -405,5 +405,5 @@ UI.sheetPicker(root, config); // 初始化底部弹层选择器，返回 api（�
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
-- 没有构建步骤、没有自动打包、没有第三方图标字体；需要图表、富文本、复杂数据网格时再单独做组件
+- 没有构建步骤、没有自动打包、没有第三方图标字体；图表（折线/柱状/分布）、复杂数据表格（横向滚动 + 固定表头）、倒计时/天气、通知折叠卡、图片懒加载画廊等目前仍是页内自建（`scores.html`、`index.html`、`notices.html`、`lost.html`），尚未纳入本库，需要时再单独抽组件
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退

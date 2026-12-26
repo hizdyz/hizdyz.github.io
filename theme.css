@@ -150,11 +150,11 @@ html[data-fx="on"] {
 }
 
 html[data-fx="on"] :is(
-    .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
+    .ui-card, .ui-skeleton, .item, .tabbar, .countdown, .row, .news-item,
     .notice, .search-box, .searchbar, .tile,
-    .table-scroll, .sheet-panel, .cls-btn, .essay,
+    .table-scroll, .ui-sheet__panel, .ui-select__trigger, .essay,
     .dep, .balance, .repo, .log-sk,
-    .sc-card, .sc-search, .sc-dist, .sc-overall, .sc-empty, .sc-dist-tip, .sc-subj,
+    .sc-card, .sc-search, .sc-dist, .sc-overall, .ui-empty, .sc-dist-tip, .sc-subj,
     .tb-item, .tb-empty, .tb-tip
 ) {
     /* 手机 GPU 顶不住 16px：先给 8px，大屏再用 14px。
@@ -165,11 +165,11 @@ html[data-fx="on"] :is(
 
 @media (min-width: 900px) {
     html[data-fx="on"] :is(
-        .card, .item, .tabbar, .sk, .countdown, .row, .news-item,
+        .ui-card, .ui-skeleton, .item, .tabbar, .countdown, .row, .news-item,
         .notice, .search-box, .searchbar, .tile,
-        .table-scroll, .sheet-panel, .cls-btn, .essay,
+        .table-scroll, .ui-sheet__panel, .ui-select__trigger, .essay,
         .dep, .balance, .repo, .log-sk,
-    .sc-card, .sc-search, .sc-dist, .sc-overall, .sc-empty, .sc-dist-tip, .sc-subj,
+    .sc-card, .sc-search, .sc-dist, .sc-overall, .ui-empty, .sc-dist-tip, .sc-subj,
     .tb-item, .tb-empty, .tb-tip
     ) {
         -webkit-backdrop-filter: blur(14px) saturate(1.5);
@@ -200,7 +200,7 @@ html[data-theme="ink"] {
 
 html[data-theme="ink"] .page-title h1 { letter-spacing: .04em; }
 html[data-theme="ink"] .sec-head h2 { letter-spacing: .08em; }
-html[data-theme="ink"] .card h2 { letter-spacing: .04em; }
+html[data-theme="ink"] .ui-card h2 { letter-spacing: .04em; }
 html[data-theme="ink"] .item .title { letter-spacing: .03em; }
 html[data-theme="ink"] .row .txt { letter-spacing: .03em; }
 html[data-theme="ink"] .notice-head .title { letter-spacing: .03em; line-height: 1.5; }

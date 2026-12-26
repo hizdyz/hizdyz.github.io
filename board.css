@@ -1,5 +1,5 @@
 /* 职责：大屏断点（≥1200px）的覆盖层。只调尺寸和布局，
-   不重新定义组件外观——组件长什么样仍由 base.css 决定。 */
+   不重新定义组件外观——组件长什么样仍由 ui-kit.css 决定。 */
 
 /* ============================================================
    大屏适配：希沃一体机 / 教室大屏（≥1200px）
@@ -50,13 +50,13 @@
     .page-title p { font-size: 16px; margin-top: 6px; }
 
     /* 卡片 */
-    .card { padding: 22px; border-radius: var(--radius-lg); }
+    .ui-card { padding: 22px; border-radius: var(--radius-lg); }
     .sec-head h2 { font-size: var(--fs-h2); }
     .sec-head .hint { font-size: var(--fs-meta); }
 
     /* 标签 / 胶囊：触控目标抬高 */
-    .tag { font-size: 13.5px; padding: 4px 9px; border-radius: 7px; }
-    .chip { font-size: 15px; padding: 8px 14px; min-height: 42px; display: inline-flex; align-items: center; }
+    .ui-tag { font-size: 13.5px; padding: 4px 9px; border-radius: 7px; }
+    .ui-chip { font-size: 15px; padding: 8px 14px; min-height: 42px; display: inline-flex; align-items: center; }
 
     /* 列表行 */
     .item { padding: 15px 18px; gap: 12px; margin-bottom: 10px; }
@@ -181,8 +181,8 @@
     body[data-page="index"] .wx-tip { font-size: 15px; margin-top: 12px; gap: 8px; }
     body[data-page="index"] .wx-tip em { font-size: 16px; }
 
-    body[data-page="index"] .chips { gap: 10px; }
-    body[data-page="index"] .chips .chip { font-size: 14px; padding: 7px 13px; min-height: 40px; }
+    body[data-page="index"] .ui-chips { gap: 10px; }
+    body[data-page="index"] .ui-chips .ui-chip { font-size: 14px; padding: 7px 13px; min-height: 40px; }
 
     body[data-page="index"] section { margin-top: 0; margin-bottom: 26px; }
     body[data-page="index"] header { grid-row: 1; }
@@ -196,7 +196,7 @@
     body[data-page="index"] .row .txt { font-size: 16px; }
     body[data-page="index"] .row .txt small { font-size: 13px; }
     body[data-page="index"] .row .end { font-size: 13px; }
-    body[data-page="index"] .row .tag { font-size: 12.5px; padding: 3px 8px; }
+    body[data-page="index"] .row .ui-tag { font-size: 12.5px; padding: 3px 8px; }
 
     body[data-page="index"] #newsList .row:last-child { margin-bottom: 0; }
 
@@ -206,7 +206,7 @@
 
 
     /* ---------- 通用小字补偿 ---------- */
-    .empty { font-size: 15px; line-height: 1.8; }
+    .ui-empty { font-size: 15px; line-height: 1.8; }
     .count, #count, .filter-note { font-size: 13px; }
     .copyright, .note, .tips { font-size: 12.5px; line-height: 1.8; }
 
@@ -246,7 +246,7 @@
     body[data-page="timetable"] .page-title p { display: none; }
     body[data-page="timetable"] section { margin-top: 12px; }
     body[data-page="timetable"] .picker { gap: 10px; margin-top: 12px; }
-    body[data-page="timetable"] .cls-btn { font-size: 15px; padding: 10px 14px; border-radius: 10px; }
+    body[data-page="timetable"] .ui-select__trigger { font-size: 15px; padding: 10px 14px; border-radius: 10px; }
     body[data-page="timetable"] .table-scroll { margin: 0; padding: 0; overflow: visible; }
     body[data-page="timetable"] table { min-width: 0; width: 100%; font-size: 16px; }
     body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 10px 8px; }
@@ -254,13 +254,13 @@
     body[data-page="timetable"] th:first-child, body[data-page="timetable"] td:first-child { font-size: 13.5px; }
     body[data-page="timetable"] .split span { font-size: 13px; padding: 2px 6px; }
     body[data-page="timetable"] .legend { font-size: 13px; line-height: 1.9; }
-    body[data-page="timetable"] .empty { font-size: 15px; padding: 36px 18px; }
+    body[data-page="timetable"] .ui-empty { font-size: 15px; padding: 36px 18px; }
 
     /* 班级选择面板 */
-    .sheet-panel { max-width: 560px; }
-    .sheet-list button { font-size: 15px; padding: 12px 14px; }
-    .sheet-head { font-size: 13px; padding: 12px 18px 10px; }
-    .sheet-head b { font-size: 16px; }
+    .ui-sheet__panel { max-width: 560px; }
+    .ui-sheet__list .ui-sheet__option { font-size: 15px; padding: 12px 14px; }
+    .ui-sheet__head { font-size: 13px; padding: 12px 18px 10px; }
+    .ui-sheet__head b { font-size: 16px; }
 
     /* ---------- 资料 / 失物 ---------- */
     body[data-page="materials"] #list,
@@ -303,7 +303,7 @@
     }
     body[data-page="search"] #results .item { margin-bottom: 0; }
     body[data-page="search"] .result-head { grid-column: 1 / -1; font-size: 13px; }
-    body[data-page="search"] #results > .empty { grid-column: 1 / -1; font-size: 15px; padding: 36px 14px; }
+    body[data-page="search"] #results > .ui-empty { grid-column: 1 / -1; font-size: 15px; padding: 36px 14px; }
     body[data-page="search"] .tips { font-size: 13px; }
 
     /* ---------- 关于 ---------- */
@@ -312,7 +312,7 @@
         grid-template-columns: 1fr 1fr;
         gap: 20px;
     }
-    body[data-page="about"] .card + .card { margin-top: 0; }
+    body[data-page="about"] .ui-card + .ui-card { margin-top: 0; }
     body[data-page="about"] .mail { font-size: 15px; padding: 10px 14px; }
     body[data-page="about"] .credit { font-size: 14px; padding: 18px; }
     body[data-page="about"] .theme-row button { font-size: 15px; padding: 11px 14px; }
@@ -382,11 +382,11 @@
     .mg-field label { flex: 0 0 64px; }
     .mg-body { padding: 12px 16px 16px; font-size: 14px; min-height: 90px; }
     .mg-foot { padding: 8px 20px 4px; gap: 12px; }
-    .mg-foot .btn { font-size: 15px; padding: 12px; border-radius: 10px; }
+    .mg-foot .ui-btn { font-size: 15px; padding: 12px; border-radius: 10px; }
     .mg-hint { font-size: 13px; margin-top: 10px; }
 
     /* 通知页筛选 chip（页面内联写的是手机字号） */
-    body[data-page="notices"] .grade-filter .chip { font-size: 14px; padding: 7px 13px; min-height: 40px; }
+    body[data-page="notices"] .grade-filter .ui-chip { font-size: 14px; padding: 7px 13px; min-height: 40px; }
 
     /* 杂谈内页：正文别铺满 1240，收成阅读宽度 */
     body[data-page="essay"] .wrap { max-width: 820px; }
@@ -400,7 +400,7 @@
     body[data-page="404"] .lost-page h1 { font-size: 40px; margin-top: 12px; }
     body[data-page="404"] .lost-page p { font-size: 17px; line-height: 1.9; margin-top: 8px; }
     body[data-page="404"] .actions { gap: 16px; margin-top: 36px; }
-    body[data-page="404"] .btn { font-size: 16px; padding: 14px 28px; }
+    body[data-page="404"] .ui-btn { font-size: 16px; padding: 14px 28px; }
 }
 
 @media (min-width: 1600px) {
@@ -436,11 +436,11 @@
     .back { font-size: 15px; }
     .page-title h1 { font-size: var(--fs-h1); }
     .page-title p { font-size: 15px; }
-    .card { padding: 20px; }
+    .ui-card { padding: 20px; }
     .item { padding: 16px 18px; }
     .item .title { font-size: 19px; }
-    .tag { font-size: 13px; padding: 4px 9px; }
-    .chip { font-size: 15px; padding: 9px 16px; min-height: 44px; }
+    .ui-tag { font-size: 13px; padding: 4px 9px; }
+    .ui-chip { font-size: 15px; padding: 9px 16px; min-height: 44px; }
 
     /* 底部导航：5 个 tab 要塞得下 */
     body { padding-bottom: 170px; }
@@ -467,13 +467,13 @@
     body[data-page="index"] .cd-fact b { font-size: 12px; }
     body[data-page="index"] .cd-fact span { font-size: 15px; }
     body[data-page="index"] .cd-fact-sub { font-size: 12px; }
-    body[data-page="index"] .chips .chip { font-size: 14px; padding: 7px 12px; min-height: 38px; }
+    body[data-page="index"] .ui-chips .ui-chip { font-size: 14px; padding: 7px 12px; min-height: 38px; }
 
     body[data-page="index"] .row { padding: 14px 16px; border-radius: 12px; }
     body[data-page="index"] .row .txt { font-size: 16px; }
     body[data-page="index"] .row .txt small { font-size: 13px; }
     body[data-page="index"] .row .end { font-size: 13px; }
-    body[data-page="index"] .row .tag { font-size: 12.5px; padding: 3px 8px; }
+    body[data-page="index"] .row .ui-tag { font-size: 12.5px; padding: 3px 8px; }
 
     body[data-page="index"] .grid { gap: 10px; }
     body[data-page="index"] .tile { padding: 18px 6px 16px; font-size: 15px; }
@@ -495,7 +495,7 @@
     body[data-page="search"] .search-box { margin-top: 8vh; padding: 16px 18px; }
     body[data-page="search"] .search-box input { font-size: 16px; }
 
-    body[data-page="timetable"] .cls-btn { font-size: 15px; padding: 11px 15px; }
+    body[data-page="timetable"] .ui-select__trigger { font-size: 15px; padding: 11px 15px; }
     body[data-page="timetable"] table { font-size: 16px; }
     body[data-page="timetable"] th, body[data-page="timetable"] td { padding: 10px 8px; }
     body[data-page="timetable"] th { font-size: 13px; }
@@ -536,14 +536,14 @@ html.phone-shell .page-title h1 { font-size: var(--fs-h1); }
 html.phone-shell .page-title p { font-size: 13px; }
 
 /* 通用组件 */
-html.phone-shell .tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; }
-html.phone-shell .chip { font-size: 12px; padding: 5px 11px; min-height: 0; }
-html.phone-shell .card { padding: 15px; }
+html.phone-shell .ui-tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; }
+html.phone-shell .ui-chip { font-size: 12px; padding: 5px 11px; min-height: 0; }
+html.phone-shell .ui-card { padding: 15px; }
 html.phone-shell .item { padding: 13px 15px; margin-bottom: 8px; }
 html.phone-shell .item .title { font-size: var(--fs-title); }
 html.phone-shell .item .meta { font-size: var(--fs-meta); gap: 8px; margin-top: 4px; }
 html.phone-shell .foot-link { font-size: 12.5px; }
-html.phone-shell .empty { font-size: 13px; }
+html.phone-shell .ui-empty { font-size: 13px; }
 html.phone-shell .count,
 html.phone-shell #count,
 html.phone-shell .filter-note { font-size: 11.5px; }
@@ -579,11 +579,11 @@ html.phone-shell body[data-page="index"] .cd-fact span { font-size: 13px; }
 html.phone-shell body[data-page="index"] .cd-fact-sub { font-size: 11px; margin-top: 3px; }
 html.phone-shell body[data-page="index"] .wx-title,
 html.phone-shell body[data-page="index"] .wx-compare { font-size: 11.5px; }
-html.phone-shell body[data-page="index"] .chips .chip { font-size: 12px; padding: 5px 11px; min-height: 0; }
+html.phone-shell body[data-page="index"] .ui-chips .ui-chip { font-size: 12px; padding: 5px 11px; min-height: 0; }
 html.phone-shell body[data-page="index"] .row .txt { font-size: 14px; }
 html.phone-shell body[data-page="index"] .row .txt small { font-size: 11.5px; }
 html.phone-shell body[data-page="index"] .row .end { font-size: 12px; }
-html.phone-shell body[data-page="index"] .row .tag { font-size: 11px; }
+html.phone-shell body[data-page="index"] .row .ui-tag { font-size: 11px; }
 html.phone-shell body[data-page="index"] .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
 html.phone-shell body[data-page="index"] .tile { padding: 16px 6px 13px; font-size: 12.5px; }
 
@@ -602,7 +602,7 @@ html.phone-shell body[data-page="notices"] .group-head { font-size: 11.5px; }
 /* 课表 */
 html.phone-shell body[data-page="timetable"] .page-title h1 { font-size: 34px; }
 html.phone-shell body[data-page="timetable"] .page-title p { display: block; }
-html.phone-shell body[data-page="timetable"] .cls-btn { font-size: 14px; padding: 11px 14px; border-radius: var(--radius); }
+html.phone-shell body[data-page="timetable"] .ui-select__trigger { font-size: 14px; padding: 11px 14px; border-radius: var(--radius); }
 html.phone-shell body[data-page="timetable"] table { min-width: 520px; font-size: 12.5px; }
 html.phone-shell body[data-page="timetable"] th,
 html.phone-shell body[data-page="timetable"] td { padding: 9px 5px; }
@@ -611,7 +611,7 @@ html.phone-shell body[data-page="timetable"] th:first-child,
 html.phone-shell body[data-page="timetable"] td:first-child { font-size: 11.5px; }
 html.phone-shell body[data-page="timetable"] .split span { font-size: 11.5px; padding: 1px 5px; }
 html.phone-shell body[data-page="timetable"] .legend { font-size: 11px; }
-html.phone-shell body[data-page="timetable"] .empty { font-size: 13px; padding: 34px 15px; }
+html.phone-shell body[data-page="timetable"] .ui-empty { font-size: 13px; padding: 34px 15px; }
 
 /* 资料 / 失物 / 搜索 / 关于 */
 html.phone-shell body[data-page="materials"] #list,

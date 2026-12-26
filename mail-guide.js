@@ -116,8 +116,8 @@
             '<div class="mg-progress">' + STEPS.map(function () { return '<i></i>'; }).join('') + '</div>' +
             '<div class="mg-stage"></div>' +
             '<div class="mg-foot">' +
-            '<button class="btn ghost" type="button" id="mgPrev">上一步</button>' +
-            '<button class="btn primary" type="button" id="mgNext">下一步</button>' +
+            '<button class="ui-btn" type="button" id="mgPrev">上一步</button>' +
+            '<button class="ui-btn ui-btn--primary" type="button" id="mgNext">下一步</button>' +
             '</div>' +
             '<p class="mg-hint">没装 QQ 邮箱？选 Gmail 或系统「邮件」也行，' +
             '<button type="button" id="mgCopy">复制地址</button></p>' +

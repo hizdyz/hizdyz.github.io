@@ -60,7 +60,7 @@
 几个现成的着力点：
 
 1. **背景纹理**：改 `--deco-image`，比如加一层水彩纸纹或网格
-2. **卡片质感**：`--card` 换成半透明 + `--shadow-1` 加重，或在 `base.css` 里给 `.card` 加 `backdrop-filter`
+2. **卡片质感**：`--card` 换成半透明 + `--shadow-1` 加重，或在 `ui-kit.css` 里给 `.ui-card` 加 `backdrop-filter`
 3. **标题字体**：`--font-display` 换成衬线体，页面标题会自动跟着变
 4. **圆角风格**：整体调小就是硬朗，调大就是柔和
 
