@@ -112,6 +112,7 @@
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
+    corner-shape: round;
     animation: ui-spin .8s var(--default-bezier-start) infinite;
 }
 
@@ -182,6 +183,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    corner-shape: round;
     background: var(--muted);
     flex: 0 0 auto;
 }
@@ -444,7 +446,7 @@
     box-sizing: border-box;
     transition: background var(--dur-fast), border-color var(--dur-fast);
 }
-.ui-radio input { border-radius: 50%; }
+.ui-radio input { border-radius: 50%; corner-shape: round; }
 .ui-check input::before {
     content: "";
     width: 9px;
@@ -460,6 +462,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    corner-shape: round;
     background: var(--accent);
     transform: scale(0);
     transition: transform var(--dur-fast);
@@ -501,6 +504,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
+    corner-shape: round;
     background: var(--bg);
     box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
     transition: transform var(--dur-fast);
@@ -536,6 +540,7 @@
     margin-top: -9px;
     border: 0;
     border-radius: 50%;
+    corner-shape: round;
     background: #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .06);
     transition: transform var(--dur-fast);
@@ -560,6 +565,7 @@
     height: 20px;
     border: 0;
     border-radius: 50%;
+    corner-shape: round;
     background: #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .06);
 }
@@ -1005,7 +1011,7 @@
 }
 .ui-skeleton--text { height: 12px; margin: 7px 0; }
 .ui-skeleton--title { height: 20px; width: 48%; margin: 8px 0; }
-.ui-skeleton--circle { width: 42px; height: 42px; border-radius: 50%; }
+.ui-skeleton--circle { width: 42px; height: 42px; border-radius: 50%; corner-shape: round; }
 .ui-skeleton--card { height: 120px; border-radius: var(--ui-control-radius); }
 .ui-skeleton--row { height: 58px; margin-bottom: 8px; border-radius: var(--radius); }
 .ui-skeleton--row-tall { height: 96px; }
@@ -1018,6 +1024,7 @@
     border: 2px solid var(--line-strong);
     border-top-color: var(--accent);
     border-radius: 50%;
+    corner-shape: round;
     animation: ui-spin .8s var(--default-bezier-start) infinite;
 }
 .ui-loading { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
