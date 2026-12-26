@@ -12,7 +12,7 @@
   - `history.html` 历史成绩：资料页查分卡右侧入口（桌面并排 2:1、手机叠放）→ 选场次 → `scores.html?exam=<id>`
   - `exam-math-2026-12.html` 高三 12 月月考数学试题（4 页图片，不挂雪景）
   - `tables.html` 表格下载（入口已从资料页撤掉，只有直链）
-- 组件层：`ui-kit/` 已合并为全站唯一公共组件层（`ui-kit.css` + 按需 `ui-kit.js`），`base.css` 只留骨架；旧 `.card/.btn/.tag/.chip/.empty/.sk` 已迁移并从 base.css 删除；CSS/JS 版本号：`theme` 为 `20261226g`，`page-nav` 为 `20261226d`，`base/board/mail-guide` 为 `20261226b`，`ui-kit` 为 `20261226c`（改动哪个 bump 哪个）；仅默认主题支持 6 个主题色（取 macOS Accent 色板：蓝/青/绿/橙/紫/玫红，默认蓝；`data-accent`，关于页 `#accentBox`，标签独占一行、色点换行，选中为 45% 透明色环；存 `zdyz.accent`），纸感固定橙棕强调、雪景保持默认蓝（新蓝）
+- 组件层：`ui-kit/` 已合并为全站唯一公共组件层（`ui-kit.css` + 按需 `ui-kit.js`），`base.css` 只留骨架；旧 `.card/.btn/.tag/.chip/.empty/.sk` 已迁移并从 base.css 删除；CSS/JS 版本号：`theme` 为 `20261226h`，`page-nav` 为 `20261226d`，`base/board/mail-guide` 为 `20261226b`，`ui-kit` 为 `20261226c`（改动哪个 bump 哪个）；仅默认主题支持 6 个主题色（从 macOS Accent 色板截图取样：蓝/青/绿/橙/紫/玫红，默认蓝；色点与深色 accent 用取样亮色，浅色文字 accent 用对比度安全加深版；`data-accent`，关于页 `#accentBox`，标签独占一行、色点换行，选中为 45% 透明色环；存 `zdyz.accent`），纸感固定橙棕强调、雪景保持默认蓝（新蓝）
 - 主题：默认 / 纸感 / 雪景（关于页三选一）；雪景全站生效（除海报/演示/月相/诗歌/试卷/成绩查询/fx-lab 等特殊页），卡片毛玻璃；系统深浅色跟随
 - 首页全屏公告：`data/notice.json` 控制，当前开着一条「8 月、9 月历史成绩可以查了」（`f-2026-12-history`，`until 2027-01-02`，链接 `history.html`）；同 id 只弹一次
 
