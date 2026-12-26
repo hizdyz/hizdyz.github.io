@@ -501,15 +501,8 @@
         /* 行内标签不参与压缩（其余样式来自 base.css） */
         .row .ui-tag { flex: 0 0 auto; }
 
-        /* 页脚：烟花纯享版入口做成单独按钮，和文字链接区分开 */
+        /* 页脚：烟花纯享版入口（按钮外观全用 ui-btn 标准，这里只摆间距） */
         .foot-cta { margin-bottom: 10px; }
-        .foot-fw {
-            border-radius: var(--radius-pill);
-            padding: 7px 16px;
-            font-size: 12.5px;
-            letter-spacing: .04em;
-        }
-        .foot-fw svg { width: 14px; height: 14px; color: var(--accent-ink); }
         .foot-links { margin-bottom: 4px; }
 
         /* ---------- 首页全屏公告 ---------- */
@@ -883,8 +876,8 @@
 
         <footer>
             <div class="foot-cta">
-                <a class="ui-btn ui-btn--secondary ui-btn--sm foot-fw" href="fireworks.html">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+                <a class="ui-btn ui-btn--secondary" href="fireworks.html">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
                     烟花纯享版
                 </a>
             </div>
