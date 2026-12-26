@@ -12,7 +12,12 @@
 html {
     -webkit-text-size-adjust: 100%;
     background: var(--bg);
+    /* 触摸点击不要浏览器自带的蓝色高亮块（Android Chrome 默认 tap highlight） */
+    -webkit-tap-highlight-color: transparent;
 }
+
+/* 鼠标 / 触摸点击后不要残留默认焦点框；键盘 Tab 仍走 :focus-visible（ui-kit 与页面自带强调色轮廓） */
+:focus:not(:focus-visible) { outline: none; }
 
 body {
     background: var(--bg);
