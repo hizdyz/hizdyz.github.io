@@ -4,8 +4,8 @@
  * 规则：theme.css 只放 token，base.css 放公共组件，页面只放独有样式。
  * 用法：node scripts/check-css.mjs
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,19 +36,27 @@ const problems = [];
    cell-division.html  独立的 Canvas 演示，不跟随站点主题
    poem-*.html         诗歌页，课本排版，样式在 poem.css
    fx-lab.html         雪景实验室，独立样式，不跟主题
-   fireworks.html      「夜空烟花 · 2027」纯享版，独立样式，不跟主题 */
-const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html']);
+   fireworks.html      「夜空烟花 · 2027」纯享版，独立样式，不跟主题
+   entry.html          录入工具（tools/），独立页面 */
+const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html', 'entry.html']);
 
-for (const file of readdirSync(root).filter((f) => f.endsWith('.html'))) {
-    if (STANDALONE.has(file)) continue;
-    const html = readFileSync(join(root, file), 'utf8');
-    const m = html.match(/<style>([\s\S]*?)<\/style>/);
-    if (!m) continue;
-    const page = selectors(m[1]);
-    const dup = [...page].filter((sel) => base.has(sel));
-    const dupKit = [...page].filter((sel) => kit.has(sel));
-    if (dup.length) problems.push({ file, kind: 'base.css', dup });
-    if (dupKit.length) problems.push({ file, kind: 'ui-kit.css', dup: dupKit });
+/* 页面分布在根目录与 pages / special / tools / ui-kit 下 */
+const SCAN_DIRS = [root, join(root, 'pages'), join(root, 'special'), join(root, 'tools'), join(root, 'ui-kit')];
+for (const dir of SCAN_DIRS) {
+    if (!existsSync(dir)) continue;
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.html'))) {
+        if (STANDALONE.has(file)) continue;
+        const abs = join(dir, file);
+        const rel = relative(root, abs).split('\\').join('/');
+        const html = readFileSync(abs, 'utf8');
+        const m = html.match(/<style>([\s\S]*?)<\/style>/);
+        if (!m) continue;
+        const page = selectors(m[1]);
+        const dup = [...page].filter((sel) => base.has(sel));
+        const dupKit = [...page].filter((sel) => kit.has(sel));
+        if (dup.length) problems.push({ file: rel, kind: 'base.css', dup });
+        if (dupKit.length) problems.push({ file: rel, kind: 'ui-kit.css', dup: dupKit });
+    }
 }
 
 if (problems.length) {

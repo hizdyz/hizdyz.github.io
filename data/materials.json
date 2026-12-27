@@ -7,7 +7,7 @@
       "type": "试卷",
       "size": "图片 · 4 页",
       "date": "12-14",
-      "url": "exam-math-2026-12.html"
+      "url": "/pages/exam-math-2026-12.html"
     },
     {
       "title": "月相演示（可拖 · 今日月相）",
@@ -16,7 +16,7 @@
       "type": "演示",
       "size": "网页 · 可交互",
       "date": "12-13",
-      "url": "moon.html"
+      "url": "/special/moon.html"
     },
     {
       "title": "英语写作 · 一轮复习（双平台合辑）",
@@ -25,7 +25,7 @@
       "type": "演示",
       "size": "网页 · 3.9MB",
       "date": "12-01",
-      "url": "english-writing.html"
+      "url": "/special/english-writing.html"
     },
     {
       "title": "有丝分裂 / 减数分裂 动态演示",
@@ -34,7 +34,7 @@
       "type": "演示",
       "size": "网页 · 可拖动",
       "date": "12-01",
-      "url": "cell-division.html"
+      "url": "/special/cell-division.html"
     }
   ]
 }

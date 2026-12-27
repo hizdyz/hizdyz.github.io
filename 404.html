@@ -6,14 +6,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>页面走丢了 · ZDYZ Unofficial</title>
     <meta name="theme-color" content="#f7f7f4">
+    <script>
+        /* 旧地址兼容：HTML 分目录后，根目录的旧页面链接会落到 404 页，
+           这里按 pathname 直接 replace 到新位置（保留 ? 查询串和 # 哈希）。 */
+        (function () {
+            var MAP = {
+                '/about.html': '/pages/about.html',
+                '/essay.html': '/pages/essay.html',
+                '/exam-math-2026-12.html': '/pages/exam-math-2026-12.html',
+                '/history.html': '/pages/history.html',
+                '/lost.html': '/pages/lost.html',
+                '/materials.html': '/pages/materials.html',
+                '/notices.html': '/pages/notices.html',
+                '/scores.html': '/pages/scores.html',
+                '/scores-ai.html': '/pages/scores-ai.html',
+                '/scores-ai-final.html': '/pages/scores-ai-final.html',
+                '/search.html': '/pages/search.html',
+                '/tables.html': '/pages/tables.html',
+                '/timetable.html': '/pages/timetable.html',
+                '/cell-division.html': '/special/cell-division.html',
+                '/english-writing.html': '/special/english-writing.html',
+                '/fireworks.html': '/special/fireworks.html',
+                '/mascot.html': '/special/mascot.html',
+                '/moon.html': '/special/moon.html',
+                '/poem-road-not-taken.html': '/special/poem-road-not-taken.html',
+                '/poster.html': '/special/poster.html',
+                '/fx-lab.html': '/tools/fx-lab.html',
+                '/fx-lab-standalone.html': '/tools/fx-lab-standalone.html',
+                '/ui.html': '/ui-kit/ui.html'
+            };
+            var p = location.pathname;
+            if (MAP[p]) location.replace(MAP[p] + location.search + location.hash);
+        })();
+    </script>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="assets/css/theme.css?v=20261227c">
-    <link rel="stylesheet" href="assets/css/base.css?v=20261226b">
-    <link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261227a">
-    <link rel="stylesheet" href="assets/css/fx.css?v=20261227a">
-    <link rel="stylesheet" href="assets/css/mail-guide.css?v=20261227a">
-    <link rel="stylesheet" href="assets/css/board.css?v=20261226b">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261227c">
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261227a">
+    <link rel="stylesheet" href="/assets/css/fx.css?v=20261227a">
+    <link rel="stylesheet" href="/assets/css/mail-guide.css?v=20261227a">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
     <style>
         .lost-page {
             min-height: 62vh;
@@ -52,13 +85,13 @@
             flex-wrap: wrap;
         }
     </style>
-    <script src="assets/js/page-nav.js?v=20261227a"></script>
+    <script src="/assets/js/page-nav.js?v=20261227a"></script>
 </head>
 
 <body data-page="404">
     <div class="wrap">
         <header>
-            <a class="brand" href="index.html">
+            <a class="brand" href="/index.html">
                 <div class="mark">Z</div>
                 <div><b>ZDYZ</b><span>Unofficial</span></div>
             </a>
@@ -69,30 +102,30 @@
             <h1>这个页面走丢了</h1>
             <p>地址可能敲错了，也可能这里本来就没东西。<br>要不回首页看看？</p>
             <div class="actions">
-                <a class="ui-btn ui-btn--primary" href="index.html">回首页</a>
-                <a class="ui-btn ui-btn--ghost" href="notices.html">看通知</a>
+                <a class="ui-btn ui-btn--primary" href="/index.html">回首页</a>
+                <a class="ui-btn ui-btn--ghost" href="/pages/notices.html">看通知</a>
             </div>
         </div>
 
         <footer>
-            <a class="foot-link" href="index.html">首页</a>
+            <a class="foot-link" href="/index.html">首页</a>
             <span class="foot-dot">·</span>
-            <a class="foot-link" href="about.html">关于</a>
+            <a class="foot-link" href="/pages/about.html">关于</a>
             <br>
             本站由学生自发维护，与学校官方无关
         </footer>
     </div>
 
     <nav class="tabbar">
-        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
-        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
-        <a href="materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="/pages/timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="/pages/materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="/pages/lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
     
-        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+        <a href="/pages/search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
     </nav>
-    <script src="assets/js/mail-guide.js?v=20261226b"></script>
-    <script src="assets/js/fx-auto.js?v=20261228a"></script>
+    <script src="/assets/js/mail-guide.js?v=20261226b"></script>
+    <script src="/assets/js/fx-auto.js?v=20261228a"></script>
 </body>
 
 </html>

@@ -9,11 +9,11 @@
 <meta name="theme-color" content="#f7f7f4">
 <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/theme.css?v=20261227c">
-<link rel="stylesheet" href="assets/css/base.css?v=20261226b">
-<link rel="stylesheet" href="assets/css/board.css?v=20261226b">
-<link rel="stylesheet" href="ui-kit/ui-kit.css?v=20261227a">
-<script src="assets/js/page-nav.js?v=20261227a"></script>
+<link rel="stylesheet" href="/assets/css/theme.css?v=20261227c">
+<link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
+<link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
+<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261227a">
+<script src="/assets/js/page-nav.js?v=20261227a"></script>
 <style>
     /* 本页只是组件库的展示页，页面布局样式单独放这里 */
     .ui-guide { margin-top: 16px; }
@@ -188,11 +188,11 @@
 <body data-page="ui">
     <div class="wrap">
         <header>
-            <a class="brand" href="index.html">
+            <a class="brand" href="/index.html">
                 <div class="mark">Z</div>
                 <div><b>ZDYZ</b><span>Unofficial</span></div>
             </a>
-            <a class="back" href="materials.html">← 资料</a>
+            <a class="back" href="/pages/materials.html">← 资料</a>
         </header>
 
         <div class="page-title">
@@ -231,11 +231,11 @@
                         </div>
                         <h2>一套给站内页面用的小组件</h2>
                         <p>不是第三方框架，也没有构建步骤。只使用 <span class="ui-guide-inline-code">theme.css</span> 里的变量，自动继承默认、纸感和深色主题；类名统一以 <span class="ui-guide-inline-code">ui-</span> 开头，已是全站页面的统一组件层。</p>
-                        <pre class="ui-guide-pre"><code>&lt;link rel="stylesheet" href="assets/css/theme.css"&gt;
-&lt;link rel="stylesheet" href="ui-kit/ui-kit.css"&gt;
-&lt;script src="ui-kit/ui-kit.js" defer&gt;&lt;/script&gt;</code></pre>
+                        <pre class="ui-guide-pre"><code>&lt;link rel="stylesheet" href="/assets/css/theme.css"&gt;
+&lt;link rel="stylesheet" href="/ui-kit/ui-kit.css"&gt;
+&lt;script src="/ui-kit/ui-kit.js" defer&gt;&lt;/script&gt;</code></pre>
                         <p class="ui-guide-hero__meta">
-                            需要站点外框时再引 <span class="ui-guide-inline-code">base.css</span> / <span class="ui-guide-inline-code">board.css</span>。源码在 <span class="ui-guide-inline-code">ui-kit/</span>，完整用法见 <a class="ui-guide-theme-link" href="ui-kit/README.md">ui-kit/README.md</a>。<br>
+                            需要站点外框时再引 <span class="ui-guide-inline-code">base.css</span> / <span class="ui-guide-inline-code">board.css</span>。源码在 <span class="ui-guide-inline-code">ui-kit/</span>，完整用法见 <a class="ui-guide-theme-link" href="/ui-kit/README.md">ui-kit/README.md</a>。<br>
                             主题预览：<a class="ui-guide-theme-link" href="?theme=ink">纸感</a> · <a class="ui-guide-theme-link" href="?theme=default">默认</a>；深色随系统设置切换。
                         </p>
                     </div>
@@ -725,22 +725,22 @@
         </div>
 
         <footer>
-            <a class="foot-link" href="index.html">首页</a>
+            <a class="foot-link" href="/index.html">首页</a>
             <span class="foot-dot">·</span>
-            <a class="foot-link" href="about.html">关于</a>
+            <a class="foot-link" href="/pages/about.html">关于</a>
             <span class="foot-dot">·</span>
-            <a class="foot-link" href="scores.html">成绩</a>
+            <a class="foot-link" href="/pages/scores.html">成绩</a>
             <br>
             本站由学生自发维护，与学校官方无关
         </footer>
     </div>
 
     <nav class="tabbar">
-        <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
-        <a href="timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
-        <a href="materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-        <a href="lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
-        <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+        <a href="/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="/pages/timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="/pages/materials.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="/pages/lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="/pages/search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
     </nav>
 
     <div class="ui-modal" id="demo-modal" data-ui-modal hidden>
@@ -769,7 +769,7 @@
         </div>
     </div>
 
-    <script src="ui-kit/ui-kit.js?v=20261226c"></script>
+    <script src="/ui-kit/ui-kit.js?v=20261226c"></script>
     <script>
         (function () {
             'use strict';

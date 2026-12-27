@@ -53,11 +53,11 @@
 
 新页面、新板块、新卡片 / 按钮 / 表单等**任何新内容**，公共控件一律用 `ui-kit` 现成的 `ui-*` 组件，不要自己另造一套：
 
-- **用组件**：按钮 `ui-btn`（变体 `ui-btn--primary/secondary/ghost/danger/link`，尺寸 `ui-btn--sm/lg`）、卡片 `ui-card`、标签 `ui-tag` / 状态徽标 `ui-badge`、胶囊 `ui-chip`、输入 `ui-input` / `ui-textarea` / `ui-select` / `ui-search`、弹层 `ui-modal` / `ui-sheet` / `ui-menu` / `ui-picker`、提示 `ui-callout`、表格 `ui-table`、标签页 `ui-tabs`、骨架 `ui-skeleton`、空态 `ui-empty`、分页 `ui-pagination` 等；完整清单和 API 看 [`ui-kit/README.md`](ui-kit/README.md)，可交互示例看 `ui.html`。旧类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已删除，不要再用。
-- **页面样式只管布局**：页面 `<style>` 只写该页独有的布局和业务样式，**不得覆写 `ui-kit` 组件的外观**（圆角、内边距、字号、颜色、边框等——例如给 `ui-btn` 加自定义胶囊圆角、改 padding）；要改或新增组件外观就改 `ui-kit/ui-kit.css`，并同步 `ui.html` 展示页与 `ui-kit/README.md`。
+- **用组件**：按钮 `ui-btn`（变体 `ui-btn--primary/secondary/ghost/danger/link`，尺寸 `ui-btn--sm/lg`）、卡片 `ui-card`、标签 `ui-tag` / 状态徽标 `ui-badge`、胶囊 `ui-chip`、输入 `ui-input` / `ui-textarea` / `ui-select` / `ui-search`、弹层 `ui-modal` / `ui-sheet` / `ui-menu` / `ui-picker`、提示 `ui-callout`、表格 `ui-table`、标签页 `ui-tabs`、骨架 `ui-skeleton`、空态 `ui-empty`、分页 `ui-pagination` 等；完整清单和 API 看 [`ui-kit/README.md`](ui-kit/README.md)，可交互示例看 `ui-kit/ui.html`。旧类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已删除，不要再用。
+- **页面样式只管布局**：页面 `<style>` 只写该页独有的布局和业务样式，**不得覆写 `ui-kit` 组件的外观**（圆角、内边距、字号、颜色、边框等——例如给 `ui-btn` 加自定义胶囊圆角、改 padding）；要改或新增组件外观就改 `ui-kit/ui-kit.css`，并同步 `ui-kit/ui.html` 展示页与 `ui-kit/README.md`。
 - **视觉值只用变量**：颜色、圆角、间距、字体、阴影、动效曲线全从 `assets/css/theme.css` 的变量取，不写死色值；文字强调用 `--accent-ink`、填充/图形用 `--accent`、淡底用 `--accent-soft`（见 `docs/STYLE.md` 第 1 节）。
 - **图标与交互**：图标用带 `ui-icon` 类的内联 SVG；带状态的组件（Tabs、Modal、Select、Picker、Menu、Toast 等）直接用 `ui-kit.js` 已封装的初始化，不重复造交互；表单字段要有 `label` / `aria-label`。
-- 新组件 / 新变体必须先用 `ui-` 前缀加进 `ui-kit`，并补 `ui.html` 与 `ui-kit/README.md`，不要只写在某个页面里。
+- 新组件 / 新变体必须先用 `ui-` 前缀加进 `ui-kit`，并补 `ui-kit/ui.html` 与 `ui-kit/README.md`，不要只写在某个页面里。
 - 改完照旧跑下面的校验（至少 `check-css.mjs` 与 `check-contrast.mjs`）。
 
 ### 五分钟上手
@@ -89,28 +89,60 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | 文件 | 页面 | 数据来源 |
 |---|---|---|
 | `index.html` | 首页：状态卡 + 最新通知 + 杂谈 + 去看看 | `site.json`、`notices.json` |
-| `notices.html` | 通知（可按年级筛、可展开、可复制永久链接） | `notices.json` |
-| `timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
-| `materials.html` | 资料（按科目筛） | `materials.json` |
-| `tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
-| `scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景/烟花） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
-| `history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
-| `exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
-| `lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
-| `search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
-| `about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
-| `cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
-| `mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
-| `poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
-| `fireworks.html` | 「夜空烟花 · 2027」纯享版（全屏独立页，点击夜空发射，可开声音；入口在首页页脚「烟花纯享版」） | 无 |
-| `ui.html` | 站内 UI 组件库展示页（开发对照用，不在导航） | `ui-kit/` |
+| `pages/notices.html` | 通知（可按年级筛、可展开、可复制永久链接） | `notices.json` |
+| `pages/timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
+| `pages/materials.html` | 资料（按科目筛） | `materials.json` |
+| `pages/tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
+| `pages/scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景/烟花） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
+| `pages/history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
+| `pages/exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
+| `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
+| `pages/search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
+| `pages/about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
+| `special/cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
+| `special/mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
+| `special/poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
+| `special/fireworks.html` | 「夜空烟花 · 2027」纯享版（全屏独立页，点击夜空发射，可开声音；入口在首页页脚「烟花纯享版」） | 无 |
+| `special/moon.html` | 月相演示（独立页） | 无 |
+| `special/poem-road-not-taken.html` | 诗歌页（课本排版） | 无 |
+| `special/english-writing.html` | 英语写作语料学习平台（独立页） | 无 |
+| `ui-kit/ui.html` | 站内 UI 组件库展示页（开发对照用，不在导航） | `ui-kit/` |
+| `tools/entry.html` | 内容录入小工具（不在导航） | 无 |
 | `404.html` | 404 | 无 |
 
 ---
 
 ## 2. 目录结构
 ```
-*.html             页面都在根目录（公开链接地址保持不变，不要随便挪）
+index.html         首页（GitHub Pages 入口，必须留在根目录）
+404.html           404 页 + 旧地址跳转表（旧根目录链接自动跳到新位置）
+pages/             站内页面
+  notices.html        通知
+  timetable.html      课表
+  materials.html      资料
+  lost.html           失物招领
+  tables.html         表格下载
+  search.html         搜索
+  about.html          关于
+  essay.html          杂谈
+  history.html        历史成绩列表
+  scores.html         成绩查询
+  scores-ai.html      AI 赋分参考
+  scores-ai-final.html  AI 赋分最终 5% 档
+  exam-math-2026-12.html 12 月月考数学试题
+special/           独立体验 / 演示页
+  fireworks.html      「夜空烟花 · 2027」纯享版
+  mascot.html         Live2D 小人
+  moon.html           月相
+  poster.html         宣传长图
+  cell-division.html  生物演示
+  english-writing.html 英语写作学习平台
+  poem-road-not-taken.html 诗歌页
+tools/             小工具与调试页
+  entry.html          内容录入小工具
+  fx-lab.html / fx-lab-standalone.html  雪景调试实验室
+ui-kit/            公共组件库（ui-kit.css 控件、ui-kit.js 交互、README.md、ui.html 展示页）
+
 data/               ← 内容都在这，改内容不用碰代码
   site.json         站名、邮箱、放假、年级、网址
   notices.json      今日事项、通知、小道消息
@@ -143,14 +175,13 @@ assets/
   tables/           可下载表格（xlsx / csv）
   mascot/           Live2D 模型与运行库
   vendor/           第三方脚本（海报动画等）
-ui-kit/            公共组件库（ui-kit.css 控件、ui-kit.js 交互、README.md）
-ui.html            UI 组件库展示页（不在导航）
 scripts/           校验脚本（数据、样式归属、对比度、日志快照）
-tools/             录入工具（entry.html）
 docs/              样式（STYLE）/ 运维（OPS）/ 交接（HANDOFF）文档
 android/           Android WebView 壳（APK 构建）
 .github/workflows/ CI：推上去自动跑三个校验
 ```
+
+> 所有站内链接都用根绝对路径（`/pages/…`、`/assets/…`、`/data/…`）。旧的根目录页面地址（如 `/scores.html`）由 `404.html` 的跳转表自动跳到新地址，查询串和锚点会保留；新增页面放对应目录并登记跳转即可。
 
 ---
 

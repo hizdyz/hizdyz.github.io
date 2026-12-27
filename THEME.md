@@ -1,6 +1,6 @@
 # 视觉风格怎么改
 
-> 文件位置：`assets/css/theme.css`（2026-12-28 整理后样式、脚本分别归入 `assets/css/`、`assets/js/`；页面 HTML 仍在根目录）。
+> 文件位置：`assets/css/theme.css`（2026-12-28 整理后样式、脚本分别归入 `assets/css/`、`assets/js/`；页面在 `pages/`、`special/`、`tools/`、`ui-kit/`，根目录只留 `index.html` 与 `404.html`）。
 
 站点的样式分成三层，改风格只需要动第一层。
 

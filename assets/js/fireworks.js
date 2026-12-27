@@ -19,7 +19,7 @@
     if (!document.querySelector('link[data-fw-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/css/fireworks.css?v=20261227a';
+        link.href = '/assets/css/fireworks.css?v=20261227a';
         link.setAttribute('data-fw-css', '');
         document.head.appendChild(link);
     }

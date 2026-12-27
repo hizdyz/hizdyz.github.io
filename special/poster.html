@@ -351,7 +351,7 @@
 
     <script>
         /* 域名从 data/site.json 读，换托管时改一行就够 */
-        fetch('data/site.json', { cache: 'no-store' })
+        fetch('/data/site.json', { cache: 'no-store' })
             .then((r) => r.json())
             .then((d) => {
                 const u = d.url || {};
@@ -370,7 +370,7 @@
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
             try {
-                const { createSwarm } = await import('./assets/vendor/swarm-rebuild.js');
+                const { createSwarm } = await import('/assets/vendor/swarm-rebuild.js');
                 document.documentElement.classList.add('swarm-on');
                 createSwarm({
                     trigger: 'load',

@@ -19,7 +19,7 @@
 
 三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。内容仓有自己的一份 `validate.yml`，push 时跑内容校验。
 
-**组件层（2026-12-26 合并）**：`ui-kit/` 是全站唯一公共组件层（`ui-kit.css` + `ui-kit.js`）；`base.css` 只保留外框、列表、过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker/tabs/modal/toast 等）的页面再引 `ui-kit.js`（当前：`timetable.html`、`scores.html`、`ui.html`）。
+**组件层（2026-12-26 合并）**：`ui-kit/` 是全站唯一公共组件层（`ui-kit.css` + `ui-kit.js`）；`base.css` 只保留外框、列表、过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker/tabs/modal/toast 等）的页面再引 `ui-kit.js`（当前：`pages/timetable.html`、`pages/scores.html`、`ui-kit/ui.html`）。
 
 **成绩数据**：当前成绩放 OSS `scores/scores.json`（`upload-scores.mjs`）；历史成绩随主仓放 `data/scores-history/index.json` + `<id>.json`（GitHub Pages，**不走 OSS**，省下行流量；校验脚本一并检查）。`scores.html` 无参数查当前场次，`?exam=<id>` 复用同一页面查历史场次；历史数据加载超过 4 秒提示「加载较慢」。
 
@@ -88,7 +88,7 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 
 - **大屏跨日重算**：`7 天窗口`和`已过期`只在加载时算一次，希沃屏常开不刷新会沿用前一天判断
 - **iPad 竖屏（768–899）**：仍是单列 560px，使用概率低，暂缓
-- **UI 库覆盖缺口（2026-12-26 合并后清点）**：图表与成绩宽表已抽为 `ui-chart` / `ui-table--data`（`scores.html` 已迁移，展示页已补）；剩余课表网格、倒计时/天气（`index.html`）、通知折叠卡（`notices.html`）、图片懒加载画廊（`lost.html`）、检索框、主题切换、首页全屏公告仍为页内自建，后续按需抽进 `ui-kit/`
+- **UI 库覆盖缺口（2026-12-26 合并后清点）**：图表与成绩宽表已抽为 `ui-chart` / `ui-table--data`（`pages/scores.html` 已迁移，展示页已补）；剩余课表网格、倒计时/天气（`index.html`）、通知折叠卡（`notices.html`）、图片懒加载画廊（`lost.html`）、检索框、主题切换、首页全屏公告仍为页内自建，后续按需抽进 `ui-kit/`
 - **跨年烟花（2027）· 已上线**：单文件「夜空烟花 · 2027」实验页已搬成季节主题「烟花」（`fireworks.js` / `fireworks.css`），去掉文案和声音，保留点击 / 触碰夜空发射。关于页「换个风格」四选一里的「烟花」；全屏 fixed、无滚动视差；与雪景共用毛玻璃白名单（模糊度降到 6px / 桌面 10px，内容层强制深色玻璃）；禁用页与雪景一致；**12-31 和 1-1 没选过时默认开启**；`prefers-reduced-motion: reduce` 不启动、切后台暂停。完整版另存为独立页 `fireworks.html`（纯享版，保留文案/声音/点击发射，入口在首页页脚「烟花纯享版」）。详见 `docs/STYLE.md` 第 3 节。
 
 ## 5. 备查：Bing 每日壁纸

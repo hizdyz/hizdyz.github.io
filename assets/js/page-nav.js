@@ -177,7 +177,7 @@
 
             a.addEventListener('click', function (e) {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                var file = href.split('?')[0];
+                var file = href.split('?')[0].split('#')[0].split('/').pop();
                 if (file === currentFile()) { e.preventDefault(); return; }
                 e.preventDefault();
                 leave(href);

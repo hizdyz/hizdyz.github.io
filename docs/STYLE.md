@@ -14,9 +14,9 @@
 
 > 2026-12-26 合并：旧公共类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已迁到 `ui-kit`（`-.sk` → `ui-skeleton--row`），并从 `base.css` 删除；新代码不要再用旧类名。
 
-**任何新页面 / 新板块的公共控件都必须用 `ui-kit` 的 `ui-*` 组件**（不要自造按钮、卡片、标签、输入框）；页面 `<style>` 不得覆写组件外观（圆角、内边距、字号、颜色等），要改就改 `ui-kit/ui-kit.css` 并同步 `ui.html` 与 `ui-kit/README.md`。详见 [ui-kit/README.md](../ui-kit/README.md) 的「本站页面上的注意点」与主仓 README「新增内容必须符合组件库规范」。
+**任何新页面 / 新板块的公共控件都必须用 `ui-kit` 的 `ui-*` 组件**（不要自造按钮、卡片、标签、输入框）；页面 `<style>` 不得覆写组件外观（圆角、内边距、字号、颜色等），要改就改 `ui-kit/ui-kit.css` 并同步 `ui-kit/ui.html` 与 `ui-kit/README.md`。详见 [ui-kit/README.md](../ui-kit/README.md) 的「本站页面上的注意点」与主仓 README「新增内容必须符合组件库规范」。
 
-`poster.html`、`cell-division.html` 豁免检查：它们自带一整套样式。
+`special/poster.html`、`special/cell-division.html` 等独立页（`special/` 下自带整套样式的页面）豁免检查。
 
 改配色前先跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。历史教训：警告标签在浅色下只有 2.81:1，11px 字在教室里基本糊成一片。
 
@@ -84,10 +84,10 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 - 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
   - 这些页面只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`
   - 首页 HTML 自带雪景背景，脚本末尾同时引入 `fireworks.js` 与 `fx.js`，各自按模式决定跑不跑
-  - 例外：`poster.html`、`cell-division.html`、`english-writing.html`、`mascot.html`、`moon.html`、`poem-road-not-taken.html`、`exam-*.html`（试卷页，阅读优先）、`scores.html`、`scores-ai.html`、`scores-ai-final.html`、`history.html`（读表优先）、`fx-lab*`
+  - 例外：`special/poster.html`、`special/cell-division.html`、`special/english-writing.html`、`special/mascot.html`、`special/moon.html`、`special/poem-road-not-taken.html`、`pages/exam-*.html`（试卷页，阅读优先）、`pages/scores.html`、`pages/scores-ai.html`、`pages/scores-ai-final.html`、`pages/history.html`（读表优先）、`tools/fx-lab*`
 - `?fx=1` 临时开雪景、`?fx=0` 临时关闭、`?fx=fireworks` 或 `?fxmode=fireworks` 临时开烟花；`?fxdebug=1` 显示 fps 与粒子数
 - 状态判定统一在 `page-nav.js` 的 `readFx()`（暴露 `window.zdyzFxRead` / `window.zdyzFxNow`），首屏就把 `data-fx`、`data-fx-mode` 写到 `<html>`，避免毛玻璃闪一下；只在引入 `fx.css` 的页面生效，禁用页不会被套上玻璃
-- 调试页：`fx-lab.html`（同一套雪景效果，独立、不带首页布局，改坏了不影响首页）
+- 调试页：`tools/fx-lab.html`（同一套雪景效果，独立、不带首页布局，改坏了不影响首页）
 
 实现要点：
 
@@ -102,16 +102,16 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 
 文件：样式在 `assets/css/`（`fx.css`、`fireworks.css`），脚本在 `assets/js/`（`fx.js`、`fireworks.js`、`fx-auto.js`）。
 
-另有独立页 `fireworks.html`（完整纯享版：保留「2027 · 新年快乐」文案、底部提示、右上声音按钮、左上回到首页，以及原版的点击发射与 WebAudio 音效；不加载 `theme.css` / `page-nav.js`，不参与季节主题），入口在首页页脚「烟花纯享版」。
+另有独立页 `special/fireworks.html`（完整纯享版：保留「2027 · 新年快乐」文案、底部提示、右上声音按钮、左上回到首页，以及原版的点击发射与 WebAudio 音效；不加载 `theme.css` / `page-nav.js`，不参与季节主题），入口在首页页脚「烟花纯享版」。
 
 ## 4. 海报页的「光标重建」动画
-`poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
+`special/poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
 
 - 文件在 `assets/vendor/swarm-rebuild.js`，是 npm 包 `swarm-rebuild@0.2.4` 的 `dist/index.js` 原样拷过来的，**没有改动**
 - 链接加 `?swarm=0` 关掉动画（截图用）；系统开了「减少动态效果」会自动跳过
-- 速度在 `poster.html` 里调 `speed`，1 是原速
+- 速度在 `special/poster.html` 里调 `speed`，1 是原速
 
-## 5. Live2D 小人（mascot.html）
+## 5. Live2D 小人（special/mascot.html）
 关于页和 404 页有入口，导航里不放。页面自己控制加载：手机端先问一句，大屏直接加载。
 
 | 项 | 说明 |

@@ -1,7 +1,7 @@
 /**
  * Live2D 小人加载器
  *
- * 用法：mountMascot(el, { model: '314701', base: 'assets/mascot/' })
+ * 用法：mountMascot(el, { model: '314701', base: '/assets/mascot/' })
  * 返回 Promise<{ model, app, destroy }>。
  *
  * 这个模型（以及同一套导出流程出来的模型）里混着一批「纯白占位四边形」，
@@ -11,7 +11,7 @@
 (function () {
     'use strict';
 
-    const VENDOR = 'assets/mascot/vendor/';
+    const VENDOR = '/assets/mascot/vendor/';
     const scripts = [
         VENDOR + 'live2dcubismcore.min.js',
         VENDOR + 'pixi.min.js',
@@ -198,7 +198,7 @@
     }
 
     async function mountMascot(el, opts) {
-        const o = Object.assign({ model: '314701', base: 'assets/mascot/', dock: false, cdn: '' }, opts || {});
+        const o = Object.assign({ model: '314701', base: '/assets/mascot/', dock: false, cdn: '' }, opts || {});
 
         if (!supportsWebGL()) {
             throw new Error('这台设备不支持 WebGL');

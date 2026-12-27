@@ -8,7 +8,7 @@
 - `ui-kit.js` 只处理需要状态的交互，不引入任何第三方库、不打包。
 - 旧页面自带的 `.tag` / `.chip` / `.chips` / `.btn` / `.card` / `.empty` / `.sk` 已迁移到 `ui-*` 或 `ui-skeleton--row`，基样式已从 `base.css` 移除，页面不要再用旧类。
 
-展示页：[`../ui.html`](../ui.html)。
+展示页：[`ui.html`](ui.html)。
 
 ## 快速开始
 
@@ -35,7 +35,7 @@ UI.init(document.querySelector('#my-panel'));
 | `ui-kit.css` | 全部组件样式，类名统一 `ui-` |
 | `ui-kit.js` | Tabs、Modal、Toast、Menu、自定义 Select、Sheet Picker、Segmented、Chip 组等交互 |
 | `README.md` | 本文件 |
-| `../ui.html` | 可交互展示页 |
+| `ui.html` | 可交互展示页 |
 
 CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体。`ui-kit.css` 额外声明了几个组件内部变量：`--ui-control-h`、`--ui-control-h-sm`、`--ui-control-h-lg`、`--ui-control-radius`、`--ui-focus-ring`、`--ui-pop-shadow`、`--ui-width-duration`，它们只是组件尺寸/焦点/阴影/宽动画时长的统一入口。
 
@@ -503,5 +503,5 @@ UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形�
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
-- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），课表网格、倒计时/天气、通知折叠卡、图片懒加载画廊、检索框、主题切换、首页全屏公告等仍是页内自建（`index.html`、`notices.html`、`lost.html`、`about.html`），需要时再单独抽组件
+- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），课表网格、倒计时/天气、通知折叠卡、图片懒加载画廊、检索框、主题切换、首页全屏公告等仍是页内自建（`index.html`、`pages/notices.html`、`pages/lost.html`、`pages/about.html`），需要时再单独抽组件
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退
