@@ -14,7 +14,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const css = readFileSync(join(root, 'theme.css'), 'utf8');
+const css = readFileSync(join(root, 'assets', 'css', 'theme.css'), 'utf8');
 
 /* ---------- 解析 ---------- */
 function blockAt(text, marker, from = 0) {

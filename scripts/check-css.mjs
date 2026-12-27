@@ -27,7 +27,7 @@ function selectors(css) {
     return out;
 }
 
-const base = selectors(readFileSync(join(root, 'base.css'), 'utf8'));
+const base = selectors(readFileSync(join(root, 'assets', 'css', 'base.css'), 'utf8'));
 const kit = new Set([...selectors(readFileSync(join(root, 'ui-kit', 'ui-kit.css'), 'utf8'))].filter((s) => s.includes('.ui-')));
 const problems = [];
 

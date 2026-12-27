@@ -45,7 +45,7 @@
 ### 不要动
 
 - **内容仓同步镜像**：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`
-- `*.html` 的结构、`theme.css`、`base.css`、`board.css` 与 `ui-kit/`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md) 和 [`ui-kit/README.md`](ui-kit/README.md)（用户明确要求除外）
+- `*.html` 的结构、`assets/css/*`、`assets/js/*` 与 `ui-kit/`：样式体系已经收敛，改之前先看 [`docs/STYLE.md`](docs/STYLE.md) 和 [`ui-kit/README.md`](ui-kit/README.md)（用户明确要求除外）
 - `scripts/`、`.github/`：校验和 CI（用户明确要求除外）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
@@ -55,7 +55,7 @@
 
 - **用组件**：按钮 `ui-btn`（变体 `ui-btn--primary/secondary/ghost/danger/link`，尺寸 `ui-btn--sm/lg`）、卡片 `ui-card`、标签 `ui-tag` / 状态徽标 `ui-badge`、胶囊 `ui-chip`、输入 `ui-input` / `ui-textarea` / `ui-select` / `ui-search`、弹层 `ui-modal` / `ui-sheet` / `ui-menu` / `ui-picker`、提示 `ui-callout`、表格 `ui-table`、标签页 `ui-tabs`、骨架 `ui-skeleton`、空态 `ui-empty`、分页 `ui-pagination` 等；完整清单和 API 看 [`ui-kit/README.md`](ui-kit/README.md)，可交互示例看 `ui.html`。旧类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已删除，不要再用。
 - **页面样式只管布局**：页面 `<style>` 只写该页独有的布局和业务样式，**不得覆写 `ui-kit` 组件的外观**（圆角、内边距、字号、颜色、边框等——例如给 `ui-btn` 加自定义胶囊圆角、改 padding）；要改或新增组件外观就改 `ui-kit/ui-kit.css`，并同步 `ui.html` 展示页与 `ui-kit/README.md`。
-- **视觉值只用变量**：颜色、圆角、间距、字体、阴影、动效曲线全从 `theme.css` 的变量取，不写死色值；文字强调用 `--accent-ink`、填充/图形用 `--accent`、淡底用 `--accent-soft`（见 `docs/STYLE.md` 第 1 节）。
+- **视觉值只用变量**：颜色、圆角、间距、字体、阴影、动效曲线全从 `assets/css/theme.css` 的变量取，不写死色值；文字强调用 `--accent-ink`、填充/图形用 `--accent`、淡底用 `--accent-soft`（见 `docs/STYLE.md` 第 1 节）。
 - **图标与交互**：图标用带 `ui-icon` 类的内联 SVG；带状态的组件（Tabs、Modal、Select、Picker、Menu、Toast 等）直接用 `ui-kit.js` 已封装的初始化，不重复造交互；表单字段要有 `label` / `aria-label`。
 - 新组件 / 新变体必须先用 `ui-` 前缀加进 `ui-kit`，并补 `ui.html` 与 `ui-kit/README.md`，不要只写在某个页面里。
 - 改完照旧跑下面的校验（至少 `check-css.mjs` 与 `check-contrast.mjs`）。
@@ -110,6 +110,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 
 ## 2. 目录结构
 ```
+*.html             页面都在根目录（公开链接地址保持不变，不要随便挪）
 data/               ← 内容都在这，改内容不用碰代码
   site.json         站名、邮箱、放假、年级、网址
   notices.json      今日事项、通知、小道消息
@@ -121,19 +122,33 @@ data/               ← 内容都在这，改内容不用碰代码
   lost.json         失物招领
   changelog.json    更新日志兜底快照（自动生成）
 
-assets/lost/       失物图片
-assets/exams/      试卷图片（webp，单张 ≤200KB）
-assets/tables/     可下载表格（xlsx / csv）
-
-theme.css          设计变量（颜色/圆角/间距/字体/动效）
-base.css           站点骨架（顶栏、列表/条目、页脚、底部导航、过渡）
+assets/
+  css/              全站样式（设计变量、骨架、组件补丁、主题特效）
+    theme.css         设计变量（颜色/圆角/间距/字体/动效）
+    base.css          站点骨架（顶栏、列表/条目、页脚、底部导航、过渡）
+    board.css         大屏与平板断点
+    mail-guide.css    发邮件分步引导样式
+    fx.css            雪景背景与毛玻璃白名单
+    fireworks.css     夜空烟花背景层
+    poem.css          诗歌页排版
+  js/               前端脚本
+    page-nav.js       页面切换动画 + 主题/主题色/特效开关
+    mail-guide.js     发邮件分步引导
+    mascot.js         Live2D 小人
+    fx.js             雪景动效
+    fx-auto.js        季节特效自动挂载（雪景 / 烟花）
+    fireworks.js      夜空烟花动效
+  lost/             失物图片
+  exams/            试卷图片（webp，单张 ≤200KB）
+  tables/           可下载表格（xlsx / csv）
+  mascot/           Live2D 模型与运行库
+  vendor/           第三方脚本（海报动画等）
 ui-kit/            公共组件库（ui-kit.css 控件、ui-kit.js 交互、README.md）
 ui.html            UI 组件库展示页（不在导航）
-board.css          大屏与平板断点
-mail-guide.js      发邮件分步引导
-page-nav.js        页面切换动画 + 主题记忆
-
 scripts/           校验脚本（数据、样式归属、对比度、日志快照）
+tools/             录入工具（entry.html）
+docs/              样式（STYLE）/ 运维（OPS）/ 交接（HANDOFF）文档
+android/           Android WebView 壳（APK 构建）
 .github/workflows/ CI：推上去自动跑三个校验
 ```
 

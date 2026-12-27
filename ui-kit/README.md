@@ -15,9 +15,9 @@
 从站点根目录引用：
 
 ```html
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="assets/css/theme.css">
 <!-- 需要站点外框时再引 base.css；只做组件演示时可以不带 -->
-<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="ui-kit/ui-kit.css">
 <script src="ui-kit/ui-kit.js" defer></script>
 ```

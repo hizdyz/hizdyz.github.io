@@ -6,10 +6,10 @@
 ## 1. 样式与主题（只读说明）
 | 文件 | 只放什么 | 不该出现 |
 |---|---|---|
-| `theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线等变量 | 任何选择器 |
-| `base.css` | 站点外框与结构：顶栏、列表/条目、页脚、底部导航、页面过渡 | 按钮/标签/胶囊/卡片/空态/骨架等控件 |
+| `assets/css/theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线等变量 | 任何选择器 |
+| `assets/css/base.css` | 站点外框与结构：顶栏、列表/条目、页脚、底部导航、页面过渡 | 按钮/标签/胶囊/卡片/空态/骨架等控件 |
 | `ui-kit/ui-kit.css` | 全部公共控件：按钮、标签、胶囊、卡片、表单、标签页、弹层、提示、表格、骨架、空态 | 页面布局与站点外框 |
-| `board.css` | `≥900px` 的尺寸与布局；`900–1199` 是平板收敛档 | 重新定义组件外观 |
+| `assets/css/board.css` | `≥900px` 的尺寸与布局；`900–1199` 是平板收敛档 | 重新定义组件外观 |
 | 页面 `<style>` | 该页真正独有的东西（课表表格、成绩图表、首页卡片、天气条） | 与 base.css / ui-kit.css 同名的组件选择器 |
 
 > 2026-12-26 合并：旧公共类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已迁到 `ui-kit`（`-.sk` → `ui-skeleton--row`），并从 `base.css` 删除；新代码不要再用旧类名。
@@ -100,7 +100,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 | 烟花画面 | 星 / 烟雾 / 烟花 / 城市天际线四层 canvas + 三级缩小泛光；去掉原实验页的文案和声音；保留点击 / 触碰夜空发射（`pointerdown`，passive，不拦点击） |
 | 烟花性能 | DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；窗口 resize 防抖重算；**不监听 scroll** |
 
-文件：`fx.css`、`fx.js`、`fireworks.css`、`fireworks.js`、`fx-auto.js`。
+文件：样式在 `assets/css/`（`fx.css`、`fireworks.css`），脚本在 `assets/js/`（`fx.js`、`fireworks.js`、`fx-auto.js`）。
 
 另有独立页 `fireworks.html`（完整纯享版：保留「2027 · 新年快乐」文案、底部提示、右上声音按钮、左上回到首页，以及原版的点击发射与 WebAudio 音效；不加载 `theme.css` / `page-nav.js`，不参与季节主题），入口在首页页脚「烟花纯享版」。
 
@@ -151,7 +151,7 @@ OSS 侧有两个坑，配置一次就好：
 
 ## 5.7 雪景 / 烟花的毛玻璃
 
-`html[data-fx="on"]` 时（雪景、烟花共用同一套白名单）：
+`html[data-fx="on"]` 时（雪景、烟花共用同一套白名单，玻璃规则在 `assets/css/theme.css`）：
 
 - 所有用 `--card` / `--card-soft` / `--bg-soft` / `--tabbar-bg` 做背景的盒子（卡片、行、条目、通知、搜索框、表格、标签等）统一加 `backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4)`，≥900px 用 `blur(var(--fx-blur-lg, 14px)) saturate(1.5)`；规则是一个 `:is(...)` 列表，漏了就往里加
 - 同时把 `--card` 等变量改成半透明值（雪景浅色 `rgba(255,255,255,.5)`、深色 `rgba(16,22,31,.55)`），否则 blur 看不到背景
