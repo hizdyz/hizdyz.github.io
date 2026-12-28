@@ -27,10 +27,18 @@
     var wrap = document.createElement('div');
     wrap.className = 'fw';
     wrap.setAttribute('aria-hidden', 'true');
+    /* 样式表是异步挂上的，先把固定定位、夜空底色和画布尺寸直接写在内联样式里，
+       免得 CSS 到达前画布占位或露白 */
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;' +
+        'background:linear-gradient(#010207 0%,#02040b 60%,#070d1c 100%)';
     wrap.innerHTML =
         '<canvas class="fw-sk"></canvas><canvas class="fw-sm"></canvas><canvas class="fw-c"></canvas>' +
         '<canvas class="fw-cy"></canvas>' +
         '<div class="fw-bl"><canvas class="fw-g1"></canvas><canvas class="fw-g2"></canvas><canvas class="fw-g3"></canvas></div>';
+    wrap.querySelectorAll('canvas').forEach(function (c) {
+        c.style.cssText = 'position:absolute;left:0;width:100%;display:block;' +
+            (c.classList.contains('fw-cy') ? 'bottom:0' : 'top:0;height:100%');
+    });
     document.body.insertBefore(wrap, document.body.firstChild);
 
     var SK = wrap.querySelector('.fw-sk'), SM = wrap.querySelector('.fw-sm'),

@@ -19,7 +19,7 @@
     /* 烟花模式：不注入雪景 SVG，直接加载烟花背景脚本（禁用页不引本文件，自然一起禁用） */
     if (fcfg && fcfg.mode === 'fireworks') {
         var fw = document.createElement('script');
-        fw.src = '/assets/js/fireworks.js?v=20261228a';
+        fw.src = '/assets/js/fireworks.js?v=20261228b';
         document.body.appendChild(fw);
         return;
     }
