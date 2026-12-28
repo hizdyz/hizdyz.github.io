@@ -75,7 +75,7 @@ UI.init(document.querySelector('#my-panel'));
 - **文字一律用 `color: var(--accent-ink)`**，填充 / 图形 / 边框用 `var(--accent)`，淡底用 `var(--accent-soft)`；取样亮色在白底只有 1.7–3.7:1，不能直接当正文。
 - 对比度红线：正文 / 标签文字 ≥ **4.5:1**，可交互控件边界 ≥ **3:1**。改配色后跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。
 - 深色模式由 `prefers-color-scheme` 自动切，不要在页面里写死 `#fff` / `#000`。
-- 主题色 6 色表见第 4 节与 [`THEME.md`](../THEME.md)。
+- `--palette-blue` / `--palette-cyan` / `--palette-green` / `--palette-orange` / `--palette-purple` / `--palette-pink` 是 6 个主题色的取样值（只给色点和 `--accent` 取色用），完整取值与选择器见第 4 节与 [`THEME.md`](../THEME.md)。
 
 ### 2.2 字体
 
@@ -155,6 +155,31 @@ UI.init(document.querySelector('#my-panel'));
 
 `--ease-out` `--ease-soft` 用于页面过渡；四套统一曲线见第 3 节；时长 `--dur-fast` .18s、`--dur` .26s、进度条 `--ui-width-duration` .5s。
 
+### 2.8 装饰层
+
+| 变量 | 默认 | 用途 |
+|---|---|---|
+| `--deco-image` | `none` | 铺满全屏的背景纹理（纸感主题用点阵），可以是渐变或图片 URL |
+| `--deco-size` | `cover` | 纹理尺寸 |
+| `--deco-opacity` | `1` | 纹理透明度 |
+| `--hero-mark-radius` | `9px` | 顶栏左上角 Z 标圆角 |
+| `--hero-mark-bg` / `--hero-mark-fg` | `var(--ink)` / `var(--bg)` | Z 标底色与字色 |
+
+### 2.9 交互状态约定
+
+每个可交互控件至少有下面几个状态，颜色与动效都从 token 取：
+
+| 状态 | 约定 |
+|---|---|
+| 默认 | 文字 `--ink` / `--muted`，控件边界 `--line-control`（≥ 3:1） |
+| hover | 边框 `--line-strong` 或 `--muted`；强调色元素可用 `--accent-ink`；过渡 `--dur-fast` + `start` 曲线 |
+| active / 按下 | 轻微缩放或背景 `--bg-soft`；表格行 hover 用 `--accent-soft` |
+| focus-visible | `outline: 2px solid var(--accent)`、`outline-offset: 2px`；输入类用 `border-color: var(--accent)` + `box-shadow: var(--ui-focus-ring)`；鼠标点击不显示焦点框 |
+| disabled | 原生 `disabled` 或 `aria-disabled="true"`，透明度约 0.55、`cursor: not-allowed` |
+| invalid | `aria-invalid="true"`（或外层 `ui-field--invalid`），边框 `--warn`，错误说明 `ui-error` |
+| loading | 按钮内 `ui-btn__spinner` 并禁用；列表用 `ui-skeleton` / `ui-skeleton-stack`；局部加载用 `ui-loading` |
+| empty / error | `ui-empty` 的标题 + 一句下一步；加载失败与空数据文案分开写 |
+
 ## 3. 动效规范
 
 
@@ -195,7 +220,17 @@ UI.init(document.querySelector('#my-panel'));
 
 ## 5. 布局与响应式
 
-- **页面骨架**（挂 `base.css`）：`<header>` 顶栏（品牌 + 返回）→ `.page-title` → 内容 → `<footer>` → `nav.tabbar`（`pages/` 页面）。首页 `index.html` 另有倒计时 / 搜索等自有模块。
+- **页面骨架**（挂 `base.css`）：`<header>` 顶栏（品牌 + 返回）→ `.page-title` → 内容 → `<footer>` → `nav.tabbar`（`pages/` 页面）。首页 `index.html` 另有倒计时 / 搜索等自有模块。常用外框类：
+
+| 结构 | 类 / 元素 | 说明 |
+|---|---|---|
+| 容器 | `.wrap` | 最大宽 `--max-w`、居中；页面左右留白由 `body` 的 `--page-x` 统一给 |
+| 顶栏 | `header`、`.brand`、`.mark`、`.back` | 左品牌（Z 标 + ZDYZ Unofficial），右返回或次级链接 |
+| 页面标题 | `.page-title`（`h1` + `p`） | 每页一处 `h1`，副标题一句话 |
+| 区块头 | `.sec-head`（`h2` + `.hint`） | 小号标题，右侧放数量或入口 |
+| 列表 | `.list`（`ul`） | 配合 `ui-entry` / `ui-card` 使用，项间距 8px |
+| 底部导航 | `nav.tabbar` | 固定底部（z-index 40），仅带 `data-page` 的站内页面使用 |
+| 页脚 | `footer`、`.foot-link`、`.foot-dot` | 关于 / 投稿等文字链接与免责声明；独立按钮入口放按钮 |
 - **容器**：主内容包在 `.wrap`（左右留白 `--page-x`，最大宽 `--max-w`）；桌面由 `board.css` 接管宽度与多列布局。
 - **断点**：
 
@@ -212,7 +247,7 @@ UI.init(document.querySelector('#my-panel'));
 
 ## 6. 内容与文案
 
-- **标题**写清「什么事 + 什么时候」：「月休：1 月 1 日早上放假（不上早自习），1 月 3 日中午返校」；不要「关于……的通知」这种空壳，不用感叹号，不写「紧急""速看」（真的紧急放 `today` 或全屏公告）。
+- **标题**写清「什么事 + 什么时候」：「月休：1 月 1 日早上放假（不上早自习），1 月 3 日中午返校」；不要「关于……的通知」这种空壳，不用感叹号，不写「紧急 / 速看」（真的紧急放 `today` 或全屏公告）。
 - **按钮**动词开头、2–6 个字：「查询」「保存」「查看历史记录」「去查分」；一屏最多一个主按钮，危险操作使用 `ui-btn--danger`。
 - **空状态**告诉用户下一步怎么办：「最近 7 天没有新记录，可点上方查看历史记录」。
 - **标签 / 状态**用名词短语：「寻找」「拾到」「待认领」「官方」「学校」。
@@ -262,6 +297,7 @@ UI.init(document.querySelector('#my-panel'));
 
 - 尺寸：`ui-btn--sm`、`ui-btn--lg`
 - 整行：`ui-btn--block`
+- 按钮组：外层 `ui-btn-group`（横排、gap 6px、可换行），用于一组并列的小操作
 - 禁用：原生 `disabled` 或 `aria-disabled="true"`
 - 加载：按钮内放 `<span class="ui-btn__spinner" aria-hidden="true"></span>`，并禁用按钮
 - 图标按钮：`ui-icon-btn`，可加 `ui-icon-btn--ghost`、`ui-icon-btn--sm`；图标用带 `ui-icon` 的内联 SVG
@@ -385,7 +421,7 @@ UI.init(document.querySelector('#my-panel'));
 - 两列字段：`ui-form-grid`
 - 操作区：`ui-form-actions`
 
-输入框的校验态用 `aria-invalid="true"`，不靠额外的颜色 class。
+输入框的校验态用 `aria-invalid="true"`（或外层 `ui-field--invalid`，自定义 Select 的触发按钮同样适用），不靠额外的颜色 class。
 
 滑动条：
 
@@ -534,7 +570,7 @@ picker.close();
 ### 指标 / 进度
 
 - `ui-stats` 自动排成指标卡网格，子项 `ui-stat`
-- 内部：`ui-stat__label`、`ui-stat__value`、`ui-stat__meta`、`ui-stat__delta`；涨跌可用 `ui-stat__delta--up` / `ui-stat__delta--down`
+- 内部：`ui-stat__label`、`ui-stat__value`、`ui-stat__meta`、`ui-stat__delta`；涨跌用 `ui-stat__delta--up` / `ui-stat__delta--down`（`--ok` / `--warn` 是等价别名）
 - 进度：`ui-progress` + 子元素 `ui-progress__bar`，宽度写在行内 `style="width:72%"`；颜色变体 `ui-progress--ok`、`ui-progress--warn`；宽度变化会走 iOS 曲线，收缩时给外层加 `is-shrinking`
 
 ### 弹层
@@ -595,7 +631,7 @@ Toast 容器会自动创建在 `body` 尾部；提示本身不带按钮（关闭
 ### 空状态 / 骨架 / 加载
 
 - `ui-empty`，内部 `ui-empty__title`、`ui-empty__text`
-- `ui-skeleton`，尺寸变体 `ui-skeleton--text`、`ui-skeleton--title`、`ui-skeleton--card`、`ui-skeleton--circle`；列表行占位用 `ui-skeleton--row`、`ui-skeleton--row-tall`
+- `ui-skeleton`，尺寸变体 `ui-skeleton--text`、`ui-skeleton--title`、`ui-skeleton--card`、`ui-skeleton--circle`；列表行占位用 `ui-skeleton--row`、`ui-skeleton--row-tall`；多行骨架竖排用 `ui-skeleton-stack`（间距 9px）
 - `ui-spinner`，可用 `ui-loading` 包裹文字；块级居中加 `ui-loading--block`
 
 ### 图表（`UI.chart`）
@@ -765,6 +801,6 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
-- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），信息盒子已有标准实现 `ui-entry`；课表网格、倒计时/天气、通知折叠卡、图片懒加载画廊、检索框、主题切换、首页全屏公告等仍是页内自建（`index.html`、`pages/notices.html`、`pages/lost.html`、`pages/about.html`），需要时再单独抽组件
+- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），信息盒子已有标准实现 `ui-entry`；仍为页内自建、以后可按需抽成组件的：课表网格（`pages/timetable.html`）、倒计时 / 天气（`index.html`）、通知折叠卡与展开态（`pages/notices.html`）、图片懒加载画廊（`pages/lost.html`）、首页检索框（`index.html`，`ui-search` 已有但页面仍自建）、主题切换 / 风格 / 主题色选择器（`pages/about.html`）、首页全屏公告卡（`index.html`）
 - 旧条目类 `.item`（`base.css`，通知/失物/资料/搜索/历史）与首页 `.row` 与 `ui-entry` 并存：外观一致，新代码用 `ui-entry`；`.item` 还带着各页在 `board.css` / 纸感主题里的尺寸适配，迁移时逐页核对
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退
