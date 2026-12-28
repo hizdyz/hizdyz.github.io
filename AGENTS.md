@@ -36,7 +36,7 @@
 
 ## 新增内容必须符合设计规范库
 
-新页面 / 新板块 / 新控件先读 `ui-kit/README.md`（设计规范库：原则、颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效变量、文案与无障碍），公共控件一律用 `ui-*` 组件（按钮 `ui-btn`、卡片 `ui-card`、信息盒子 `ui-entry` / 折叠盒 `ui-entry-fold` / 图片画廊 `ui-gallery`、标签 `ui-tag`、输入 `ui-input` / `ui-search`、弹层、表格、骨架、空态等，清单见 README，示例见 `ui-kit/ui.html`）：
+新页面 / 新板块 / 新控件先读 `ui-kit/README.md`（设计规范库：原则、颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效变量、文案与无障碍），公共控件一律用 `ui-*` 组件（按钮 `ui-btn`、卡片 `ui-card`、信息盒子 `ui-entry` / 折叠盒 `ui-entry-fold` / 图片画廊 `ui-gallery` / 色点选择 `ui-swatch`、标签 `ui-tag`、输入 `ui-input` / `ui-search`、弹层、表格、骨架、空态等，清单见 README，示例见 `ui-kit/ui.html`）：
 
 - 页面 `<style>` 只写本页独有的布局/业务样式，**不得覆写 `ui-kit` 组件外观**（圆角、内边距、字号、颜色等）
 - 颜色、圆角、间距、字体、阴影、动效曲线只用 `assets/css/theme.css` 变量，不写死色值；文字强调 `--accent-ink`、填充/图形 `--accent`、淡底 `--accent-soft`

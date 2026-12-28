@@ -289,6 +289,7 @@ UI.init(document.querySelector('#my-panel'));
 | `ui-empty` / `ui-skeleton` / `ui-spinner` | 空态 / 骨架 / 加载 | `ui-pagination` | 分页 |
 | `ui-entry` | 信息盒子（无跳转 / 详情 → / 链接 ↗） | `ui-icon` | 18px 内联 SVG 图标 |
 | `ui-entry-fold` | 可展开信息盒子（通知折叠卡的简化版） | `ui-gallery` | 图片画廊（点开才加载） |
+| `ui-swatches` / `ui-swatch` | 色点单选组 / 单个色点 | | |
 | `ui-chart` | 折线 / 条形图表 | `ui-toolbar` | 工具栏 |
 
 使用规则：能用现成组件就不自造；一个交互只出现一个主按钮；表单字段必须带 label；弹层 / 菜单 / Toast 一次只维护一个实例；组件外观改动一律回 `ui-kit.css`，不在页面覆写。
@@ -421,6 +422,24 @@ UI.init(document.querySelector('#my-panel'));
   点开才创建 `img`（默认一张都不下载，`loading="lazy"`，加载完淡入）；单张自动加 `ui-gallery__box--single` 铺满一行；每张图是打开原图的新窗口链接。
 - 原 `.item`（历史 / 资料 / 搜索 / 失物）与首页 `.row` 已全部迁移到 `ui-entry` / `ui-entry-fold`，`base.css` 不再保留条目样式。
 
+
+### 色点选择（`ui-swatches` / `ui-swatch`）
+
+一组单选色点，用于主题色、标签颜色等需要「点一个色块」的场景：
+
+```html
+<div class="ui-swatches" data-ui-swatches role="radiogroup" aria-labelledby="my-color-label">
+  <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0"
+    data-value="blue" aria-label="蓝色" title="蓝色" style="--sw: var(--palette-blue)"></button>
+  <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+    data-value="cyan" aria-label="青色" title="青色" style="--sw: var(--palette-cyan)"></button>
+</div>
+```
+
+- 容器 `ui-swatches` + `data-ui-swatches`，`role="radiogroup"`；列数默认 6 等分（`--ui-swatch-cols` 可改），每个色点 `ui-swatch` + `role="radio"` + `aria-checked` + `aria-label`（色名）
+- 颜色由 `style="--sw: …"` 提供；颜色点 26px 正圆（`corner-shape: round`），选中显示 45% 透明外环；hover / active 缩放，键盘聚焦 `:focus-visible` 用 `--accent`
+- 交互由 `UI.init` 接管：点击或 `←/→/↑/↓/Home/End` 切换，自动同步 `aria-checked` / `tabindex`，并在组上派发 `ui:swatchchange`（`detail: { value, label, index, swatch }`）
+- 页面使用时：初始 `aria-checked` 由页面按当前值写好（或 `UI.init` 自动选第一个），监听事件保存并应用；`disabled` 的色点会被跳过
 
 ### 表单
 
@@ -785,7 +804,7 @@ UI.chart(el, {
 
 
 ```js
-UI.init(root);              // 初始化 root 下 Tabs / 菜单 / 折叠盒 / 画廊等，可重复调用
+UI.init(root);              // 初始化 root 下 Tabs / 菜单 / 色点选择 / 折叠盒 / 画廊等，可重复调用
 UI.toast(message, options); // { tone: 'ok'|'warn', duration: 2600 }
 UI.openModal(element);      // 打开某个 .ui-modal
 UI.closeModal(element);     // 关闭某个 .ui-modal
@@ -858,7 +877,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
 | 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
 | 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
-| 风格 / 主题色选择器 | `pages/about.html` | 风格四选一 + 6 个主题色点；选中色环 45% 透明、正圆 `corner-shape: round` |
+| 风格选择器 | `pages/about.html` | 风格四选一（页面按钮组）；6 个主题色点已抽为 `ui-swatch` 组件 |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
 
@@ -879,3 +898,4 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 2026-12-26 | 旧公共类 `.card/.btn/.tag/.chip/.empty/.sk` 合并进 `ui-kit`；`base.css` 只留骨架 |
 | 2026-12-28 | 由「UI 组件库」升级为「设计规范库」：补原则、变量、主题特效、布局、文案、图标、媒体、无障碍、页面模式、性能约定与新增流程；`ui.html` 改为规范展示页 |
 | 2026-12-28 | 新增 `ui-entry`（无跳转 / 详情 → / 链接 ↗）并迁移历史 / 资料 / 搜索 / 失物 / 首页杂谈；新增 `ui-entry-fold`（首页通知折叠卡）与 `ui-gallery`（失物图片画廊）；移除 `base.css` 的 `.item` 与首页 `.row` |
+| 2026-12-28 | 关于页主题色选择器抽为 `ui-swatch` / `ui-swatches`（role=radiogroup + 键盘切换 + `ui:swatchchange`），`.theme-color-opt` 移除 |

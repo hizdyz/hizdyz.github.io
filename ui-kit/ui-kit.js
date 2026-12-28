@@ -22,6 +22,7 @@
         initSliders(root);
         initMenus(root);
         initSelects(root);
+        initSwatches(root);
         initFolds(root);
         initGalleries(root);
         installGlobals();
@@ -61,6 +62,80 @@
         return '';
     }
 
+
+    /* ---------- Swatches（色点单选组） ---------- */
+    function selectSwatch(group, swatch, focus) {
+        var items = group.querySelectorAll('.ui-swatch');
+        Array.prototype.forEach.call(items, function (item) {
+            var on = item === swatch;
+            item.setAttribute('aria-checked', on ? 'true' : 'false');
+            item.setAttribute('tabindex', on ? '0' : '-1');
+        });
+        if (focus) swatch.focus();
+    }
+
+    function emitSwatchChange(group, swatch, index) {
+        var label = swatch.getAttribute('aria-label') || swatch.getAttribute('title') || '';
+        group.dispatchEvent(new CustomEvent('ui:swatchchange', {
+            bubbles: true,
+            detail: {
+                value: swatch.getAttribute('data-value') || '',
+                label: label,
+                index: index,
+                swatch: swatch
+            }
+        }));
+    }
+
+    function initSwatches(root) {
+        var groups = root.querySelectorAll('[data-ui-swatches]');
+        Array.prototype.forEach.call(groups, function (group) {
+            if (group.__uiSwatchesReady) return;
+            group.__uiSwatchesReady = true;
+            var swatches = Array.prototype.slice.call(group.querySelectorAll('.ui-swatch'));
+            if (!swatches.length) return;
+            var hasChecked = swatches.some(function (s) { return s.getAttribute('aria-checked') === 'true'; });
+            if (!hasChecked) selectSwatch(group, swatches[0], false);
+
+            function pick(index, focus) {
+                var target = swatches[index];
+                if (!target || target.disabled) return;
+                var was = target.getAttribute('aria-checked') === 'true';
+                selectSwatch(group, target, focus);
+                if (!was || focus) emitSwatchChange(group, target, index);
+            }
+
+            function nextEnabled(from, dir) {
+                var i = from;
+                for (var n = 0; n < swatches.length; n++) {
+                    i = (i + dir + swatches.length) % swatches.length;
+                    if (!swatches[i].disabled) return i;
+                }
+                return from;
+            }
+
+            swatches.forEach(function (swatch, idx) {
+                swatch.addEventListener('click', function () {
+                    if (swatch.getAttribute('aria-checked') === 'true') {
+                        selectSwatch(group, swatch, false);
+                        return;
+                    }
+                    pick(idx, false);
+                });
+                swatch.addEventListener('keydown', function (e) {
+                    var key = e.key;
+                    var to = -1;
+                    if (key === 'ArrowRight' || key === 'ArrowDown') to = nextEnabled(idx, 1);
+                    else if (key === 'ArrowLeft' || key === 'ArrowUp') to = nextEnabled(idx, -1);
+                    else if (key === 'Home') to = nextEnabled(swatches.length - 1, 1);
+                    else if (key === 'End') to = nextEnabled(0, -1);
+                    if (to < 0 || to === idx) return;
+                    e.preventDefault();
+                    pick(to, true);
+                });
+            });
+        });
+    }
 
     /* ---------- Folds（可展开信息盒子） ---------- */
     function setFold(fold, open) {

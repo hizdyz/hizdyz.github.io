@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
 <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
 <link rel="stylesheet" href="/assets/css/board.css?v=20261228a">
-<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228c">
+<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228d">
 <script src="/assets/js/page-nav.js?v=20261227a"></script>
 <style>
     /* 本页是设计规范库的展示页，布局与展示小样样式只放这里，不改公共组件外观 */
@@ -904,6 +904,18 @@
                             <button class="ui-btn ui-btn--ghost" type="button">取消</button>
                         </div>
                     </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">色点选择 · 单选（点击或方向键切换，`ui:swatchchange` 事件）</span>
+                        <div class="ui-swatches" id="demoSwatches" data-ui-swatches role="radiogroup" aria-label="示例主题色">
+                            <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0" data-value="blue" aria-label="蓝色" title="蓝色" style="--sw:var(--palette-blue)"></button>
+                            <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="cyan" aria-label="青色" title="青色" style="--sw:var(--palette-cyan)"></button>
+                            <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="green" aria-label="绿色" title="绿色" style="--sw:var(--palette-green)"></button>
+                            <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="orange" aria-label="橙色" title="橙色" style="--sw:var(--palette-orange)"></button>
+                            <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="purple" aria-label="紫色" title="紫色" style="--sw:var(--palette-purple)"></button>
+                            <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="pink" aria-label="玫红" title="玫红" style="--sw:var(--palette-pink)"></button>
+                        </div>
+                        <p class="ui-note" style="margin:10px 0 0" id="demoSwatchOut">当前：蓝色（blue）</p>
+                    </div>
                 </section>
 
                 <section class="ui-guide-section" id="tabs">
@@ -1244,7 +1256,7 @@
         </div>
     </div>
 
-    <script src="/ui-kit/ui-kit.js?v=20261228b"></script>
+    <script src="/ui-kit/ui-kit.js?v=20261228c"></script>
     <script>
         (function () {
             'use strict';
@@ -1288,6 +1300,14 @@
                     requestAnimationFrame(update);
                 }, { passive: true });
                 update();
+            }
+
+            var demoSwatches = document.getElementById('demoSwatches');
+            var demoSwatchOut = document.getElementById('demoSwatchOut');
+            if (demoSwatches && demoSwatchOut) {
+                demoSwatches.addEventListener('ui:swatchchange', function (e) {
+                    demoSwatchOut.textContent = '当前：' + e.detail.label + '（' + e.detail.value + '）';
+                });
             }
 
             var motionTrack = document.getElementById('motionTrack');
