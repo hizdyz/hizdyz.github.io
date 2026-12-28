@@ -291,8 +291,6 @@
 
     body[data-page="search"] .hints { margin-top: 18px; }
     body[data-page="search"] #results { margin-top: 26px; }
-    body[data-page="search"] .search-box input { font-size: 17px; }
-    body[data-page="search"] .search-box svg { width: 20px; height: 20px; }
     body[data-page="search"] .hints button { font-size: 14px; padding: 8px 14px; min-height: 42px; }
     body[data-page="search"] .clear { width: 28px; height: 28px; font-size: 16px; }
     body[data-page="search"] #results {

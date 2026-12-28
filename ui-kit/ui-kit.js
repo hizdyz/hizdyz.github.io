@@ -941,6 +941,53 @@
                 });
             }
 
+            var copyTrigger = e.target.closest('[data-ui-copy]');
+            if (copyTrigger) {
+                var copyValue = copyTrigger.getAttribute('data-ui-copy') || '';
+                var finishCopy = function () {
+                    copyTrigger.classList.add('is-copied');
+                    if (copyTrigger.hasAttribute('data-ui-copy-done')) {
+                        if (!copyTrigger.__uiCopyLabel) copyTrigger.__uiCopyLabel = copyTrigger.textContent;
+                        copyTrigger.textContent = copyTrigger.getAttribute('data-ui-copy-done');
+                        clearTimeout(copyTrigger.__uiCopyTimer);
+                        copyTrigger.__uiCopyTimer = setTimeout(function () {
+                            copyTrigger.textContent = copyTrigger.__uiCopyLabel;
+                            copyTrigger.classList.remove('is-copied');
+                        }, 1600);
+                    }
+                    var copyToast = copyTrigger.getAttribute('data-ui-copy-toast');
+                    if (copyToast) toast(copyToast, { tone: 'ok' });
+                    copyTrigger.dispatchEvent(new CustomEvent('ui:copied', {
+                        bubbles: true,
+                        detail: { text: copyValue }
+                    }));
+                };
+                var legacyCopy = function () {
+                    try {
+                        var ta = document.createElement('textarea');
+                        ta.value = copyValue;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    } catch (err) { }
+                };
+                e.preventDefault();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(copyValue).then(finishCopy, function () {
+                        legacyCopy();
+                        finishCopy();
+                    });
+                } else {
+                    legacyCopy();
+                    finishCopy();
+                }
+                return;
+            }
+
             Array.prototype.forEach.call(document.querySelectorAll('[data-ui-menu]'), function (menu) {
                 if (!menu.contains(e.target)) closeMenu(menu, false);
             });

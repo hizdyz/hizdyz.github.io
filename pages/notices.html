@@ -13,8 +13,8 @@
     <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/fx.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/mail-guide.css?v=20261227a">
-    <link rel="stylesheet" href="/assets/css/board.css?v=20261228a">
-    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228d">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261228b">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228e">
     <style>
         .notice {
             background: var(--card);
@@ -100,7 +100,7 @@
             cursor: pointer;
         }
 
-        .notice-copy.done { color: var(--ok); }
+        .notice-copy.is-copied { color: var(--ok); }
 
         .notice-link {
             display: inline-block;
@@ -350,7 +350,7 @@
                         <div class="notice-body">
                             <p>${n.summary || '暂无摘要'}</p>
                             ${n.link ? `<a class="notice-link" href="/${n.link}" target="_blank" rel="noopener">查看直播 / 原文 ↗</a>` : ''}
-                            <button class="notice-copy" type="button" data-copy="${n.id}">复制链接</button>
+                            <button class="notice-copy" type="button" data-ui-copy="${location.origin}${location.pathname}#${n.id}" data-ui-copy-done="已复制">复制链接</button>
                             ${(n.changes && n.changes.length) ? `<div class="chg">
                                 <b>变更记录</b>
                                 <ul>${n.changes.map((c) => `<li><span>${c.date}</span>${c.text}</li>`).join('')}</ul>
@@ -403,23 +403,6 @@
                 }
 
                 function bindCards() {
-                    listEl.querySelectorAll('.notice-copy').forEach((btn) => {
-                        btn.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            const url = `${location.origin}${location.pathname}#${btn.dataset.copy}`;
-                            const done = () => {
-                                btn.textContent = '已复制';
-                                btn.classList.add('done');
-                                setTimeout(() => {
-                                    btn.textContent = '复制链接';
-                                    btn.classList.remove('done');
-                                }, 1600);
-                            };
-                            if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(done);
-                            else done();
-                        });
-                    });
-
                     listEl.querySelectorAll('.notice').forEach((el) => {
                         const head = el.querySelector('.notice-head');
                         const body = el.querySelector('.notice-body');
@@ -460,6 +443,7 @@
                 emptyEl.textContent = '通知加载失败，稍后再试';
             });
     </script>
+    <script src="/ui-kit/ui-kit.js?v=20261228d"></script>
     <script src="/assets/js/mail-guide.js?v=20261226b"></script>
     <script src="/assets/js/fx-auto.js?v=20261228a"></script>
 </body>

@@ -477,7 +477,7 @@ UI.init(document.querySelector('#my-panel'));
 - 需要 label 时，`<label for>` 指向触发按钮的 id；选项显示文字取 `data-label`（没有则取 `textContent`）
 - 触发按钮的辅助名称会自动带上当前值（例如“分类：考试”）：先读关联的 `<label for>`，没有则读 trigger 自己的 `aria-label`（字段名写在这两处之一即可，不要再把值写死进 `aria-label`）
 - 校验态写触发按钮的 `aria-invalid="true"`
-- 搜索：`ui-search` 包裹一个 `.ui-icon` 和 `<input>`
+- 搜索：`ui-search` 包裹一个 `.ui-icon` 和 `<input>`；主入口（搜索页）用 `ui-search--lg`（48px 高、15px 字、20px 图标），清空按钮等附加控件直接放里面
 - 帮助/错误：`ui-help`、`ui-error`
 - 勾选/单选：`ui-check`、`ui-radio`，内部仍用原生 input（保留语义），但外观已改为主题化的自定义勾选/圆点
 - 开关：`ui-switch`，结构是 `<input type="checkbox">` + `.ui-switch__track` + 文本
@@ -816,6 +816,8 @@ UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形�
 
 关闭 Modal / Menu 有 180ms 的退出动画，完成后才会设置 `hidden` 并恢复焦点/滚动锁；`prefers-reduced-motion: reduce` 下立即完成。
 
+**声明式复制**：任意元素加 `data-ui-copy="要复制的文本"`，点击即写入剪贴板（`navigator.clipboard`，失败退回 `execCommand`）；可选 `data-ui-copy-done="已复制"` 临时替换按钮文字 1.6s 并加 `.is-copied` 类，`data-ui-copy-toast="已复制"` 顺手弹 Toast；完成后派发 `ui:copied`（`detail.text`）。
+
 ## 10. 可访问性
 
 
@@ -877,9 +879,13 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
 | 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
 | 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
-| 风格选择器 | `pages/about.html` | 风格四选一（页面按钮组）；6 个主题色点已抽为 `ui-swatch` 组件 |
+| 风格切换逻辑 | `pages/about.html` | 视觉已是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）；页面只负责读写 localStorage 与 `data-theme` / `data-fx` |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
+| 特别入口卡 | `pages/materials.html` | `.score-entry` / `.history-entry`：渐变底 + 光晕 + 图标 + 文案 + 按钮；主题覆盖较多（默认 / 纸感 / 深色 / 雪景烟花），体量大且只此一页，保留页内实现 |
+| 首页入口瓦片 | `index.html` | `.grid` / `.tile`：图标 + 文字的快捷入口网格，首页专用 |
+| 余额 / 仓库 / 依赖 / 日志 | `pages/about.html` | 数据展示块，结构各异，未抽象 |
+| 小道消息折叠条 | `index.html` | `.rumor-btn` + `.rumor-list`：带计数的 warn 色折叠条，体量小且只此一处 |
 
 ## 13. 已知边界
 
@@ -888,7 +894,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
 - 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），信息盒子 / 折叠盒 / 图片画廊已有标准实现（`ui-entry`、`ui-entry-fold`、`ui-gallery`）；仍为页内实现的模式见第 12 节，后续按需再抽组件
-- 通知列表完整版（`pages/notices.html`）与首页全屏公告卡体量较大、带页面专属状态，暂保留页内实现，没有强行套用 `ui-entry-fold`
+- 通知列表完整版（`pages/notices.html`）、首页全屏公告卡、资料页特别入口卡体量较大或页面专属，暂保留页内实现，没有强行套用通用组件；其余小项（搜索框、开关、滑块、表格条目、复制按钮）已改用组件 / 公共能力
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退
 
 ## 14. 变更记录
@@ -899,3 +905,4 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 2026-12-28 | 由「UI 组件库」升级为「设计规范库」：补原则、变量、主题特效、布局、文案、图标、媒体、无障碍、页面模式、性能约定与新增流程；`ui.html` 改为规范展示页 |
 | 2026-12-28 | 新增 `ui-entry`（无跳转 / 详情 → / 链接 ↗）并迁移历史 / 资料 / 搜索 / 失物 / 首页杂谈；新增 `ui-entry-fold`（首页通知折叠卡）与 `ui-gallery`（失物图片画廊）；移除 `base.css` 的 `.item` 与首页 `.row` |
 | 2026-12-28 | 关于页主题色选择器抽为 `ui-swatch` / `ui-swatches`（role=radiogroup + 键盘切换 + `ui:swatchchange`），`.theme-color-opt` 移除 |
+| 2026-12-29 | 关于页风格四选一改用 `ui-segmented`、雪量滑块改用 `ui-slider`、桌面版开关改用 `ui-switch`；搜索页搜索框改用 `ui-search ui-search--lg`；表格下载条目改用 `ui-entry` + `ui-btn`；新增 `data-ui-copy` 声明式复制并用于通知页 |
