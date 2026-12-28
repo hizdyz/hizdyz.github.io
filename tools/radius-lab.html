@@ -334,15 +334,22 @@
             input.addEventListener('input', apply);
             checks.forEach(function (c) { c.addEventListener('change', apply); });
 
+            /* 程序改 value 不会触发滑杆自身的 input 事件，手动派发一下，
+               让 ui-kit 的 paintSlider 同步蓝色进度底（--p）与输出 */
+            function setValue(v) {
+                input.value = String(v);
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
             document.querySelectorAll('[data-preset]').forEach(function (chip) {
                 chip.addEventListener('click', function () {
-                    input.value = chip.getAttribute('data-preset');
+                    setValue(chip.getAttribute('data-preset'));
                     apply();
                 });
             });
 
             resetBtn.addEventListener('click', function () {
-                input.value = String(DEFAULT_N);
+                setValue(DEFAULT_N);
                 checks.forEach(function (c) {
                     c.checked = c.getAttribute('data-lab-round') === 'switch';
                 });
