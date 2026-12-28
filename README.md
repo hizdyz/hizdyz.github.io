@@ -109,6 +109,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `special/english-writing.html` | 英语写作语料学习平台（独立页） | 无 |
 | `ui-kit/ui.html` | 站内设计规范库展示页（规范板块 + 组件 demo，开发对照用，不在导航） | `ui-kit/` |
 | `tools/entry.html` | 内容录入小工具（不在导航） | 无 |
+| `tools/radius-lab.html` | 超圆角调试页（不在导航；入口在设计规范库 04 间距与圆角） | `ui-kit/` |
 | `404.html` | 404 | 无 |
 
 ---
@@ -142,6 +143,7 @@ special/           独立体验 / 演示页
 tools/             小工具与调试页
   entry.html          内容录入小工具
   fx-lab.html / fx-lab-standalone.html  雪景调试实验室
+  radius-lab.html     超圆角调试页（调 superellipse 参数与保持 round 的组件）
 ui-kit/            设计规范库（README.md 规范、ui-kit.css 控件、ui-kit.js 交互、ui.html 展示页）
 
 data/               ← 内容都在这，改内容不用碰代码

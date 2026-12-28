@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>超圆角调试 · ZDYZ Unofficial</title>
+<meta name="description" content="ZDYZ 超圆角（corner-shape: superellipse）调试页：拖动参数，实时对照卡片、按钮、开关、胶囊、信息盒子等组件，生成可复制的 CSS。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
+<link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
+<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228f">
+<script src="/assets/js/page-nav.js?v=20261227a"></script>
+<script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
+<style>
+    /* 本页是超圆角调试台：只写本页布局 / 展示样式，不改公共组件外观 */
+    body[data-page="radius-lab"] { padding-bottom: 40px; }
+
+    .lab-lead { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .lab-link { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+    .lab-lead code,
+    .page-title code,
+    .lab-tip code {
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: var(--bg-soft);
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: .92em;
+    }
+    .lab-section { margin-top: 18px; }
+
+    .lab-panel { margin-top: 14px; }
+    .lab-field + .lab-field { margin-top: 16px; }
+    .lab-field__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+    .lab-field__out { color: var(--accent-ink); font-family: var(--font-mono); font-size: 13px; }
+    .lab-presets { margin-top: 6px; }
+    .lab-checks {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .lab-code {
+        margin: 12px 0 0;
+        padding: 12px;
+        max-height: 260px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-soft);
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.7;
+        white-space: pre;
+    }
+    .lab-tip { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.65; }
+
+    .lab-preview { display: grid; gap: 14px; }
+    .lab-preview__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .lab-preview__row + .lab-preview__row {
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+    }
+    .lab-preview__col { flex: 1 1 210px; min-width: 0; display: grid; gap: 8px; }
+
+    .lab-shapes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+        gap: 10px;
+    }
+    .lab-shape { display: grid; gap: 6px; justify-items: center; }
+    .lab-shape__box {
+        width: 100%;
+        height: 52px;
+        border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+        background: var(--accent-soft);
+    }
+    .lab-shape__label { color: var(--muted); font-family: var(--font-mono); font-size: 10px; text-align: center; }
+
+    .lab-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    .lab-cards .ui-card__body { font-size: 12.5px; }
+
+    @media (min-width: 640px) {
+        .lab-checks { grid-template-columns: 1fr 1fr; }
+        .lab-cards { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+</head>
+
+<body data-page="radius-lab">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="/index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="/ui-kit/ui.html">← 设计规范库</a>
+        </header>
+
+        <div class="page-title">
+            <h1>超圆角调试</h1>
+            <p>拖动参数，实时看组件形状；调好后复制 CSS 给站长 / AI 落到 <code>theme.css</code> 与 <code>ui-kit.css</code>。</p>
+        </div>
+        <p class="lab-lead">当前生产设置：<b>superellipse(1.4)</b>，保持 round 的只有 <code>border-radius: 50%</code> 正圆元素和开关轨道 <code>.ui-switch__track</code>。主题预览：<a class="lab-link" href="?theme=default">默认</a> · <a class="lab-link" href="?theme=ink">纸感</a>（深色随系统；主题色用 <code>?accent=orange</code> 等预览）。</p>
+
+        <div class="ui-card lab-panel">
+            <div class="lab-field">
+                <div class="lab-field__head">
+                    <label class="ui-label" for="labN">超圆角强度 superellipse(n)</label>
+                    <output class="lab-field__out" id="labNOut" for="labN">1.4</output>
+                </div>
+                <input class="ui-slider" id="labN" type="range" min="0.8" max="4" step="0.05" value="1.4">
+                <div class="ui-chips lab-presets" role="group" aria-label="参数预设">
+                    <button class="ui-chip" type="button" data-preset="1">1.0 普通圆弧</button>
+                    <button class="ui-chip" type="button" data-preset="1.2">1.2</button>
+                    <button class="ui-chip" type="button" data-preset="1.4">1.4 当前</button>
+                    <button class="ui-chip" type="button" data-preset="2">2.0 squircle</button>
+                    <button class="ui-chip" type="button" data-preset="2.6">2.6 更方</button>
+                </div>
+            </div>
+
+            <div class="lab-field">
+                <span class="ui-label">哪些形状保持正圆端（corner-shape: round）</span>
+                <div class="lab-checks">
+                    <label class="ui-check"><input type="checkbox" data-lab-round="switch" checked><span>开关轨道（当前生产）</span></label>
+                    <label class="ui-check"><input type="checkbox" data-lab-round="pill"><span>胶囊 / 徽标（chip、gallery 按钮、badge）</span></label>
+                    <label class="ui-check"><input type="checkbox" data-lab-round="tabs"><span>标签页 / 分段（tab、segmented）</span></label>
+                    <label class="ui-check"><input type="checkbox" data-lab-round="progress"><span>进度条 / 滑块轨道（progress、slider）</span></label>
+                </div>
+            </div>
+
+            <div class="lab-actions">
+                <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" id="labCopy">复制 CSS</button>
+                <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" id="labReset">恢复当前设置</button>
+            </div>
+            <pre class="lab-code"><code id="labCode"></code></pre>
+            <p class="lab-tip">落地时：改 <code>theme.css</code> 里全局 <code>corner-shape</code> 的数值；要固定 round 的组件在 <code>ui-kit.css</code> 对应规则里加 <code>corner-shape: round;</code>（开关轨道已经在里面）。改完跑 <code>check-css / check-contrast</code> 并 bump <code>?v=</code> 版本号。</p>
+        </div>
+
+        <section class="lab-section">
+            <div class="sec-head">
+                <h2>组件实时预览</h2>
+                <span class="hint">随参数变化</span>
+            </div>
+            <div class="ui-card lab-preview">
+                <div class="lab-preview__row">
+                    <button class="ui-btn ui-btn--primary" type="button">主要按钮</button>
+                    <button class="ui-btn ui-btn--secondary" type="button">次要按钮</button>
+                    <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button">小按钮</button>
+                    <button class="ui-chip" type="button" aria-pressed="true">过滤胶囊</button>
+                    <span class="ui-badge ui-badge--accent">徽标</span>
+                    <span class="ui-tag">标签</span>
+                </div>
+                <div class="lab-preview__row">
+                    <label class="ui-switch"><input type="checkbox" checked><span class="ui-switch__track" aria-hidden="true"></span><span>开关（开）</span></label>
+                    <label class="ui-switch"><input type="checkbox"><span class="ui-switch__track" aria-hidden="true"></span><span>开关（关）</span></label>
+                    <button class="ui-gallery__btn" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4.5 17 4.8-4.4 3.4 3 2.6-2.2L19.5 17"/></svg>
+                        <span>查看图片 · 2 张</span>
+                    </button>
+                </div>
+                <div class="lab-preview__row">
+                    <div class="ui-search" style="flex:1 1 190px">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="search" placeholder="搜索输入框" aria-label="搜索输入框">
+                    </div>
+                    <input class="ui-input" type="text" placeholder="输入框" aria-label="输入框" style="flex:1 1 140px">
+                </div>
+                <div class="lab-preview__row">
+                    <div class="ui-segmented" data-ui-segmented role="group" aria-label="分段示例">
+                        <button class="ui-segmented__item" type="button" aria-pressed="true">默认</button>
+                        <button class="ui-segmented__item" type="button" aria-pressed="false">纸感</button>
+                        <button class="ui-segmented__item" type="button" aria-pressed="false">雪景</button>
+                        <button class="ui-segmented__item" type="button" aria-pressed="false">烟花</button>
+                    </div>
+                    <div class="ui-chips" role="group" aria-label="标签页示例">
+                        <button class="ui-chip" type="button" aria-pressed="true">全部</button>
+                        <button class="ui-chip" type="button" aria-pressed="false">寻找</button>
+                        <button class="ui-chip" type="button" aria-pressed="false">拾到</button>
+                    </div>
+                </div>
+                <div class="lab-preview__row">
+                    <div class="lab-preview__col">
+                        <div class="ui-cluster ui-cluster--between"><span class="ui-note">进度条</span><span class="ui-note">72%</span></div>
+                        <div class="ui-progress"><div class="ui-progress__bar" style="width:72%"></div></div>
+                        <input class="ui-slider" type="range" min="0" max="100" value="60" aria-label="滑块示例">
+                    </div>
+                    <div class="ui-swatches" data-ui-swatches role="radiogroup" aria-label="色点示例" style="--ui-swatch-cols:6;width:176px">
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0" data-value="blue" aria-label="蓝色" style="--sw:var(--palette-blue)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="cyan" aria-label="青色" style="--sw:var(--palette-cyan)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="green" aria-label="绿色" style="--sw:var(--palette-green)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="orange" aria-label="橙色" style="--sw:var(--palette-orange)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="purple" aria-label="紫色" style="--sw:var(--palette-purple)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="pink" aria-label="玫红" style="--sw:var(--palette-pink)"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section">
+            <div class="sec-head">
+                <h2>形状与盒子</h2>
+                <span class="hint">圆角梯度 / 卡片 / 信息盒子</span>
+            </div>
+            <div class="ui-card">
+                <div class="lab-shapes">
+                    <div class="lab-shape"><span class="lab-shape__box" style="border-radius:var(--radius-xs)"></span><span class="lab-shape__label">--radius-xs</span></div>
+                    <div class="lab-shape"><span class="lab-shape__box" style="border-radius:var(--radius-sm)"></span><span class="lab-shape__label">--radius-sm</span></div>
+                    <div class="lab-shape"><span class="lab-shape__box" style="border-radius:var(--radius)"></span><span class="lab-shape__label">--radius</span></div>
+                    <div class="lab-shape"><span class="lab-shape__box" style="border-radius:var(--radius-lg)"></span><span class="lab-shape__label">--radius-lg</span></div>
+                    <div class="lab-shape"><span class="lab-shape__box" style="border-radius:var(--radius-xl)"></span><span class="lab-shape__label">--radius-xl</span></div>
+                    <div class="lab-shape"><span class="lab-shape__box" style="border-radius:var(--radius-pill)"></span><span class="lab-shape__label">--radius-pill</span></div>
+                    <div class="lab-shape"><span class="lab-shape__box" style="width:52px;border-radius:50%;corner-shape:round"></span><span class="lab-shape__label">50% · round</span></div>
+                </div>
+            </div>
+            <div class="lab-cards">
+                <div class="ui-card">
+                    <div class="ui-card__header">
+                        <div>
+                            <h3 class="ui-card__title">卡片 ui-card</h3>
+                            <p class="ui-card__subtitle">--radius-lg · 18px</p>
+                        </div>
+                        <span class="ui-tag">示例</span>
+                    </div>
+                    <div class="ui-card__body">卡片圆角会随超圆角变化，阴影也跟着形状走。</div>
+                </div>
+                <div class="ui-entry">
+                    <span class="ui-tag">杂谈</span>
+                    <span class="ui-entry__body">
+                        <span class="ui-entry__title">详情跳转盒子 ui-entry</span>
+                        <span class="ui-entry__sub">--radius · 14px；箭头垂直居中</span>
+                    </span>
+                    <span class="ui-entry__arrow" aria-hidden="true">→</span>
+                </div>
+            </div>
+        </section>
+
+        <p class="lab-lead">说明：本页只改预览页的 <code>corner-shape</code>，不会影响其他页面；调试满意后把上面的 CSS 发给 AI 或按提示改 <code>theme.css</code> / <code>ui-kit.css</code>。</p>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+            var DEFAULT_N = 1.4;
+            var styleEl = document.createElement('style');
+            styleEl.id = 'labStyle';
+            document.head.appendChild(styleEl);
+
+            var input = document.getElementById('labN');
+            var out = document.getElementById('labNOut');
+            var codeEl = document.getElementById('labCode');
+            var copyBtn = document.getElementById('labCopy');
+            var resetBtn = document.getElementById('labReset');
+            var checks = Array.prototype.slice.call(document.querySelectorAll('[data-lab-round]'));
+
+            /* 每个开关对应的保持 round 选择器 */
+            var ROUND = {
+                pill: ['.ui-chip', '.ui-gallery__btn', '.ui-badge'],
+                tabs: ['.ui-tab', '.ui-segmented__item', '.ui-segmented', '.ui-tabs__list'],
+                progress: ['.ui-progress', '.ui-progress__bar', '.ui-slider::-webkit-slider-runnable-track', '.ui-slider::-moz-range-track', '.ui-slider::-moz-range-progress']
+            };
+            var SWITCH_SEL = '.ui-switch__track';
+
+            function currentState() {
+                var groups = {};
+                checks.forEach(function (c) { groups[c.getAttribute('data-lab-round')] = c.checked; });
+                return { n: Number(input.value), groups: groups };
+            }
+
+            function buildCss(state) {
+                var n = String(Math.round(state.n * 100) / 100);
+                var css = '/* 超圆角 superellipse(' + n + ')（Chrome / Edge 139+，旧内核自动回退普通圆角） */\n' +
+                    '@supports (corner-shape: superellipse(' + n + ')) {\n' +
+                    '    *, *::before, *::after {\n' +
+                    '        corner-shape: superellipse(' + n + ');\n' +
+                    '    }\n' +
+                    '}\n';
+
+                var roundSelectors = [];
+                ['pill', 'tabs', 'progress'].forEach(function (key) {
+                    if (state.groups[key]) roundSelectors = roundSelectors.concat(ROUND[key]);
+                });
+                if (state.groups.switch) roundSelectors = [SWITCH_SEL].concat(roundSelectors);
+
+                if (roundSelectors.length) {
+                    css += '\n/* 保持正圆端（不跟随超圆角） */\n' +
+                        roundSelectors.join(',\n') + ' {\n' +
+                        '    corner-shape: round;\n' +
+                        '}\n';
+                }
+                if (!state.groups.switch) {
+                    css += '\n/* 开关轨道也不保持 round 时的覆盖（默认生产里它是 round） */\n' +
+                        SWITCH_SEL + ' {\n    corner-shape: superellipse(' + n + ');\n}\n';
+                }
+                return css;
+            }
+
+            function apply() {
+                var state = currentState();
+                var n = Math.round(state.n * 100) / 100;
+                out.textContent = String(n);
+                var css = buildCss(state);
+                styleEl.textContent = css;
+                codeEl.textContent = css;
+
+                document.querySelectorAll('[data-preset]').forEach(function (chip) {
+                    var on = Math.abs(Number(chip.getAttribute('data-preset')) - n) < 0.001;
+                    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    chip.classList.toggle('is-active', on);
+                });
+            }
+
+            input.addEventListener('input', apply);
+            checks.forEach(function (c) { c.addEventListener('change', apply); });
+
+            document.querySelectorAll('[data-preset]').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    input.value = chip.getAttribute('data-preset');
+                    apply();
+                });
+            });
+
+            resetBtn.addEventListener('click', function () {
+                input.value = String(DEFAULT_N);
+                checks.forEach(function (c) {
+                    c.checked = c.getAttribute('data-lab-round') === 'switch';
+                });
+                apply();
+            });
+
+            copyBtn.addEventListener('click', function () {
+                var text = codeEl.textContent;
+                var done = function () {
+                    copyBtn.textContent = '已复制';
+                    setTimeout(function () { copyBtn.textContent = '复制 CSS'; }, 1600);
+                    if (window.UI && UI.toast) UI.toast('CSS 已复制到剪贴板', { tone: 'ok' });
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done, done);
+                } else {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (e) { }
+                    document.body.removeChild(ta);
+                    done();
+                }
+            });
+
+            apply();
+        })();
+    </script>
+</body>
+</html>
