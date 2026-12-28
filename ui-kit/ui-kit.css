@@ -710,6 +710,8 @@
     height: 22px;
     flex: 0 0 38px;
     border-radius: var(--radius-pill);
+    /* 轨道是胶囊形，保持正圆端；套超圆角会变成略方的胶囊，和圆形滑块不协调 */
+    corner-shape: round;
     background: var(--line-strong);
     transition: background var(--dur-fast);
 }

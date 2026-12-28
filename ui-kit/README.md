@@ -125,7 +125,7 @@ UI.init(document.querySelector('#my-panel'));
 | `--border-w` | 1px | 统一描边宽 |
 
 - **超圆角**：`@supports (corner-shape: superellipse(1.4))` 成立时（Chrome / Edge 139+）全站 `*`、`*::before`、`*::after` 统一 `corner-shape: superellipse(1.4)`，所有 `border-radius` 自动从正圆弧变成超椭圆；不支持的浏览器整块忽略、回退普通圆角。
-- **正圆元素**（`border-radius: 50%`：主题色点、单选圆点、开关钮、滑块拇指、spinner、圆点）必须在自己那条规则里写 `corner-shape: round;`，否则会被拉成超椭圆。
+- **正圆与胶囊**（`border-radius: 50%` 的主题色点、单选圆点、开关钮、滑块拇指、spinner、圆点，以及 `ui-switch__track` 这种窄胶囊）在自己的规则里写 `corner-shape: round;`，否则会被拉成超椭圆：正圆会变形，开关轨道会变得略方、和圆形滑块不协调。
 - 新增圆角时优先用变量，不要在页面里直接写数值。
 
 ### 2.5 阴影与模糊
