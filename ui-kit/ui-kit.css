@@ -272,6 +272,80 @@
 .ui-callout--warn { border-left-color: var(--warn); background: var(--warn-soft); }
 .ui-callout--warn .ui-callout__title { color: var(--warn); }
 
+/* ---------- 信息盒子（列表条目） ----------
+   三种形态共用同一块壳：
+   · 无跳转：标题 + 副标题，无箭头
+   · 详情跳转：a.ui-entry.ui-entry--link + 右侧 ui-entry__arrow（→，垂直居中）
+   · 链接跳转：a.ui-entry.ui-entry--link.ui-entry--ext + 右上角 ui-entry__ext（↗）
+   标签、元信息、图片等放进 ui-entry__body 里组合。 */
+.ui-entry {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border: var(--border-w) solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: inherit;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+.ui-entry--link {
+    cursor: pointer;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.ui-entry--link:hover { border-color: var(--line-strong); }
+.ui-entry--link:active { background: var(--bg-soft); }
+.ui-entry--link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-entry--dim { opacity: .55; }
+.ui-entry__body { flex: 1 1 auto; min-width: 0; }
+.ui-entry__title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--fs-title);
+    line-height: 1.45;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+.ui-entry__sub {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: var(--fs-meta);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.ui-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: var(--fs-meta);
+}
+.ui-entry__arrow {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1;
+    transition: color var(--dur-fast), transform var(--dur-fast);
+}
+.ui-entry--link:hover .ui-entry__arrow { color: var(--accent-ink); transform: translateX(3px); }
+.ui-entry--ext { padding-right: 34px; }
+.ui-entry__ext {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    transition: color var(--dur-fast);
+}
+.ui-entry--ext.ui-entry--link:hover .ui-entry__ext { color: var(--accent-ink); }
+
 /* ---------- 表单 ---------- */
 .ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ui-label { color: var(--ink-soft); font-size: 12px; font-weight: 600; line-height: 1.4; }
@@ -1267,6 +1341,9 @@
 .ui-icon-btn,
 .ui-chip,
 .ui-card--interactive,
+.ui-entry--link,
+.ui-entry__arrow,
+.ui-entry__ext,
 .ui-input,
 .ui-textarea,
 .ui-search,
@@ -1357,6 +1434,9 @@
     .ui-btn,
     .ui-icon-btn,
     .ui-chip,
+    .ui-entry--link,
+    .ui-entry__arrow,
+    .ui-entry__ext,
     .ui-select__trigger,
     .ui-select__chevron,
     .ui-select__option::after,

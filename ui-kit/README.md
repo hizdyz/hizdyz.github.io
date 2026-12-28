@@ -244,6 +244,7 @@ UI.init(document.querySelector('#my-panel'));
 | `ui-search` | 搜索框 | `ui-modal` | 弹层 |
 | `ui-check` / `ui-radio` / `ui-switch` / `ui-slider` | 选择控件 | `ui-toast` | 轻提示 |
 | `ui-empty` / `ui-skeleton` / `ui-spinner` | 空态 / 骨架 / 加载 | `ui-pagination` | 分页 |
+| `ui-entry` | 信息盒子（无跳转 / 详情 → / 链接 ↗） | `ui-icon` | 18px 内联 SVG 图标 |
 | `ui-chart` | 折线 / 条形图表 | `ui-toolbar` | 工具栏 |
 
 使用规则：能用现成组件就不自造；一个交互只出现一个主按钮；表单字段必须带 label；弹层 / 菜单 / Toast 一次只维护一个实例；组件外观改动一律回 `ui-kit.css`，不在页面覆写。
@@ -293,6 +294,52 @@ UI.init(document.querySelector('#my-panel'));
 
 - `ui-card--flat` 去掉阴影，`ui-card--interactive` 给整卡入口加 hover 反馈
 - 提示条：`ui-callout`，变体 `ui-callout--info`、`ui-callout--ok`、`ui-callout--warn`；标题 `.ui-callout__title`，正文 `.ui-callout__body`
+
+### 信息盒子（`ui-entry`）
+
+列表里的每一条信息——通知、杂谈、资料、历史成绩、表格下载——都用同一个盒子。三种形态只在「有没有箭头、箭头在哪」上不同：
+
+```html
+<!-- 无跳转：只有标题和副标题（可加元信息），没有箭头 -->
+<div class="ui-entry">
+  <span class="ui-entry__body">
+    <span class="ui-entry__title">倒计时 · 距 2027 年还有 34 天</span>
+    <span class="ui-entry__sub">12 月 31 日 20:00 放假；返校安排留意通知</span>
+  </span>
+</div>
+
+<!-- 详情跳转：整条是链接，箭头在右侧垂直居中（→） -->
+<a class="ui-entry ui-entry--link" href="/pages/history.html">
+  <span class="ui-tag">杂谈</span> <!-- 可选：前置标签 -->
+  <span class="ui-entry__body">
+    <span class="ui-entry__title">2026 年 9 月 · 高三 9 月月考</span>
+    <span class="ui-entry__sub">赋分成绩 · 1091 人</span>
+  </span>
+  <span class="ui-entry__arrow" aria-hidden="true">→</span>
+</a>
+
+<!-- 链接跳转：右上角 ↗（站外 / 新窗口） -->
+<a class="ui-entry ui-entry--link ui-entry--ext" href="https://example.com" target="_blank" rel="noopener">
+  <span class="ui-entry__body">
+    <span class="ui-entry__title">2027 届高三 12 月月考数学试题</span>
+    <span class="ui-entry__meta">
+      <span class="ui-tag">数学</span>
+      <span class="ui-tag ui-tag--outline">高三</span>
+      <span>试卷</span>
+      <span>12-19</span>
+    </span>
+  </span>
+  <span class="ui-entry__ext" aria-hidden="true">↗</span>
+</a>
+```
+
+- **壳**：`ui-entry` 是卡片式信息行（圆角 `--radius`、底色 `--card`、边框 `--line`、内边距 13px 15px、内容垂直居中）。多条竖排用 `ui-stack ui-stack--sm`（或 `ui-stack`）。
+- **内部**：`ui-entry__body` 占满中间；`ui-entry__title`（`--fs-title`）、`ui-entry__sub`（副标题 / 说明）、`ui-entry__meta`（标签、日期、科类等横排小字）；可选前置 `ui-tag` 或图标。
+- **无跳转**：只放标题和副标题（可带元信息），不要箭头，整块不是链接。适合倒计时、说明、无详情页的状态信息。
+- **详情跳转**：`a.ui-entry.ui-entry--link` + 右侧 `ui-entry__arrow`（`→`，垂直居中，hover 右移 3px 并变 `--accent-ink`）。适合首页杂谈、历史成绩列表这类进站内详情或列表的条目。
+- **链接跳转**：`a.ui-entry.ui-entry--link.ui-entry--ext` + 右上 `ui-entry__ext`（`↗`，绝对定位在右上角）；打开站外资源或新窗口时带 `target="_blank" rel="noopener"`，适合资料、表格下载。
+- **弱化**：已找回 / 已过期等条目加 `ui-entry--dim`（半透明）。
+- 旧页面里的 `.item`（通知、失物、资料、搜索、历史）和首页 `.row` 是同一套盒子的早期实现，外观与 `ui-entry` 一致；**新页面统一用 `ui-entry`**，旧页面按需迁移。
 
 ### 表单
 
@@ -718,5 +765,6 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
-- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），课表网格、倒计时/天气、通知折叠卡、图片懒加载画廊、检索框、主题切换、首页全屏公告等仍是页内自建（`index.html`、`pages/notices.html`、`pages/lost.html`、`pages/about.html`），需要时再单独抽组件
+- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），信息盒子已有标准实现 `ui-entry`；课表网格、倒计时/天气、通知折叠卡、图片懒加载画廊、检索框、主题切换、首页全屏公告等仍是页内自建（`index.html`、`pages/notices.html`、`pages/lost.html`、`pages/about.html`），需要时再单独抽组件
+- 旧条目类 `.item`（`base.css`，通知/失物/资料/搜索/历史）与首页 `.row` 与 `ui-entry` 并存：外观一致，新代码用 `ui-entry`；`.item` 还带着各页在 `board.css` / 纸感主题里的尺寸适配，迁移时逐页核对
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退

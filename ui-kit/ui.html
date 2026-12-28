@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#f7f7f4">
 <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/css/theme.css?v=20261227c">
+<link rel="stylesheet" href="/assets/css/theme.css?v=20261228a">
 <link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
 <link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
-<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261227a">
+<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228b">
 <script src="/assets/js/page-nav.js?v=20261227a"></script>
 <style>
     /* 本页是设计规范库的展示页，布局与展示小样样式只放这里，不改公共组件外观 */
@@ -319,6 +319,7 @@
                     <button type="button" data-target="buttons">按钮</button>
                     <button type="button" data-target="tags">标签</button>
                     <button type="button" data-target="cards">卡片</button>
+                    <button type="button" data-target="entry">信息盒子</button>
                     <button type="button" data-target="forms">表单</button>
                     <button type="button" data-target="tabs">标签页</button>
                     <button type="button" data-target="toolbar">工具栏</button>
@@ -699,8 +700,67 @@
                     </div>
                 </section>
 
+                <section class="ui-guide-section" id="entry">
+                    <h2><span class="ui-guide-index">13</span>信息盒子</h2>
+                    <p class="ui-guide-desc">列表里的每一条信息用 <code>ui-entry</code>，三种形态共用同一块壳：无跳转 / 详情跳转（→ 垂直居中）/ 链接跳转（↗ 右上角）。标签、元信息等往 <code>ui-entry__body</code> 里组合。</p>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">无跳转盒子 · 只有一个标题和副标题，没有箭头</span>
+                        <div class="ui-entry">
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">倒计时 · 距 2027 年还有 34 天</span>
+                                <span class="ui-entry__sub">12 月 31 日 20:00 放假；返校安排留意通知</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">详情跳转盒子 · 箭头垂直居中指向右（同首页杂谈、历史成绩列表）</span>
+                        <div class="ui-stack ui-stack--sm">
+                            <a class="ui-entry ui-entry--link" href="/pages/essay.html?id=e3">
+                                <span class="ui-tag">杂谈</span>
+                                <span class="ui-entry__body">
+                                    <span class="ui-entry__title">一想到明年放假就给我气坏了</span>
+                                    <span class="ui-entry__sub">不知道能考多少个一本</span>
+                                </span>
+                                <span class="ui-entry__arrow" aria-hidden="true">→</span>
+                            </a>
+                            <a class="ui-entry ui-entry--link" href="/pages/history.html">
+                                <span class="ui-entry__body">
+                                    <span class="ui-entry__title">2026 年 9 月 · 高三 9 月月考</span>
+                                    <span class="ui-entry__sub">赋分成绩 · 1091 人</span>
+                                </span>
+                                <span class="ui-entry__arrow" aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">链接跳转盒子 · 箭头位于右上角，指向右上（同资料页）</span>
+                        <a class="ui-entry ui-entry--link ui-entry--ext" href="/pages/exam-math-2026-12.html" target="_blank" rel="noopener">
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">2027 届高三 12 月月考数学试题</span>
+                                <span class="ui-entry__meta">
+                                    <span class="ui-tag">数学</span>
+                                    <span class="ui-tag ui-tag--outline">高三</span>
+                                    <span>试卷</span>
+                                    <span>12-19</span>
+                                </span>
+                            </span>
+                            <span class="ui-entry__ext" aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">选择规则</span>
+                        <ul class="ui-guide-points">
+                            <li><strong>无跳转</strong>只展示一条信息：标题 + 副标题（可带元信息），不加箭头。</li>
+                            <li><strong>详情跳转</strong>跳到本站详情或列表：<code>a.ui-entry.ui-entry--link</code> + 右侧 <code>ui-entry__arrow</code>（<code>→</code> 垂直居中，hover 右移 3px、变强调色）。</li>
+                            <li><strong>链接跳转</strong>打开站外资源 / 新窗口：再加 <code>ui-entry--ext</code> 与右上 <code>ui-entry__ext</code>（<code>↗</code>），带 <code>target="_blank" rel="noopener"</code>。</li>
+                            <li><strong>弱化条目</strong>已找回 / 已过期等加 <code>ui-entry--dim</code>（半透明）；多条竖排用 <code>ui-stack ui-stack--sm</code> 或 <code>--sp-2</code> 间距。</li>
+                            <li><strong>旧实现</strong>通知 / 失物 / 资料 / 历史等页面的 <code>.item</code> 与首页 <code>.row</code> 是同一套盒子的早期版本；新页面统一用 <code>ui-entry</code>。</li>
+                        </ul>
+                    </div>
+                </section>
+
                 <section class="ui-guide-section" id="forms">
-                    <h2><span class="ui-guide-index">13</span>表单</h2>
+                    <h2><span class="ui-guide-index">14</span>表单</h2>
                     <p class="ui-guide-desc">输入框、选择器、大列表弹层选择、文本域、搜索、勾选、单选、开关和滑动条；错误信息放在控件下方。</p>
                     <div class="ui-demo">
                         <div class="ui-form-grid">
@@ -797,7 +857,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="tabs">
-                    <h2><span class="ui-guide-index">14</span>标签页与分段</h2>
+                    <h2><span class="ui-guide-index">15</span>标签页与分段</h2>
                     <p class="ui-guide-desc">标签页切换内容面板，分段按钮用于互斥选项；都可以只用键盘左右方向键切换。</p>
                     <div class="ui-demo">
                         <div class="ui-tabs" data-ui-tabs>
@@ -831,7 +891,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="toolbar">
-                    <h2><span class="ui-guide-index">15</span>工具栏</h2>
+                    <h2><span class="ui-guide-index">16</span>工具栏</h2>
                     <p class="ui-guide-desc">搜索、筛选和主操作放在同一行；窄屏自动换行。</p>
                     <div class="ui-demo">
                         <div class="ui-toolbar">
@@ -859,8 +919,8 @@
                 </section>
 
                 <section class="ui-guide-section" id="table">
-                    <h2><span class="ui-guide-index">16</span>表格</h2>
-                    <p class="ui-guide-desc">数字列右对齐、表头可滚动固定；表格外使用圆角边框，窄屏横向滑动。</p>
+                    <h2><span class="ui-guide-index">17</span>表格</h2>
+                    <p class="ui-guide-desc">三种形态：基础表（概览）、紧凑表 <code>ui-table--compact</code>（数据不多时）、数据宽表 <code>ui-table--data</code>（列多、要横向滑动）。数字列右对齐、表头滚动固定，表格外使用圆角边框。</p>
                     <div class="ui-demo">
                         <div class="ui-table-wrap ui-table-wrap--scroll">
                             <table class="ui-table">
@@ -888,6 +948,24 @@
                         <p class="ui-table__note">示例数据，仅展示表格排版；正式成绩请以成绩页为准。</p>
                     </div>
                     <div class="ui-demo">
+                        <span class="ui-demo__label">紧凑表：行高收紧，适合信息量不大的概览</span>
+                        <div class="ui-table-wrap">
+                            <table class="ui-table ui-table--compact">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">场次</th>
+                                        <th scope="col">类型</th>
+                                        <th scope="col" class="ui-num">人数</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>2026 年 9 月</td><td>月考（含赋分）</td><td class="ui-num">1091</td></tr>
+                                    <tr><td>2026 年 8 月</td><td>月考（仅原始分）</td><td class="ui-num">1073</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="ui-demo">
                         <span class="ui-demo__label">数据表格变体：首列固定、窄屏横向滑动、隔行底色、分组分隔线</span>
                         <div class="ui-table-wrap ui-table-wrap--data">
                             <table class="ui-table ui-table--data">
@@ -912,10 +990,20 @@
                         </div>
                         <p class="ui-table__note">示例数据；姓名列在横向滑动时固定在左侧。</p>
                     </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">规则</span>
+                        <ul class="ui-guide-points">
+                            <li><strong>数字列</strong>加 <code>ui-num</code> 右对齐；空值用 <code>ui-table__na</code> 的 <code>—</code>，不要留白。</li>
+                            <li><strong>行高</strong>内容少用 <code>ui-table--compact</code>；列多、读表优先用 <code>ui-table--data</code>（表头粘顶、首列固定、隔行底色、分组分隔线 <code>ui-table__cell--sep</code>）。</li>
+                            <li><strong>说明与图注</strong>放表格外的 <code>ui-table__note</code>；不要把说明塞进单元格。</li>
+                            <li><strong>窄屏</strong>交给 <code>ui-table-wrap</code> 横向滑动，页面本身不出现横向滚动；不要用表格做页面布局。</li>
+                            <li><strong>表格下载</strong>这类可点条目不用表格，用上面的链接跳转盒子 <code>ui-entry + ui-entry__ext</code>。</li>
+                        </ul>
+                    </div>
                 </section>
 
                 <section class="ui-guide-section" id="stats">
-                    <h2><span class="ui-guide-index">17</span>指标与进度</h2>
+                    <h2><span class="ui-guide-index">18</span>指标与进度</h2>
                     <p class="ui-guide-desc">三个以内指标用数字卡；进度条标明比例，颜色可以跟随状态。</p>
                     <div class="ui-demo">
                         <span class="ui-demo__label">示例指标</span>
@@ -939,7 +1027,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="overlays">
-                    <h2><span class="ui-guide-index">18</span>浮层与反馈</h2>
+                    <h2><span class="ui-guide-index">19</span>浮层与反馈</h2>
                     <p class="ui-guide-desc">弹层、Toast 和下拉菜单。弹层会锁住焦点，Esc 或点击遮罩关闭；Toast 自动消失。</p>
                     <div class="ui-demo">
                         <span class="ui-demo__label">弹层</span>
@@ -968,7 +1056,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="accordion">
-                    <h2><span class="ui-guide-index">19</span>折叠面板</h2>
+                    <h2><span class="ui-guide-index">20</span>折叠面板</h2>
                     <p class="ui-guide-desc">基于原生 <span class="ui-guide-inline-code">&lt;details&gt;</span>，不依赖脚本；一次只开一个可用原生 name 属性。</p>
                     <div class="ui-demo">
                         <div class="ui-accordion">
@@ -989,7 +1077,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="states">
-                    <h2><span class="ui-guide-index">20</span>状态</h2>
+                    <h2><span class="ui-guide-index">21</span>状态</h2>
                     <p class="ui-guide-desc">空状态、骨架屏和加载指示。</p>
                     <div class="ui-demo">
                         <div class="ui-guide-cols ui-guide-cols--3">
@@ -1015,7 +1103,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="pagination">
-                    <h2><span class="ui-guide-index">21</span>分页</h2>
+                    <h2><span class="ui-guide-index">22</span>分页</h2>
                     <p class="ui-guide-desc">当前页用填充态；不可用按钮降低透明度。</p>
                     <div class="ui-demo">
                         <nav class="ui-pagination" aria-label="分页示例">
@@ -1031,7 +1119,7 @@
                 </section>
 
                 <section class="ui-guide-section" id="charts">
-                    <h2><span class="ui-guide-index">22</span>图表</h2>
+                    <h2><span class="ui-guide-index">23</span>图表</h2>
                     <p class="ui-guide-desc">零依赖 SVG / HTML 图表：折线（面积 + 标线 + 滑动读数）和得分率条形对比，只消费 theme.css 变量。</p>
                     <div class="ui-demo">
                         <span class="ui-demo__label">折线 / 面积 + 双轴 + 标线（在图上滑动查看读数）</span>
