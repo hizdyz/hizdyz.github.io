@@ -9,12 +9,12 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228a">
-    <link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/fx.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/mail-guide.css?v=20261227a">
-    <link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
-    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261228a">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228c">
     <style>
         .filter-bar {
             display: flex;
@@ -356,10 +356,6 @@
             }
         }
 
-        .item .right .arrow { color: var(--muted); font-size: 15px; }
-
-        .item:hover { border-color: var(--muted); }
-
         .note {
             margin-top: 16px;
             padding: 14px 16px;
@@ -497,10 +493,10 @@
 
                 listEl.innerHTML = items.map((m, i) => `
                     <li class="stagger-child" style="--i:${i}">
-                        <a class="item" href="/${m.url}" target="_blank" rel="noopener">
-                            <span class="body">
-                                <span class="title">${m.title}</span>
-                                <span class="meta">
+                        <a class="ui-entry ui-entry--link ui-entry--ext" href="/${m.url}" target="_blank" rel="noopener">
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">${m.title}</span>
+                                <span class="ui-entry__meta">
                                     <span class="ui-tag">${m.subject}</span>
                                     <span class="ui-tag ui-tag--outline">${m.grade}</span>
                                     <span>${m.type}</span>
@@ -508,7 +504,7 @@
                                     <span>${m.date}</span>
                                 </span>
                             </span>
-                            <span class="right arrow">↗</span>
+                            <span class="ui-entry__ext" aria-hidden="true">↗</span>
                         </a>
                     </li>`).join('');
             }

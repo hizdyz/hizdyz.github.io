@@ -255,12 +255,20 @@ UI.init(document.querySelector('#my-panel'));
 - **中文排版**：中文与英文 / 数字之间加半角空格（「8 月」「9 月」「GitHub Pages」）；全角标点；省略号用「……」；站内称呼统一用「你」，不用「您」。
 - **不在页面上暴露**真实姓名、电话、QQ 等个人信息（`validate-data.mjs` 有隐私检查）。
 
-## 7. 图标
+## 7. 图标与媒体
 
 - 一律**内联 SVG**，不用图标字体、不引外部雪碧图；类名 `ui-icon`（18×18，`stroke="currentColor"`，`fill="none"`，`stroke-width` 1.7–1.8，`stroke-linecap` / `stroke-linejoin` 用 `round`）。
 - 颜色跟随文字色 `currentColor`，不单独写彩色图标；需要强调时给容器或图标写 `color: var(--accent-ink)`。
 - 装饰性图标加 `aria-hidden="true"`；图标按钮必须带 `aria-label`（用 `ui-icon-btn`，`×` 关闭按钮也一样）。
 - 图标尺寸别乱改：默认 18px；按钮内沿用 `ui-icon`；业务图形（如状态圆点）用 `ui-dot` / 圆角元素，不硬塞进 SVG。
+
+### 图片与媒体
+
+- 图片资源放 `assets/` 对应子目录（失物 `assets/lost/`、试卷 `assets/exams/`、表格 `assets/tables/`、模型 `assets/mascot/`）；内容 JSON 里写站内相对路径（`assets/lost/…`），页面渲染时统一补 `/`。
+- 试卷图片用 **webp**，单张 ≤ 200KB；投稿 / 失物照片转 jpg（质量约 85），单图尽量 ≤ 200KB。
+- 列表里的图片默认不加载：点开才创建 `img`（走 `ui-gallery`）；必须直接放的 `<img>` 加 `loading="lazy"`。
+- 所有 `<img>` 要写 `alt`（装饰图省略 `alt=""`）；容器 `border-radius: var(--radius-sm)` + `overflow: hidden`，`object-fit: cover`，多图 `aspect-ratio: 4 / 3` 两列网格。
+- 不内联大图 base64；图标一律 `ui-icon` 内联 SVG，不用图片当图标。
 
 ## 8. 组件
 
@@ -280,6 +288,7 @@ UI.init(document.querySelector('#my-panel'));
 | `ui-check` / `ui-radio` / `ui-switch` / `ui-slider` | 选择控件 | `ui-toast` | 轻提示 |
 | `ui-empty` / `ui-skeleton` / `ui-spinner` | 空态 / 骨架 / 加载 | `ui-pagination` | 分页 |
 | `ui-entry` | 信息盒子（无跳转 / 详情 → / 链接 ↗） | `ui-icon` | 18px 内联 SVG 图标 |
+| `ui-entry-fold` | 可展开信息盒子（通知折叠卡的简化版） | `ui-gallery` | 图片画廊（点开才加载） |
 | `ui-chart` | 折线 / 条形图表 | `ui-toolbar` | 工具栏 |
 
 使用规则：能用现成组件就不自造；一个交互只出现一个主按钮；表单字段必须带 label；弹层 / 菜单 / Toast 一次只维护一个实例；组件外观改动一律回 `ui-kit.css`，不在页面覆写。
@@ -374,8 +383,44 @@ UI.init(document.querySelector('#my-panel'));
 - **无跳转**：只放标题和副标题（可带元信息），不要箭头，整块不是链接。适合倒计时、说明、无详情页的状态信息。
 - **详情跳转**：`a.ui-entry.ui-entry--link` + 右侧 `ui-entry__arrow`（`→`，垂直居中，hover 右移 3px 并变 `--accent-ink`）。适合首页杂谈、历史成绩列表这类进站内详情或列表的条目。
 - **链接跳转**：`a.ui-entry.ui-entry--link.ui-entry--ext` + 右上 `ui-entry__ext`（`↗`，绝对定位在右上角）；打开站外资源或新窗口时带 `target="_blank" rel="noopener"`，适合资料、表格下载。
-- **弱化**：已找回 / 已过期等条目加 `ui-entry--dim`（半透明）。
-- 旧页面里的 `.item`（通知、失物、资料、搜索、历史）和首页 `.row` 是同一套盒子的早期实现，外观与 `ui-entry` 一致；**新页面统一用 `ui-entry`**，旧页面按需迁移。
+- **弱化**：已找回 / 已过期等条目加 `ui-entry--dim`（半透明）；长内容 / 带图条目用 `ui-entry--top`（顶部对齐）；右侧次要短标记用 `ui-entry__end`。
+- **可展开盒子**（通知折叠卡）：通知列表、需要展开看摘要的条目用 `ui-entry-fold`：
+
+```html
+<div class="ui-entry-fold" data-ui-fold>
+  <button class="ui-entry ui-entry-fold__head" type="button" aria-expanded="false">
+    <span class="ui-tag">放假</span>
+    <span class="ui-entry__body">
+      <span class="ui-entry__title">月休：1 月 1 日早上放假（不上早自习），1 月 3 日中午返校</span>
+      <span class="ui-entry__sub">学校 · 12-28</span>
+    </span>
+    <svg class="ui-entry__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="ui-entry-fold__panel">
+    <p class="ui-entry-fold__body">根据学校工作安排，本次月休安排如下：……</p>
+    <a class="ui-entry-fold__link" href="/pages/notices.html">去通知页看全文 →</a>
+  </div>
+</div>
+```
+
+  `data-ui-fold` 由 `UI.init` 自动接管：点击头部切换 `is-open`、`aria-expanded`，面板用 `max-height` 动画（减少动效时直接开合）；`ui-entry-fold__link` 是面板里的原文链接，不参与开合。动态插入的折叠盒请在插入后调用一次 `UI.init(容器)`。
+- **图片画廊**：条目里带投稿图片时用 `ui-gallery`（`data-ui-gallery` + `data-ui-gallery-imgs` 放图片路径数组，`UI.init` 负责绑定）：
+
+```html
+<div class="ui-gallery" data-ui-gallery data-ui-gallery-imgs='["assets/lost/a.jpg","assets/lost/b.jpg"]'>
+  <button class="ui-gallery__btn" type="button" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4.5 17 4.8-4.4 3.4 3 2.6-2.2L19.5 17"/></svg>
+    <span data-ui-gallery-label>查看图片 · 2 张</span>
+  </button>
+  <div class="ui-gallery__box" hidden></div>
+</div>
+```
+
+  点开才创建 `img`（默认一张都不下载，`loading="lazy"`，加载完淡入）；单张自动加 `ui-gallery__box--single` 铺满一行；每张图是打开原图的新窗口链接。
+- 原 `.item`（历史 / 资料 / 搜索 / 失物）与首页 `.row` 已全部迁移到 `ui-entry` / `ui-entry-fold`，`base.css` 不再保留条目样式。
+
 
 ### 表单
 
@@ -740,7 +785,7 @@ UI.chart(el, {
 
 
 ```js
-UI.init(root);              // 初始化 root 下列表/标签页/菜单等，可重复调用
+UI.init(root);              // 初始化 root 下 Tabs / 菜单 / 折叠盒 / 画廊等，可重复调用
 UI.toast(message, options); // { tone: 'ok'|'warn', duration: 2600 }
 UI.openModal(element);      // 打开某个 .ui-modal
 UI.closeModal(element);     // 关闭某个 .ui-modal
@@ -748,7 +793,7 @@ UI.sheetPicker(root, config); // 初始化底部弹层选择器，返回 api（�
 UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形对比图（type:'bars'）
 ```
 
-自动初始化时机是 `DOMContentLoaded`；脚本放在 `defer` 或页面末尾都可以。若内容是由接口后插入的，插入后调用一次 `UI.init(容器)`。`UI.sheetPicker` 不走自动初始化，需要显式调用一次。
+自动初始化时机是 `DOMContentLoaded`；脚本放在 `defer` 或页面末尾都可以。若内容是由接口后插入的，插入后调用一次 `UI.init(容器)`（`[data-ui-fold]`、`[data-ui-gallery]` 同样由它接管）。`UI.sheetPicker` 不走自动初始化，需要显式调用一次。
 
 关闭 Modal / Menu 有 180ms 的退出动画，完成后才会设置 `hidden` 并恢复焦点/滚动锁；`prefers-reduced-motion: reduce` 下立即完成。
 
@@ -787,6 +832,14 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 - 不要在页面 `<style>` 里重新定义 `ui-kit.css` 的组件；页面样式只写本页独有的布局。
 - 新增组件先补展示页，再补本文件；新组件继续用 `ui-` 前缀。
 
+### 性能与资源约定
+
+- 纯静态、零构建、零第三方运行时；脚本只有 `ui-kit.js`、`page-nav.js`、`mail-guide.js`、`fx.js`、`fx-auto.js`、`fireworks.js` 等原生 JS。
+- 字体只用系统栈，不加载 Web 字体；图标用内联 SVG，不用图标字体。
+- 图片按上一节「图片与媒体」控制体积并懒加载；成绩这类批量数据按场次分文件，不把所有历史塞进一个 JSON。
+- 特效按需：只有引用 `fx.css` 的页面才挂雪景 / 烟花；烟花样式由脚本判定模式后再注入。
+- 改 CSS / JS 后按页面内 `?v=` 规则 bump 版本号（改动哪个 bump 哪个），避免用户拿到旧缓存。
+
 ### 新增组件 / 改造组件流程
 
 1. 先在本文件第 2 节找现成 token，别新增额外颜色 / 圆角；确实缺变量就加在 `theme.css`，并同步 `THEME.md`。
@@ -795,12 +848,34 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 4. 同步本文件（规范 + 组件章节 + 已知边界）；改了 CSS / JS 记得按规范 bump 页面里的 `?v=` 版本号。
 5. `node scripts/check-css.mjs`、`node scripts/check-contrast.mjs`、`node scripts/validate-data.mjs` 全过再提交。
 
-## 12. 已知边界
+## 12. 页面模式（页内实现，暂未抽组件）
+
+页面级组合模式，视觉仍遵守本规范；体量或复用度还不够抽成通用组件，先在页面里维护：
+
+| 模式 | 位置 | 说明 |
+|---|---|---|
+| 课表网格 | `pages/timetable.html` | 班级用 `ui-picker`，年级用 `ui-chips`；网格以 `--line` 分隔，首列节次固定在左 |
+| 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
+| 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
+| 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
+| 风格 / 主题色选择器 | `pages/about.html` | 风格四选一 + 6 个主题色点；选中色环 45% 透明、正圆 `corner-shape: round` |
+| 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
+| 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
+
+## 13. 已知边界
 
 
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）
 - Toast 的显示不依赖 `requestAnimationFrame`，后台标签页也能显示
-- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），信息盒子已有标准实现 `ui-entry`；仍为页内自建、以后可按需抽成组件的：课表网格（`pages/timetable.html`）、倒计时 / 天气（`index.html`）、通知折叠卡与展开态（`pages/notices.html`）、图片懒加载画廊（`pages/lost.html`）、首页检索框（`index.html`，`ui-search` 已有但页面仍自建）、主题切换 / 风格 / 主题色选择器（`pages/about.html`）、首页全屏公告卡（`index.html`）
-- 旧条目类 `.item`（`base.css`，通知/失物/资料/搜索/历史）与首页 `.row` 与 `ui-entry` 并存：外观一致，新代码用 `ui-entry`；`.item` 还带着各页在 `board.css` / 纸感主题里的尺寸适配，迁移时逐页核对
+- 没有构建步骤、没有自动打包、没有第三方图标字体；图表与成绩宽表已纳入本库（`ui-chart`、`ui-table--data`），信息盒子 / 折叠盒 / 图片画廊已有标准实现（`ui-entry`、`ui-entry-fold`、`ui-gallery`）；仍为页内实现的模式见第 12 节，后续按需再抽组件
+- 通知列表完整版（`pages/notices.html`）与首页全屏公告卡体量较大、带页面专属状态，暂保留页内实现，没有强行套用 `ui-entry-fold`
 - 自定义 Select 依赖脚本且必须同时带 `data-ui-menu`、`data-ui-select`、`data-ui-menu-trigger`；不支持无 JS 的原生表单回退
+
+## 14. 变更记录
+
+| 日期 | 变化 |
+|---|---|
+| 2026-12-26 | 旧公共类 `.card/.btn/.tag/.chip/.empty/.sk` 合并进 `ui-kit`；`base.css` 只留骨架 |
+| 2026-12-28 | 由「UI 组件库」升级为「设计规范库」：补原则、变量、主题特效、布局、文案、图标、媒体、无障碍、页面模式、性能约定与新增流程；`ui.html` 改为规范展示页 |
+| 2026-12-28 | 新增 `ui-entry`（无跳转 / 详情 → / 链接 ↗）并迁移历史 / 资料 / 搜索 / 失物 / 首页杂谈；新增 `ui-entry-fold`（首页通知折叠卡）与 `ui-gallery`（失物图片画廊）；移除 `base.css` 的 `.item` 与首页 `.row` |

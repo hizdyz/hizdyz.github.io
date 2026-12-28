@@ -203,7 +203,7 @@ html[data-fx="on"] {
 }
 
 html[data-fx="on"] :is(
-    .ui-card, .ui-entry, .ui-skeleton, .item, .tabbar, .countdown, .row, .news-item,
+    .ui-card, .ui-entry, .ui-entry-fold, .ui-skeleton, .tabbar, .countdown,
     .notice, .search-box, .searchbar, .tile,
     .table-scroll, .ui-sheet__panel, .ui-select__trigger, .essay,
     .dep, .balance, .repo, .log-sk,
@@ -219,7 +219,7 @@ html[data-fx="on"] :is(
 
 @media (min-width: 900px) {
     html[data-fx="on"] :is(
-        .ui-card, .ui-entry, .ui-skeleton, .item, .tabbar, .countdown, .row, .news-item,
+        .ui-card, .ui-entry, .ui-entry-fold, .ui-skeleton, .tabbar, .countdown,
         .notice, .search-box, .searchbar, .tile,
         .table-scroll, .ui-sheet__panel, .ui-select__trigger, .essay,
         .dep, .balance, .repo, .log-sk,
@@ -283,9 +283,7 @@ html[data-theme="ink"] {
 html[data-theme="ink"] .page-title h1 { letter-spacing: .04em; }
 html[data-theme="ink"] .sec-head h2 { letter-spacing: .08em; }
 html[data-theme="ink"] .ui-card h2 { letter-spacing: .04em; }
-html[data-theme="ink"] .item .title { letter-spacing: .03em; }
 html[data-theme="ink"] .ui-entry__title { letter-spacing: .03em; }
-html[data-theme="ink"] .row .txt { letter-spacing: .03em; }
 html[data-theme="ink"] .notice-head .title { letter-spacing: .03em; line-height: 1.5; }
 html[data-theme="ink"] .notice-body p { letter-spacing: .02em; }
 html[data-theme="ink"] .essay .body { letter-spacing: .02em; }

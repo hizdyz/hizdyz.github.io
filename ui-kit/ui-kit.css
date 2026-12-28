@@ -334,6 +334,16 @@
     transition: color var(--dur-fast), transform var(--dur-fast);
 }
 .ui-entry--link:hover .ui-entry__arrow { color: var(--accent-ink); transform: translateX(3px); }
+.ui-entry--top { align-items: flex-start; }
+.ui-entry > .ui-tag { flex: 0 0 auto; }
+.ui-entry__end {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: nowrap;
+}
 .ui-entry--ext { padding-right: 34px; }
 .ui-entry__ext {
     position: absolute;
@@ -345,6 +355,99 @@
     transition: color var(--dur-fast);
 }
 .ui-entry--ext.ui-entry--link:hover .ui-entry__ext { color: var(--accent-ink); }
+
+/* 可展开信息盒子（通知折叠卡）：外层 ui-entry-fold，头部是 ui-entry 形态的按钮，
+   下面是 ui-entry-fold__panel；data-ui-fold + UI.init 自动接管开合 */
+.ui-entry-fold {
+    border: var(--border-w) solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+}
+.ui-entry-fold > .ui-entry {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--dur-fast);
+}
+.ui-entry-fold > .ui-entry:hover { background: var(--bg-soft); }
+.ui-entry-fold > .ui-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ui-entry__chev {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    transition: transform var(--dur-fast);
+}
+.ui-entry-fold.is-open .ui-entry__chev { transform: rotate(180deg); }
+.ui-entry-fold__panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--dur) var(--ease-soft);
+}
+.ui-entry-fold__body {
+    padding: 0 16px 14px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+.ui-entry-fold__link {
+    display: inline-block;
+    margin: -4px 16px 14px;
+    color: var(--accent-ink);
+    font-size: 12px;
+    text-decoration: none;
+}
+.ui-entry-fold__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 图片画廊：折叠按钮 + 懒加载网格（点开才创建 img） */
+.ui-gallery { margin-top: 8px; }
+.ui-gallery__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.ui-gallery__btn:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.ui-gallery__btn svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.ui-gallery__box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+.ui-gallery__box--single { grid-template-columns: 1fr; }
+.ui-gallery__item {
+    display: block;
+    max-height: 100%;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-soft);
+    aspect-ratio: 4 / 3;
+}
+.ui-gallery__box--single .ui-gallery__item { max-height: 340px; }
+.ui-gallery__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease-out);
+}
+.ui-gallery__img.is-loaded { opacity: 1; }
 
 /* ---------- 表单 ---------- */
 .ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1344,6 +1447,10 @@
 .ui-entry--link,
 .ui-entry__arrow,
 .ui-entry__ext,
+.ui-entry-fold > .ui-entry,
+.ui-entry-fold__panel,
+.ui-entry__chev,
+.ui-gallery__btn,
 .ui-input,
 .ui-textarea,
 .ui-search,
@@ -1437,6 +1544,11 @@
     .ui-entry--link,
     .ui-entry__arrow,
     .ui-entry__ext,
+    .ui-entry-fold > .ui-entry,
+    .ui-entry-fold__panel,
+    .ui-entry__chev,
+    .ui-gallery__btn,
+    .ui-gallery__img,
     .ui-select__trigger,
     .ui-select__chevron,
     .ui-select__option::after,

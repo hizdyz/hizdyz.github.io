@@ -9,10 +9,10 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228a">
-    <link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
-    <link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
-    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261228a">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228c">
     <style>
         /* 历史成绩：只放这一页独有的列表间距与小字 */
         .history-count {
@@ -29,27 +29,6 @@
         }
 
         .history-loading.is-slow { color: var(--accent-ink); }
-
-        /* 历史场次条目：整条上下居中，右侧只留箭头（不再加「查分」字样） */
-        #examList .item { align-items: center; }
-
-        #examList .item .right {
-            padding-left: 4px;
-            font-size: 16px;
-            line-height: 1;
-            color: var(--muted);
-            transition: transform var(--dur-fast), color var(--dur-fast);
-        }
-
-        #examList .item:hover .right {
-            color: var(--accent-ink);
-            transform: translateX(3px);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #examList .item .right { transition: none; }
-            #examList .item:hover .right { transform: none; }
-        }
 
         .history-foot {
             margin-top: 18px;
@@ -211,13 +190,13 @@
                 if (ex.updated) meta.push(`<span>更新 ${esc(ex.updated)}</span>`);
                 if (!meta.length && ex.note) meta.push(`<span>${esc(ex.note)}</span>`);
                 return `<li class="stagger-child" style="--i:${i}">
-                    <a class="item" href="/pages/scores.html?exam=${encodeURIComponent(ex.id)}"
+                    <a class="ui-entry ui-entry--link" href="/pages/scores.html?exam=${encodeURIComponent(ex.id)}"
                         aria-label="查看 ${esc(ex.name)} 成绩">
-                        <span class="body">
-                            <span class="title">${esc(ex.name)}</span>
-                            <span class="meta">${meta.join('')}</span>
+                        <span class="ui-entry__body">
+                            <span class="ui-entry__title">${esc(ex.name)}</span>
+                            <span class="ui-entry__meta">${meta.join('')}</span>
                         </span>
-                        <span class="right arrow" aria-hidden="true">→</span>
+                        <span class="ui-entry__arrow" aria-hidden="true">→</span>
                     </a>
                 </li>`;
             }).join('');

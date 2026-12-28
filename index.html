@@ -7,12 +7,12 @@
     <title>ZDYZ Unofficial</title>
     <meta name="description" content="曾都区第一高级中学（曾都一中）非官方网站，由学生维护。">
     <meta name="theme-color" content="#f7f7f4">
-    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228a">
-    <link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/fx.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/mail-guide.css?v=20261227a">
-    <link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
-    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261228a">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228c">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
     <style>
@@ -330,114 +330,6 @@
 
         ul { list-style: none; }
 
-        .row {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            padding: 13px 15px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .row:last-child { margin-bottom: 0; }
-
-        /* 链接形态的 row：去掉默认下划线，和按钮 row 长得一样 */
-        a.row { color: inherit; text-decoration: none; }
-        a.row:active { background: var(--bg-soft); }
-
-        a.row .go {
-            margin-left: auto;
-            color: var(--muted);
-            font-size: 13px;
-            flex: 0 0 auto;
-        }
-
-        .row .txt { font-family: var(--font-display); font-size: 14px; line-height: 1.45; }
-
-        .row.fail { background: transparent; border-style: dashed; }
-
-        .row.fail .txt small button {
-            margin-top: 6px;
-            font: inherit;
-            font-size: 12px;
-            color: var(--accent-ink);
-            background: none;
-            border: 0;
-            padding: 0;
-            cursor: pointer;
-        }
-
-        .row.more { justify-content: center; background: transparent; border-style: dashed; }
-
-        .row.more a {
-            font-size: 12.5px;
-            color: var(--accent-ink);
-            text-decoration: none;
-        }
-
-
-        /* 通知行：可点开看摘要 */
-        .news-item {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            margin-bottom: 8px;
-            overflow: hidden;
-        }
-
-        .news-item .row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            margin: 0;
-            padding: 13px 15px;
-            border: 0;
-            background: none;
-            border-radius: 0;
-            text-align: left;
-            font: inherit;
-            color: inherit;
-            cursor: pointer;
-        }
-
-        /* 标题占满剩余宽度，箭头才会贴右对齐；否则箭头跟着文字长度跑 */
-        .news-item .row .txt { flex: 1 1 auto; min-width: 0; }
-
-        .news-item .row .chev {
-            flex: 0 0 auto;
-            width: 14px;
-            height: 14px;
-            color: var(--muted);
-            transition: transform .22s cubic-bezier(.33, 1, .68, 1);
-        }
-
-        .news-item.open .row .chev { transform: rotate(180deg); }
-
-        .news-more {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height .26s cubic-bezier(.33, 1, .68, 1);
-        }
-
-        .news-more p {
-            padding: 0 16px 14px;
-            font-size: 12.5px;
-            line-height: 1.75;
-            color: var(--muted);
-            white-space: pre-line;
-        }
-
-        .news-more a {
-            display: inline-block;
-            margin: 0 16px 14px;
-            font-size: 12px;
-            color: var(--accent-ink);
-        }
-        .row .txt small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-        .row .end { margin-left: auto; font-size: 12px; color: var(--muted); flex: 0 0 auto; }
 
         .tile-link {
             display: inline-block;
@@ -498,9 +390,6 @@
             .countdown .wx-days,
             .countdown .wx-tip { display: none; }
         }
-
-        /* 行内标签不参与压缩（其余样式来自 base.css） */
-        .row .ui-tag { flex: 0 0 auto; }
 
         /* 页脚：烟花纯享版入口（按钮外观全用 ui-btn 标准，这里只摆间距） */
         .foot-cta { margin-bottom: 10px; }
@@ -655,6 +544,7 @@
         }
 </style>
     <script src="/assets/js/page-nav.js?v=20261227a"></script>
+    <script src="/ui-kit/ui-kit.js?v=20261228b" defer></script>
 </head>
 
 <body data-page="index">
@@ -853,14 +743,14 @@
                 <h2>最新通知</h2>
                 <a href="/pages/notices.html">全部 →</a>
             </div>
-            <ul id="newsList" class="stagger"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
+            <ul id="newsList" class="list stagger"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
         </section>
 
         <section class="sec-talk">
             <div class="sec-head">
                 <h2>杂谈</h2>
             </div>
-            <ul id="talkList"><li class="ui-skeleton ui-skeleton--row"></li></ul>
+            <ul id="talkList" class="list"><li class="ui-skeleton ui-skeleton--row"></li></ul>
         </section>
 
         <section class="sec-go">
@@ -960,11 +850,6 @@
             } catch (e) {
                 dataFailed = true;
                 console.warn('内容加载失败', e);
-            }
-
-            function failRow(msg) {
-                return '<li class="row fail"><span class="txt">' + msg +
-                    '<small><button type="button" onclick="location.reload()">重试</button></small></span></li>';
             }
 
             /* ---------- 投稿邮箱 ---------- */
@@ -1216,20 +1101,6 @@
             paintCd();
             setInterval(paintCd, 1000);
 
-            /* ---------- 列表 ---------- */
-            function renderList(el, items) {
-                if (!items.length) {
-                    el.innerHTML = '<li class="row"><span class="txt">暂时没有内容</span></li>';
-                    return;
-                }
-                el.innerHTML = items.map((it, i) => `
-                    <li class="row" style="--i:${i}">
-                        <span class="ui-tag${it.warn ? ' ui-tag--warn' : ''}">${it.tag}</span>
-                        <span class="txt">${it.text}<small>${it.note || ''}</small></span>
-                        ${it.end ? `<span class="end">${it.end}</span>` : ''}
-                    </li>`).join('');
-            }
-
 
             /* ---------- 访问计数：1×1 像素，只数次数，不收集任何信息 ---------- */
             (function () {
@@ -1458,20 +1329,24 @@
             const talks = Array.isArray(notices.essays) ? notices.essays : [];
             const talkList = $('talkList');
             if (talkList) {
-                talkList.className = talks.length ? 'stagger' : '';
+                talkList.className = talks.length ? 'list stagger' : 'list';
                 talkList.innerHTML = talks.length
                     ? talks.map((t, i) => {
-                        const head = `<span class="ui-tag">${t.tag || '杂谈'}</span>` +
-                            `<span class="txt">${t.title}${t.note ? `<small>${t.note}</small>` : ''}</span>`;
                         /* 独立页（诗歌）走 url；普通杂谈走 essay.html?id= */
                         const href = t.url || (t.body ? `/pages/essay.html?id=${t.id}` : '');
-                        const tag = href ? 'a' : 'div';
-                        const attr = href ? ` href="/${href}"` : '';
-                        const go = href ? '<span class="go">→</span>' : '';
-                        return `<li class="news-item" style="--i:${i}">` +
-                            `<${tag} class="row"${attr}>${head}${go}</${tag}></li>`;
+                        const inner = `<span class="ui-tag">${t.tag || '杂谈'}</span>` +
+                            `<span class="ui-entry__body">` +
+                            `<span class="ui-entry__title">${t.title}</span>` +
+                            (t.note ? `<span class="ui-entry__sub">${t.note}</span>` : '') +
+                            `</span>`;
+                        if (href) {
+                            return `<li style="--i:${i}">` +
+                                `<a class="ui-entry ui-entry--link" href="/${href}">${inner}` +
+                                `<span class="ui-entry__arrow" aria-hidden="true">→</span></a></li>`;
+                        }
+                        return `<li style="--i:${i}"><div class="ui-entry">${inner}</div></li>`;
                     }).join('')
-                    : '<li class="row"><span class="txt">还没有内容<small>以后会在这里写点别的</small></span></li>';
+                    : '<li><div class="ui-entry"><span class="ui-entry__body"><span class="ui-entry__title">还没有内容</span><span class="ui-entry__sub">以后会在这里写点别的</span></span></div></li>';
             }
 
             /* 首页只放 7 天内的，更早的去通知页看 */
@@ -1497,42 +1372,34 @@
             const newsEl = $('newsList');
 
             if (dataFailed) {
-                /* 上面已经渲染过错误行 */
+                newsEl.className = 'list';
+                newsEl.innerHTML = '<li><div class="ui-entry"><span class="ui-entry__body"><span class="ui-entry__title">通知加载失败</span><span class="ui-entry__sub"><button class="ui-btn ui-btn--link ui-btn--sm" type="button" onclick="location.reload()">重试</button></span></span></div></li>';
             } else if (!freshNews.length) {
-                newsEl.className = '';
-                newsEl.innerHTML = '<li class="row"><span class="txt">最近 7 天没有新通知<small>更早的在通知页</small></span></li>';
+                newsEl.className = 'list';
+                newsEl.innerHTML = '<li><div class="ui-entry"><span class="ui-entry__body"><span class="ui-entry__title">最近 7 天没有新通知</span><span class="ui-entry__sub">更早的在通知页</span></span></div></li>';
             } else {
-                newsEl.className = 'stagger';
+                newsEl.className = 'list stagger';
                 newsEl.innerHTML = freshNews.map((n, i) => `
-                    <li class="news-item" style="--i:${i}">
-                        <button class="row" type="button" aria-expanded="false">
-                            <span class="ui-tag">${n.tag}</span>
-                            <span class="txt">${n.title}<small>${n.source} · ${n.date}${n.time ? ' ' + n.time : ''}</small></span>
-                            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m6 9 6 6 6-6" />
-                            </svg>
-                        </button>
-                        <div class="news-more">
-                            <p>${n.summary || '暂无摘要'}</p>
-                            ${n.link ? `<a href="/${n.link}" target="_blank" rel="noopener">查看原文 ↗</a>` : ''}
+                    <li style="--i:${i}">
+                        <div class="ui-entry-fold" data-ui-fold>
+                            <button class="ui-entry ui-entry-fold__head" type="button" aria-expanded="false">
+                                <span class="ui-tag">${n.tag}</span>
+                                <span class="ui-entry__body">
+                                    <span class="ui-entry__title">${n.title}</span>
+                                    <span class="ui-entry__sub">${n.source} · ${n.date}${n.time ? ' ' + n.time : ''}</span>
+                                </span>
+                                <svg class="ui-entry__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+                            <div class="ui-entry-fold__panel">
+                                <p class="ui-entry-fold__body">${n.summary || '暂无摘要'}</p>
+                                ${n.link ? `<a class="ui-entry-fold__link" href="/${n.link}" target="_blank" rel="noopener">查看原文 ↗</a>` : ''}
+                            </div>
                         </div>
                     </li>`).join('');
-
-                newsEl.querySelectorAll('.news-item').forEach((li) => {
-                    const btn = li.querySelector('button.row');
-                    const more = li.querySelector('.news-more');
-                    btn.addEventListener('click', () => {
-                        const open = li.classList.toggle('open');
-                        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                        if (open) {
-                            more.style.maxHeight = more.scrollHeight + 'px';
-                        } else {
-                            more.style.maxHeight = more.scrollHeight + 'px';
-                            requestAnimationFrame(() => { more.style.maxHeight = '0px'; });
-                        }
-                    });
-                });
+                if (window.UI && UI.init) UI.init(newsEl);
             }
 
             renderChips();

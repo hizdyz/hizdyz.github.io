@@ -112,23 +112,7 @@ section { margin-top: var(--sp-3); }
 /* ---------- 列表 ---------- */
 .list { list-style: none; }
 
-.item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 13px var(--sp-3);
-    background: var(--card);
-    border: var(--border-w) solid var(--line);
-    border-radius: var(--radius);
-    margin-bottom: 8px;
-    text-decoration: none;
-    color: inherit;
-}
-
-.item:last-child { margin-bottom: 0; }
-
-/* 列表项外层是 li 时，间距要加在 li 上：
-   否则每个 .item 都是自己 li 的 last-child，margin 会被清成 0 */
+/* 列表项外层是 li 时，间距加在 li 上（信息盒子的外观在 ui-kit 的 ui-entry） */
 .list > li {
     margin-bottom: 8px;
 }
@@ -136,29 +120,6 @@ section { margin-top: var(--sp-3); }
 .list > li:last-child {
     margin-bottom: 0;
 }
-
-.list > li > .item {
-    margin-bottom: 0;
-}
-.item .body { flex: 1 1 auto; min-width: 0; }
-
-.item .title {
-    font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 1.45;
-    word-break: break-word;
-}
-
-.item .meta {
-    margin-top: 4px;
-    font-size: var(--fs-meta);
-    color: var(--muted);
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.item .right { flex: 0 0 auto; font-size: 12px; color: var(--muted); }
 
 /* ---------- 页脚 ---------- */
 footer {
@@ -269,7 +230,7 @@ html.page-enter .wrap {
 
 .stagger > * {
     /* 用 backwards 不用 both：动画结束后不再保留 opacity/transform 动画效果，
-       否则这一层会成为 backdrop root，把子元素的毛玻璃挡掉（失物/资料列表就是 li 里套 .item） */
+       否则这一层会成为 backdrop root，把子元素的毛玻璃挡掉（失物/资料列表就是 li 里套 .ui-entry） */
     animation: item-in .26s var(--ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 28ms);
 }

@@ -9,12 +9,12 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228a">
-    <link rel="stylesheet" href="/assets/css/base.css?v=20261226b">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/fx.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/mail-guide.css?v=20261227a">
-    <link rel="stylesheet" href="/assets/css/board.css?v=20261226b">
-    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228b">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261228a">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228c">
     <style>
         .tabs {
             display: flex;
@@ -23,64 +23,10 @@
         }
 
 
-        .item.resolved { opacity: .55; }
+        .ui-entry--dim .ui-entry__title { text-decoration: line-through; }
 
-        .item.resolved .title { text-decoration: line-through; }
-
-        /* 图片：点开才加载 */
-        .gal {
-            margin-top: 8px;
-        }
-
-        .gal-btn {
-            font: inherit;
-            font-size: 12px;
-            color: var(--accent-ink);
-            background: var(--accent-soft);
-            border: 0;
-            border-radius: var(--radius-pill);
-            padding: 5px 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .gal-btn svg { width: 13px; height: 13px; }
-
-        .gal-box {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .gal-box.single {
-            grid-template-columns: 1fr;
-        }
-
-        .gal-box.single a {
-            max-height: 340px;
-        }
-
-        .gal-box a {
-            display: block;
-            border-radius: var(--radius-sm);
-            overflow: hidden;
-            background: var(--bg-soft);
-            aspect-ratio: 4 / 3;
-        }
-
-        .gal-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            opacity: 0;
-            transition: opacity .25s;
-        }
-
-        .gal-box img.on { opacity: 1; }
+        /* 图片画廊样式在 ui-kit.css（ui-gallery），这里只留位置间距 */
+        .ui-entry .ui-gallery { margin-top: 8px; }
 
         .note {
             display: block;
@@ -275,49 +221,11 @@
             function pics(item) {
                 const list = (item.imgs && item.imgs.length) ? item.imgs : (item.img ? [item.img] : []);
                 if (!list.length) return '';
-                return '<div class="gal" data-gal data-imgs=\'' + JSON.stringify(list).replace(/'/g, '&#39;') + '\'>' +
-                    '<button class="gal-btn" type="button" aria-expanded="false">' +
-                    IMG_ICON + '<span class="gal-label">查看图片 · ' + list.length + ' 张</span></button>' +
-                    '<div class="gal-box' + (list.length === 1 ? ' single' : '') + '" hidden></div></div>';
-            }
-
-            /* 展开时才创建 img，没点开的图片一张都不下载 */
-            function expandGallery(btn) {
-                const gal = btn.closest('[data-gal]');
-                const box = gal.querySelector('.gal-box');
-                const open = btn.getAttribute('aria-expanded') === 'true';
-
-                const label = btn.querySelector('.gal-label');
-                const total = JSON.parse(gal.dataset.imgs || '[]').length;
-
-                if (open) {
-                    box.hidden = true;
-                    btn.setAttribute('aria-expanded', 'false');
-                    label.textContent = '查看图片 · ' + total + ' 张';
-                    return;
-                }
-
-                if (!box.children.length) {
-                    const imgs = JSON.parse(gal.dataset.imgs || '[]');
-                    imgs.forEach((src) => {
-                        const url = /^(https?:|\/)/.test(src) ? src : '/' + src;
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.target = '_blank';
-                        a.rel = 'noopener';
-                        const img = document.createElement('img');
-                        img.alt = '投稿图片';
-                        img.loading = 'lazy';
-                        img.addEventListener('load', () => img.classList.add('on'));
-                        img.src = url;
-                        a.appendChild(img);
-                        box.appendChild(a);
-                    });
-                }
-
-                box.hidden = false;
-                btn.setAttribute('aria-expanded', 'true');
-                label.textContent = '收起图片';
+                return '<div class="ui-gallery" data-ui-gallery data-ui-gallery-imgs=\'' +
+                    JSON.stringify(list).replace(/'/g, '&#39;') + '\'>' +
+                    '<button class="ui-gallery__btn" type="button" aria-expanded="false">' +
+                    IMG_ICON + '<span data-ui-gallery-label>查看图片 · ' + list.length + ' 张</span></button>' +
+                    '<div class="ui-gallery__box" hidden></div></div>';
             }
 
             function renderList() {
@@ -349,11 +257,11 @@
                     const tagCls = i.kind === '寻找' ? 'warn' : 'ok';
                     return `
                     <li style="--i:${idx}">
-                        <div class="item${resolved ? ' resolved' : ''}">
+                        <div class="ui-entry ui-entry--top${resolved ? ' ui-entry--dim' : ''}">
                             <span class="ui-tag ui-tag--${tagCls}">${i.kind}</span>
-                            <span class="body">
-                                <span class="title">${i.title}</span>
-                                <span class="meta">
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">${i.title}</span>
+                                <span class="ui-entry__meta">
                                     <span>${i.place}</span>
                                     <span>${i.date}</span>
                                     <span>${i.status}</span>
@@ -366,12 +274,8 @@
                         </div>
                     </li>`;
                 }).join('');
+                if (window.UI && UI.init) UI.init(listEl);
             }
-
-            listEl.addEventListener('click', (e) => {
-                const btn = e.target.closest('.gal-btn');
-                if (btn) expandGallery(btn);
-            });
 
             bindMail();
             renderTabs();
@@ -396,6 +300,7 @@
         <a href="/pages/search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
     </nav>
 
+    <script src="/ui-kit/ui-kit.js?v=20261228b"></script>
     <script src="/assets/js/mail-guide.js?v=20261226b"></script>
     <script src="/assets/js/fx-auto.js?v=20261228a"></script>
 </body>

@@ -22,6 +22,8 @@
         initSliders(root);
         initMenus(root);
         initSelects(root);
+        initFolds(root);
+        initGalleries(root);
         installGlobals();
     }
 
@@ -59,6 +61,85 @@
         return '';
     }
 
+
+    /* ---------- Folds（可展开信息盒子） ---------- */
+    function setFold(fold, open) {
+        var head = fold.querySelector('.ui-entry-fold__head');
+        var panel = fold.querySelector('.ui-entry-fold__panel');
+        if (!head || !panel) return;
+        fold.classList.toggle('is-open', open);
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (prefersReducedMotion()) {
+            panel.style.maxHeight = open ? 'none' : '0px';
+            return;
+        }
+        if (open) {
+            panel.style.maxHeight = panel.scrollHeight + 'px';
+        } else {
+            panel.style.maxHeight = panel.scrollHeight + 'px';
+            requestAnimationFrame(function () { panel.style.maxHeight = '0px'; });
+        }
+    }
+
+    function initFolds(root) {
+        var folds = root.querySelectorAll('[data-ui-fold]');
+        Array.prototype.forEach.call(folds, function (fold) {
+            if (fold.__uiFoldReady) return;
+            fold.__uiFoldReady = true;
+            var head = fold.querySelector('.ui-entry-fold__head');
+            if (!head) return;
+            head.addEventListener('click', function () {
+                setFold(fold, !fold.classList.contains('is-open'));
+            });
+        });
+    }
+
+    /* ---------- Galleries（图片画廊，点开才加载图片） ---------- */
+    function initGalleries(root) {
+        var gals = root.querySelectorAll('[data-ui-gallery]');
+        Array.prototype.forEach.call(gals, function (gal) {
+            if (gal.__uiGalleryReady) return;
+            gal.__uiGalleryReady = true;
+            var btn = gal.querySelector('.ui-gallery__btn');
+            var box = gal.querySelector('.ui-gallery__box');
+            var label = gal.querySelector('[data-ui-gallery-label]');
+            var imgs = [];
+            try { imgs = JSON.parse(gal.getAttribute('data-ui-gallery-imgs') || '[]'); } catch (e) { imgs = []; }
+            if (!btn || !box || !imgs.length) return;
+            if (imgs.length === 1) box.classList.add('ui-gallery__box--single');
+            if (label) label.textContent = '查看图片 · ' + imgs.length + ' 张';
+            btn.addEventListener('click', function () {
+                var open = btn.getAttribute('aria-expanded') === 'true';
+                if (open) {
+                    box.hidden = true;
+                    btn.setAttribute('aria-expanded', 'false');
+                    if (label) label.textContent = '查看图片 · ' + imgs.length + ' 张';
+                    return;
+                }
+                if (!box.children.length) {
+                    imgs.forEach(function (src) {
+                        var url = /^(https?:|\/)/.test(src) ? src : '/' + src;
+                        var a = document.createElement('a');
+                        a.className = 'ui-gallery__item';
+                        a.href = url;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        var img = document.createElement('img');
+                        img.className = 'ui-gallery__img';
+                        img.alt = '投稿图片';
+                        img.loading = 'lazy';
+                        img.addEventListener('load', function () { img.classList.add('is-loaded'); });
+                        img.src = url;
+                        a.appendChild(img);
+                        box.appendChild(a);
+                    });
+                }
+                box.hidden = false;
+                btn.setAttribute('aria-expanded', 'true');
+                if (label) label.textContent = '收起图片';
+            });
+        });
+    }
 
     /* ---------- Sliders ---------- */
     function paintSlider(input) {
