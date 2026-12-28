@@ -1,14 +1,23 @@
-# ZDYZ UI Kit
+# ZDYZ 设计规范库
 
-站内页面共用的一套零依赖组件库，**已合并为全站唯一的公共组件层**（2026-12-26 起）：
+站点的设计规范与组件实现都放在这里，是**全站唯一的设计来源**（2026-12-28 由「UI 组件库」升级；组件层自 2026-12-26 合并后覆盖全站）：
 
-- `theme.css` 负责颜色、圆角、字体、阴影和动效变量；组件只消费这些变量。
-- `base.css` 只保留站点外框（顶栏、页脚、底部导航、页面过渡）、列表/条目等结构。
-- `ui-kit.css` 提供带 `.ui-` 前缀的全部公共控件（按钮、标签、胶囊、卡片、表单、标签页、弹层、表格、骨架、空状态等）。
-- `ui-kit.js` 只处理需要状态的交互，不引入任何第三方库、不打包。
-- 旧页面自带的 `.tag` / `.chip` / `.chips` / `.btn` / `.card` / `.empty` / `.sk` 已迁移到 `ui-*` 或 `ui-skeleton--row`，基样式已从 `base.css` 移除，页面不要再用旧类。
+- **设计规范**：设计原则、设计变量（颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效）、主题与特效、布局、图标、文案、无障碍
+- **组件实现**：`ui-kit.css` 提供带 `.ui-` 前缀的全部公共控件；`ui-kit.js` 只处理需要状态的交互；零依赖、无构建
+- `assets/css/theme.css` 是变量的唯一来源，组件和页面只消费这些变量
+- `assets/css/base.css` 只保留站点外框（顶栏、页脚、底部导航、页面过渡）、列表 / 条目等结构
+- 旧页面自带的 `.tag` / `.chip` / `.chips` / `.btn` / `.card` / `.empty` / `.sk` 已迁移到 `ui-*` 或 `ui-skeleton--row`，基样式已从 `base.css` 移除，页面不要再用旧类
+- 可交互展示页：[`ui.html`](ui.html)
 
-展示页：[`ui.html`](ui.html)。
+**文档地图**
+
+| 想知道 | 看这里 |
+|---|---|
+| 设计原则、变量、组件用法、页面约束 | 本文件 |
+| 可交互对照、所有 token 与组件 demo | [`ui.html`](ui.html) |
+| 换主题 / 主题色 / 超圆角 / 毛玻璃 | [`THEME.md`](../THEME.md) |
+| 动效、季节特效（雪景 / 烟花）、桌面版 | [`docs/STYLE.md`](../docs/STYLE.md) |
+| 内容数据字段与录入 | [`README.md`](../README.md) |
 
 ## 快速开始
 
@@ -28,18 +37,126 @@
 UI.init(document.querySelector('#my-panel'));
 ```
 
-## 文件
+## 1. 设计原则
 
-| 文件 | 内容 |
+| 原则 | 意思 |
 |---|---|
-| `ui-kit.css` | 全部组件样式，类名统一 `ui-` |
-| `ui-kit.js` | Tabs、Modal、Toast、Menu、自定义 Select、Sheet Picker、Segmented、Chip 组等交互 |
-| `README.md` | 本文件 |
-| `ui.html` | 可交互展示页 |
+| **克制** | 一屏一个重点；层级靠留白、字重、明度拉开，不靠颜色堆叠。装饰性元素能不画就不画。 |
+| **一致** | 颜色、圆角、间距、字体、阴影、动效只取 `theme.css` 的变量；控件一律用现成的 `ui-*` 组件，不自造。 |
+| **可读优先** | 正文 14px / 行高 1.7，对比度 ≥ 4.5:1；成绩、试卷这类读表页面挂在优先降级名单里（不加特效）。 |
+| **主题友好** | 页面不写死颜色和圆角，自动继承默认 / 纸感 / 深色 / 6 个主题色；雪景、烟花走同一套毛玻璃变量。 |
+| **可降级** | 动效尊重 `prefers-reduced-motion`；脚本失败内容照常显示；不引入第三方库、不加构建步骤。 |
 
-CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体。`ui-kit.css` 额外声明了几个组件内部变量：`--ui-control-h`、`--ui-control-h-sm`、`--ui-control-h-lg`、`--ui-control-radius`、`--ui-focus-ring`、`--ui-pop-shadow`、`--ui-width-duration`，它们只是组件尺寸/焦点/阴影/宽动画时长的统一入口。
+## 2. 设计变量（Design Tokens）
 
-## 动效
+所有变量定义在 `assets/css/theme.css` 的 `:root`（深色在 `@media (prefers-color-scheme: dark)`，纸感在 `html[data-theme="ink"]`，烟花在 `html[data-fx="on"][data-fx-mode="fireworks"]`）。**页面和组件里不写死值**。
+
+### 2.1 颜色
+
+| 组 | 变量 | 默认浅色 | 用途与规则 |
+|---|---|---|---|
+| 表面 | `--bg` | `#f7f7f4` | 页面底色 |
+| | `--bg-soft` | `#efefea` | 嵌套区块、代码底、输入底 |
+| | `--card` | `#ffffff` | 卡片、弹层、控件底 |
+| | `--card-soft` | `#f4f4f0` | 卡片内嵌块、次级表面、hover 底 |
+| | `--tabbar-bg` | `rgba(247, 247, 244, .86)` | 底部导航、磨砂条 |
+| 文字 | `--ink` | `#14161a` | 主文字、标题 |
+| | `--ink-soft` | `#2c3038` | 次级正文、长文 |
+| | `--muted` | `#6b7280` | 说明、辅助信息、占位符 |
+| 边框 | `--line` | `rgba(20, 22, 26, .09)` | 装饰性分隔、卡片描边 |
+| | `--line-strong` | `rgba(20, 22, 26, .18)` | hover、强调边框 |
+| | `--line-control` | `rgba(20, 22, 26, .5)` | 可交互控件边界（≥ 3:1） |
+| 主题色 | `--accent` | `#0090fe` | 填充、图形、边框、图表线（取样色） |
+| | `--accent-ink` | `#0a69d2` | **文字强调**（浅色为同色系加深版） |
+| | `--accent-soft` | `rgba(0, 144, 254, .12)` | 淡底标签、选中底、聚焦环 |
+| 状态 | `--warn` / `--warn-soft` | `#a34a08` / `rgba(163, 74, 8, .12)` | 提醒、待处理、寻找 |
+| | `--ok` / `--ok-soft` | `#146c34` / `rgba(20, 108, 52, .12)` | 成功、已找回、拾到 |
+
+- **文字一律用 `color: var(--accent-ink)`**，填充 / 图形 / 边框用 `var(--accent)`，淡底用 `var(--accent-soft)`；取样亮色在白底只有 1.7–3.7:1，不能直接当正文。
+- 对比度红线：正文 / 标签文字 ≥ **4.5:1**，可交互控件边界 ≥ **3:1**。改配色后跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。
+- 深色模式由 `prefers-color-scheme` 自动切，不要在页面里写死 `#fff` / `#000`。
+- 主题色 6 色表见第 4 节与 [`THEME.md`](../THEME.md)。
+
+### 2.2 字体
+
+| 变量 | 值 / 用途 |
+|---|---|
+| `--font-sans` | 系统无衬线栈（`-apple-system`, `PingFang SC`, `Noto Sans SC`, `Microsoft YaHei`…），默认正文与控件 |
+| `--font-serif` | 宋体系；只在纸感主题作为标题与长文 |
+| `--font-mono` | 等宽：代码、token 名、学号类数字 |
+| `--font-display` | 标题字体，默认 = `--font-sans`；纸感切到 `--font-serif` |
+| `--font-reading` | 长文阅读字体，默认 = `--font-sans`；纸感切到 `--font-serif` |
+
+**字号阶梯**（全部取变量，别再发明中间值）：
+
+| 变量 | 值 | 用在哪 |
+|---|---|---|
+| `--fs-h1` | `clamp(26px, 7.2vw, 34px)` | 页面主标题 `.page-title h1` |
+| `--fs-h2` | `12px` | 区块小标题 / 眉题（小号大写间距感） |
+| `--fs-title` | `14.5px` | 条目标题、卡片标题 |
+| `--fs-body` | `14px` | 正文 |
+| `--fs-meta` | `11.5px` | 辅助信息、日期、来源 |
+| `--fs-tiny` | `11px` | 最小注释，别用在要读的内容上 |
+| `--lh-tight` | `1.2`（纸感 1.3） | 大数字、标题 |
+| `--lh-body` | `1.7` | 正文、长文 |
+
+### 2.3 间距
+
+| 变量 | 值 | 变量 | 值 |
+|---|---|---|---|
+| `--sp-1` | 6px | `--sp-4` | 18px |
+| `--sp-2` | 10px | `--sp-5` | 24px |
+| `--sp-3` | 14px | `--sp-6` | 32px |
+
+- `--page-x`（18px）：页面左右留白，所有页面统一
+- `--max-w`（560px）：手机单栏内容宽；桌面由 `board.css` 放宽
+- 间距优先用这 6 档；容器内边距、卡片间距、控件间距都从这里选，不临时写 `padding: 13px` 这种。
+
+### 2.4 圆角与超圆角
+
+| 变量 | 值 | 用在哪 |
+|---|---|---|
+| `--radius-xs` | 6px | 小按钮、标签、小方块 |
+| `--radius-sm` | 10px | 控件默认圆角（`--ui-control-radius`） |
+| `--radius` | 14px | 中等卡片、区块 |
+| `--radius-lg` | 18px | 卡片、demo 容器 |
+| `--radius-xl` | 22px | 大卡片、全屏公告 |
+| `--radius-pill` | 999px | 胶囊、chips、圆角按钮 |
+| `--border-w` | 1px | 统一描边宽 |
+
+- **超圆角**：`@supports (corner-shape: superellipse(1.4))` 成立时（Chrome / Edge 139+）全站 `*`、`*::before`、`*::after` 统一 `corner-shape: superellipse(1.4)`，所有 `border-radius` 自动从正圆弧变成超椭圆；不支持的浏览器整块忽略、回退普通圆角。
+- **正圆元素**（`border-radius: 50%`：主题色点、单选圆点、开关钮、滑块拇指、spinner、圆点）必须在自己那条规则里写 `corner-shape: round;`，否则会被拉成超椭圆。
+- 新增圆角时优先用变量，不要在页面里直接写数值。
+
+### 2.5 阴影与模糊
+
+| 变量 | 用途 |
+|---|---|
+| `--shadow-1` | 卡片、浮起块的默认阴影 |
+| `--shadow-2` | 弹层、下拉菜单、Toast 的悬浮阴影（`--ui-pop-shadow`） |
+| `--blur` / `--blur-strong` | 顶栏 / 底部导航磨砂模糊（18px / 20px） |
+| `--fx-blur` / `--fx-blur-lg` | 雪景 / 烟花毛玻璃模糊（默认 8px / 14px；烟花覆盖 6px / 10px） |
+
+### 2.6 层级（z-index）
+
+| 层 | 值 | 说明 |
+|---|---|---|
+| 背景特效层 | `0` | `.fx` / `.fw`（雪景、烟花） |
+| 内容 | `1` | `.wrap` 相对定位，位于背景之上 |
+| 底部导航 | `40` | `.tabbar`；首页近景雪是 `44` |
+| 下拉菜单 | `70` | `.ui-menu__list`（fixed 定位） |
+| 底部弹层 | `230` | `.ui-sheet`（picker） |
+| Modal | `250` | `.ui-modal` |
+| Toast | `320` | `.ui-toasts` |
+
+不要另起一套数字；新浮层按上表插空或往后排，并在本表登记。
+
+### 2.7 动效变量
+
+`--ease-out` `--ease-soft` 用于页面过渡；四套统一曲线见第 3 节；时长 `--dur-fast` .18s、`--dur` .26s、进度条 `--ui-width-duration` .5s。
+
+## 3. 动效规范
+
 
 全库统一使用 `theme.css` 根作用域里的四套曲线，不在组件里另写缓动：
 
@@ -57,7 +174,80 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 - 进度条进入时用 `ios-start` 做 `scaleX` 入场；宽度增长用 `ios-start`，需要收缩时给外层 `ui-progress` 加 `is-shrinking` 后再改宽度，会切到 `ios-end`。
 - 页面自己的 CSS 如果新增动效，也直接 `var(--default-bezier-start)` / `var(--default-bezier-end)`，不要写裸的 `ease` / `linear` / `cubic-bezier()`。
 
-## 组件清单
+## 4. 主题、主题色与特效
+
+- **主题**（`html[data-theme]`）：默认（`:root`）、`ink` 纸感；深色由 `prefers-color-scheme: dark` 自动切，每套主题各带一份深色值。
+- **主题色**（仅默认主题，`html[data-accent]`）：蓝（默认）/ 青 / 绿 / 橙 / 紫 / 玫红，从 macOS Accent 色板取样：
+
+| data-accent | 名称 | 取样色（色点 / `--accent` / 深色 `--accent-ink`） | 浅色 `--accent-ink` |
+|---|---|---|---|
+| 不写 / `blue` | 蓝（默认） | `#0090fe` | `#0a69d2` |
+| `cyan` | 青 | `#34d3fb` | `#0b7286` |
+| `green` | 绿 | `#31d059` | `#157a36` |
+| `orange` | 橙 | `#ff912d` | `#ad4c0a` |
+| `purple` | 紫 | `#d832ee` | `#7c3fd6` |
+| `pink` | 玫红 | `#ff345b` | `#c51b56` |
+
+  纸感固定橙棕强调；雪景、烟花保持默认蓝（`html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`）。
+- **季节特效**（`html[data-fx="on"][data-fx-mode]`）：关于页「换个风格」四选一——默认 / 纸感 / 雪景 / 烟花。雪景分层视差；烟花全屏 fixed、无滚动视差、点击夜空发射；12-31 与 1-1 未选过风格时默认烟花。禁用页与雪景一致（成绩、AI 赋分、历史成绩、试卷、海报、月相、诗歌、演示页等）。
+- **毛玻璃**：`html[data-fx="on"]` 时盒子类表面统一加 `backdrop-filter`（模糊走 `--fx-blur`）；烟花模式强制深色玻璃并降低模糊度。白名单在 `theme.css`，新盒子要往里加。
+- 更细的取值、选择器与新增步骤见 [`THEME.md`](../THEME.md) 与 [`docs/STYLE.md`](../docs/STYLE.md) 第 3、5.7、5.8 节。
+
+## 5. 布局与响应式
+
+- **页面骨架**（挂 `base.css`）：`<header>` 顶栏（品牌 + 返回）→ `.page-title` → 内容 → `<footer>` → `nav.tabbar`（`pages/` 页面）。首页 `index.html` 另有倒计时 / 搜索等自有模块。
+- **容器**：主内容包在 `.wrap`（左右留白 `--page-x`，最大宽 `--max-w`）；桌面由 `board.css` 接管宽度与多列布局。
+- **断点**：
+
+| 宽度 | 规则 |
+|---|---|
+| 默认（手机） | 单列，`--page-x` 18px，触控优先 |
+| `≥ 640px` | 两列网格开始出现（`.ui-guide-cols`、资料页双列等） |
+| `≥ 900px` | 桌面版（`board.css`）；出现侧栏、多列、更宽内容；`900–1199px` 是平板收敛档 |
+| `≥ 1600px` | 大屏上限，不再继续拉宽 |
+
+- 横向溢出交给 `ui-table-wrap` 滚动；不要给 `body` 加横向滚动。
+- 页面 `<style>` 只写**这一页独有的布局**（比如课表网格、成绩页布局、展示页的 `.ui-guide-*`）；不要重定义 `base.css` / `ui-kit.css` 已有的类。
+- 常用工具：`ui-stack`（纵向等距）、`ui-cluster`（横向换行）、`ui-cluster--between`（两端）、`ui-divider`、`ui-form-grid`、`ui-toolbar`。
+
+## 6. 内容与文案
+
+- **标题**写清「什么事 + 什么时候」：「月休：1 月 1 日早上放假（不上早自习），1 月 3 日中午返校」；不要「关于……的通知」这种空壳，不用感叹号，不写「紧急""速看」（真的紧急放 `today` 或全屏公告）。
+- **按钮**动词开头、2–6 个字：「查询」「保存」「查看历史记录」「去查分」；一屏最多一个主按钮，危险操作使用 `ui-btn--danger`。
+- **空状态**告诉用户下一步怎么办：「最近 7 天没有新记录，可点上方查看历史记录」。
+- **标签 / 状态**用名词短语：「寻找」「拾到」「待认领」「官方」「学校」。
+- **日期时间**：站内 `MM-DD` 或 `M 月 D 日`（跨年才写年份）；时刻用 24 小时制；`until` 用 `YYYY-MM-DD`。
+- **中文排版**：中文与英文 / 数字之间加半角空格（「8 月」「9 月」「GitHub Pages」）；全角标点；省略号用「……」；站内称呼统一用「你」，不用「您」。
+- **不在页面上暴露**真实姓名、电话、QQ 等个人信息（`validate-data.mjs` 有隐私检查）。
+
+## 7. 图标
+
+- 一律**内联 SVG**，不用图标字体、不引外部雪碧图；类名 `ui-icon`（18×18，`stroke="currentColor"`，`fill="none"`，`stroke-width` 1.7–1.8，`stroke-linecap` / `stroke-linejoin` 用 `round`）。
+- 颜色跟随文字色 `currentColor`，不单独写彩色图标；需要强调时给容器或图标写 `color: var(--accent-ink)`。
+- 装饰性图标加 `aria-hidden="true"`；图标按钮必须带 `aria-label`（用 `ui-icon-btn`，`×` 关闭按钮也一样）。
+- 图标尺寸别乱改：默认 18px；按钮内沿用 `ui-icon`；业务图形（如状态圆点）用 `ui-dot` / 圆角元素，不硬塞进 SVG。
+
+## 8. 组件
+
+组件总览（类名统一 `ui-` 前缀；详细结构与 API 见各小节）：
+
+| 类 | 作用 | 类 | 作用 |
+|---|---|---|---|
+| `ui-btn` | 按钮（primary / secondary / ghost / danger / link） | `ui-tabs` | 标签页 |
+| `ui-icon-btn` | 图标按钮 | `ui-segmented` | 分段控制 |
+| `ui-tag` / `ui-badge` | 标签 / 状态徽标 | `ui-menu` | 菜单 / 自定义下拉 |
+| `ui-chip` / `ui-chips` | 过滤胶囊 / 胶囊组 | `ui-picker` / `ui-sheet` | 大列表底部选择器 |
+| `ui-card` | 卡片 | `ui-table` / `ui-table--data` | 表格 / 数据宽表 |
+| `ui-callout` | 提示条 | `ui-stats` / `ui-stat` | 指标卡 |
+| `ui-field` / `ui-input` / `ui-textarea` | 表单字段与输入 | `ui-progress` | 进度条 |
+| `ui-select` | 自定义选择器 | `ui-accordion` | 折叠面板 |
+| `ui-search` | 搜索框 | `ui-modal` | 弹层 |
+| `ui-check` / `ui-radio` / `ui-switch` / `ui-slider` | 选择控件 | `ui-toast` | 轻提示 |
+| `ui-empty` / `ui-skeleton` / `ui-spinner` | 空态 / 骨架 / 加载 | `ui-pagination` | 分页 |
+| `ui-chart` | 折线 / 条形图表 | `ui-toolbar` | 工具栏 |
+
+使用规则：能用现成组件就不自造；一个交互只出现一个主按钮；表单字段必须带 label；弹层 / 菜单 / Toast 一次只维护一个实例；组件外观改动一律回 `ui-kit.css`，不在页面覆写。
+
 
 ### 按钮
 
@@ -463,7 +653,8 @@ UI.chart(el, {
 | `ui-icon` | 18px 线性 SVG 图标 |
 | `ui-sr-only` | 仅屏幕阅读器可见 |
 
-## JavaScript API
+## 9. JavaScript API
+
 
 ```js
 UI.init(root);              // 初始化 root 下列表/标签页/菜单等，可重复调用
@@ -478,7 +669,8 @@ UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形�
 
 关闭 Modal / Menu 有 180ms 的退出动画，完成后才会设置 `hidden` 并恢复焦点/滚动锁；`prefers-reduced-motion: reduce` 下立即完成。
 
-## 可访问性与行为
+## 10. 可访问性
+
 
 - 所有可交互控件原生可聚焦；按钮使用 `type="button"`，表单字段必须有对应的 `label`/`aria-label`
 - Tabs 使用 `role="tablist"` / `tab` / `tabpanel`，并维护 `aria-selected`、`tabindex`
@@ -491,14 +683,37 @@ UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形�
 - 表单校验使用 `aria-invalid`；交互控件边框使用 `--line-control`（≥3:1），焦点使用 `--accent`
 - 勾选/单选仍是原生 input，支持键盘、读屏和表单提交；自定义的只是视觉层
 
-## 本站页面上的注意点
+## 11. 文件与工程约束
+
+### 文件
+
+| 文件 | 内容 |
+|---|---|
+| `ui-kit.css` | 全部组件样式，类名统一 `ui-` |
+| `ui-kit.js` | Tabs、Modal、Toast、Menu、自定义 Select、Sheet Picker、Segmented、Chip 组等交互 |
+| `README.md` | 本文件：设计规范 + 组件用法 |
+| `ui.html` | 可交互展示页（规范与组件 demo） |
+
+CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体。`ui-kit.css` 额外声明了几个组件内部变量：`--ui-control-h`（40px）、`--ui-control-h-sm`（32px）、`--ui-control-h-lg`（46px）、`--ui-control-radius`（`var(--radius-sm)`）、`--ui-focus-ring`、`--ui-pop-shadow`、`--ui-width-duration`（.5s），它们只是组件尺寸 / 焦点 / 阴影 / 宽动画时长的统一入口。
+
+### 页面上的注意点
+
 
 - 页面如果引了 `page-nav.js`，它会给所有 `<a href>` 挂页面过渡；**页内锚点导航不要用 `<a href="#...">`**，用按钮 + `scrollIntoView()`，或者在页面里自己拦截。展示页的目录就是这样做的。
 - 公共控件一律用本库的 `.ui-*`；`base.css` 的旧组件类（`.card`、`.btn`、`.tag`、`.chip`、`.empty`、`.sk`）已删除，不要再新造同名类。
 - 不要在页面 `<style>` 里重新定义 `ui-kit.css` 的组件；页面样式只写本页独有的布局。
 - 新增组件先补展示页，再补本文件；新组件继续用 `ui-` 前缀。
 
-## 已知边界
+### 新增组件 / 改造组件流程
+
+1. 先在本文件第 2 节找现成 token，别新增额外颜色 / 圆角；确实缺变量就加在 `theme.css`，并同步 `THEME.md`。
+2. 在 `ui-kit.css` 用 `ui-` 前缀写组件样式；需要交互就加进 `ui-kit.js`（保持零依赖、`UI.init` 自动初始化）。
+3. 在 `ui-kit/ui.html` 加可交互示例（新板块 + 侧栏目录）；组件展示页的 `ui-guide-*` 样式只放展示布局。
+4. 同步本文件（规范 + 组件章节 + 已知边界）；改了 CSS / JS 记得按规范 bump 页面里的 `?v=` 版本号。
+5. `node scripts/check-css.mjs`、`node scripts/check-contrast.mjs`、`node scripts/validate-data.mjs` 全过再提交。
+
+## 12. 已知边界
+
 
 - 依赖 `hidden` 属性做 Tab / Modal / Menu 的显隐；不要用 `style="display:none"` 替代
 - Menu、Modal、Sheet Picker 一次只维护一个活动实例（同一时间一个 Modal、一个 Menu、一个 Sheet Picker）

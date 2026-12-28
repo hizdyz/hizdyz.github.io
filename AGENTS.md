@@ -20,7 +20,7 @@
 - `data/tables.json`、`assets/tables/` —— 表格下载
 - `data/scores.json` —— 当前成绩，本地生成后上传 OSS（不进仓库）
 - `data/scores-history/` —— 历史成绩清单与每场 JSON（进仓库，GitHub Pages 托管，不走 OSS；格式见 README 5.12）
-- `ui-kit/` —— 公共组件库（`ui-kit.css` 控件、`ui-kit.js` 交互；改前先读 `ui-kit/README.md`）
+- `ui-kit/` —— 设计规范库（README.md 规范、`ui-kit.css` 控件、`ui-kit.js` 交互；改前先读 `ui-kit/README.md`）
 - `assets/mascot/` —— Live2D 模型（换模型时目录名和 `site.json` 的 `mascot.model` 要一致）
 - 用户明确要求时：`README.md`、`docs/`、`scripts/`、`.github/`、HTML/CSS
 
@@ -34,14 +34,15 @@
 - `scripts/`、`.github/`（同步脚本和内容校对属于运维，非用户明确要求不要碰）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
-## 新增内容必须符合组件库规范
+## 新增内容必须符合设计规范库
 
-新页面 / 新板块 / 新控件的公共控件一律用 `ui-kit` 的 `ui-*` 组件（按钮 `ui-btn`、卡片 `ui-card`、标签 `ui-tag`、输入 `ui-input` / `ui-search`、弹层、表格、骨架、空态等，清单见 `ui-kit/README.md`，示例见 `ui-kit/ui.html`）：
+新页面 / 新板块 / 新控件先读 `ui-kit/README.md`（设计规范库：原则、颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效变量、文案与无障碍），公共控件一律用 `ui-*` 组件（按钮 `ui-btn`、卡片 `ui-card`、标签 `ui-tag`、输入 `ui-input` / `ui-search`、弹层、表格、骨架、空态等，清单见 README，示例见 `ui-kit/ui.html`）：
 
 - 页面 `<style>` 只写本页独有的布局/业务样式，**不得覆写 `ui-kit` 组件外观**（圆角、内边距、字号、颜色等）
 - 颜色、圆角、间距、字体、阴影、动效曲线只用 `assets/css/theme.css` 变量，不写死色值；文字强调 `--accent-ink`、填充/图形 `--accent`、淡底 `--accent-soft`
 - 图标用 `ui-icon` 内联 SVG；带状态的组件用 `ui-kit.js` 的既有初始化；旧类 `.card/.btn/.tag/.chip/.chips/.empty/.sk` 不要再用
-- 要新组件或组件变体：先进 `ui-kit`（`ui-` 前缀），并同步 `ui-kit/ui.html` 与 `ui-kit/README.md`；不要只在页面里自造
+- 要新组件或组件变体：先进 `ui-kit`（`ui-` 前缀），并同步 `ui-kit/ui.html` 与 `ui-kit/README.md`（规范 + 组件章节）；不要只在页面里自造
+- 文案、图标、层级（z-index）按设计规范库：标题写清「什么事 + 什么时候」、图标用 `ui-icon` 内联 SVG、不新建 z-index 数字
 
 ## 改完必须跑
 
@@ -71,7 +72,7 @@ node scripts/validate-data.mjs
 
 - 内容录入（通知/失物/资料/课表/假期）→ 内容仓的 `README.md`、`AGENTS.md`
 - 主仓字段含义、必填规则 → [README.md](README.md)「4. 字段速查」
-- 公共组件用法、API、改动边界 → [ui-kit/README.md](ui-kit/README.md)
+- 设计规范库（原则、变量、组件用法、API、改动边界）→ [ui-kit/README.md](ui-kit/README.md)
 - 成绩导入 → README「5.12」；表格下载 → README「5.8.1」；首页公告 → README「5.13」
 - 样式为什么不能动 → `docs/STYLE.md`
 - 部署、自动化、待办 → `docs/OPS.md`

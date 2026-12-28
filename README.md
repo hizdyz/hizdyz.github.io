@@ -17,7 +17,7 @@
 |---|---|---|
 | `README.md`（本文件） | 字段、录入任务、录入规范 | 录内容的人 / AI |
 | [`docs/STYLE.md`](docs/STYLE.md) | 样式、主题、动效、特效、桌面版 | 改页面的人 |
-| [`ui-kit/README.md`](ui-kit/README.md) | 公共组件库的用法、API 与注意事项 | 改页面的人 / AI |
+| [`ui-kit/README.md`](ui-kit/README.md) | 设计规范库：设计原则、变量、组件用法与 API、文案 / 无障碍、页面约束 | 改页面的人 / AI |
 | [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
 
 ## 内容仓（内容录入入口）
@@ -38,7 +38,7 @@
 
 - 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/ZDYZ_unofficial_content)
 - 主仓站点级内容：`data/site.json`（`holiday` 除外）、`data/notice.json`、`data/tables.json`、`assets/tables/`、`assets/mascot/`
-- 公共组件：`ui-kit/`（`ui-kit.css` 控件样式、`ui-kit.js` 交互；改前先读 [`ui-kit/README.md`](ui-kit/README.md)）
+- 设计规范库：`ui-kit/`（设计变量与 `ui-*` 组件：`ui-kit.css` 控件样式、`ui-kit.js` 交互；改前先读 [`ui-kit/README.md`](ui-kit/README.md)）
 - 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.12）
 - 必要时 `README.md`、`docs/`；用户明确要求时才改 HTML/CSS/`scripts/`/`.github/`
 
@@ -49,15 +49,16 @@
 - `scripts/`、`.github/`：校验和 CI（用户明确要求除外）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
-### 新增内容必须符合组件库规范
+### 新增内容必须符合设计规范库
 
-新页面、新板块、新卡片 / 按钮 / 表单等**任何新内容**，公共控件一律用 `ui-kit` 现成的 `ui-*` 组件，不要自己另造一套：
+新页面、新板块、新卡片 / 按钮 / 表单等**任何新内容**，先读 [`ui-kit/README.md`](ui-kit/README.md) 的设计规范（原则、颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效变量、文案与无障碍），公共控件一律用现成的 `ui-*` 组件，不要自己另造一套：
 
 - **用组件**：按钮 `ui-btn`（变体 `ui-btn--primary/secondary/ghost/danger/link`，尺寸 `ui-btn--sm/lg`）、卡片 `ui-card`、标签 `ui-tag` / 状态徽标 `ui-badge`、胶囊 `ui-chip`、输入 `ui-input` / `ui-textarea` / `ui-select` / `ui-search`、弹层 `ui-modal` / `ui-sheet` / `ui-menu` / `ui-picker`、提示 `ui-callout`、表格 `ui-table`、标签页 `ui-tabs`、骨架 `ui-skeleton`、空态 `ui-empty`、分页 `ui-pagination` 等；完整清单和 API 看 [`ui-kit/README.md`](ui-kit/README.md)，可交互示例看 `ui-kit/ui.html`。旧类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已删除，不要再用。
-- **页面样式只管布局**：页面 `<style>` 只写该页独有的布局和业务样式，**不得覆写 `ui-kit` 组件的外观**（圆角、内边距、字号、颜色、边框等——例如给 `ui-btn` 加自定义胶囊圆角、改 padding）；要改或新增组件外观就改 `ui-kit/ui-kit.css`，并同步 `ui-kit/ui.html` 展示页与 `ui-kit/README.md`。
+- **页面样式只管布局**：页面 `<style>` 只写该页独有的布局和业务样式，**不得覆写 `ui-kit` 组件的外观**（圆角、内边距、字号、颜色、边框等——例如给 `ui-btn` 加自定义胶囊圆角、改 padding）；要改或新增组件外观就改 `ui-kit/ui-kit.css`，并同步 `ui-kit/ui.html` 展示页与 `ui-kit/README.md` 的设计规范。
 - **视觉值只用变量**：颜色、圆角、间距、字体、阴影、动效曲线全从 `assets/css/theme.css` 的变量取，不写死色值；文字强调用 `--accent-ink`、填充/图形用 `--accent`、淡底用 `--accent-soft`（见 `docs/STYLE.md` 第 1 节）。
 - **图标与交互**：图标用带 `ui-icon` 类的内联 SVG；带状态的组件（Tabs、Modal、Select、Picker、Menu、Toast 等）直接用 `ui-kit.js` 已封装的初始化，不重复造交互；表单字段要有 `label` / `aria-label`。
-- 新组件 / 新变体必须先用 `ui-` 前缀加进 `ui-kit`，并补 `ui-kit/ui.html` 与 `ui-kit/README.md`，不要只写在某个页面里。
+- 新组件 / 新变体必须先用 `ui-` 前缀加进 `ui-kit`，并补 `ui-kit/ui.html` 与 `ui-kit/README.md`（规范 + 组件章节），不要只写在某个页面里。
+- 文案、图标、无障碍与层级（z-index）同样按设计规范库来：标题写清「什么事 + 什么时候」、图标用 `ui-icon` 内联 SVG、不新建 z-index 数字。
 - 改完照旧跑下面的校验（至少 `check-css.mjs` 与 `check-contrast.mjs`）。
 
 ### 五分钟上手
@@ -106,7 +107,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `special/moon.html` | 月相演示（独立页） | 无 |
 | `special/poem-road-not-taken.html` | 诗歌页（课本排版） | 无 |
 | `special/english-writing.html` | 英语写作语料学习平台（独立页） | 无 |
-| `ui-kit/ui.html` | 站内 UI 组件库展示页（开发对照用，不在导航） | `ui-kit/` |
+| `ui-kit/ui.html` | 站内设计规范库展示页（规范板块 + 组件 demo，开发对照用，不在导航） | `ui-kit/` |
 | `tools/entry.html` | 内容录入小工具（不在导航） | 无 |
 | `404.html` | 404 | 无 |
 
@@ -141,7 +142,7 @@ special/           独立体验 / 演示页
 tools/             小工具与调试页
   entry.html          内容录入小工具
   fx-lab.html / fx-lab-standalone.html  雪景调试实验室
-ui-kit/            公共组件库（ui-kit.css 控件、ui-kit.js 交互、README.md、ui.html 展示页）
+ui-kit/            设计规范库（README.md 规范、ui-kit.css 控件、ui-kit.js 交互、ui.html 展示页）
 
 data/               ← 内容都在这，改内容不用碰代码
   site.json         站名、邮箱、放假、年级、网址

@@ -1,6 +1,6 @@
 # 样式 · 动效 · 特效
 
-> 改样式、动效、特效、桌面版之前读这一份。
+> 改样式、动效、特效、桌面版之前读这一份；设计原则、设计变量、组件清单、文案 / 无障碍规范在 [设计规范库 README](../ui-kit/README.md)。
 > 录内容看 [README](../README.md)，部署运维看 [OPS](OPS.md)。
 
 ## 1. 样式与主题（只读说明）
@@ -14,7 +14,7 @@
 
 > 2026-12-26 合并：旧公共类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已迁到 `ui-kit`（`-.sk` → `ui-skeleton--row`），并从 `base.css` 删除；新代码不要再用旧类名。
 
-**任何新页面 / 新板块的公共控件都必须用 `ui-kit` 的 `ui-*` 组件**（不要自造按钮、卡片、标签、输入框）；页面 `<style>` 不得覆写组件外观（圆角、内边距、字号、颜色等），要改就改 `ui-kit/ui-kit.css` 并同步 `ui-kit/ui.html` 与 `ui-kit/README.md`。详见 [ui-kit/README.md](../ui-kit/README.md) 的「本站页面上的注意点」与主仓 README「新增内容必须符合组件库规范」。
+**任何新页面 / 新板块的公共控件都必须用设计规范库 `ui-kit` 的 `ui-*` 组件**（不要自造按钮、卡片、标签、输入框）；页面 `<style>` 不得覆写组件外观（圆角、内边距、字号、颜色等），要改就改 `ui-kit/ui-kit.css` 并同步 `ui-kit/ui.html` 与 `ui-kit/README.md`。详见 [设计规范库 README](../ui-kit/README.md)（变量、组件、文案 / 无障碍、页面注意点）与主仓 README「新增内容必须符合设计规范库」。
 
 `special/poster.html`、`special/cell-division.html` 等独立页（`special/` 下自带整套样式的页面）豁免检查。
 
