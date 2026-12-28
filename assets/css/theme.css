@@ -247,6 +247,7 @@ html[data-fx="on"] :is(
    夜空是深色，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
    模糊度比雪景低（--fx-blur 6px / 桌面 10px），烟花的光才透得过卡片 */
 html[data-fx="on"][data-fx-mode="fireworks"] {
+    color-scheme: dark;
     --bg: #0d0f13;
     --bg-soft: rgba(16, 22, 31, .45);
     --card: rgba(16, 22, 31, .55);

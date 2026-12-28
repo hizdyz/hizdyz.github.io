@@ -78,7 +78,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 
 - 风格四选一：**关于页 → 换个风格 → 默认 / 纸感 / 雪景 / 烟花**，互斥
   - 雪景：`zdyz.fx=on` + `zdyz.fx.mode=snow`（旧数据没写 mode 也按雪景），主题为默认
-  - 烟花：`zdyz.fx=on` + `zdyz.fx.mode=fireworks`，主题为默认；**12-31 和 1-1（东八区）没选过时默认开启**（不写存储，1-2 自动回到默认；显式选过默认 / 纸感 / 雪景就不再默认）
+  - 烟花：`zdyz.fx=on` + `zdyz.fx.mode=fireworks`，主题为默认，**默认夜间模式**（内容层强制深色、`color-scheme: dark`，不跟系统浅色）；**12-31 和 1-1（东八区）没选过时默认开启**（不写存储，1-2 自动回到默认；显式选过默认 / 纸感 / 雪景就不再默认）
   - 纸感：`theme=ink` + `zdyz.fx=off`
 - 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示
 - 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
@@ -155,7 +155,7 @@ OSS 侧有两个坑，配置一次就好：
 
 - 所有用 `--card` / `--card-soft` / `--bg-soft` / `--tabbar-bg` 做背景的盒子（卡片、行、条目、通知、搜索框、表格、标签等）统一加 `backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4)`，≥900px 用 `blur(var(--fx-blur-lg, 14px)) saturate(1.5)`；规则是一个 `:is(...)` 列表，漏了就往里加
 - 同时把 `--card` 等变量改成半透明值（雪景浅色 `rgba(255,255,255,.5)`、深色 `rgba(16,22,31,.55)`），否则 blur 看不到背景
-- 烟花（`html[data-fx="on"][data-fx-mode="fireworks"]`）：夜空是深色，**内容层强制用深色毛玻璃那套变量**（同雪景深色玻璃的值，并覆盖 `--bg/--ink/--muted/--accent/--warn/--ok` 等深色 token），不跟系统浅色；同时 `--fx-blur: 6px; --fx-blur-lg: 10px`，**模糊度比雪景低**，让烟花的光能透出来
+- 烟花（`html[data-fx="on"][data-fx-mode="fireworks"]`）：夜空是深色，**内容层强制用深色毛玻璃那套变量**（同雪景深色玻璃的值，并覆盖 `--bg/--ink/--muted/--accent/--warn/--ok` 等深色 token），不跟系统浅色；同时写 `color-scheme: dark`，滚动条 / 原生表单控件也走夜间；页面级的深色覆盖（如资料页 `.score-entry` 深蓝渐变卡）也要额外补 `html[data-fx="on"][data-fx-mode="fireworks"]` 选择器，不能只写在 `@media (prefers-color-scheme: dark)` 里；同时 `--fx-blur: 6px; --fx-blur-lg: 10px`，**模糊度比雪景低**，让烟花的光能透出来
 - 烟花模式在 `fireworks.css` 里还会隐藏雪景的 `.fx` / `.fx-snow`，并把首页全屏公告 `.fs-card` 强制成深色（免浅底配浅字）
 - 按钮、输入框、标签不变，只改“盒子”
 

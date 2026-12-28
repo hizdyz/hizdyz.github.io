@@ -215,7 +215,7 @@ UI.init(document.querySelector('#my-panel'));
 | `pink` | 玫红 | `#ff345b` | `#c51b56` |
 
   纸感固定橙棕强调；雪景、烟花保持默认蓝（`html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`）。
-- **季节特效**（`html[data-fx="on"][data-fx-mode]`）：关于页「换个风格」四选一——默认 / 纸感 / 雪景 / 烟花。雪景分层视差；烟花全屏 fixed、无滚动视差、点击夜空发射；12-31 与 1-1 未选过风格时默认烟花。禁用页与雪景一致（成绩、AI 赋分、历史成绩、试卷、海报、月相、诗歌、演示页等）。
+- **季节特效**（`html[data-fx="on"][data-fx-mode]`）：关于页「换个风格」四选一——默认 / 纸感 / 雪景 / 烟花。雪景分层视差；烟花全屏 fixed、无滚动视差、点击夜空发射，**默认夜间模式**（深色 token + `color-scheme: dark`，不跟系统浅色）；12-31 与 1-1 未选过风格时默认烟花。禁用页与雪景一致（成绩、AI 赋分、历史成绩、试卷、海报、月相、诗歌、演示页等）。
 - **毛玻璃**：`html[data-fx="on"]` 时盒子类表面统一加 `backdrop-filter`（模糊走 `--fx-blur`）；烟花模式强制深色玻璃并降低模糊度。白名单在 `theme.css`，新盒子要往里加。
 - 更细的取值、选择器与新增步骤见 [`THEME.md`](../THEME.md) 与 [`docs/STYLE.md`](../docs/STYLE.md) 第 3、5.7、5.8 节。
 
