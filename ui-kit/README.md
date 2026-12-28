@@ -124,7 +124,7 @@ UI.init(document.querySelector('#my-panel'));
 | `--radius-pill` | 999px | 胶囊、chips、圆角按钮 |
 | `--border-w` | 1px | 统一描边宽 |
 
-- **超圆角**：`@supports (corner-shape: superellipse(1.4))` 成立时（Chrome / Edge 139+）全站 `*`、`*::before`、`*::after` 统一 `corner-shape: superellipse(1.4)`，所有 `border-radius` 自动从正圆弧变成超椭圆；不支持的浏览器整块忽略、回退普通圆角。
+- **超圆角**：`@supports (corner-shape: superellipse(1.2))` 成立时（Chrome / Edge 139+）全站 `*`、`*::before`、`*::after` 统一 `corner-shape: superellipse(1.2)`，所有 `border-radius` 自动从正圆弧变成超椭圆；不支持的浏览器整块忽略、回退普通圆角。
 - **正圆与胶囊**（`border-radius: 50%` 的主题色点、单选圆点、开关钮、滑块拇指、spinner、圆点，以及 `ui-switch__track` 这种窄胶囊）在自己的规则里写 `corner-shape: round;`，否则会被拉成超椭圆：正圆会变形，开关轨道会变得略方、和圆形滑块不协调。
 - 新增圆角时优先用变量，不要在页面里直接写数值。
 - 调参对照：`tools/radius-lab.html`（超圆角调试页）可实时改 `superellipse(n)` 和哪些组件保持 `round`，并生成可复制的 CSS。

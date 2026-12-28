@@ -35,7 +35,7 @@
 
 **形状**
 - `--radius-xs` ~ `--radius-xl`：圆角梯度
-- 超圆角：`@supports (corner-shape: superellipse(1.4))` 成立时（Chrome / Edge 139+）对 `*`、`*::before`、`*::after` 开 `corner-shape: superellipse(1.4)`（比 `squircle`=`superellipse(2)` 更柔和；该属性不继承，所以用通配选择器），全站带 `border-radius` 的元素都变超椭圆；正圆元素（`border-radius: 50%`：主题色点、单选、开关钮、滑块拇指、圆点等）在同一条规则里写 `corner-shape: round` 保持正圆；开关轨道这种胶囊形也写 `corner-shape: round`（否则会被超圆角拉得略方，和圆形滑块不协调）；不支持的浏览器忽略整块，回退普通圆角
+- 超圆角：`@supports (corner-shape: superellipse(1.2))` 成立时（Chrome / Edge 139+）对 `*`、`*::before`、`*::after` 开 `corner-shape: superellipse(1.2)`（比 `squircle`=`superellipse(2)` 更柔和；该属性不继承，所以用通配选择器），全站带 `border-radius` 的元素都变超椭圆；正圆元素（`border-radius: 50%`：主题色点、单选、开关钮、滑块拇指、圆点等）在同一条规则里写 `corner-shape: round` 保持正圆；开关轨道这种胶囊形也写 `corner-shape: round`（否则会被超圆角拉得略方，和圆形滑块不协调）；不支持的浏览器忽略整块，回退普通圆角
 - `--radius-pill`：胶囊
 - `--border-w`：描边粗细
 

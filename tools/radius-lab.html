@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f7f7f4">
 <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/css/theme.css?v=20261228b">
+<link rel="stylesheet" href="/assets/css/theme.css?v=20261229a">
 <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
 <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228f">
 <script src="/assets/js/page-nav.js?v=20261227a"></script>
@@ -122,19 +122,19 @@
             <h1>超圆角调试</h1>
             <p>拖动参数，实时看组件形状；调好后复制 CSS 给站长 / AI 落到 <code>theme.css</code> 与 <code>ui-kit.css</code>。</p>
         </div>
-        <p class="lab-lead">当前生产设置：<b>superellipse(1.4)</b>，保持 round 的只有 <code>border-radius: 50%</code> 正圆元素和开关轨道 <code>.ui-switch__track</code>。主题预览：<a class="lab-link" href="?theme=default">默认</a> · <a class="lab-link" href="?theme=ink">纸感</a>（深色随系统；主题色用 <code>?accent=orange</code> 等预览）。</p>
+        <p class="lab-lead">当前生产设置：<b>superellipse(1.2)</b>，保持 round 的只有 <code>border-radius: 50%</code> 正圆元素和开关轨道 <code>.ui-switch__track</code>。主题预览：<a class="lab-link" href="?theme=default">默认</a> · <a class="lab-link" href="?theme=ink">纸感</a>（深色随系统；主题色用 <code>?accent=orange</code> 等预览）。</p>
 
         <div class="ui-card lab-panel">
             <div class="lab-field">
                 <div class="lab-field__head">
                     <label class="ui-label" for="labN">超圆角强度 superellipse(n)</label>
-                    <output class="lab-field__out" id="labNOut" for="labN">1.4</output>
+                    <output class="lab-field__out" id="labNOut" for="labN">1.2</output>
                 </div>
-                <input class="ui-slider" id="labN" type="range" min="0.8" max="4" step="0.05" value="1.4">
+                <input class="ui-slider" id="labN" type="range" min="0.8" max="4" step="0.05" value="1.2">
                 <div class="ui-chips lab-presets" role="group" aria-label="参数预设">
                     <button class="ui-chip" type="button" data-preset="1">1.0 普通圆弧</button>
-                    <button class="ui-chip" type="button" data-preset="1.2">1.2</button>
-                    <button class="ui-chip" type="button" data-preset="1.4">1.4 当前</button>
+                    <button class="ui-chip" type="button" data-preset="1.2">1.2 当前</button>
+                    <button class="ui-chip" type="button" data-preset="1.4">1.4</button>
                     <button class="ui-chip" type="button" data-preset="2">2.0 squircle</button>
                     <button class="ui-chip" type="button" data-preset="2.6">2.6 更方</button>
                 </div>
@@ -262,7 +262,7 @@
     <script>
         (function () {
             'use strict';
-            var DEFAULT_N = 1.4;
+            var DEFAULT_N = 1.2;
             var styleEl = document.createElement('style');
             styleEl.id = 'labStyle';
             document.head.appendChild(styleEl);
