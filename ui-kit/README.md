@@ -882,7 +882,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
 | 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
 | 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
-| 外观与主题页 | `pages/theme.html` | 视觉已是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）+ `ui-switch`（桌面版）；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
+| 外观与主题页 | `pages/theme.html` | 背景即预览；调控项放进 `.ui-sheet` 底部弹层（进入自动展开，遮罩不清背景），视觉是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）+ `ui-switch`（桌面版）；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
 | 特别入口卡 | `pages/materials.html` | `.score-entry` / `.history-entry`：渐变底 + 光晕 + 图标 + 文案 + 按钮；主题覆盖较多（默认 / 纸感 / 深色 / 雪景烟花），体量大且只此一页，保留页内实现 |

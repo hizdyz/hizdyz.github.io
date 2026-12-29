@@ -17,31 +17,53 @@
     <script src="/assets/js/page-nav.js?v=20261227a"></script>
     <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
     <style>
-        /* 本页只放主题页独有的布局，控件外观都在 ui-kit */
-        .theme-section { margin-top: 12px; }
-        .theme-section + .theme-section { margin-top: 12px; }
+        /* 本页只放预览页与调控弹层的布局，控件外观都在 ui-kit */
+        body[data-page="theme"] { padding-bottom: 150px; }
 
-        .ui-card h2 {
-            font-family: var(--font-display);
-            font-size: var(--fs-h2);
-            letter-spacing: .12em;
-            color: var(--muted);
+        /* 全屏背景就是预览：除了标题和入口，页面不摆卡片 */
+        .theme-open {
+            position: fixed;
+            left: 50%;
+            bottom: calc(88px + env(safe-area-inset-bottom));
+            z-index: 45;
+            transform: translateX(-50%);
+            box-shadow: var(--shadow-1);
+        }
+
+        /* 调控弹层：沿用 .ui-sheet 底部弹层外观（和班级选择器一致）；
+           遮罩不模糊、只轻微压暗，后面就是正在生效的背景预览 */
+        .theme-sheet .ui-sheet__mask {
+            background: rgba(10, 12, 16, .12);
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+
+        .theme-sheet__panel { max-height: min(78vh, 620px); }
+        .theme-sheet__panel:focus { outline: none; }
+        .theme-sheet__body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 4px 18px 18px;
+        }
+
+        .theme-group + .theme-group {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .theme-group__title {
+            margin: 0 0 8px;
+            font-size: 12px;
             font-weight: 600;
-            margin-bottom: var(--sp-2);
-        }
-
-        .theme-hint {
-            margin-top: 10px;
-            font-size: 11.5px;
-            line-height: 1.7;
+            letter-spacing: .08em;
             color: var(--muted);
         }
 
-        #styleRow { display: flex; width: 100%; margin-top: 2px; }
+        #styleRow { display: flex; width: 100%; }
         #styleRow .ui-segmented__item { flex: 1 1 0; text-align: center; }
-
-        .theme-color-box .ui-swatches { margin-top: 10px; }
-        .theme-color-box .theme-hint { margin-top: 12px; }
 
         .snow-head {
             display: flex;
@@ -80,8 +102,6 @@
             font-weight: 600;
         }
 
-        .layout-card .layout-switch { margin-top: 0; }
-
         .layout-note {
             margin-top: 8px;
             font-size: 11.5px;
@@ -103,81 +123,94 @@
 
         <div class="page-title">
             <h1>外观与主题</h1>
-            <p>换个风格、主题色和雪量；设置只保存在这台设备上，全站生效。</p>
+            <p>当前页面就是预览，点下方按钮调整。</p>
         </div>
+    </div>
 
-        <section class="theme-section">
-            <div class="ui-card">
-                <h2>风格</h2>
-                <div class="ui-segmented" id="styleRow" data-ui-segmented role="group" aria-label="风格">
-                    <button class="ui-segmented__item" type="button" data-style="default" aria-pressed="true">默认</button>
-                    <button class="ui-segmented__item" type="button" data-style="ink" aria-pressed="false">纸感</button>
-                    <button class="ui-segmented__item" type="button" data-style="snow" aria-pressed="false">雪景</button>
-                    <button class="ui-segmented__item" type="button" data-style="fireworks" aria-pressed="false">烟花</button>
-                </div>
-                <p class="theme-hint">四种风格互斥，会记在这台设备上；雪景、烟花切换后会刷新页面生效。烟花默认夜间模式，是 2027 跨年限定，12-31 和 1-1 没选过时默认开启。</p>
+    <button class="ui-btn ui-btn--secondary theme-open" type="button" id="themeOpen"
+        aria-haspopup="dialog" aria-controls="themeSheet" aria-expanded="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.9 0-.9-.6-1.4-.6-2.1 0-.8.6-1.3 1.5-1.3H16a4.5 4.5 0 0 0 4.5-4.6C20.4 6.5 16.7 3 12 3Z"/>
+            <circle cx="7.5" cy="11.5" r="1"/>
+            <circle cx="9.8" cy="7.8" r="1"/>
+            <circle cx="14.2" cy="7.6" r="1"/>
+            <circle cx="17.2" cy="10.8" r="1"/>
+        </svg>
+        调整外观
+    </button>
+
+    <div class="ui-sheet theme-sheet" id="themeSheet" hidden>
+        <div class="ui-sheet__mask" id="themeMask"></div>
+        <div class="ui-sheet__panel theme-sheet__panel" role="dialog" aria-modal="true"
+            aria-labelledby="themeSheetTitle" tabindex="-1">
+            <div class="ui-sheet__head">
+                <b id="themeSheetTitle">外观与主题</b>
+                <button class="ui-icon-btn ui-icon-btn--ghost ui-icon-btn--sm" type="button" id="themeClose"
+                    aria-label="关闭">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18"/>
+                    </svg>
+                </button>
             </div>
-        </section>
 
-        <section class="theme-section">
-            <div class="ui-card theme-color-box" id="accentBox">
-                <h2 id="accentLabel">主题色</h2>
-                <div class="ui-swatches" id="accentRow" data-ui-swatches role="radiogroup" aria-labelledby="accentLabel">
-                    <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0"
-                        data-value="blue" aria-label="蓝色" title="蓝色" style="--sw:var(--palette-blue)"></button>
-                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                        data-value="cyan" aria-label="青色" title="青色" style="--sw:var(--palette-cyan)"></button>
-                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                        data-value="green" aria-label="绿色" title="绿色" style="--sw:var(--palette-green)"></button>
-                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                        data-value="orange" aria-label="橙色" title="橙色" style="--sw:var(--palette-orange)"></button>
-                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                        data-value="purple" aria-label="紫色" title="紫色" style="--sw:var(--palette-purple)"></button>
-                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                        data-value="pink" aria-label="玫红" title="玫红" style="--sw:var(--palette-pink)"></button>
+            <div class="theme-sheet__body">
+                <div class="theme-group">
+                    <h3 class="theme-group__title">风格</h3>
+                    <div class="ui-segmented" id="styleRow" data-ui-segmented role="group" aria-label="风格">
+                        <button class="ui-segmented__item" type="button" data-style="default" aria-pressed="true">默认</button>
+                        <button class="ui-segmented__item" type="button" data-style="ink" aria-pressed="false">纸感</button>
+                        <button class="ui-segmented__item" type="button" data-style="snow" aria-pressed="false">雪景</button>
+                        <button class="ui-segmented__item" type="button" data-style="fireworks" aria-pressed="false">烟花</button>
+                    </div>
                 </div>
-                <p class="theme-hint">仅默认主题下可换主题色；纸感固定橙棕强调，雪景、烟花保持默认蓝。</p>
-                <span class="ui-sr-only" id="accentName" aria-live="polite">蓝色</span>
-            </div>
-        </section>
 
-        <section class="theme-section">
-            <div class="ui-card" id="snowRow" hidden>
-                <h2>雪量</h2>
-                <div class="snow-head">
-                    <label for="snowLevel">雪下多大</label>
-                    <output id="snowOut">中雪</output>
+                <div class="theme-group" id="accentBox">
+                    <h3 class="theme-group__title" id="accentLabel">主题色</h3>
+                    <div class="ui-swatches" id="accentRow" data-ui-swatches role="radiogroup" aria-labelledby="accentLabel">
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0"
+                            data-value="blue" aria-label="蓝色" title="蓝色" style="--sw:var(--palette-blue)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                            data-value="cyan" aria-label="青色" title="青色" style="--sw:var(--palette-cyan)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                            data-value="green" aria-label="绿色" title="绿色" style="--sw:var(--palette-green)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                            data-value="orange" aria-label="橙色" title="橙色" style="--sw:var(--palette-orange)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                            data-value="purple" aria-label="紫色" title="紫色" style="--sw:var(--palette-purple)"></button>
+                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                            data-value="pink" aria-label="玫红" title="玫红" style="--sw:var(--palette-pink)"></button>
+                    </div>
+                    <span class="ui-sr-only" id="accentName" aria-live="polite">蓝色</span>
                 </div>
-                <input class="ui-slider" type="range" id="snowLevel" min="1" max="4" step="1" value="2"
-                    aria-label="雪量">
-                <div class="snow-ticks" id="snowTicks">
-                    <button type="button" data-v="1">小雪</button>
-                    <button type="button" data-v="2">中雪</button>
-                    <button type="button" data-v="3">大雪</button>
-                    <button type="button" data-v="4">暴雪</button>
+
+                <div class="theme-group" id="snowRow" hidden>
+                    <div class="snow-head">
+                        <label for="snowLevel" class="theme-group__title">雪量</label>
+                        <output id="snowOut">中雪</output>
+                    </div>
+                    <input class="ui-slider" type="range" id="snowLevel" min="1" max="4" step="1" value="2"
+                        aria-label="雪量">
+                    <div class="snow-ticks" id="snowTicks">
+                        <button type="button" data-v="1">小雪</button>
+                        <button type="button" data-v="2">中雪</button>
+                        <button type="button" data-v="3">大雪</button>
+                        <button type="button" data-v="4">暴雪</button>
+                    </div>
+                </div>
+
+                <div class="theme-group" id="layoutRow">
+                    <h3 class="theme-group__title">布局</h3>
+                    <label class="ui-switch">
+                        <input type="checkbox" id="layoutBtn">
+                        <span class="ui-switch__track" aria-hidden="true"></span>
+                        <span>桌面版布局</span>
+                    </label>
+                    <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
                 </div>
             </div>
-        </section>
-
-        <section class="theme-section">
-            <div class="ui-card layout-card" id="layoutRow">
-                <h2>布局</h2>
-                <label class="ui-switch layout-switch">
-                    <input type="checkbox" id="layoutBtn">
-                    <span class="ui-switch__track" aria-hidden="true"></span>
-                    <span>桌面版布局</span>
-                </label>
-                <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
-            </div>
-        </section>
-
-        <footer>
-            <a class="foot-link" href="/index.html">首页</a>
-            <span class="foot-dot">·</span>
-            <a class="foot-link" href="/pages/about.html">关于</a>
-            <br>
-            设置只保存在这台设备上
-        </footer>
+        </div>
     </div>
 
     <nav class="tabbar">
@@ -206,6 +239,11 @@
                 } catch (e) { return { on: false, mode: 'snow' }; }
             }
 
+            const sheet = document.getElementById('themeSheet');
+            const panel = sheet ? sheet.querySelector('.theme-sheet__panel') : null;
+            const openBtn = document.getElementById('themeOpen');
+            const closeBtn = document.getElementById('themeClose');
+            const mask = document.getElementById('themeMask');
             const row = document.getElementById('styleRow');
             const snowCard = document.getElementById('snowRow');
             const accentCard = document.getElementById('accentBox');
@@ -317,6 +355,61 @@
             });
 
             paint();
+
+            /* ---------- 调控弹层 ---------- */
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let lastFocus = null;
+            let closeTimer = 0;
+
+            function openSheet() {
+                if (!sheet || !sheet.hidden) return;
+                clearTimeout(closeTimer);
+                lastFocus = document.activeElement;
+                sheet.hidden = false;
+                sheet.classList.remove('is-closing');
+                void sheet.offsetWidth;
+                sheet.classList.add('is-open');
+                if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+                if (panel) panel.focus({ preventScroll: true });
+            }
+
+            function closeSheet() {
+                if (!sheet || sheet.hidden) return;
+                sheet.classList.remove('is-open');
+                sheet.classList.add('is-closing');
+                if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+                const wait = reduceMotion.matches ? 0 : 260;
+                closeTimer = setTimeout(() => {
+                    sheet.hidden = true;
+                    sheet.classList.remove('is-closing');
+                }, wait);
+                const back = lastFocus && lastFocus.focus ? lastFocus : openBtn;
+                if (back) back.focus({ preventScroll: true });
+            }
+
+            if (openBtn) openBtn.addEventListener('click', openSheet);
+            if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+            if (mask) mask.addEventListener('click', closeSheet);
+            document.addEventListener('keydown', (e) => {
+                if (!sheet || sheet.hidden) return;
+                if (e.key === 'Escape') { e.preventDefault(); closeSheet(); }
+                if (e.key === 'Tab' && panel) {
+                    const focusables = panel.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+                    if (!focusables.length) return;
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+                        e.preventDefault(); last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault(); first.focus();
+                    }
+                }
+            });
+
+            /* 进入页面先把调控盒子弹出来，关掉后就是纯预览 */
+            requestAnimationFrame(openSheet);
 
             /* ---------- 桌面版布局 ---------- */
             (function () {
