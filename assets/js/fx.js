@@ -119,7 +119,7 @@
         const saved = q >= 1 && q <= 4 ? q : Number(localStorage.getItem('zdyz.fx.level'));
         if (saved >= 1 && saved <= 4) level = saved;
     } catch (e) { }
-    const prof = PROFILES[level] || PROFILES[2];
+    let prof = PROFILES[level] || PROFILES[2];
 
     const GROUPS = [
         { name: 'far', n: 70, z: [0.05, 0.35], back: true, speed: [8, 22], size: [2, 3.4], alpha: [.3, .55] },
@@ -175,16 +175,20 @@
 
     /* ---------- 主循环 ---------- */
     const bgEl = document.querySelector('.fx-bg');
-    if (bgEl && prof.filter !== 'none') bgEl.style.filter = prof.filter;
+    let haze = null;
 
-    /* 雾气：越大越白，压在背景和雪之间 */
-    if (prof.haze > 0) {
-        const haze = document.createElement('div');
-        haze.className = 'fx-haze';
-        haze.style.opacity = String(prof.haze);
-        const fx = document.querySelector('.fx');
-        if (fx) fx.appendChild(haze);
+    /* 雪量档位可实时切换：背景滤镜 / 雾气跟着更新（粒子由 rebuild 重建） */
+    function applyProfile() {
+        if (bgEl) bgEl.style.filter = prof.filter === 'none' ? '' : prof.filter;
+        if (prof.haze > 0 && !haze) {
+            haze = document.createElement('div');
+            haze.className = 'fx-haze';
+            const fx = document.querySelector('.fx');
+            if (fx) fx.appendChild(haze);
+        }
+        if (haze) haze.style.opacity = String(prof.haze || 0);
     }
+    applyProfile();
     /* 每层山给一点不同的视差，纵深才出来 */
     const depthEls = [...document.querySelectorAll('[data-fx-depth]')].map((el) => ({
         el,
@@ -318,11 +322,23 @@
         if (e.matches) stop();
     });
 
-    /* 给关于页用 */
+    /* 设置雪量：立即重建粒子并更新背景滤镜 / 雾气，不用刷新页面 */
+    function setLevel(v) {
+        v = Math.min(4, Math.max(1, Number(v) || 2));
+        if (v === level) return;
+        level = v;
+        prof = PROFILES[level] || PROFILES[2];
+        applyProfile();
+        rebuild();
+    }
+
+    /* 给关于页 / 主题页用 */
 
     window.zdyzFx = {
         enable() { try { localStorage.setItem(KEY, 'on'); } catch (e) { } location.reload(); },
         disable() { try { localStorage.setItem(KEY, 'off'); } catch (e) { } location.reload(); },
+        setLevel: setLevel,
+        get level() { return level; },
         get running() { return Boolean(raf); }
     };
 

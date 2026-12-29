@@ -85,6 +85,6 @@
 
     /* 再加载雪层逻辑 */
     var s = document.createElement('script');
-    s.src = '/assets/js/fx.js?v=20261227a';
+    s.src = '/assets/js/fx.js?v=20261229a';
     document.body.appendChild(s);
 })();

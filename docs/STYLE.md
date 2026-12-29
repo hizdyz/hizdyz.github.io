@@ -80,7 +80,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
   - 雪景：`zdyz.fx=on` + `zdyz.fx.mode=snow`（旧数据没写 mode 也按雪景），主题为默认
   - 烟花：`zdyz.fx=on` + `zdyz.fx.mode=fireworks`，主题为默认，**默认夜间模式**（内容层强制深色、`color-scheme: dark`，不跟系统浅色）；**12-31 和 1-1（东八区）没选过时默认开启**（不写存储，1-2 自动回到默认；显式选过默认 / 纸感 / 雪景就不再默认）
   - 纸感：`theme=ink` + `zdyz.fx=off`
-- 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示
+- 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示，拖动 / 点刻度会实时调用 `window.zdyzFx.setLevel()` 重建粒子并更新背景滤镜，不用刷新
 - 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
   - 这些页面只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`
   - 首页 HTML 自带雪景背景，脚本末尾同时引入 `fireworks.js` 与 `fx.js`，各自按模式决定跑不跑

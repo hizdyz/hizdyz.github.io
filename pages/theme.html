@@ -18,9 +18,37 @@
     <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
     <style>
         /* 本页只放预览页与调控弹层的布局，控件外观都在 ui-kit */
-        /* 信息盒子样板：直接看当前主题的盒子质感（毛玻璃 / 纸感 / 夜景） */
-        .theme-sample { margin-top: 20px; }
-        .theme-sample__box { min-height: 76px; }
+        /* 样板行：一个标准信息盒子 + 旁边的当前主题色展示 */
+        .theme-sample {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .theme-sample .ui-entry { flex: 1 1 auto; min-width: 0; }
+
+        .theme-accent {
+            flex: 0 0 84px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--card);
+        }
+
+        .theme-accent__dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            corner-shape: round;
+            background: var(--accent);
+        }
+
+        .theme-accent__label { font-size: 11px; color: var(--muted); }
 
         /* 调控弹层：沿用 .ui-sheet 底部弹层外观（和班级选择器一致）；
            遮罩不模糊、只轻微压暗，后面就是正在生效的背景预览 */
@@ -108,11 +136,15 @@
         </div>
 
         <div class="theme-sample">
-            <div class="ui-entry theme-sample__box">
+            <div class="ui-entry">
                 <span class="ui-entry__body">
                     <span class="ui-entry__title">信息盒子样板</span>
                     <span class="ui-entry__sub">标题和副标题会显示在这里，用来看当前主题的盒子质感</span>
                 </span>
+            </div>
+            <div class="theme-accent" title="当前主题色" aria-label="当前主题色">
+                <span class="theme-accent__dot" aria-hidden="true"></span>
+                <span class="theme-accent__label">主题色</span>
             </div>
         </div>
     </div>
@@ -248,6 +280,8 @@
                 v = Math.min(4, Math.max(1, Number(v) || 2));
                 try { localStorage.setItem('zdyz.fx.level', String(v)); } catch (e) { }
                 paintLevel();
+                /* 雪正在下的时候直接换档，不刷新页面 */
+                if (window.zdyzFx && window.zdyzFx.setLevel) window.zdyzFx.setLevel(v);
             }
 
             if (snowTicks) {
@@ -300,7 +334,7 @@
 
         })();
     </script>
-    <script src="/assets/js/fx-auto.js?v=20261228a"></script>
+    <script src="/assets/js/fx-auto.js?v=20261229a"></script>
 </body>
 
 </html>
