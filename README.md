@@ -19,7 +19,7 @@
 | [`AGENTS.md`](AGENTS.md) | 给 AI 的精简边界说明（与第 0 节一致） | AI |
 | [`ui-kit/README.md`](ui-kit/README.md) | 设计规范库：设计原则、变量、组件用法与 API、文案 / 无障碍、页面约束 | 改页面的人 / AI |
 | [`THEME.md`](THEME.md) | 换主题 / 主题色 / 超圆角 / 毛玻璃 | 改视觉的人 |
-| [`docs/STYLE.md`](docs/STYLE.md) | 样式分层、动效、雪景 / 烟花、桌面版 | 改页面的人 |
+| [`docs/STYLE.md`](docs/STYLE.md) | 样式分层、动效、雪景 / 烟花 / 天空、桌面版 | 改页面的人 |
 | [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | 交接：现状、关键路径、待办 | 接手的人 |
 
@@ -103,7 +103,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
 | `pages/search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
 | `pages/about.html` | 关于、成本、鸣谢、更新日志、桌面版布局开关 | `site.json` + GitHub API |
-| `pages/theme.html` | 外观与主题（背景即预览，标题下有一个 `ui-entry` 信息盒子样板；风格 / 主题色 / 雪量在常驻底部弹层里；首页右上角与关于页有入口） | `localStorage` |
+| `pages/theme.html` | 外观与主题（背景即预览，标题下有一个 `ui-entry` 信息盒子样板；风格 / 主题色 / 雪量 / 天空的时间·天气·朝向·雨雪量在常驻底部弹层里；首页右上角与关于页有入口） | `localStorage` |
 | `pages/essay.html` | 杂谈正文（首页杂谈卡片进入，`?id=<id>`） | `notices.json` 的 `essays` |
 | `pages/scores-ai.html` | AI 赋分参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
 | `pages/scores-ai-final.html` | AI 赋分最终 5% 档参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
@@ -176,14 +176,16 @@ assets/
     mail-guide.css    发邮件分步引导样式
     fx.css            雪景背景与毛玻璃白名单
     fireworks.css     夜空烟花背景层
+    sky.css           天空主题背景容器
     poem.css          诗歌页排版
   js/               前端脚本
     page-nav.js       页面切换动画 + 主题/主题色/特效开关
     mail-guide.js     发邮件分步引导
     mascot.js         Live2D 小人
     fx.js             雪景动效
-    fx-auto.js        季节特效自动挂载（雪景 / 烟花）
+    fx-auto.js        季节特效自动挂载（雪景 / 烟花 / 天空）
     fireworks.js      夜空烟花动效
+    sky.js            天空主题（大气散射 / 云 / 星 / 雨雪 / 闪电）
   lost/             失物图片
   exams/            试卷图片（webp，单张 ≤200KB）
   tables/           可下载表格（xlsx / csv）

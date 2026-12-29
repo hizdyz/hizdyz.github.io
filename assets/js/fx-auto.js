@@ -16,10 +16,10 @@
 
     if (!enabled()) return;
 
-    /* 烟花模式：不注入雪景 SVG，直接加载烟花背景脚本（禁用页不引本文件，自然一起禁用） */
-    if (fcfg && fcfg.mode === 'fireworks') {
+    /* 烟花 / 天空模式：不注入雪景 SVG，直接加载对应背景脚本（禁用页不引本文件，自然一起禁用） */
+    if (fcfg && (fcfg.mode === 'fireworks' || fcfg.mode === 'sky')) {
         var fw = document.createElement('script');
-        fw.src = '/assets/js/fireworks.js?v=20261228b';
+        fw.src = fcfg.mode === 'sky' ? '/assets/js/sky.js?v=20261229a' : '/assets/js/fireworks.js?v=20261228b';
         document.body.appendChild(fw);
         return;
     }

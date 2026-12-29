@@ -9,12 +9,12 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/assets/css/theme.css?v=20261229b">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261229c">
     <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
-    <link rel="stylesheet" href="/assets/css/fx.css?v=20261228a">
+    <link rel="stylesheet" href="/assets/css/fx.css?v=20261229a">
     <link rel="stylesheet" href="/assets/css/board.css?v=20261228b">
     <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228f">
-    <script src="/assets/js/page-nav.js?v=20261227a"></script>
+    <script src="/assets/js/page-nav.js?v=20261229a"></script>
     <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
     <style>
         /* 本页只放预览页与调控弹层的布局，控件外观都在 ui-kit */
@@ -117,6 +117,10 @@
             font-weight: 600;
         }
 
+        .sky-now-line { display: flex; align-items: center; gap: 6px; }
+        .sky-sub { margin-top: 14px; }
+        .sky-now-line .ui-btn--sm { min-height: 28px; padding: 3px 9px; font-size: 11.5px; }
+
     </style>
 </head>
 
@@ -159,6 +163,7 @@
                         <button class="ui-segmented__item" type="button" data-style="ink" aria-pressed="false">纸感</button>
                         <button class="ui-segmented__item" type="button" data-style="snow" aria-pressed="false">雪景</button>
                         <button class="ui-segmented__item" type="button" data-style="fireworks" aria-pressed="false">烟花</button>
+                        <button class="ui-segmented__item" type="button" data-style="sky" aria-pressed="false">天空</button>
                     </div>
                 </div>
 
@@ -196,6 +201,26 @@
                     </div>
                 </div>
 
+                <div class="theme-group" id="skyRow" hidden>
+                    <div class="snow-head">
+                        <label for="skyTime" class="theme-group__title">时间</label>
+                        <span class="sky-now-line">
+                            <output id="skyTimeOut">--:--</output>
+                            <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" id="skyNow">现在</button>
+                        </span>
+                    </div>
+                    <input class="ui-slider" type="range" id="skyTime" min="0" max="1439" step="1" value="720"
+                        aria-label="一天中的时间">
+                    <h3 class="theme-group__title sky-sub">天气</h3>
+                    <div class="ui-chips" id="skyWeather" role="group" aria-label="天气"></div>
+                    <h3 class="theme-group__title sky-sub">朝向</h3>
+                    <div class="ui-chips" id="skyDir" role="group" aria-label="观察方向"></div>
+                    <div id="skyLevelBox" hidden>
+                        <h3 class="theme-group__title sky-sub">雨雪量</h3>
+                        <div class="ui-chips" id="skyLevel" role="group" aria-label="雨雪量"></div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -209,11 +234,12 @@
                 try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
             }
 
-            /* 雪景 / 烟花：和 page-nav.js 的 readFx 同一套规则（含 12-31、1-1 默认烟花） */
+            /* 雪景 / 烟花 / 天空：和 page-nav.js 的 readFx 同一套规则（含 12-31、1-1 默认烟花） */
             function readFx() {
                 if (window.zdyzFxRead) return window.zdyzFxRead();
                 try {
-                    const mode = localStorage.getItem('zdyz.fx.mode') === 'fireworks' ? 'fireworks' : 'snow';
+                    const raw = localStorage.getItem('zdyz.fx.mode');
+                    const mode = raw === 'fireworks' || raw === 'sky' ? raw : 'snow';
                     return { on: localStorage.getItem('zdyz.fx') === 'on', mode: mode };
                 } catch (e) { return { on: false, mode: 'snow' }; }
             }
@@ -228,6 +254,124 @@
             const accentName = document.getElementById('accentName');
             const LEVEL_NAMES = { 1: '小雪', 2: '中雪', 3: '大雪', 4: '暴雪' };
             const ACCENT_NAMES = { blue: '蓝色', cyan: '青色', green: '绿色', orange: '橙色', purple: '紫色', pink: '玫红' };
+
+            /* ---------- 天空主题 ---------- */
+            const skyCard = document.getElementById('skyRow');
+            const skyTime = document.getElementById('skyTime');
+            const skyTimeOut = document.getElementById('skyTimeOut');
+            const skyNow = document.getElementById('skyNow');
+            const skyWeatherEl = document.getElementById('skyWeather');
+            const skyDirEl = document.getElementById('skyDir');
+            const skyLevelEl = document.getElementById('skyLevel');
+            const skyLevelBox = document.getElementById('skyLevelBox');
+            const SKY_WEATHERS = ['晴', '雨后', '雾霾', '雾', '阴', '雨', '雷暴', '雪', '沙尘'];
+            const SKY_DIRS = [['朝向太阳', .1], ['斜向太阳', .6], ['侧面', 1.57], ['背向太阳', 3.14]];
+            const SKY_LEVELS = [['小', 1], ['中', 2], ['大', 3], ['暴', 4]];
+            const SKY_PRECIP = ['雨', '雷暴', '雪'];
+
+            function currentMinutes() {
+                const d = new Date();
+                return d.getHours() * 60 + d.getMinutes();
+            }
+
+            function readSky() {
+                const def = { time: currentMinutes(), weather: '晴', yaw: .1, level: 2 };
+                try {
+                    const s = JSON.parse(localStorage.getItem('zdyz.sky') || 'null');
+                    if (s) {
+                        if (typeof s.time === 'number' && isFinite(s.time)) def.time = ((s.time % 1440) + 1440) % 1440;
+                        if (SKY_WEATHERS.indexOf(s.weather) >= 0) def.weather = s.weather;
+                        if (typeof s.yaw === 'number' && isFinite(s.yaw)) def.yaw = s.yaw;
+                        if (s.level >= 1 && s.level <= 4) def.level = Math.round(s.level);
+                    }
+                } catch (e) { }
+                return def;
+            }
+
+            const skyState = readSky();
+
+            function formatMinutes(m) {
+                m = Math.floor(((Number(m) || 0) % 1440 + 1440) % 1440);
+                return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+            }
+
+            function makeSkyChips(el, items, getValue, setValue, key) {
+                if (!el) return;
+                items.forEach(([label, val]) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'ui-chip';
+                    b.textContent = label;
+                    b.dataset[key] = String(val);
+                    b.addEventListener('click', () => {
+                        setValue(val);
+                        paintSky();
+                        saveSky();
+                        pushSky();
+                    });
+                    el.appendChild(b);
+                });
+            }
+
+            makeSkyChips(skyWeatherEl, SKY_WEATHERS.map((w) => [w, w]), () => skyState.weather,
+                (v) => { skyState.weather = v; }, 'weather');
+            makeSkyChips(skyDirEl, SKY_DIRS, () => skyState.yaw,
+                (v) => { skyState.yaw = v; }, 'yaw');
+            makeSkyChips(skyLevelEl, SKY_LEVELS, () => skyState.level,
+                (v) => { skyState.level = v; }, 'level');
+
+            function paintSky() {
+                if (!skyCard) return;
+                skyTime.value = String(Math.floor(skyState.time));
+                skyTime.style.setProperty('--p', (skyState.time / 1439 * 100).toFixed(1) + '%');
+                skyTimeOut.textContent = formatMinutes(skyState.time);
+                skyWeatherEl.querySelectorAll('button').forEach((b) => {
+                    const on = b.dataset.weather === skyState.weather;
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    b.classList.toggle('is-active', on);
+                });
+                skyDirEl.querySelectorAll('button').forEach((b) => {
+                    const on = Math.abs(Number(b.dataset.yaw) - skyState.yaw) < 0.001;
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    b.classList.toggle('is-active', on);
+                });
+                skyLevelEl.querySelectorAll('button').forEach((b) => {
+                    const on = Number(b.dataset.level) === skyState.level;
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    b.classList.toggle('is-active', on);
+                });
+                skyLevelBox.hidden = SKY_PRECIP.indexOf(skyState.weather) < 0;
+            }
+
+            function saveSky() {
+                try { localStorage.setItem('zdyz.sky', JSON.stringify(skyState)); } catch (e) { }
+            }
+
+            function pushSky() {
+                const api = window.zdyzSky;
+                if (!api) return;
+                api.setTime(skyState.time);
+                api.setWeather(skyState.weather);
+                api.setYaw(skyState.yaw);
+                api.setLevel(skyState.level);
+            }
+
+            if (skyTime) {
+                skyTime.addEventListener('input', () => {
+                    skyState.time = Number(skyTime.value);
+                    paintSky();
+                    saveSky();
+                    pushSky();
+                });
+            }
+            if (skyNow) {
+                skyNow.addEventListener('click', () => {
+                    skyState.time = currentMinutes();
+                    paintSky();
+                    saveSky();
+                    pushSky();
+                });
+            }
 
             function readLevel() {
                 try {
@@ -302,6 +446,8 @@
                 });
                 if (snowCard) snowCard.hidden = name !== 'snow';
                 if (snowCard && name === 'snow') paintLevel();
+                if (skyCard) skyCard.hidden = name !== 'sky';
+                if (skyCard && name === 'sky') paintSky();
                 if (accentCard) accentCard.hidden = name !== 'default';
                 paintAccent();
             }
@@ -311,10 +457,10 @@
                     const name = b.dataset.style;
                     const prevFx = readFx();
 
-                    /* 四种风格互斥：雪景 / 烟花 = 默认主题 + 对应特效；纸感 = 纸感 + 无特效 */
+                    /* 五种风格互斥：雪景 / 烟花 / 天空 = 默认主题 + 对应特效；纸感 = 纸感 + 无特效 */
                     const theme = name === 'ink' ? 'ink' : 'default';
-                    const fxOn = name === 'snow' || name === 'fireworks';
-                    const mode = name === 'snow' ? 'snow' : name === 'fireworks' ? 'fireworks' : null;
+                    const fxOn = name === 'snow' || name === 'fireworks' || name === 'sky';
+                    const mode = name === 'snow' ? 'snow' : name === 'fireworks' ? 'fireworks' : name === 'sky' ? 'sky' : null;
 
                     if (theme === 'default') root.removeAttribute('data-theme');
                     else root.setAttribute('data-theme', theme);
@@ -324,7 +470,7 @@
                         if (mode) localStorage.setItem('zdyz.fx.mode', mode);
                     } catch (e) { }
 
-                    /* 雪景 / 烟花背景层在加载时挂载，涉及特效的切换直接刷新页面预览 */
+                    /* 特效背景层在加载时挂载，涉及雪景 / 烟花 / 天空的切换直接刷新页面预览 */
                     if (fxOn || prevFx.on) { location.reload(); return; }
                     paint();
                 });
@@ -334,7 +480,7 @@
 
         })();
     </script>
-    <script src="/assets/js/fx-auto.js?v=20261229a"></script>
+    <script src="/assets/js/fx-auto.js?v=20261229b"></script>
 </body>
 
 </html>

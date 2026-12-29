@@ -70,7 +70,7 @@
         root.setAttribute('data-accent', accent);
 
         /* 季节特效（雪景 / 烟花）：首屏就写好 html 属性，避免毛玻璃闪一下。
-           zdyz.fx = on/off；zdyz.fx.mode = snow/fireworks（没写按 snow）。
+           zdyz.fx = on/off；zdyz.fx.mode = snow/fireworks/sky（没写按 snow）。
            没选过时，12-31 和 1-1（东八区）默认开启烟花；只在引入 fx.css 的页面生效（禁用页保持原样）。 */
         function readFx() {
             var on = false, mode = 'snow', set = false;
@@ -79,7 +79,7 @@
                 if (v === 'on') { on = true; set = true; }
                 else if (v === 'off') { on = false; set = true; }
                 var m = localStorage.getItem('zdyz.fx.mode');
-                if (m === 'fireworks' || m === 'snow') mode = m;
+                if (m === 'fireworks' || m === 'snow' || m === 'sky') mode = m;
             } catch (e) { }
             var fq = null, fq2 = null;
             try {
@@ -88,8 +88,8 @@
             } catch (e) { }
             if (fq === '1' || fq === 'on') { on = true; set = true; }
             else if (fq === '0' || fq === 'off') { on = false; set = true; }
-            else if (fq === 'snow' || fq === 'fireworks') { on = true; set = true; mode = fq; }
-            if (fq2 === 'snow' || fq2 === 'fireworks') { mode = fq2; if (!set) { on = true; set = true; } }
+            else if (fq === 'snow' || fq === 'fireworks' || fq === 'sky') { on = true; set = true; mode = fq; }
+            if (fq2 === 'snow' || fq2 === 'fireworks' || fq2 === 'sky') { mode = fq2; if (!set) { on = true; set = true; } }
             if (!set) {
                 var th = 'default';
                 try { th = localStorage.getItem('theme') || 'default'; } catch (e) { }
@@ -112,7 +112,7 @@
             if (fcfg.on && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
                 document.querySelector('link[href*="fx.css"]')) {
                 root.setAttribute('data-fx', 'on');
-                if (fcfg.mode === 'fireworks') root.setAttribute('data-fx-mode', 'fireworks');
+                if (fcfg.mode === 'fireworks' || fcfg.mode === 'sky') root.setAttribute('data-fx-mode', fcfg.mode);
             }
         } catch (e) { }
     })();

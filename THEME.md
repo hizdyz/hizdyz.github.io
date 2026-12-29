@@ -77,13 +77,13 @@
 | 不写（`:root`） | 默认：中性灰底、常规圆角 |
 | `ink` | 纸感：微暖底、橙棕标签、圆角收紧、点阵纹理 |
 
-雪景 / 夜空烟花不属于 `data-theme`，而是特效层：`html[data-fx="on"]` + `html[data-fx-mode="snow|fireworks"]`。外观与主题页（`pages/theme.html`，入口在首页右上角与关于页）把默认 / 纸感 / 雪景 / 烟花做四选一（互斥，存 `theme` / `zdyz.fx` / `zdyz.fx.mode`，全站生效）。烟花模式**默认夜间**：`theme.css` 在 `html[data-fx="on"][data-fx-mode="fireworks"]` 里覆盖整套深色 token 并写 `color-scheme: dark`，不跟系统浅色；雪景跟随系统深浅。细节见 [`docs/STYLE.md`](docs/STYLE.md) 第 3、5.7 节。
+雪景 / 夜空烟花 / 天空不属于 `data-theme`，而是特效层：`html[data-fx="on"]` + `html[data-fx-mode="snow|fireworks|sky"]`。外观与主题页（`pages/theme.html`，入口在首页右上角与关于页）把默认 / 纸感 / 雪景 / 烟花 / 天空做五选一（互斥，存 `theme` / `zdyz.fx` / `zdyz.fx.mode`，全站生效）。烟花与天空**默认夜间**：`theme.css` 在 `html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"])` 里覆盖整套深色 token 并写 `color-scheme: dark`，不跟系统浅色；雪景跟随系统深浅。天空的时间 / 天气 / 朝向 / 雨雪量存 `zdyz.sky`。细节见 [`docs/STYLE.md`](docs/STYLE.md) 第 3、5.7 节。
 
 注意主题选择器写的是 `html[data-theme="xxx"]`，不是 `[data-theme="xxx"]`——否则页面里任何带同名属性的元素都会被套上主题变量。
 
 ## 主题色（仅默认主题）
 
-只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景、烟花（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
+只在默认主题下可换 6 个主题色；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景、烟花、天空（`data-fx="on"`）也不参与，保持默认蓝。写在 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`，调色板是 `--palette-*`，选中的 `--accent` / `--accent-soft` 随浅色 / 深色各一套：
 
 从 macOS Accent 色板截图直接取样的 6 个色（`--palette-*`，蓝为默认）。`--accent` 用在填充 / 图形（进度条、开关、勾选、图表线、色块、边框），浅色 / 深色都直接用取样值，和色点所见一致；**文字强调一律写 `color: var(--accent-ink)`**（浅色用同色系加深版，深色直接用取样值），保证文字和淡底标签过 4.5:1（取样亮色在白底只有 1.7–3.7:1，不能直接当正文强调）：
 

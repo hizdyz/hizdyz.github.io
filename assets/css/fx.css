@@ -14,13 +14,15 @@
 
 /* 只有雪景模式才显示 .fx。首页的 .fx 写死在 HTML 里，若只靠动态加载的
    fireworks.css 去藏，首屏会先露出雪景背景再切夜空——所以这里直接排除。 */
-html[data-fx="on"]:not([data-fx-mode="fireworks"]) .fx { opacity: 1; }
+html[data-fx="on"]:not([data-fx-mode="fireworks"]):not([data-fx-mode="sky"]) .fx { opacity: 1; }
 
 html[data-fx-mode="fireworks"] .fx,
-html[data-fx-mode="fireworks"] .fx-snow { display: none; }
+html[data-fx-mode="fireworks"] .fx-snow,
+html[data-fx-mode="sky"] .fx,
+html[data-fx-mode="sky"] .fx-snow { display: none; }
 
 /* 首页全屏公告卡：烟花模式下首屏就用深色，别等 fireworks.css 才变深 */
-html[data-fx="on"][data-fx-mode="fireworks"] .fs-card { background: rgba(14, 19, 28, .9); }
+html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .fs-card { background: rgba(14, 19, 28, .9); }
 
 /* ---------- 第 1 层：背景 ----------
    背景铺满视口不再整体位移；视差交给里面每层山各自平移，

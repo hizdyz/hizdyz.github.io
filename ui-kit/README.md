@@ -16,7 +16,7 @@
 | 设计原则、变量、组件用法、页面约束 | 本文件 |
 | 可交互对照、所有 token 与组件 demo | [`ui.html`](ui.html) |
 | 换主题 / 主题色 / 超圆角 / 毛玻璃 | [`THEME.md`](../THEME.md) |
-| 动效、季节特效（雪景 / 烟花）、桌面版 | [`docs/STYLE.md`](../docs/STYLE.md) |
+| 动效、季节特效（雪景 / 烟花 / 天空）、桌面版 | [`docs/STYLE.md`](../docs/STYLE.md) |
 | 内容数据字段与录入 | [`README.md`](../README.md) |
 | 自动化、部署、待办 | [`docs/OPS.md`](../docs/OPS.md) |
 | 交接：现状与关键路径 | [`docs/HANDOFF.md`](../docs/HANDOFF.md) |
@@ -46,7 +46,7 @@ UI.init(document.querySelector('#my-panel'));
 | **克制** | 一屏一个重点；层级靠留白、字重、明度拉开，不靠颜色堆叠。装饰性元素能不画就不画。 |
 | **一致** | 颜色、圆角、间距、字体、阴影、动效只取 `theme.css` 的变量；控件一律用现成的 `ui-*` 组件，不自造。 |
 | **可读优先** | 正文 14px / 行高 1.7，对比度 ≥ 4.5:1；成绩、试卷这类读表页面挂在优先降级名单里（不加特效）。 |
-| **主题友好** | 页面不写死颜色和圆角，自动继承默认 / 纸感 / 深色 / 6 个主题色；雪景、烟花走同一套毛玻璃变量。 |
+| **主题友好** | 页面不写死颜色和圆角，自动继承默认 / 纸感 / 深色 / 6 个主题色；雪景、烟花、天空走同一套毛玻璃变量。 |
 | **可降级** | 动效尊重 `prefers-reduced-motion`；脚本失败内容照常显示；不引入第三方库、不加构建步骤。 |
 
 ## 2. 设计变量（Design Tokens）
@@ -138,13 +138,13 @@ UI.init(document.querySelector('#my-panel'));
 | `--shadow-1` | 卡片、浮起块的默认阴影 |
 | `--shadow-2` | 弹层、下拉菜单、Toast 的悬浮阴影（`--ui-pop-shadow`） |
 | `--blur` / `--blur-strong` | 顶栏 / 底部导航磨砂模糊（18px / 20px） |
-| `--fx-blur` / `--fx-blur-lg` | 雪景 / 烟花毛玻璃模糊（默认 8px / 14px；烟花覆盖 6px / 10px） |
+| `--fx-blur` / `--fx-blur-lg` | 雪景 / 烟花 / 天空毛玻璃模糊（默认 8px / 14px；烟花 6px / 10px；天空 10px / 16px） |
 
 ### 2.6 层级（z-index）
 
 | 层 | 值 | 说明 |
 |---|---|---|
-| 背景特效层 | `0` | `.fx` / `.fw`（雪景、烟花） |
+| 背景特效层 | `0` | `.fx` / `.fw` / `.sky`（雪景、烟花、天空） |
 | 内容 | `1` | `.wrap` 相对定位，位于背景之上 |
 | 底部导航 | `40` | `.tabbar`；首页近景雪是 `44` |
 | 下拉菜单 | `70` | `.ui-menu__list`（fixed 定位） |
@@ -216,9 +216,9 @@ UI.init(document.querySelector('#my-panel'));
 | `purple` | 紫 | `#d832ee` | `#7c3fd6` |
 | `pink` | 玫红 | `#ff345b` | `#c51b56` |
 
-  纸感固定橙棕强调；雪景、烟花保持默认蓝（`html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`）。
-- **季节特效**（`html[data-fx="on"][data-fx-mode]`）：外观与主题页（`pages/theme.html`）四选一——默认 / 纸感 / 雪景 / 烟花。雪景分层视差；烟花全屏 fixed、无滚动视差、点击夜空发射，**默认夜间模式**（深色 token + `color-scheme: dark`，不跟系统浅色）；12-31 与 1-1 未选过风格时默认烟花。禁用页与雪景一致（成绩、AI 赋分、历史成绩、试卷、海报、月相、诗歌、演示页等）。
-- **毛玻璃**：`html[data-fx="on"]` 时盒子类表面统一加 `backdrop-filter`（模糊走 `--fx-blur`）；烟花模式强制深色玻璃并降低模糊度。白名单在 `theme.css`，新盒子要往里加。
+  纸感固定橙棕强调；雪景、烟花、天空保持默认蓝（`html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])`）。
+- **季节特效**（`html[data-fx="on"][data-fx-mode]`）：外观与主题页（`pages/theme.html`）五选一——默认 / 纸感 / 雪景 / 烟花 / 天空。雪景分层视差；烟花全屏 fixed、无滚动视差、点击夜空发射，**默认夜间模式**（深色 token + `color-scheme: dark`，不跟系统浅色）；天空是 WebGL 大气散射 + 云 / 星 / 太阳炫光 / 雨雪 / 闪电，同样默认夜间，设置存 `zdyz.sky`，主题页面板可实时调时间 / 天气 / 朝向 / 雨雪量；12-31 与 1-1 未选过风格时默认烟花。禁用页与雪景一致（成绩、AI 赋分、历史成绩、试卷、海报、月相、诗歌、演示页等）。
+- **毛玻璃**：`html[data-fx="on"]` 时盒子类表面统一加 `backdrop-filter`（模糊走 `--fx-blur`）；烟花与天空模式强制深色玻璃并调模糊度（烟花 6/10，天空 10/16）。白名单在 `theme.css`，新盒子要往里加。
 - 更细的取值、选择器与新增步骤见 [`THEME.md`](../THEME.md) 与 [`docs/STYLE.md`](../docs/STYLE.md) 第 3、5.7、5.8 节。
 
 ## 5. 布局与响应式
@@ -861,7 +861,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 - 纯静态、零构建、零第三方运行时；脚本只有 `ui-kit.js`、`page-nav.js`、`mail-guide.js`、`fx.js`、`fx-auto.js`、`fireworks.js` 等原生 JS。
 - 字体只用系统栈，不加载 Web 字体；图标用内联 SVG，不用图标字体。
 - 图片按上一节「图片与媒体」控制体积并懒加载；成绩这类批量数据按场次分文件，不把所有历史塞进一个 JSON。
-- 特效按需：只有引用 `fx.css` 的页面才挂雪景 / 烟花；烟花样式由脚本判定模式后再注入。
+- 特效按需：只有引用 `fx.css` 的页面才挂雪景 / 烟花 / 天空；烟花与天空的样式由对应脚本判定模式后再注入。
 - 改 CSS / JS 后按页面内 `?v=` 规则 bump 版本号（改动哪个 bump 哪个），避免用户拿到旧缓存。
 
 ### 新增组件 / 改造组件流程
@@ -882,7 +882,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
 | 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
 | 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
-| 外观与主题页 | `pages/theme.html` | 背景即预览，标题下放一个带示例文字的 `ui-entry` 信息盒子样板；调控项放进常驻 `.ui-sheet` 底部面板（无遮罩 / 无触发按钮 / 无关闭按钮，容器 `pointer-events:none` 只让面板可点），视觉是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）；无底部导航；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
+| 外观与主题页 | `pages/theme.html` | 背景即预览，标题下放一个带示例文字的 `ui-entry` 信息盒子样板；调控项放进常驻 `.ui-sheet` 底部面板（无遮罩 / 无触发按钮 / 无关闭按钮，容器 `pointer-events:none` 只让面板可点），视觉是 `ui-segmented`（五选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）+ 天空专属的时间滑块 / 天气·朝向·雨雪量 `ui-chip`；无底部导航；页面只负责读写 localStorage 与 `data-theme` / `data-fx` / `data-sky`；入口在首页右上角与关于页 |
 | 桌面版布局开关 | `pages/about.html` | 关于页「布局」卡片：`ui-switch` + `window.zdyzLayout`，只在窄屏（物理屏宽 <600）显示，桌面宽度下整张卡片隐藏 |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
@@ -912,3 +912,4 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 2026-12-29 | 关于页风格四选一改用 `ui-segmented`、雪量滑块改用 `ui-slider`、桌面版开关改用 `ui-switch`；搜索页搜索框改用 `ui-search ui-search--lg`；表格下载条目改用 `ui-entry` + `ui-btn`；新增 `data-ui-copy` 声明式复制并用于通知页 |
 | 2026-12-29 | 全局超圆角由 `superellipse(1.4)` 调为 `superellipse(1.2)`（正圆与开关轨道仍保持 `round`）；新增 `tools/radius-lab.html` 调参页；烟花主题默认夜间模式（`color-scheme: dark` + 页面级深色覆盖补烟花选择器） |
 | 2026-12-29 | 风格 / 主题色 / 雪量 / 桌面版从关于页拆出为独立的外观与主题页 `pages/theme.html`，首页右上角加图标入口，关于页保留跳转入口；随后主题页改底部弹层调控 + 空 `ui-entry` 样板，桌面版开关移回关于页「布局」卡片 |
+| 2026-12-29 | 新增第 5 种风格「天空」：WebGL 大气散射天空背景（`sky.js` / `sky.css`，`zdyz.sky` 存时间 / 天气 / 朝向 / 雨雪量），主题页常驻面板加天空调控组；烟花与天空共用夜间深色毛玻璃，天空模糊 10/16 |

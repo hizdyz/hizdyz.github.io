@@ -74,18 +74,19 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 
 ## 3. 季节特效：雪景 / 夜空烟花
 
-首页等页面的季节特效用全屏背景层：雪景是**六层分层视差**（背景 SVG → 远雪 / 中雪 → 内容 → 近雪 / 超近雪，后四档共用前后两张 canvas）；夜空烟花是夜空、烟花、城市天际线加三级泛光（**全屏 fixed、不做视差、不随滚动变化**）。
+首页等页面的季节特效用全屏背景层：雪景是**六层分层视差**（背景 SVG → 远雪 / 中雪 → 内容 → 近雪 / 超近雪，后四档共用前后两张 canvas）；夜空烟花是夜空、烟花、城市天际线加三级泛光；天空是 WebGL 大气散射天空 + 云、星、太阳炫光、雨 / 雪、闪电。烟花与天空都**全屏 fixed、不做视差、不随滚动变化**。
 
-- 风格四选一：**外观与主题页（`pages/theme.html`，首页右上角 / 关于页入口）→ 默认 / 纸感 / 雪景 / 烟花**，互斥
+- 风格五选一：**外观与主题页（`pages/theme.html`，首页右上角 / 关于页入口）→ 默认 / 纸感 / 雪景 / 烟花 / 天空**，互斥
   - 雪景：`zdyz.fx=on` + `zdyz.fx.mode=snow`（旧数据没写 mode 也按雪景），主题为默认
   - 烟花：`zdyz.fx=on` + `zdyz.fx.mode=fireworks`，主题为默认，**默认夜间模式**（内容层强制深色、`color-scheme: dark`，不跟系统浅色）；**12-31 和 1-1（东八区）没选过时默认开启**（不写存储，1-2 自动回到默认；显式选过默认 / 纸感 / 雪景就不再默认）
+  - 天空：`zdyz.fx=on` + `zdyz.fx.mode=sky`，主题为默认，**默认夜间**（深色 token + `color-scheme: dark`）；时间 / 天气 / 朝向 / 雨雪量存 `zdyz.sky`（`{time,weather,yaw,level}`），主题页底部弹层实时调（不用刷新）
   - 纸感：`theme=ink` + `zdyz.fx=off`
 - 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示，拖动 / 点刻度会实时调用 `window.zdyzFx.setLevel()` 重建粒子并更新背景滤镜，不用刷新
 - 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
   - 这些页面只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`
   - 首页 HTML 自带雪景背景，脚本末尾同时引入 `fireworks.js` 与 `fx.js`，各自按模式决定跑不跑
   - 例外：`special/poster.html`、`special/cell-division.html`、`special/english-writing.html`、`special/mascot.html`、`special/moon.html`、`special/poem-road-not-taken.html`、`pages/exam-*.html`（试卷页，阅读优先）、`pages/scores.html`、`pages/scores-ai.html`、`pages/scores-ai-final.html`、`pages/history.html`（读表优先）、`tools/fx-lab*`、`tools/entry.html`、`tools/radius-lab.html`、`ui-kit/ui.html`、`special/fireworks.html`
-- `?fx=1` 临时开雪景、`?fx=0` 临时关闭、`?fx=fireworks` 或 `?fxmode=fireworks` 临时开烟花；`?fxdebug=1` 显示 fps 与粒子数
+- `?fx=1` 临时开雪景、`?fx=0` 临时关闭、`?fx=fireworks` / `?fxmode=fireworks` 临时开烟花、`?fx=sky` / `?fxmode=sky` 临时开天空；`?fxdebug=1` 显示 fps 与粒子数
 - 状态判定统一在 `page-nav.js` 的 `readFx()`（暴露 `window.zdyzFxRead` / `window.zdyzFxNow`），首屏就把 `data-fx`、`data-fx-mode` 写到 `<html>`，避免毛玻璃闪一下；只在引入 `fx.css` 的页面生效，禁用页不会被套上玻璃
 - 调试页：`tools/fx-lab.html`（同一套雪景效果，独立、不带首页布局，改坏了不影响首页）
 
@@ -99,8 +100,11 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 | 雪景视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.16；雪花视差 `-scrollY * z * 0.25`（限幅 ±H/2） |
 | 烟花画面 | 星 / 烟雾 / 烟花 / 城市天际线四层 canvas + 三级缩小泛光；去掉原实验页的文案和声音；保留点击 / 触碰夜空发射（`pointerdown`，passive，不拦点击） |
 | 烟花性能 | DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；窗口 resize 防抖重算；**不监听 scroll** |
+| 天空画面 | 程序化 WebGL：大气散射（Rayleigh / Mie + 10 步透射积分）画天空底色（128×384 纹理，只在时间 / 天气变时重算），第二层着色器叠云、星星、太阳与镜头炫光、闪电；雨 / 雪沿用四档深度预模糊贴图（`rain` / `snow`） |
+| 天空性能 | 画布宽上限 900px、DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；`webglcontextlost/restored` 恢复重跑；**不监听 scroll**；不移植原实验页的 HDR 与播放 |
+| 天空状态 | `zdyz.sky`：`time`（0–1439 分钟）、`weather`（晴 / 雨后 / 雾霾 / 雾 / 阴 / 雨 / 雷暴 / 雪 / 沙尘）、`yaw`（朝向太阳 .1 / 斜向 .6 / 侧面 1.57 / 背向 3.14）、`level`（1–4）；主题页通过 `window.zdyzSky` 的 `setTime` / `setWeather` / `setYaw` / `setLevel` 实时更新 |
 
-文件：样式在 `assets/css/`（`fx.css`、`fireworks.css`），脚本在 `assets/js/`（`fx.js`、`fireworks.js`、`fx-auto.js`）。
+文件：样式在 `assets/css/`（`fx.css`、`fireworks.css`、`sky.css`），脚本在 `assets/js/`（`fx.js`、`fireworks.js`、`sky.js`、`fx-auto.js`）。
 
 另有独立页 `special/fireworks.html`（完整纯享版：保留「2027 · 新年快乐」文案、底部提示、右上声音按钮、左上回到首页，以及原版的点击发射与 WebAudio 音效；不加载 `theme.css` / `page-nav.js`，不参与季节主题），入口在首页页脚「烟花纯享版」。
 
@@ -145,18 +149,20 @@ OSS 侧有两个坑，配置一次就好：
 
 | 组 | 选项 | 性质 |
 |---|---|---|
-| 风格 `#styleRow` | 默认 / 纸感 / 雪景 / 烟花 | **四选一**，互斥；雪景 / 烟花 = 默认主题 + 对应特效，纸感 = 纸感主题 + 无特效；烟花 12-31、1-1 未选择时默认开启 |
+| 风格 `#styleRow` | 默认 / 纸感 / 雪景 / 烟花 / 天空 | **五选一**，互斥；雪景 / 烟花 / 天空 = 默认主题 + 对应特效，纸感 = 纸感主题 + 无特效；烟花 12-31、1-1 未选择时默认开启 |
 | 主题色 `#accentBox` | `ui-swatches` + 6 个 `ui-swatch` 色点：蓝 / 青 / 绿 / 橙 / 紫 / 玫红，标签「主题色」 | **六选一**（role=radiogroup，方向键可切），选中色点带外圈色环（无文字/对勾，色名放 `ui-sr-only`）；只在默认主题显示；纸感 / 雪景 / 烟花下隐藏（纸感保持橙棕，雪景 / 烟花保持默认蓝）；存 `zdyz.accent` |
+| 天空 `#skyRow` | 时间（`ui-slider` + 现在）、天气 9 个 `ui-chip`、朝向 4 个 `ui-chip`、雨雪量 4 个 `ui-chip`（仅雨 / 雷暴 / 雪显示） | 仅天空模式显示，改完实时生效并存 `zdyz.sky`；用的是常驻弹层面板，不刷新页面 |
 | 布局 `#layoutRow`（关于页） | 桌面版 | `ui-switch` 开关，独立放在关于页「布局」卡片里；只在窄屏（<900px）显示，桌面宽度下整张卡片隐藏 |
 
-## 5.7 雪景 / 烟花的毛玻璃
+## 5.7 雪景 / 烟花 / 天空的毛玻璃
 
-`html[data-fx="on"]` 时（雪景、烟花共用同一套白名单，玻璃规则在 `assets/css/theme.css`）：
+`html[data-fx="on"]` 时（雪景、烟花、天空共用同一套白名单，玻璃规则在 `assets/css/theme.css`）：
 
 - 所有用 `--card` / `--card-soft` / `--bg-soft` / `--tabbar-bg` 做背景的盒子（卡片、行、条目、通知、搜索框、表格、标签等）统一加 `backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4)`，≥900px 用 `blur(var(--fx-blur-lg, 14px)) saturate(1.5)`；规则是一个 `:is(...)` 列表，漏了就往里加
 - 同时把 `--card` 等变量改成半透明值（雪景浅色 `rgba(255,255,255,.5)`、深色 `rgba(16,22,31,.55)`），否则 blur 看不到背景
 - 烟花（`html[data-fx="on"][data-fx-mode="fireworks"]`）：夜空是深色，**内容层强制用深色毛玻璃那套变量**（同雪景深色玻璃的值，并覆盖 `--bg/--ink/--muted/--accent/--warn/--ok` 等深色 token），不跟系统浅色；同时写 `color-scheme: dark`，滚动条 / 原生表单控件也走夜间；页面级的深色覆盖（如资料页 `.score-entry` 深蓝渐变卡）也要额外补 `html[data-fx="on"][data-fx-mode="fireworks"]` 选择器，不能只写在 `@media (prefers-color-scheme: dark)` 里；同时 `--fx-blur: 6px; --fx-blur-lg: 10px`，**模糊度比雪景低**，让烟花的光能透出来
-- 烟花模式在 `fireworks.css` 里还会隐藏雪景的 `.fx` / `.fx-snow`，并把首页全屏公告 `.fs-card` 强制成深色（免浅底配浅字）
+- 天空（`html[data-fx="on"][data-fx-mode="sky"]`）：和烟花共用深色 token + `color-scheme: dark`，模糊度 `--fx-blur: 10px` / `--fx-blur-lg: 16px`；页面级深色覆盖（如资料页 `.score-entry`）同样用 `:is([data-fx-mode="fireworks"], [data-fx-mode="sky"])`
+- 烟花 / 天空模式在 `fx.css`（与 `sky.css`）里会隐藏雪景的 `.fx` / `.fx-snow`，并把首页全屏公告 `.fs-card` 强制成深色（免浅底配浅字）
 - 按钮、输入框、标签不变，只改“盒子”
 
 ## 5.8 纸感主题的衬线字体

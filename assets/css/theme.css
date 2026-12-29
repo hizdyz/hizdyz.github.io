@@ -243,10 +243,11 @@ html[data-fx="on"] :is(
     }
 }
 
-/* ---------- 夜空烟花（html[data-fx="on"][data-fx-mode="fireworks"]） ----------
-   夜空是深色，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
-   模糊度比雪景低（--fx-blur 6px / 桌面 10px），烟花的光才透得过卡片 */
-html[data-fx="on"][data-fx-mode="fireworks"] {
+/* ---------- 夜空烟花 / 天空（data-fx-mode=fireworks / sky） ----------
+   夜空与天空都按深色处理，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
+   烟花模糊度比雪景低（--fx-blur 6px / 桌面 10px），让烟花的光透得过卡片；
+   天空用 10px / 16px，白天背景下也保证卡片可读 */
+html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) {
     color-scheme: dark;
     --bg: #0d0f13;
     --bg-soft: rgba(16, 22, 31, .45);
@@ -270,6 +271,11 @@ html[data-fx="on"][data-fx-mode="fireworks"] {
     --tabbar-bg: rgba(12, 17, 24, .6);
     --fx-blur: 6px;
     --fx-blur-lg: 10px;
+}
+
+html[data-fx="on"][data-fx-mode="sky"] {
+    --fx-blur: 10px;
+    --fx-blur-lg: 16px;
 }
 
 /* 雪景下的减法：倒计时卡片是唯一带大阴影的卡片，

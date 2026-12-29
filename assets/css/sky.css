@@ -1,0 +1,28 @@
+/* 天空主题（html[data-fx="on"][data-fx-mode="sky"]）
+   全屏 fixed 的 WebGL 天空层，不随滚动变化；容器 pointer-events:none，不挡页面交互。
+   内容层毛玻璃 / 深色 token 在 theme.css。 */
+.sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(#02040b, #0a1020);
+}
+
+.sky canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+/* 天空模式下不显示雪景那一套（首页的 .fx 写死在 HTML 里） */
+html[data-fx-mode="sky"] .fx,
+html[data-fx-mode="sky"] .fx-snow { display: none; }
+
+/* 首页全屏公告卡：和烟花一样用深色卡 */
+html[data-fx="on"][data-fx-mode="sky"] .fs-card { background: rgba(14, 19, 28, .9); }
