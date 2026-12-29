@@ -105,7 +105,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 | 天空天气 | `autoWeather` 开启时读取 `zdyz.sky.wx` 缓存并立即生效，过期（30 分钟）后后台请求和风 `now` / Open-Meteo `current`，映射为晴 / 雨后 / 雾霾 / 雾 / 阴 / 雨 / 雷暴 / 雪 / 沙尘；切后台恢复与每 15 分钟自动复查 |
 | 天空性能 | 画布宽上限 900px、DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；`webglcontextlost/restored` 恢复重跑；**不监听 scroll**；不移植原实验页的 HDR 与播放 |
 | 天空状态 | `zdyz.sky`：`time`（0–1439 分钟）、`weather`（晴 / 雨后 / 雾霾 / 雾 / 阴 / 雨 / 雷暴 / 雪 / 沙尘）、`yaw`（朝向太阳 .1 / 斜向 .6 / 侧面 1.57 / 背向 3.14）、`level`（1–4）、`autoTime`（默认 true）、`autoWeather`（默认 true）；主题页通过 `window.zdyzSky` 的 `setTime` / `setAutoTime` / `setWeather` / `setAutoWeather` / `setYaw` / `setLevel` 实时更新，脚本状态变化时派发 `zdyz:sky` 让面板同步 |
-| 天空雨雪 | 雪：四档深度 100 / 52 / 18 / 6 颗（随雪量倍率缩放），近处大而虚、远处小而实，略带下落拉长；雨：四档 320 / 170 / 56 / 10 条（速度 150–520 px/s，整体偏慢），雨丝长度随速度与尺寸拉长、近处更粗更亮、按风向倾斜；各层风摆 / 倾角 / 阵风扰动分别用小振幅长周期到强风斜落递进，昼夜保留最低亮度。近 / 超近档画在 `front`（z44）盖在内容上，主题页 `.ui-sheet`（z230）仍在雨雪之上 |
+| 天空雨雪 | 雪：四档深度 100 / 52 / 18 / 6 颗（随雪量倍率缩放），近处大而虚、远处小而实，略带下落拉长；雨：四档 320 / 170 / 56 / 10 条（速度 300–1120 px/s，近层更快），雨丝长度随速度与尺寸拉长、近处更粗更亮、按风向倾斜；各层风摆 / 倾角 / 阵风扰动分别用小振幅长周期到强风斜落递进，昼夜保留最低亮度。近 / 超近档画在 `front`（z44）盖在内容上，主题页 `.ui-sheet`（z230）仍在雨雪之上 |
 
 文件：样式在 `assets/css/`（`fx.css`、`fireworks.css`、`sky.css`），脚本在 `assets/js/`（`fx.js`、`fireworks.js`、`sky.js`、`fx-auto.js`）。
 
