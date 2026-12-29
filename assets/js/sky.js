@@ -72,7 +72,7 @@
     if (!document.querySelector('link[data-sky-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = '/assets/css/sky.css?v=20261229d';
+        link.href = '/assets/css/sky.css?v=20261229e';
         link.setAttribute('data-sky-css', '');
         document.head.appendChild(link);
     }
@@ -376,7 +376,7 @@
                     q.y += q.v * (.35 + q.z) * spd * dt / Hd;
                     q.x += (q.vx * wind * SNOW_WIND[i] + sway + gust * (.35 + i * .22)) * dt / Wd;
                     if (q.y > 1.08) { q.y = -.12; q.x = Math.random(); }
-                    q.x = (q.x + 1.05) % 1.1 - .05;
+                    q.x = ((q.x + .05) % 1.1 + 1.1) % 1.1 - .05;
                     var d = q.s * size * [1, 1.35, 2.1][q.b], a = [.95, .8, .52][q.b];
                     if (d > 40) { a *= Math.pow(40 / d, 1.2); d = 40; }
                     /* 近处大雪花稍微拉长一点，像下落时的运动模糊（越近拉得越长） */
@@ -401,7 +401,7 @@
             RAIN_SLOPE_SW[ti] * .35 * Math.sin(now / (RAIN_SLOPE_T[ti] * .41) + q.p * 2.3);
         q.y += v * dt / Hd; q.x += v * slope * dt / Wd;
         if (q.y > 1.08) spawn(q, false);
-        q.x = (q.x + 1.05) % 1.1 - .05;
+        q.x = ((q.x + .05) % 1.1 + 1.1) % 1.1 - .05;
         var len = Math.min(56, v * .075 * (.55 + .45 * size));
         var w = Math.min(4.5, q.s * size * [1, 1.25, 1.7][q.b]);
         var curtain = .72 + .28 * Math.sin(q.x * 7 + now / (1900 + ti * 260)) *
