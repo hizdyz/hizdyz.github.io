@@ -26,3 +26,14 @@ html[data-fx-mode="sky"] .fx-snow { display: none; }
 
 /* 首页全屏公告卡：和烟花一样用深色卡 */
 html[data-fx="on"][data-fx-mode="sky"] .fs-card { background: rgba(14, 19, 28, .9); }
+
+/* 前景雨雪层：在内容与底部导航之上（z-index 44），不挡点击 */
+.sky-front {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 44;
+    display: block;
+    pointer-events: none;
+}

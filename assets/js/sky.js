@@ -72,7 +72,7 @@
     if (!document.querySelector('link[data-sky-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = '/assets/css/sky.css?v=20261229a';
+        link.href = '/assets/css/sky.css?v=20261229c';
         link.setAttribute('data-sky-css', '');
         document.head.appendChild(link);
     }
@@ -83,14 +83,18 @@
     wrap.style.cssText = 'position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;' +
         'background:linear-gradient(#02040b,#0a1020)';
     var back = document.createElement('canvas'), front = document.createElement('canvas');
-    [cv, back, front].forEach(function (c) {
+    [cv, back].forEach(function (c) {
         c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
     });
-    cv.style.pointerEvents = 'none';
     wrap.appendChild(cv);
     wrap.appendChild(back);
-    wrap.appendChild(front);
     document.body.insertBefore(wrap, document.body.firstChild);
+    /* 前景雨雪独立 fixed 在内容之上（z-index 44，和原雪景的六层结构一致），
+       信息盒子 / 底部导航会被近景、超近景雨雪盖住，主题页的 .ui-sheet（z230）仍在它上面 */
+    front.className = 'sky-front';
+    front.setAttribute('aria-hidden', 'true');
+    front.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:44;display:block;pointer-events:none';
+    document.body.appendChild(front);
 
     var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     var fs = 'precision highp float;\n' +
@@ -276,17 +280,32 @@
     var FILT = { 1: [1, 1], 2: [.98, .94], 3: [.92, .8], 4: [.78, .55] };
     var PROF = { 1: [.35, .72, .55, .9], 2: [1, 1, 1, 1], 3: [1.9, 1.38, 1.9, 1.12], 4: [3.4, 1.9, 3.1, 1.3] };
     var wetness = function () { return Math.min(1, Math.max(cur[27], cur[28])); };
+    /* 四档深度（数量 / z 范围 / 速度 px/s / 尺寸 / 虚化概率）；配合前后两张画布就是原雪景的六层：
+       天空背景 → 远、中（back，内容后）→ 内容 → 近、超近（front，内容前 z44） */
     var TIER = {
-        snow: [[70, .05, .35, 8, 22, 2, 3.4, .12], [30, .35, .6, 18, 40, 3, 4.6, .35], [12, .6, .85, 40, 70, 5, 7, .72], [4, .85, 1, 70, 110, 10, 16, .72]],
-        rain: [[300, .05, .35, 140, 230, 6, 10, .1], [140, .35, .6, 200, 320, 9, 15, .2], [38, .6, .85, 280, 430, 15, 24, .55], [4, .85, 1, 380, 560, 24, 38, .72]]
+        snow: [
+            [100, .05, .35, 18, 38, 1.8, 3.2, .15],
+            [52, .35, .6, 40, 70, 2.8, 4.8, .35],
+            [18, .6, .85, 78, 130, 5, 8, .72],
+            [6, .85, 1, 140, 210, 11, 18, .9]
+        ],
+        rain: [
+            [320, .05, .32, 300, 420, .8, 1.5, .08],
+            [170, .32, .58, 440, 620, 1.2, 2.2, .18],
+            [56, .58, .84, 620, 860, 1.8, 3.0, .38],
+            [10, .84, 1, 820, 1120, 2.4, 3.8, .55]
+        ]
     };
     var sprite = function (w, h, drawFn) {
         var c = document.createElement('canvas'); c.width = w; c.height = h; drawFn(c.getContext('2d')); return c;
     };
-    var DOT = [.12, .45, .8].map(function (soft) {
+    var DOT = [.18, .5, .82].map(function (soft) {
         return sprite(64, 64, function (g) {
             var r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-            r.addColorStop(0, '#fff'); r.addColorStop(1 - soft, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+            r.addColorStop(0, 'rgba(255,255,255,1)');
+            r.addColorStop(.5, 'rgba(255,255,255,' + (0.94 - soft * .25) + ')');
+            r.addColorStop(.82, 'rgba(255,255,255,' + (0.38 * (1 - soft)) + ')');
+            r.addColorStop(1, 'rgba(255,255,255,0)');
             g.fillStyle = r; g.fillRect(0, 0, 64, 64);
         });
     });
@@ -330,7 +349,8 @@
             ctx[i].clearRect(0, 0, Wd, Hd);
         });
         var num = PROF[level][0], spd = PROF[level][1], wind = PROF[level][2], size = PROF[level][3];
-        var light = .35 + .65 * step(-6, 8, Math.asin(sunAt(time)[1]) * 180 / Math.PI);
+        /* 白天 / 夜里都让雨雪保持一点点亮度，夜里不至于完全看不见 */
+        var light = .42 + .58 * step(-6, 8, Math.asin(sunAt(time)[1]) * 180 / Math.PI);
         ['rain', 'snow'].forEach(function (kind) {
             var amt = kind === 'rain' ? cur[27] : cur[28];
             if (amt < .02) return;
@@ -339,15 +359,19 @@
                 for (var j = 0; j < count; j++) {
                     var q = tier.list[j];
                     if (kind === 'rain') { fall(g, q, now, dt, Wd, Hd, spd, wind, size, light); continue; }
-                    var gust = wind > 2 ? Math.sin(now / 620 + q.p * .3) * 30 : 0;
+                    /* 雪花：远处小而实，近处大而虚，带一点风的横摆和阵风 */
+                    var gust = wind > 2 ? Math.sin(now / 620 + q.p * .3) * 34 : 0;
+                    var sway = Math.sin(now / 2100 + q.p) * (8 + 10 * q.z) * wind;
                     q.y += q.v * (.35 + q.z) * spd * dt / Hd;
-                    q.x += (q.vx * wind + Math.sin(now / 2200 + q.p) * 14 + gust * q.z) * dt / Wd;
+                    q.x += (q.vx * wind * (.5 + q.z) + sway + gust * q.z) * dt / Wd;
                     if (q.y > 1.08) { q.y = -.12; q.x = Math.random(); }
                     q.x = (q.x + 1.05) % 1.1 - .05;
-                    var d = q.s * size * [1, 1.45, 2.3][q.b], a = [.95, .8, .55][q.b];
+                    var d = q.s * size * [1, 1.35, 2.1][q.b], a = [.95, .8, .52][q.b];
                     if (d > 40) { a *= Math.pow(40 / d, 1.2); d = 40; }
-                    g.globalAlpha = a * light;
-                    g.drawImage(DOT[q.b], q.x * Wd - d / 2, q.y * Hd - d / 2, d, d);
+                    /* 近处大雪花稍微拉长一点，像下落时的运动模糊 */
+                    var tall = 1 + Math.min(.28, (q.v * spd / Hd) * .06);
+                    g.globalAlpha = Math.min(1, a * light);
+                    g.drawImage(DOT[q.b], q.x * Wd - d / 2, q.y * Hd - d * tall / 2, d, d * tall);
                 }
             });
         });
@@ -358,15 +382,17 @@
     }
     function fall(g, q, now, dt, Wd, Hd, spd, wind, size, light) {
         if (!q.d) spawn(q, true);
-        var v = 4 * Math.sqrt(q.d) * (18 + 42 * q.z * q.z) * q.k * (.85 + .15 * spd);
-        var slope = .03 * wind + .022 * Math.sin(now / 3100) + .012 * Math.sin(now / 1370);
+        /* 雨丝：速度用各档位自己的 px/s；长度按速度和尺寸拉长，近处雨丝更粗更亮 */
+        var v = q.v * q.k * (.82 + .18 * spd);
+        var slope = .052 * wind + .016 * Math.sin(now / 3100) + .009 * Math.sin(now / 1370);
         q.y += v * dt / Hd; q.x += v * slope * dt / Wd;
         if (q.y > 1.08) spawn(q, false);
         q.x = (q.x + 1.05) % 1.1 - .05;
-        var len = v * .068 * (.7 + .3 * size), w = (.9 + q.d * .35 + q.z * q.z * 1.2) * [1, 1.4, 2][q.b];
-        var curtain = .7 + .3 * Math.sin(q.x * 7 + now / 1900) * Math.sin(q.x * 3.1 - q.y * 2 - now / 2900);
+        var len = Math.min(68, v * .062 * (.55 + .45 * size));
+        var w = Math.min(4.5, q.s * size * [1, 1.25, 1.7][q.b]);
+        var curtain = .72 + .28 * Math.sin(q.x * 7 + now / 1900) * Math.sin(q.x * 3.1 - q.y * 2 - now / 2900);
         g.save(); g.translate(q.x * Wd, q.y * Hd); g.rotate(-Math.atan(slope));
-        g.globalAlpha = Math.min(1, (.42 + q.z * .4) * [1, .8, .6][q.b] * curtain * Math.max(light, .65));
+        g.globalAlpha = Math.min(1, (.4 + q.z * .42) * [1, .82, .62][q.b] * curtain * Math.max(light, .72));
         g.drawImage(LINE[q.b], -w / 2, -len / 2, w, len); g.restore();
     }
 
