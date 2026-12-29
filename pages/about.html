@@ -20,6 +20,15 @@
         .ui-card + .ui-card { margin-top: 12px; }
         section > .ui-entry { margin-top: 12px; }
 
+        .layout-switch { margin-top: 0; }
+
+        .layout-note {
+            margin-top: 8px;
+            font-size: 11.5px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
         .ui-card h2 {
             font-family: var(--font-display);
             font-size: var(--fs-h2);
@@ -352,10 +361,22 @@
             <a class="ui-entry ui-entry--link" href="/pages/theme.html">
                 <span class="ui-entry__body">
                     <span class="ui-entry__title">外观与主题</span>
-                    <span class="ui-entry__sub">风格、主题色、雪量与桌面版布局</span>
+                    <span class="ui-entry__sub">风格、主题色与雪量</span>
                 </span>
                 <span class="ui-entry__arrow" aria-hidden="true">→</span>
             </a>
+        </section>
+
+        <section>
+            <div class="ui-card">
+                <h2>布局</h2>
+                <label class="ui-switch layout-switch">
+                    <input type="checkbox" id="layoutBtn">
+                    <span class="ui-switch__track" aria-hidden="true"></span>
+                    <span>桌面版布局</span>
+                </label>
+                <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
+            </div>
         </section>
 
         <div class="credit">
@@ -535,6 +556,38 @@
                 }
             })
             .catch(() => { });
+
+        /* 强制桌面版开关（只放在关于页；手机上看得到） */
+        (function () {
+            const btn = document.getElementById('layoutBtn');
+            const note = document.getElementById('layoutNote');
+            const card = btn ? btn.closest('.ui-card') : null;
+            if (!btn || !window.zdyzLayout) return;
+
+            /* 真·桌面屏才藏；这里看物理屏宽，不能看视口——
+               强制桌面版后视口会被撑到 1280，用视口判断会把这个开关自己藏掉 */
+            const physical = Math.min(screen.width || 9999, screen.height || 9999);
+            if (physical >= 600 && !window.zdyzLayout.forced) {
+                if (card) card.hidden = true;
+                const section = card ? card.closest('section') : null;
+                if (section) section.hidden = true;
+                return;
+            }
+
+            function paintLayout() {
+                const on = window.zdyzLayout.forced;
+                btn.checked = on;
+                note.textContent = on
+                    ? '现在是桌面版布局，页面会被缩小显示。关掉可恢复。'
+                    : '手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。';
+            }
+
+            btn.addEventListener('change', () => {
+                window.zdyzLayout.set(btn.checked);
+                paintLayout();
+            });
+            paintLayout();
+        })();
 
     </script>
     <script src="/assets/js/mail-guide.js?v=20261226b"></script>

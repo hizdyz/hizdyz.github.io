@@ -102,8 +102,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
 | `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
 | `pages/search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
-| `pages/about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
-| `pages/theme.html` | 外观与主题（背景即预览；风格 / 主题色 / 雪量 / 桌面版在底部弹层里；首页右上角与关于页有入口） | `localStorage` |
+| `pages/about.html` | 关于、成本、鸣谢、更新日志、桌面版布局开关 | `site.json` + GitHub API |
+| `pages/theme.html` | 外观与主题（背景即预览，标题下有一个空 `ui-entry` 样板；风格 / 主题色 / 雪量在底部弹层里；首页右上角与关于页有入口） | `localStorage` |
 | `pages/essay.html` | 杂谈正文（首页杂谈卡片进入，`?id=<id>`） | `notices.json` 的 `essays` |
 | `pages/scores-ai.html` | AI 赋分参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
 | `pages/scores-ai-final.html` | AI 赋分最终 5% 档参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |

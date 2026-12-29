@@ -882,7 +882,8 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
 | 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
 | 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
-| 外观与主题页 | `pages/theme.html` | 背景即预览；调控项放进 `.ui-sheet` 底部弹层（进入自动展开，遮罩不清背景），视觉是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）+ `ui-switch`（桌面版）；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
+| 外观与主题页 | `pages/theme.html` | 背景即预览，标题下放一个空 `ui-entry` 样板；调控项放进 `.ui-sheet` 底部弹层（进入自动展开，遮罩不清背景），视觉是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
+| 桌面版布局开关 | `pages/about.html` | 关于页「布局」卡片：`ui-switch` + `window.zdyzLayout`，只在窄屏（物理屏宽 <600）显示，桌面宽度下整张卡片隐藏 |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
 | 特别入口卡 | `pages/materials.html` | `.score-entry` / `.history-entry`：渐变底 + 光晕 + 图标 + 文案 + 按钮；主题覆盖较多（默认 / 纸感 / 深色 / 雪景烟花），体量大且只此一页，保留页内实现 |
@@ -910,4 +911,4 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 2026-12-28 | 关于页主题色选择器抽为 `ui-swatch` / `ui-swatches`（role=radiogroup + 键盘切换 + `ui:swatchchange`），`.theme-color-opt` 移除 |
 | 2026-12-29 | 关于页风格四选一改用 `ui-segmented`、雪量滑块改用 `ui-slider`、桌面版开关改用 `ui-switch`；搜索页搜索框改用 `ui-search ui-search--lg`；表格下载条目改用 `ui-entry` + `ui-btn`；新增 `data-ui-copy` 声明式复制并用于通知页 |
 | 2026-12-29 | 全局超圆角由 `superellipse(1.4)` 调为 `superellipse(1.2)`（正圆与开关轨道仍保持 `round`）；新增 `tools/radius-lab.html` 调参页；烟花主题默认夜间模式（`color-scheme: dark` + 页面级深色覆盖补烟花选择器） |
-| 2026-12-29 | 风格 / 主题色 / 雪量 / 桌面版从关于页拆出为独立的外观与主题页 `pages/theme.html`，首页右上角加图标入口，关于页保留跳转入口 |
+| 2026-12-29 | 风格 / 主题色 / 雪量 / 桌面版从关于页拆出为独立的外观与主题页 `pages/theme.html`，首页右上角加图标入口，关于页保留跳转入口；随后主题页改底部弹层调控 + 空 `ui-entry` 样板，桌面版开关移回关于页「布局」卡片 |
