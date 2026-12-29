@@ -6,8 +6,8 @@
 ## 1. 样式与主题（只读说明）
 | 文件 | 只放什么 | 不该出现 |
 |---|---|---|
-| `assets/css/theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线等变量 | 任何选择器 |
-| `assets/css/base.css` | 站点外框与结构：顶栏、列表/条目、页脚、底部导航、页面过渡 | 按钮/标签/胶囊/卡片/空态/骨架等控件 |
+| `assets/css/theme.css` | 设计变量 + 主题 / 主题色 / 特效覆盖（`:root`、`[data-theme]`、`[data-accent]`、`[data-fx]`、超圆角） | 组件和页面布局（除毛玻璃白名单） |
+| `assets/css/base.css` | 站点外框与结构：顶栏、页脚、底部导航、页面过渡、通用列表容器 | 按钮/标签/胶囊/卡片/空态/骨架等控件 |
 | `ui-kit/ui-kit.css` | 全部公共控件：按钮、标签、胶囊、卡片、表单、标签页、弹层、提示、表格、骨架、空态 | 页面布局与站点外框 |
 | `assets/css/board.css` | `≥900px` 的尺寸与布局；`900–1199` 是平板收敛档 | 重新定义组件外观 |
 | 页面 `<style>` | 该页真正独有的东西（课表表格、成绩图表、首页卡片、天气条） | 与 base.css / ui-kit.css 同名的组件选择器 |
@@ -22,7 +22,7 @@
 
 深色模式由 `prefers-color-scheme` 自动切，每套主题各带一份深色值。
 
-**主题色**：仅默认主题下可选 6 个主题色——`html[data-accent="blue|cyan|green|orange|purple|pink"]`。调色板写在 `:root` 的 `--palette-*`；填充 / 图形用 `--accent`（浅深色都用取样值，和色点一致），**文字一律用 `var(--accent-ink)`**（浅色为同色系加深版，深色同取样值），淡底用 `--accent-soft`，由 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])` 覆盖；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景（`data-fx="on"`）也不参与，保持默认蓝。选择存 `localStorage` 的 `zdyz.accent`，由 `page-nav.js` 首屏前套用；`?accent=purple` 可临时预览。`check-contrast.mjs` 会一并验 5 个非默认色的浅色 / 深色 `--accent-ink` 与淡底标签。
+**主题色**：仅默认主题下可选 6 个主题色——`html[data-accent="blue|cyan|green|orange|purple|pink"]`。调色板写在 `:root` 的 `--palette-*`；填充 / 图形用 `--accent`（浅深色都用取样值，和色点一致），**文字一律用 `var(--accent-ink)`**（浅色为同色系加深版，深色同取样值），淡底用 `--accent-soft`，由 `html[data-accent="…"]:not([data-theme="ink"]):not([data-fx="on"])` 覆盖；纸感（`data-theme="ink"`）不参与，固定橙棕强调（浅色 `#9a4a18` / 深色 `#e8a26a`）；雪景 / 烟花（`data-fx="on"`）也不参与，保持默认蓝。选择存 `localStorage` 的 `zdyz.accent`，由 `page-nav.js` 首屏前套用；`?accent=purple` 可临时预览。`check-contrast.mjs` 会一并验 5 个非默认色的浅色 / 深色 `--accent-ink` 与淡底标签。
 
 ---
 
@@ -74,7 +74,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 
 ## 3. 季节特效：雪景 / 夜空烟花
 
-首页等页面的季节特效用全屏背景层：雪景是**分层视差**（背景 SVG、远景雪、内容、近景雪、超近景雪）；夜空烟花是夜空、烟花、城市天际线加三级泛光（**全屏 fixed、不做视差、不随滚动变化**）。
+首页等页面的季节特效用全屏背景层：雪景是**六层分层视差**（背景 SVG → 远雪 / 中雪 → 内容 → 近雪 / 超近雪，后四档共用前后两张 canvas）；夜空烟花是夜空、烟花、城市天际线加三级泛光（**全屏 fixed、不做视差、不随滚动变化**）。
 
 - 风格四选一：**关于页 → 换个风格 → 默认 / 纸感 / 雪景 / 烟花**，互斥
   - 雪景：`zdyz.fx=on` + `zdyz.fx.mode=snow`（旧数据没写 mode 也按雪景），主题为默认
@@ -84,7 +84,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 - 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
   - 这些页面只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`
   - 首页 HTML 自带雪景背景，脚本末尾同时引入 `fireworks.js` 与 `fx.js`，各自按模式决定跑不跑
-  - 例外：`special/poster.html`、`special/cell-division.html`、`special/english-writing.html`、`special/mascot.html`、`special/moon.html`、`special/poem-road-not-taken.html`、`pages/exam-*.html`（试卷页，阅读优先）、`pages/scores.html`、`pages/scores-ai.html`、`pages/scores-ai-final.html`、`pages/history.html`（读表优先）、`tools/fx-lab*`
+  - 例外：`special/poster.html`、`special/cell-division.html`、`special/english-writing.html`、`special/mascot.html`、`special/moon.html`、`special/poem-road-not-taken.html`、`pages/exam-*.html`（试卷页，阅读优先）、`pages/scores.html`、`pages/scores-ai.html`、`pages/scores-ai-final.html`、`pages/history.html`（读表优先）、`tools/fx-lab*`、`tools/entry.html`、`tools/radius-lab.html`、`ui-kit/ui.html`、`special/fireworks.html`
 - `?fx=1` 临时开雪景、`?fx=0` 临时关闭、`?fx=fireworks` 或 `?fxmode=fireworks` 临时开烟花；`?fxdebug=1` 显示 fps 与粒子数
 - 状态判定统一在 `page-nav.js` 的 `readFx()`（暴露 `window.zdyzFxRead` / `window.zdyzFxNow`），首屏就把 `data-fx`、`data-fx-mode` 写到 `<html>`，避免毛玻璃闪一下；只在引入 `fx.css` 的页面生效，禁用页不会被套上玻璃
 - 调试页：`tools/fx-lab.html`（同一套雪景效果，独立、不带首页布局，改坏了不影响首页）
@@ -96,7 +96,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 | 山脊 | `index.html` 里的生成器按种子随机生成，平滑后用 `V1500H-60Z` 收底 |
 | 雪花 | 前后两个 canvas；粒子按 `z` 分 far/mid/near/ultra，视差按屏幕坐标进出场 |
 | 模糊 | 启动时把雪花预渲染成三档虚实贴图，运行时不调 `filter` |
-| 雪景视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.24 |
+| 雪景视差 | 背景层用 `translate3d` 随 `scrollY` 移动；深度系数 0.02–0.16；雪花视差 `-scrollY * z * 0.25`（限幅 ±H/2） |
 | 烟花画面 | 星 / 烟雾 / 烟花 / 城市天际线四层 canvas + 三级缩小泛光；去掉原实验页的文案和声音；保留点击 / 触碰夜空发射（`pointerdown`，passive，不拦点击） |
 | 烟花性能 | DPR ≤ 2；切后台暂停；`prefers-reduced-motion: reduce` 不启动；窗口 resize 防抖重算；**不监听 scroll** |
 
@@ -146,8 +146,8 @@ OSS 侧有两个坑，配置一次就好：
 | 组 | 选项 | 性质 |
 |---|---|---|
 | 风格 `#styleRow` | 默认 / 纸感 / 雪景 / 烟花 | **四选一**，互斥；雪景 / 烟花 = 默认主题 + 对应特效，纸感 = 纸感主题 + 无特效；烟花 12-31、1-1 未选择时默认开启 |
-| 主题色 `#accentBox` | iOS 风单行 6 个色点（`.theme-color-opt`）：蓝 / 青 / 绿 / 橙 / 紫 / 玫红，左侧标签「主题色」 | **六选一**，选中色点带外圈色环（无文字/对勾，色名放 `ui-sr-only`）；只在默认主题显示；纸感隐藏并保持橙棕强调、雪景隐藏并保持默认蓝；存 `zdyz.accent` |
-| 布局 `#layoutRow` | 桌面版 | 开关；只在窄屏（<900px）显示，桌面宽度下整行隐藏 |
+| 主题色 `#accentBox` | `ui-swatches` + 6 个 `ui-swatch` 色点：蓝 / 青 / 绿 / 橙 / 紫 / 玫红，左侧标签「主题色」 | **六选一**（role=radiogroup，方向键可切），选中色点带外圈色环（无文字/对勾，色名放 `ui-sr-only`）；只在默认主题显示；纸感 / 雪景 / 烟花下隐藏（纸感保持橙棕，雪景 / 烟花保持默认蓝）；存 `zdyz.accent` |
+| 布局 `#layoutRow` | 桌面版 | `ui-switch` 开关；只在窄屏（<900px）显示，桌面宽度下整行隐藏 |
 
 ## 5.7 雪景 / 烟花的毛玻璃
 
@@ -164,13 +164,13 @@ OSS 侧有两个坑，配置一次就好：
 `html[data-theme="ink"]` 下：
 
 - `--font-display` / `--font-reading` 都指向 `--font-serif`（宋体系）
-- 标题（`.page-title h1`、`.sec-head h2`、`.ui-card h2`、`.item .title`、`.row .txt`、`.notice-head .title`）、长文（`.notice-body p`、`.essay .body`）、倒计时数字改用衬线
+- 标题（`.page-title h1`、`.sec-head h2`、`.ui-card h2`、`.ui-card__title`、`.ui-entry__title`、`.notice-head .title`）、长文（`.notice-body p`、`.essay .body`）、倒计时数字改用衬线
 - UI 控件（按钮、chip、标签、导航、meta）仍是无衬线
 - 宋体字距比黑体紧，所以标题的 `letter-spacing` 单独放到了 0 / `.03em`，行高 `--lh-tight` 也调到 1.3
 - 调试：`?theme=ink` 可临时看纸感
 
 ## 6. 强制桌面版
-关于页「换个风格」里有个「桌面版」按钮，把 viewport 钉成 1280，浏览器就会按大屏布局渲染再整体缩放。手机上想看双栏或看小人时用得上。
+关于页「换个风格」里有个「桌面版」开关（`ui-switch`），把 viewport 钉成 1280，浏览器就会按大屏布局渲染再整体缩放。手机上想看双栏或看小人时用得上。
 
 - 状态存在 `localStorage` 的 `zdyz.forceDesktop`，全站生效
 - 开启时会跳过 `phone-shell` 兜底，否则会被强制退回窄栏

@@ -13,13 +13,13 @@
 | 撤销状态 | `status: revoked` 打「已作废」、加删除线、沉底但不删 |
 | 数据校验 | `scripts/validate-data.mjs`：日期格式、标签词表、status/kind 取值、手机号身份证、图片是否存在；本地有 `data/scores.json` / `data/scores-history/` 时顺带校验成绩与历史场次清单 |
 | 样式归属 | `scripts/check-css.mjs`：页面不许重复定义 `base.css` 或 `ui-kit.css` 里的组件 |
-| 对比度 | `scripts/check-contrast.mjs`：三套主题的文字/标签/控件边框对比度 |
+| 对比度 | `scripts/check-contrast.mjs`：默认 / 纸感 / 深色与 5 个非默认主题色（浅深）的文字、标签、控件边框对比度 |
 | 更新日志 | 关于页优先调 GitHub API，失败退回 `data/changelog.json`（`scripts/snapshot-changelog.mjs` 刷新） |
 | 内容同步 | `.github/workflows/sync-content.yml`：每 30 分钟拉内容仓，先跑内容仓校验，再同步，最后跑主仓校验，通过才提交 |
 
 三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。内容仓有自己的一份 `validate.yml`，push 时跑内容校验。
 
-**设计规范库（2026-12-28 由组件库升级）**：`ui-kit/` 是全站唯一设计来源与公共组件层（`README.md` 规范 + `ui-kit.css` + `ui-kit.js` + `ui.html` 展示页）；`base.css` 只保留外框、列表、过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker/tabs/modal/toast 等）的页面再引 `ui-kit.js`（当前：`pages/timetable.html`、`pages/scores.html`、`ui-kit/ui.html`）。
+**设计规范库（2026-12-28 由组件库升级）**：`ui-kit/` 是全站唯一设计来源与公共组件层（`README.md` 规范 + `ui-kit.css` + `ui-kit.js` + `ui.html` 展示页）；`base.css` 只保留外框与过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker / tabs / modal / toast / fold / gallery / swatch 等）的页面再引 `ui-kit.js`（当前：首页、通知、失物、关于、课表、成绩、设计规范库展示页、超圆角调试页）。
 
 **成绩数据**：当前成绩放 OSS `scores/scores.json`（`upload-scores.mjs`）；历史成绩随主仓放 `data/scores-history/index.json` + `<id>.json`（GitHub Pages，**不走 OSS**，省下行流量；校验脚本一并检查）。`scores.html` 无参数查当前场次，`?exam=<id>` 复用同一页面查历史场次；历史数据加载超过 4 秒提示「加载较慢」。
 
@@ -88,8 +88,8 @@ JSON 少个逗号对应列表就空了。首页做了分文件容错（一个坏
 
 - **大屏跨日重算**：`7 天窗口`和`已过期`只在加载时算一次，希沃屏常开不刷新会沿用前一天判断
 - **iPad 竖屏（768–899）**：仍是单列 560px，使用概率低，暂缓
-- **设计规范库覆盖（2026-12-28 更新）**：图表与成绩宽表 `ui-chart` / `ui-table--data`、信息盒子 `ui-entry`（历史 / 资料 / 搜索 / 失物 / 首页杂谈及 `.item` / `.row` 已全部迁移）、可展开盒子 `ui-entry-fold`（首页通知折叠卡）、图片画廊 `ui-gallery`（失物）、色点选择 `ui-swatches` / `ui-swatch`（关于页主题色）已入 `ui-kit/`；关于页风格 / 雪量 / 开关、搜索页搜索框、表格下载条目、通知复制链接于 2026-12-29 改用现有组件与 `data-ui-copy`；另增 `tools/radius-lab.html` 超圆角调试页（调 `superellipse(n)` 与 round 例外，生成可复制 CSS）；仍为页内实现的模式（课表网格、倒计时 / 天气、通知完整版、首页检索入口、资料页入口卡、首页全屏公告、入口瓦片）见 `ui-kit/README.md` 第 12 节
-- **跨年烟花（2027）· 已上线**：单文件「夜空烟花 · 2027」实验页已搬成季节主题「烟花」（`fireworks.js` / `fireworks.css`），去掉文案和声音，保留点击 / 触碰夜空发射。关于页「换个风格」四选一里的「烟花」；全屏 fixed、无滚动视差；与雪景共用毛玻璃白名单（模糊度降到 6px / 桌面 10px，内容层强制深色玻璃）；禁用页与雪景一致；**12-31 和 1-1 没选过时默认开启**；`prefers-reduced-motion: reduce` 不启动、切后台暂停。完整版另存为独立页 `fireworks.html`（纯享版，保留文案/声音/点击发射，入口在首页页脚「烟花纯享版」）。详见 `docs/STYLE.md` 第 3 节。
+- **设计规范库覆盖（2026-12-29 更新）**：`ui-kit/` 含 `ui-chart` / `ui-table--data`、`ui-entry`（历史 / 资料 / 搜索 / 失物 / 首页杂谈及旧 `.item` / `.row` 已全部迁移）、`ui-entry-fold`（首页通知折叠卡）、`ui-gallery`（失物）、`ui-swatches` / `ui-swatch`（关于页主题色）；关于页风格 / 雪量 / 开关、搜索页搜索框、表格下载条目、通知复制链接已改用现有组件与 `data-ui-copy`；另增 `tools/radius-lab.html` 超圆角调试页（调 `superellipse(n)` 与 round 例外，生成可复制 CSS，生产值现为 1.2）；仍为页内实现的模式（课表网格、倒计时 / 天气、通知完整版、首页入口、资料页入口卡、首页全屏公告、入口瓦片、余额 / 日志等）见 `ui-kit/README.md` 第 12 节
+- **跨年烟花（2027）· 已上线**：单文件「夜空烟花 · 2027」实验页已搬成季节主题「烟花」（`fireworks.js` / `fireworks.css`），去掉文案和声音，保留点击 / 触碰夜空发射。关于页「换个风格」四选一里的「烟花」；全屏 fixed、无滚动视差；**默认夜间模式**（深色 token + `color-scheme: dark`，不跟系统浅色；资料页查分卡等页面级深色覆盖也补了烟花选择器）；与雪景共用毛玻璃白名单（模糊度降到 6px / 桌面 10px，内容层强制深色玻璃）；禁用页与雪景一致；**12-31 和 1-1 没选过时默认开启**；`prefers-reduced-motion: reduce` 不启动、切后台暂停。完整版另存为独立页 `fireworks.html`（纯享版，保留文案 / 声音 / 点击发射，入口在首页页脚「烟花纯享版」）。详见 `docs/STYLE.md` 第 3 节。
 
 ## 5. 备查：Bing 每日壁纸
 先记着，暂时没用。

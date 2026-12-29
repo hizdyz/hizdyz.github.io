@@ -5,7 +5,7 @@
 - **设计规范**：设计原则、设计变量（颜色 / 字体 / 间距 / 圆角 / 阴影 / 动效）、主题与特效、布局、图标、文案、无障碍
 - **组件实现**：`ui-kit.css` 提供带 `.ui-` 前缀的全部公共控件；`ui-kit.js` 只处理需要状态的交互；零依赖、无构建
 - `assets/css/theme.css` 是变量的唯一来源，组件和页面只消费这些变量
-- `assets/css/base.css` 只保留站点外框（顶栏、页脚、底部导航、页面过渡）、列表 / 条目等结构
+- `assets/css/base.css` 只保留站点外框（顶栏、页脚、底部导航、页面过渡）与通用列表容器
 - 旧页面自带的 `.tag` / `.chip` / `.chips` / `.btn` / `.card` / `.empty` / `.sk` 已迁移到 `ui-*` 或 `ui-skeleton--row`，基样式已从 `base.css` 移除，页面不要再用旧类
 - 可交互展示页：[`ui.html`](ui.html)
 
@@ -18,17 +18,19 @@
 | 换主题 / 主题色 / 超圆角 / 毛玻璃 | [`THEME.md`](../THEME.md) |
 | 动效、季节特效（雪景 / 烟花）、桌面版 | [`docs/STYLE.md`](../docs/STYLE.md) |
 | 内容数据字段与录入 | [`README.md`](../README.md) |
+| 自动化、部署、待办 | [`docs/OPS.md`](../docs/OPS.md) |
+| 交接：现状与关键路径 | [`docs/HANDOFF.md`](../docs/HANDOFF.md) |
 
 ## 快速开始
 
 从站点根目录引用：
 
 ```html
-<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="/assets/css/theme.css">
 <!-- 需要站点外框时再引 base.css；只做组件演示时可以不带 -->
-<link rel="stylesheet" href="assets/css/base.css">
-<link rel="stylesheet" href="ui-kit/ui-kit.css">
-<script src="ui-kit/ui-kit.js" defer></script>
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/ui-kit/ui-kit.css">
+<script src="/ui-kit/ui-kit.js" defer></script>
 ```
 
 `ui-kit.js` 会在 DOM 就绪后自动初始化，页面不需要再写初始化代码。后加进来的组件区域可以手动调用：
@@ -248,7 +250,7 @@ UI.init(document.querySelector('#my-panel'));
 
 ## 6. 内容与文案
 
-- **标题**写清「什么事 + 什么时候」：「月休：1 月 1 日早上放假（不上早自习），1 月 3 日中午返校」；不要「关于……的通知」这种空壳，不用感叹号，不写「紧急 / 速看」（真的紧急放 `today` 或全屏公告）。
+- **标题**写清「什么事 + 什么时候」：「月休：1 月 1 日早上放假（不上早自习），1 月 3 日中午返校」；不要「关于……的通知」这种空壳，不用感叹号，不写「紧急 / 速看」（真的紧急就写进标题、用 `time` 标时刻，或发首页全屏公告）。
 - **按钮**动词开头、2–6 个字：「查询」「保存」「查看历史记录」「去查分」；一屏最多一个主按钮，危险操作使用 `ui-btn--danger`。
 - **空状态**告诉用户下一步怎么办：「最近 7 天没有新记录，可点上方查看历史记录」。
 - **标签 / 状态**用名词短语：「寻找」「拾到」「待认领」「官方」「学校」。
@@ -907,3 +909,4 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 2026-12-28 | 新增 `ui-entry`（无跳转 / 详情 → / 链接 ↗）并迁移历史 / 资料 / 搜索 / 失物 / 首页杂谈；新增 `ui-entry-fold`（首页通知折叠卡）与 `ui-gallery`（失物图片画廊）；移除 `base.css` 的 `.item` 与首页 `.row` |
 | 2026-12-28 | 关于页主题色选择器抽为 `ui-swatch` / `ui-swatches`（role=radiogroup + 键盘切换 + `ui:swatchchange`），`.theme-color-opt` 移除 |
 | 2026-12-29 | 关于页风格四选一改用 `ui-segmented`、雪量滑块改用 `ui-slider`、桌面版开关改用 `ui-switch`；搜索页搜索框改用 `ui-search ui-search--lg`；表格下载条目改用 `ui-entry` + `ui-btn`；新增 `data-ui-copy` 声明式复制并用于通知页 |
+| 2026-12-29 | 全局超圆角由 `superellipse(1.4)` 调为 `superellipse(1.2)`（正圆与开关轨道仍保持 `round`）；新增 `tools/radius-lab.html` 调参页；烟花主题默认夜间模式（`color-scheme: dark` + 页面级深色覆盖补烟花选择器） |

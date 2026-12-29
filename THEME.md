@@ -9,7 +9,7 @@
 | 文件 | 管什么 | 改动频率 |
 |---|---|---|
 | `theme.css` | 颜色、圆角、间距、字体、阴影、动效曲线、装饰层 | 换风格时改这里 |
-| `base.css` | 顶栏、列表/条目、页脚、底部导航、页面过渡等骨架 | 基本不用动 |
+| `base.css` | 顶栏、页脚、底部导航、页面过渡、通用列表容器等骨架 | 基本不用动 |
 | `ui-kit/ui-kit.css` | 全部公共控件（按钮、标签、卡片、表单、弹层等） | 加组件时改 |
 | 各页面 `<style>` | 只放这个页面独有的布局（比如课表的表格、成绩图表） | 加页面时写 |
 
@@ -46,11 +46,12 @@
 
 **文字**
 - `--font-sans` / `--font-display` / `--font-mono`
-- `--fs-hero` / `--fs-h1` / `--fs-body` / `--fs-meta` …
+- `--fs-h1` / `--fs-h2` / `--fs-title` / `--fs-body` / `--fs-meta` / `--fs-tiny`
 - `--lh-tight` / `--lh-body`
 
 **动效**
-- `--ease-out` / `--ease-soft`
+- `--ease-out` / `--ease-soft`：页面过渡
+- `--default-bezier-start` / `--default-bezier-end` / `--default-bezier-ios-start` / `--default-bezier-ios-end`：组件统一四套曲线（见设计规范库第 3 节）
 - `--dur-fast` / `--dur`
 
 **装饰层**
@@ -76,7 +77,7 @@
 | 不写（`:root`） | 默认：中性灰底、常规圆角 |
 | `ink` | 纸感：微暖底、橙棕标签、圆角收紧、点阵纹理 |
 
-在关于页底部可以切换，选择存在 localStorage，全站生效。
+雪景 / 夜空烟花不属于 `data-theme`，而是特效层：`html[data-fx="on"]` + `html[data-fx-mode="snow|fireworks"]`。关于页「换个风格」把默认 / 纸感 / 雪景 / 烟花做四选一（互斥，存 `theme` / `zdyz.fx` / `zdyz.fx.mode`，全站生效）。烟花模式**默认夜间**：`theme.css` 在 `html[data-fx="on"][data-fx-mode="fireworks"]` 里覆盖整套深色 token 并写 `color-scheme: dark`，不跟系统浅色；雪景跟随系统深浅。细节见 [`docs/STYLE.md`](docs/STYLE.md) 第 3、5.7 节。
 
 注意主题选择器写的是 `html[data-theme="xxx"]`，不是 `[data-theme="xxx"]`——否则页面里任何带同名属性的元素都会被套上主题变量。
 
@@ -97,6 +98,6 @@
 
 浅色 `--accent-soft` 用取样色的 rgba（约 12–14%），深色按对比度微调；纸感两个值都是橙棕。
 
-- 关于页「换个风格」下方是 iOS 风 6 个色点，标签「主题色」独占一行、色点另起一行铺满（`.theme-color-opt`，选中显示 45% 透明度的外圈色环，色名只给读屏），默认主题下显示，存在 `localStorage` 的 `zdyz.accent`，`page-nav.js` 首屏前套用
+- 关于页「换个风格」下方的主题色行用 `ui-swatches` / `ui-swatch` 色点组件（role=radiogroup，6 个正圆色点，选中 45% 透明外环，色名只给读屏，支持方向键切换），只在默认主题下显示；纸感 / 雪景 / 烟花下隐藏并保持默认强调色；选择存 `localStorage` 的 `zdyz.accent`，`page-nav.js` 首屏前套用
 - `?accent=purple` 可临时预览；`check-contrast.mjs` 会验证每个主题（默认 / 纸感 / 深色及 5 个非默认色 × 浅深）的 `--accent-ink` 与淡底标签 ≥4.5:1
-- 新增色：在 `:root` 加 `--palette-xxx`，浅色 / 深色各补一段 `html[data-accent="xxx"]:not([data-theme="ink"]):not([data-fx="on"])`（浅色 `--accent` / `--accent-soft` / `--accent-ink` 加深版；深色 `--accent` / `--accent-ink` 取样值、`--accent-soft`），再在关于页加一个 `.theme-color-opt` 按钮和 `ACCENT_NAMES`
+- 新增色：在 `:root` 加 `--palette-xxx`，浅色 / 深色各补一段 `html[data-accent="xxx"]:not([data-theme="ink"]):not([data-fx="on"])`（浅色 `--accent` / `--accent-soft` / `--accent-ink` 加深版；深色 `--accent` / `--accent-ink` 取样值、`--accent-soft`），再在关于页 `#accentBox` 加一个 `ui-swatch` 按钮、补 `ACCENT_NAMES`，并同步 `ui-kit/ui.html` 的颜色示例

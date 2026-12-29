@@ -19,7 +19,7 @@
 - `data/notice.json` —— 首页全屏公告
 - `data/tables.json`、`assets/tables/` —— 表格下载
 - `data/scores.json` —— 当前成绩，本地生成后上传 OSS（不进仓库）
-- `data/scores-history/` —— 历史成绩清单与每场 JSON（进仓库，GitHub Pages 托管，不走 OSS；格式见 README 5.12）
+- `data/scores-history/` —— 历史成绩清单与每场 JSON（进仓库，GitHub Pages 托管，不走 OSS；格式见 README 5.11）
 - `ui-kit/` —— 设计规范库（README.md 规范、`ui-kit.css` 控件、`ui-kit.js` 交互；改前先读 `ui-kit/README.md`）
 - `assets/mascot/` —— Live2D 模型（换模型时目录名和 `site.json` 的 `mascot.model` 要一致）
 - 用户明确要求时：`README.md`、`docs/`、`scripts/`、`.github/`、HTML/CSS
@@ -30,7 +30,7 @@
 
 ## 不要动（除非用户明确要求）
 
-- 页面（`pages/`、`special/`、`tools/`、`ui-kit/ui.html`、根目录 `index.html`/`404.html`）的结构、`assets/css/*`、`assets/js/*` 与 `ui-kit/`（样式在 assets/css，脚本在 assets/js；公共控件统一在 ui-kit，base.css 只留外框与列表）；站内链接用根绝对路径
+- 页面（`pages/`、`special/`、`tools/`、`ui-kit/ui.html`、根目录 `index.html`/`404.html`）的结构、`assets/css/*`、`assets/js/*` 与 `ui-kit/`（公共控件统一在 `ui-kit/ui-kit.css` + `ui-kit/ui-kit.js`；`base.css` 只留外框与底部导航）；站内链接用根绝对路径
 - `scripts/`、`.github/`（同步脚本和内容校对属于运维，非用户明确要求不要碰）
 - 不要引入依赖、不要加构建步骤、不要加后端
 
@@ -73,6 +73,8 @@ node scripts/validate-data.mjs
 - 内容录入（通知/失物/资料/课表/假期）→ 内容仓的 `README.md`、`AGENTS.md`
 - 主仓字段含义、必填规则 → [README.md](README.md)「4. 字段速查」
 - 设计规范库（原则、变量、组件用法、API、改动边界）→ [ui-kit/README.md](ui-kit/README.md)
-- 成绩导入 → README「5.12」；表格下载 → README「5.8.1」；首页公告 → README「5.13」
-- 样式为什么不能动 → `docs/STYLE.md`
-- 部署、自动化、待办 → `docs/OPS.md`
+- 成绩导入 → README「5.11」；表格下载 → README「5.9」；课表 → README「5.10」；首页公告 → README「5.12」；假期标准 → README「5.13」
+- 主题 / 主题色 / 超圆角 / 毛玻璃 → [`THEME.md`](THEME.md)
+- 样式、动效、特效、桌面版 → [`docs/STYLE.md`](docs/STYLE.md)
+- 部署、自动化、待办 → [`docs/OPS.md`](docs/OPS.md)
+- 交接（现状与关键路径）→ [`docs/HANDOFF.md`](docs/HANDOFF.md)

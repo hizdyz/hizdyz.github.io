@@ -1333,7 +1333,11 @@
                 talkList.innerHTML = talks.length
                     ? talks.map((t, i) => {
                         /* 独立页（诗歌）走 url；普通杂谈走 essay.html?id= */
-                        const href = t.url || (t.body ? `/pages/essay.html?id=${t.id}` : '');
+                        const raw = t.url || (t.body ? `/pages/essay.html?id=${t.id}` : '');
+                        /* 站内路径统一补一个前导斜杠（数据里可能已带 /），外链原样用 */
+                        const href = raw
+                            ? (/^(?:https?:)?\/\//.test(raw) ? raw : '/' + raw.replace(/^\/+/, ''))
+                            : '';
                         const inner = `<span class="ui-tag">${t.tag || '杂谈'}</span>` +
                             `<span class="ui-entry__body">` +
                             `<span class="ui-entry__title">${t.title}</span>` +
@@ -1341,7 +1345,7 @@
                             `</span>`;
                         if (href) {
                             return `<li style="--i:${i}">` +
-                                `<a class="ui-entry ui-entry--link" href="/${href}">${inner}` +
+                                `<a class="ui-entry ui-entry--link" href="${href}">${inner}` +
                                 `<span class="ui-entry__arrow" aria-hidden="true">→</span></a></li>`;
                         }
                         return `<li style="--i:${i}"><div class="ui-entry">${inner}</div></li>`;

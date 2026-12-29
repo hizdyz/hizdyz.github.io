@@ -16,9 +16,12 @@
 | 文件 | 写什么 | 谁看 |
 |---|---|---|
 | `README.md`（本文件） | 字段、录入任务、录入规范 | 录内容的人 / AI |
-| [`docs/STYLE.md`](docs/STYLE.md) | 样式、主题、动效、特效、桌面版 | 改页面的人 |
+| [`AGENTS.md`](AGENTS.md) | 给 AI 的精简边界说明（与第 0 节一致） | AI |
 | [`ui-kit/README.md`](ui-kit/README.md) | 设计规范库：设计原则、变量、组件用法与 API、文案 / 无障碍、页面约束 | 改页面的人 / AI |
+| [`THEME.md`](THEME.md) | 换主题 / 主题色 / 超圆角 / 毛玻璃 | 改视觉的人 |
+| [`docs/STYLE.md`](docs/STYLE.md) | 样式分层、动效、雪景 / 烟花、桌面版 | 改页面的人 |
 | [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | 交接：现状、关键路径、待办 | 接手的人 |
 
 ## 内容仓（内容录入入口）
 
@@ -39,7 +42,7 @@
 - 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/ZDYZ_unofficial_content)
 - 主仓站点级内容：`data/site.json`（`holiday` 除外）、`data/notice.json`、`data/tables.json`、`assets/tables/`、`assets/mascot/`
 - 设计规范库：`ui-kit/`（设计变量与 `ui-*` 组件：`ui-kit.css` 控件样式、`ui-kit.js` 交互；改前先读 [`ui-kit/README.md`](ui-kit/README.md)）
-- 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.12）
+- 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.11）
 - 必要时 `README.md`、`docs/`；用户明确要求时才改 HTML/CSS/`scripts/`/`.github/`
 
 ### 不要动
@@ -99,7 +102,10 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
 | `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
 | `pages/search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
-| `pages/about.html` | 关于、成本、鸣谢、更新日志 | `site.json` + GitHub API |
+| `pages/about.html` | 关于、成本、鸣谢、更新日志、换个风格（主题 / 雪景 / 烟花 / 桌面版） | `site.json` + GitHub API |
+| `pages/essay.html` | 杂谈正文（首页杂谈卡片进入，`?id=<id>`） | `notices.json` 的 `essays` |
+| `pages/scores-ai.html` | AI 赋分参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
+| `pages/scores-ai-final.html` | AI 赋分最终 5% 档参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
 | `special/cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
 | `special/mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
 | `special/poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
@@ -109,6 +115,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `special/english-writing.html` | 英语写作语料学习平台（独立页） | 无 |
 | `ui-kit/ui.html` | 站内设计规范库展示页（规范板块 + 组件 demo，开发对照用，不在导航） | `ui-kit/` |
 | `tools/entry.html` | 内容录入小工具（不在导航） | 无 |
+| `tools/fx-lab.html` / `tools/fx-lab-standalone.html` | 雪景调试实验室（不在导航） | 无 |
 | `tools/radius-lab.html` | 超圆角调试页（不在导航；入口在设计规范库 04 间距与圆角） | `ui-kit/` |
 | `404.html` | 404 | 无 |
 
@@ -147,20 +154,22 @@ tools/             小工具与调试页
 ui-kit/            设计规范库（README.md 规范、ui-kit.css 控件、ui-kit.js 交互、ui.html 展示页）
 
 data/               ← 内容都在这，改内容不用碰代码
-  site.json         站名、邮箱、放假、年级、网址
-  notices.json      今日事项、通知、小道消息
+  site.json         站名、邮箱、全校假期、年级与年级假期、网址
+  notices.json      通知、杂谈、小道消息
   schedule.json     班级课表
   materials.json    资料
   tables.json       表格下载
-  （当前成绩不在仓库，放 OSS：scores/scores.json；历史成绩随主仓 data/scores-history/ 走 GitHub Pages）
-  notice.json       首页全屏公告
   lost.json         失物招领
+  notice.json       首页全屏公告
+  scores-history/   历史成绩清单与每场 JSON（当前成绩在 OSS）
   changelog.json    更新日志兜底快照（自动生成）
+  balance.json      余额快照（自动生成）
+  views.json        访问统计（自动生成）
 
 assets/
   css/              全站样式（设计变量、骨架、组件补丁、主题特效）
     theme.css         设计变量（颜色/圆角/间距/字体/动效）
-    base.css          站点骨架（顶栏、列表/条目、页脚、底部导航、过渡）
+    base.css          站点骨架（顶栏、页脚、底部导航、过渡）
     board.css         大屏与平板断点
     mail-guide.css    发邮件分步引导样式
     fx.css            雪景背景与毛玻璃白名单
@@ -179,7 +188,7 @@ assets/
   mascot/           Live2D 模型与运行库
   vendor/           第三方脚本（海报动画等）
 scripts/           校验脚本（数据、样式归属、对比度、日志快照）
-docs/              样式（STYLE）/ 运维（OPS）/ 交接（HANDOFF）文档
+docs/              运维与交接文档（OPS / HANDOFF）；THEME.md 放根目录
 android/           Android WebView 壳（APK 构建）
 .github/workflows/ CI：推上去自动跑三个校验
 ```
@@ -200,6 +209,9 @@ android/           Android WebView 壳（APK 构建）
 | `data/scores-history/` | 历史成绩清单 `index.json` 与每场 `<id>.json`（结构同 `scores.json`）；**进主仓，GitHub Pages 托管，不走 OSS** | 历史成绩页、`scores.html?exam=<id>` |
 | `notice.json` | 首页全屏公告 | 首页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
+| `changelog.json` | 更新日志兜底快照（自动生成） | 关于页 |
+| `balance.json` | 余额 / 消耗快照（自动生成，可无） | 关于页 |
+| `views.json` | 访问统计（自动生成） | 关于页 |
 
 > 通知、失物、资料、课表、`site.json` 的 `holiday` 在主仓是内容仓同步来的镜像；`notice.json`、`tables.json`、成绩、`site.json` 其他字段和年级假期仍在本仓维护。
 
@@ -216,8 +228,8 @@ android/           Android WebView 壳（APK 构建）
   "contact": { "mail": "suyulin1596@gmail.com" },
   "holiday": {
     "name": "月休",
-    "start": "2026-11-30T10:45:00+08:00",
-    "return": "2026-12-02T12:30:00+08:00",
+    "start": "2027-01-01T00:00:00+08:00",
+    "return": "2027-01-03T12:30:00+08:00",
     "termStart": "2026-09-01T08:00:00+08:00"
   },
   "grades": [
@@ -230,7 +242,7 @@ android/           Android WebView 壳（APK 构建）
 
 | 字段 | 规则 |
 |---|---|
-| `holiday.start` | `YYYY-MM-DDTHH:MM:SS+08:00`。**留空 = 首页显示「未得到放假通知」** |
+| `holiday.start` | `YYYY-MM-DDTHH:MM:SS+08:00`（也可写纯日期 `YYYY-MM-DD`，按东八区 0 点算）。**留空 = 首页显示「未得到放假通知」** |
 | `holiday.return` | 返校时间，同上格式；没确认就留空 |
 | `holiday.confidence` | `official` / `verbal` / `guess`，见「假期信息录入标准」 |
 | `holiday.source` | 消息来源，如「学校通知」「班主任」；`verbal` 必填 |
@@ -279,11 +291,14 @@ android/           Android WebView 壳（APK 构建）
 
 > `today` 已彻底移除（2026-12-06）。时间敏感的事直接写进 `news`，用 `time` 字段标时刻。
 
-**杂谈 `essays`**：首页单独一块，现在留空。
+**杂谈 `essays`**：首页单独一块；有 `body` 的进 `/pages/essay.html?id=<id>`，有 `url` 的直接跳转（如诗歌页），两者都没有就只展示不跳转。
 
 ```json
 "essays": [
-  { "id": "e1", "tag": "杂谈", "title": "晚自习之后的那条路", "note": "随手写的" }
+  { "id": "e3", "tag": "杂谈", "title": "一想到明年放假就给我气坏了", "note": "不知道能考多少个一本",
+    "body": "一想到明年放假就给我气坏了，不知道能考多少个一本。" },
+  { "id": "e2", "tag": "杂谈", "title": "未选择的路", "note": "弗罗斯特 · 顾子欣 译",
+    "url": "/special/poem-road-not-taken.html" }
 ]
 ```
 
@@ -293,8 +308,10 @@ android/           Android WebView 壳（APK 构建）
 | `tag` | 选填，默认「杂谈」 |
 | `title` | 必填，一句话 |
 | `note` | 选填，副标题或署名 |
+| `body` | 选填，正文（有它才能进 `pages/essay.html`） |
+| `url` | 选填，站内根绝对路径或外链；优先于 `body` |
 
-现在还**没有独立的杂谈页面**，所以首页那几行不可点击。等真写起来再决定要不要建页。
+`url` 写站内路径时用根绝对路径（`/special/…`、`/pages/…`）。
 
 **小道消息 `rumors`**：必须带 `src` 和 `date`，页面自动标「未经证实」。
 
@@ -434,7 +451,7 @@ android/           Android WebView 壳（APK 构建）
   "type": "讲义", "size": "PDF · 5.2MB", "date": "12-01", "url": "https://…" }
 ```
 
-### 5.8.1 加一个可下载的表格
+### 5.9 加一个可下载的表格
 
 把文件放进 `assets/tables/`（命名如 `2026-12-math.xlsx`），然后在 `data/tables.json` 的 `items` 里加一条：
 
@@ -461,7 +478,21 @@ android/           Android WebView 壳（APK 构建）
 
 **注意**：表格是公开下载的，别放手机号、身份证号；成绩类表格先确认能不能公开。
 
-### 5.12 导入一次月考成绩
+### 5.10 加一个班的课表（内容仓）
+
+```json
+{ "id": "g2-8", "grade": "高二", "name": "高二(8)班",
+  "rows": [
+    ["语文", "数学", "英语", "物理", "化学"],
+    ["数学", "英语", "物理|生物", "化学", "语文"]
+  ] }
+```
+
+`rows` 行数不能超过 `periods` 长度，每行必须正好 5 格。
+
+---
+
+### 5.11 导入一次月考成绩
 
 成绩数据**不进 GitHub 仓库**，放阿里云 OSS：`scores/scores.json`。成绩页先拉 OSS，本地开发时 OSS 不可用才回退到 `data/scores.json`。
 
@@ -527,7 +558,7 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 - 历史场次页隐藏「AI 赋分参考」入口（那是当前场次的参考），**历史成绩一律不使用 AI 赋分**，返回链接改为「← 历史成绩」，其余查分/图表/表格逻辑共用 `scores.html` 同一套脚本
 - 已收录：`2026-08`（2027 届高三 8 月月考，1073 人；来源「年级成绩分析表」，只有原始分、没有赋分，班均/概况按原始分显示）、`2026-09`（2027 届高三 9 月月考，1091 人；来源「年级赋分总表」，含化/生/政/地赋分；级位按类别内赋分总分并列排名，班位按班内赋分总分排序，缺考科目不计分）
 
-### 5.13 首页全屏公告（重要通知弹窗）
+### 5.12 首页全屏公告（重要通知弹窗）
 
 `data/notice.json` 控制首页打开时盖住全屏的一条公告：
 
@@ -540,7 +571,7 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
   "date": "12-18",
   "until": "2026-12-25",
   "body": "第一段\n\n第二段",
-  "link": "materials.html",
+  "link": "/pages/materials.html",
   "linkText": "去资料页 →"
 }
 ```
@@ -551,38 +582,22 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 | `id` | 同一 id 只弹一次；换 id 才会再弹（记在 localStorage `zdyz.notice.seen`） |
 | `title` / `body` | 必填；`body` 用空行分段 |
 | `until` | `YYYY-MM-DD`，过了自动不弹 |
-| `link` / `linkText` | 可选；有 link 时它是**主按钮**，`知道了` 变次按钮（引导用户先走这一步） |
+| `link` / `linkText` | 可选；有 link 时它是**主按钮**，`知道了` 变次按钮（引导用户先走这一步）；站内链接写根绝对路径，如 `/pages/materials.html` |
 
 - 关闭方式：点「知道了」/ 右上角 ✕ / 点蒙层 / 按 Esc
 - 焦点落在卡片本身，不自动聚焦按钮（否则会出现系统默认焦点环，深色下是黄色圈）
 - 预览：`index.html?notice=1`；临时屏蔽：`?notice=0`
 - 详情里的手机号、身份证号同样由校验脚本拦
 
-### 5.9 加一个班的课表（内容仓）
+### 5.13 假期信息录入标准
 
-```json
-{ "id": "g2-8", "grade": "高二", "name": "高二(8)班",
-  "rows": [
-    ["语文", "数学", "英语", "物理", "化学"],
-    ["数学", "英语", "物理|生物", "化学", "语文"]
-  ] }
-```
-
-`rows` 行数不能超过 `periods` 长度，每行必须正好 5 格。
-
----
-
-### 三个年级共用一套状态机
-
-没消息 → 距离放假 → 假期中 → 已返校（已上课 N 天）。年级之间唯一的差别是数据完整度——缺 `return` 就停在「距离放假」，不会自动升级。
-
-## 5.10 假期信息录入标准
+> 三个年级共用一套状态机：没消息 → 距离放假 → 假期中 → 已返校（已上课 N 天）。年级之间唯一的差别是数据完整度——缺 `return` 就停在「距离放假」，不会自动升级。
 
 > 全校假期写内容仓 `data/site-holiday.json`（只有 `holiday` 一个对象）；年级单独放假仍在主仓 `site.json.grades`。下表两处都用。
 
 学校的时间安排经常是「先给个大概、之后再改」，所以这个站**不假装自己比实际更确定**。假期相关的录入按下面这套来。
 
-### 三档可信度
+#### 三档可信度
 
 | confidence | 什么情况 | 界面怎么表现 |
 |---|---|---|
@@ -590,16 +605,16 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 | `verbal` | 班主任、年级组口头说、群里转的 | 标题带「预计」，副标题注明来源 |
 | `guess` | 校园墙、同学之间传的、按往年推的 | **不进倒计时**，只留在「小道消息」 |
 
-### 录什么
+#### 录什么
 
 ```json
 "holiday": {
   "name": "月休",
-  "start": "2026-11-30T10:45:00+08:00",
-  "return": "2026-12-02T12:30:00+08:00",
+  "start": "2027-01-01T00:00:00+08:00",
+  "return": "2027-01-03T12:30:00+08:00",
   "confidence": "official",
   "source": "学校通知",
-  "updated": "11-30"
+  "updated": "12-28"
 }
 ```
 
@@ -607,7 +622,7 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 - `verbal` 必须写 `source`（校验脚本会拦）
 - `guess` 别填 `start`（填了也不会用于倒计时）
 
-### 四段界面状态
+#### 四段界面状态
 
 | 阶段 | 显示 |
 |---|---|
@@ -616,20 +631,20 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 | 假期中 | 距离返校 N 天（不足一天才显示小时） |
 | 返校后 | 已上课 N 天（不用手工维护） |
 
-### 精度规则
+#### 精度规则
 
 - **超过一天只显示天数**，不显示「N 天 H 小时 M 分」——分钟级的精确是假象
 - 不足一天才显示小时和分钟
 - 所有时间后面默认跟一句「以学校正式通知为准」
 
-### 变更流程
+#### 变更流程
 
 1. 时间一变，改 `holiday` 的 `start` / `return`
 2. 同时更新 `holiday.updated`
 3. 在 `notices.news` 里对应那条追加 `changes`，别悄悄改
 4. 如果新的消息只是口头来的，把 `confidence` 降一档
 
-### 高一 / 高二单独放假
+#### 高一 / 高二单独放假
 
 ```json
 "grades": [
@@ -641,7 +656,8 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 
 年级假期同样遵守：没确认就不写、口头要标 `verbal`。
 
-## 5.11 录入工具
+### 5.14 录入工具
+
 本机打开 `tools/entry.html`（可以直接双击，也可以起个静态服务），有六个表单：通知 / 失物 / 资料 / 假期 / 年级假期 / 杂谈。
 
 填完会生成两样东西：
@@ -661,7 +677,7 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 - 联系方式只留班级或姓名，**不写手机号、身份证号**
 - 图片 ≤200KB，露脸打码
 - 不收录：对老师的点名评价、任何需要账号密码的内容
-- **成绩**：默认不收录；只有站长明确提供整份表格时才做成绩查询页（见 5.12）
+- **成绩**：默认不收录；只有站长明确提供整份表格时才做成绩查询页（见 5.11）
 - 放假、调课、月考这类**默认只算某一届**，除非通知里明确说全校
 - 没录的班级写 `rows: []`，不填假课表
 - **改数据前先 `git pull --rebase origin main`**，只改自己那一条；主仓的内容镜像文件不要手改；提交前看 `git diff --cached`，确认没删掉别人的条目
@@ -674,7 +690,6 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 | 内容 | 多久看一次 |
 |---|---|
 | 通知 | 当天；超过半天再录就没意义 |
-| 今日事项 | 每天早上，过期就删 |
 | 失物 | 跟着校园墙走，攒两三天一起录 |
 | 课表 | 开学、调整时；临时调课进通知 |
 | 资料 | 有就补，宁缺毋滥 |
@@ -696,7 +711,7 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 - 通知按日期倒序；首页只取最近 7 天、最多 3 条
 - 失物按日期倒序，**拾到排在寻找前面**
 - 不写「据说」「听说」；不评价学校管理
-- 标题不用感叹号、「紧急」「速看」；真的紧急放 `today`
+- 标题不用感叹号、「紧急」「速看」；真的紧急就写进标题并用 `time` 标时刻
 - 提到老师只写职务/年级组，不写姓名
 
 ### 发布前五问
