@@ -103,7 +103,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
 | `pages/search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
 | `pages/about.html` | 关于、成本、鸣谢、更新日志、桌面版布局开关 | `site.json` + GitHub API |
-| `pages/theme.html` | 外观与主题（背景即预览，标题下有一个 `ui-entry` 信息盒子样板；风格 / 主题色 / 雪量 / 天空的时间·天气·朝向·雨雪量在常驻底部弹层里；首页右上角与关于页有入口） | `localStorage` |
+| `pages/theme.html` | 外观与主题（背景即预览，标题下有一个 `ui-entry` 信息盒子样板；风格 / 主题色 / 雪量 / 天空的时间·天气·朝向·雨雪量在常驻底部弹层里，天空默认自动跟随时间与当地天气并显示日出日落；首页右上角与关于页有入口） | `localStorage` |
 | `pages/essay.html` | 杂谈正文（首页杂谈卡片进入，`?id=<id>`） | `notices.json` 的 `essays` |
 | `pages/scores-ai.html` | AI 赋分参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
 | `pages/scores-ai-final.html` | AI 赋分最终 5% 档参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |

@@ -214,8 +214,8 @@ html[data-fx="on"] :is(
     /* 手机 GPU 顶不住 16px：先给 8px，大屏再用 14px。
        嵌套玻璃（卡片里的 .cd-fact、按钮、标签）不单独开层，省一半合成开销
        模糊度走 --fx-blur / --fx-blur-lg，烟花主题会调低（6px / 10px） */
-    -webkit-backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4);
-    backdrop-filter: blur(var(--fx-blur, 8px)) saturate(1.4);
+    -webkit-backdrop-filter: blur(var(--fx-blur, 8px)) saturate(var(--fx-sat, 1.4));
+    backdrop-filter: blur(var(--fx-blur, 8px)) saturate(var(--fx-sat, 1.4));
 }
 
 @media (min-width: 900px) {
@@ -227,8 +227,8 @@ html[data-fx="on"] :is(
     .sc-card, .sc-search, .sc-dist, .sc-overall, .ui-empty, .sc-dist-tip, .sc-subj,
     .tb-item, .tb-empty, .tb-tip
     ) {
-        -webkit-backdrop-filter: blur(var(--fx-blur-lg, 14px)) saturate(1.5);
-        backdrop-filter: blur(var(--fx-blur-lg, 14px)) saturate(1.5);
+        -webkit-backdrop-filter: blur(var(--fx-blur-lg, 14px)) saturate(var(--fx-sat-lg, 1.5));
+        backdrop-filter: blur(var(--fx-blur-lg, 14px)) saturate(var(--fx-sat-lg, 1.5));
     }
 }
 
@@ -273,9 +273,17 @@ html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) {
     --fx-blur-lg: 10px;
 }
 
+/* 天空：毛玻璃用中性深灰、不额外加饱和度，避免盒子透出一层偏蓝的遮罩 */
 html[data-fx="on"][data-fx-mode="sky"] {
+    --bg: #101012;
+    --bg-soft: rgba(20, 20, 22, .45);
+    --card: rgba(20, 20, 22, .55);
+    --card-soft: rgba(20, 20, 22, .4);
+    --tabbar-bg: rgba(14, 14, 16, .6);
     --fx-blur: 10px;
     --fx-blur-lg: 16px;
+    --fx-sat: 1;
+    --fx-sat-lg: 1;
 }
 
 /* 雪景下的减法：倒计时卡片是唯一带大阴影的卡片，

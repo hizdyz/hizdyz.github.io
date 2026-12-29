@@ -17,8 +17,20 @@
 
     /* ---------- 设置 ---------- */
     var SKEY = 'zdyz.sky';
-    var $$ = function (id) { return document.getElementById(id); };
-    function nowMinutes() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+    var WXKEY = 'zdyz.sky.wx';
+    var WX_TTL = 30 * 60 * 1000;
+    /* 曾都一中（青年西路）：与首页天气同一套坐标 / 和风配置 */
+    var LOC = {
+        lat: 31.7195, lon: 113.3443,
+        qwHost: 'm665nrfr74.re.qweatherapi.com',
+        qwKey: '47c628984a5e437f8ae8999b6cfe2cb0',
+        qwLoc: '113.3443,31.7195'
+    };
+    function nowMinutes() {
+        var d = new Date();
+        return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    }
+    function dayKey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
     var W = {
         '晴': [1, 0, '6d8fbf b8cde0 6d6f8c d99a72 1d2a4a 3d4a68 070a12 10141f'],
@@ -43,24 +55,51 @@
         P[k] = [m, o].concat(s.split(' ').flatMap(hex), X[k]);
     });
 
-    var state = { time: nowMinutes(), weather: '晴', yaw: .1, level: 2 };
+    var state = {
+        time: nowMinutes(), weather: '晴', yaw: .1, level: 2,
+        autoTime: true, autoWeather: true
+    };
     try {
         var saved = JSON.parse(localStorage.getItem(SKEY) || 'null');
         if (saved) {
-            if (typeof saved.time === 'number' && isFinite(saved.time)) state.time = ((saved.time % 1440) + 1440) % 1440;
+            /* autoTime 默认开启（跟随当前时间）；只有手动调过才沿用保存的时间 */
+            if (saved.autoTime === false && typeof saved.time === 'number' && isFinite(saved.time)) {
+                state.time = ((saved.time % 1440) + 1440) % 1440;
+                state.autoTime = false;
+            }
             if (P[saved.weather]) state.weather = saved.weather;
+            if (saved.autoWeather === false) state.autoWeather = false;
             if (typeof saved.yaw === 'number' && isFinite(saved.yaw)) state.yaw = saved.yaw;
             if (saved.level >= 1 && saved.level <= 4) state.level = Math.round(saved.level);
         }
     } catch (e) { }
-    function save() {
+
+    var wxInfo = { t: 0, temp: null, text: '', weather: '' };
+    function readWxCache() {
         try {
-            localStorage.setItem(SKEY, JSON.stringify({ time: time, weather: weather, yaw: yawOff, level: level }));
+            var c = JSON.parse(localStorage.getItem(WXKEY) || 'null');
+            if (c && P[c.weather]) return c;
         } catch (e) { }
+        return null;
+    }
+    var wxCache = readWxCache();
+    if (wxCache) {
+        wxInfo = wxCache;
+        if (state.autoWeather) state.weather = wxCache.weather;
     }
 
     var weather = state.weather, cur = P[weather].slice(), yawOff = state.yaw, yawCur = yawOff;
     var level = state.level, time = state.time, dirty = true;
+    var autoTime = state.autoTime, autoWeather = state.autoWeather;
+
+    function save() {
+        try {
+            localStorage.setItem(SKEY, JSON.stringify({
+                time: time, weather: weather, yaw: yawOff, level: level,
+                autoTime: autoTime, autoWeather: autoWeather
+            }));
+        } catch (e) { }
+    }
 
     /* ---------- WebGL ---------- */
     var cv = document.createElement('canvas');
@@ -222,15 +261,135 @@
         skyDirty = true;
     }
 
-    var d0 = new Date();
-    var doy = (d0 - new Date(d0.getFullYear(), 0, 0)) / 864e5;
-    var dec = -23.44 * Math.PI / 180 * Math.cos(2 * Math.PI * (doy + 10) / 365), lat = 35 * Math.PI / 180;
+    /* ---------- 日出日落（按当地经纬度 / 时区实时计算，昼夜长短随日期变化） ---------- */
+    var solar = null, solarDay = 0;
+    function solarInfo(d) {
+        var start = new Date(d.getFullYear(), 0, 0);
+        var doy = Math.floor((d - start) / 864e5);
+        var g = 2 * Math.PI / 365 * (doy - 1 + .5);
+        var eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) -
+            .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+        var decl = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) -
+            .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) -
+            .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+        var tz = -d.getTimezoneOffset();
+        var noon = 720 - 4 * LOC.lon - eq + tz;
+        var lat = LOC.lat * Math.PI / 180;
+        var cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(lat) * Math.cos(decl)) -
+            Math.tan(lat) * Math.tan(decl);
+        var out = { decl: decl, noon: noon, sunrise: null, sunset: null };
+        if (cosH > -1 && cosH < 1) {
+            var H = Math.acos(cosH) * 180 / Math.PI;
+            out.sunrise = noon - 4 * H;
+            out.sunset = noon + 4 * H;
+        } else if (cosH <= -1) {
+            out.sunrise = 0; out.sunset = 1440;
+        }
+        return out;
+    }
+    function ensureSolar(d) {
+        var k = dayKey(d);
+        if (!solar || k !== solarDay) {
+            solar = solarInfo(d);
+            solarDay = k;
+            dirty = true;
+        }
+    }
+    ensureSolar(new Date());
     function sunAt(m) {
-        var H = (m / 60 - 12) * Math.PI / 12;
+        var H = (m - solar.noon) * Math.PI / 720;
+        var dec = solar.decl, lat = LOC.lat * Math.PI / 180;
         return [-Math.cos(dec) * Math.sin(H), Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H),
             Math.sin(lat) * Math.cos(dec) * Math.cos(H) - Math.cos(lat) * Math.sin(dec)];
     }
     function step(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+
+    /* ---------- 当地天气（和风优先，Open-Meteo 兜底） ---------- */
+    function mapQWeather(icon, text) {
+        var n = Number(icon), s = String(text || '');
+        if (s.indexOf('雷') >= 0) return '雷暴';
+        if (s.indexOf('雪') >= 0 || s.indexOf('冰雹') >= 0) return '雪';
+        if (s.indexOf('雨') >= 0) return '雨';
+        if (s.indexOf('雾') >= 0) return '雾';
+        if (s.indexOf('霾') >= 0) return '雾霾';
+        if (s.indexOf('沙') >= 0 || s.indexOf('尘') >= 0) return '沙尘';
+        if (s.indexOf('阴') >= 0) return '阴';
+        if (s.indexOf('晴') >= 0 || s.indexOf('云') >= 0) return '晴';
+        if (n === 100 || n === 150) return '晴';
+        if (n === 104) return '阴';
+        if (n >= 101 && n <= 103) return '晴';
+        if (n >= 300 && n <= 399) return '雨';
+        if (n >= 400 && n <= 499) return '雪';
+        if (n >= 503 && n <= 508) return '沙尘';
+        if (n >= 511 && n <= 513) return '雾霾';
+        if (n >= 500 && n <= 515) return '雾';
+        return '晴';
+    }
+    function mapWmo(code) {
+        code = Number(code);
+        if (code === 0 || code === 1 || code === 2) return '晴';
+        if (code === 3) return '阴';
+        if (code === 45 || code === 48) return '雾';
+        if (code >= 51 && code <= 67) return '雨';
+        if (code >= 71 && code <= 77) return '雪';
+        if (code >= 80 && code <= 82) return '雨';
+        if (code >= 85 && code <= 86) return '雪';
+        if (code >= 95) return '雷暴';
+        if (code >= 30 && code <= 35) return '沙尘';
+        return '晴';
+    }
+    function fetchJson(url, ms) {
+        return new Promise(function (resolve, reject) {
+            var ctl = window.AbortController ? new AbortController() : null;
+            var timer = setTimeout(function () {
+                if (ctl) ctl.abort();
+                reject(new Error('timeout'));
+            }, ms || 8000);
+            fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (j) { clearTimeout(timer); resolve(j); },
+                    function (e) { clearTimeout(timer); reject(e); });
+        });
+    }
+    function applyWeather(w) {
+        if (!P[w]) return;
+        state.weather = w;
+        if (weather === w) return;
+        weather = w;
+        dirty = true;
+    }
+    function refreshWeather(force) {
+        if (!autoWeather) return;
+        if (!force && wxInfo.t && Date.now() - wxInfo.t < WX_TTL) {
+            if (P[wxInfo.weather]) applyWeather(wxInfo.weather);
+            return;
+        }
+        var qw = 'https://' + LOC.qwHost + '/v7/weather/now?location=' + LOC.qwLoc + '&key=' + LOC.qwKey;
+        fetchJson(qw, 6000).then(function (j) {
+            if (!j || String(j.code) !== '200' || !j.now) throw new Error('qweather');
+            return {
+                t: Date.now(), weather: mapQWeather(j.now.icon, j.now.text),
+                temp: Math.round(Number(j.now.temp)), text: j.now.text || '', src: 'qweather'
+            };
+        }).catch(function () {
+            var om = 'https://api.open-meteo.com/v1/forecast?latitude=' + LOC.lat +
+                '&longitude=' + LOC.lon + '&current=weather_code,temperature_2m&timezone=Asia%2FShanghai';
+            return fetchJson(om, 8000).then(function (j) {
+                if (!j || !j.current) throw new Error('open-meteo');
+                var w = mapWmo(j.current.weather_code);
+                return {
+                    t: Date.now(), weather: w, temp: Math.round(Number(j.current.temperature_2m)),
+                    text: w, src: 'open-meteo'
+                };
+            });
+        }).then(function (info) {
+            if (!P[info.weather]) info.weather = '晴';
+            wxInfo = info;
+            try { localStorage.setItem(WXKEY, JSON.stringify(info)); } catch (e) { }
+            if (autoWeather) applyWeather(info.weather);
+            notify();
+        }).catch(function () { });
+    }
 
     function draw(t) {
         var k = Math.min(window.devicePixelRatio || 1, 2, 900 / innerWidth);
@@ -415,6 +574,19 @@
     var last = performance.now(), raf = 0;
     function loop(ts) {
         var dt = Math.min(.1, (ts - last) / 1000); last = ts;
+        var today = new Date();
+        ensureSolar(today);
+        if (autoTime) {
+            var nm = nowMinutes();
+            var minuteChanged = Math.floor(nm) !== Math.floor(time);
+            var jump = Math.abs(nm - time);
+            if (jump > .02) {
+                time = nm;
+                state.time = time;
+                if (jump > .15) dirty = true;
+                if (minuteChanged) notify();
+            }
+        }
         var a = 1 - Math.exp(-dt * 3), diff = Math.abs(yawOff - yawCur);
         for (var i = 0; i < cur.length; i++) {
             var e = P[weather][i] - cur[i];
@@ -444,32 +616,70 @@
     window.addEventListener('resize', function () { dirty = true; }, { passive: true });
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-        else if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+        else if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); refreshWeather(); }
     });
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
     cv.addEventListener('webglcontextrestored', function () { init(); dirty = true; });
 
+    function snapshot() {
+        var day = solar && solar.sunrise != null && solar.sunset != null;
+        return {
+            time: time, weather: weather, yaw: yawOff, level: level,
+            autoTime: autoTime, autoWeather: autoWeather,
+            sunrise: solar ? solar.sunrise : null,
+            sunset: solar ? solar.sunset : null,
+            dayMinutes: day ? solar.sunset - solar.sunrise : null,
+            temp: wxInfo.temp == null ? null : wxInfo.temp,
+            wxText: wxInfo.text || '', now: nowMinutes()
+        };
+    }
+    function notify() {
+        try {
+            window.dispatchEvent(new CustomEvent('zdyz:sky', { detail: snapshot() }));
+        } catch (e) { }
+    }
+
     window.zdyzSky = {
         setTime: function (v) {
             v = Number(v); if (!isFinite(v)) return;
-            time = ((v % 1440) + 1440) % 1440; dirty = true; save();
+            autoTime = false; state.autoTime = false;
+            time = ((v % 1440) + 1440) % 1440; state.time = time;
+            dirty = true; save(); notify();
+        },
+        setAutoTime: function (on) {
+            autoTime = !!on; state.autoTime = autoTime;
+            if (autoTime) { time = nowMinutes(); state.time = time; dirty = true; }
+            save(); notify();
         },
         setWeather: function (w) {
-            if (!P[w] || w === weather) return;
-            weather = w; dirty = true; save();
+            if (!P[w]) return;
+            autoWeather = false; state.autoWeather = false;
+            applyWeather(w); save(); notify();
+        },
+        setAutoWeather: function (on) {
+            autoWeather = !!on; state.autoWeather = autoWeather;
+            if (autoWeather) {
+                if (P[wxInfo.weather]) applyWeather(wxInfo.weather);
+                refreshWeather(true);
+            }
+            save(); notify();
         },
         setYaw: function (v) {
             v = Number(v); if (!isFinite(v)) return;
-            yawOff = v; save();
+            yawOff = v; save(); notify();
         },
         setLevel: function (v) {
             v = Math.min(4, Math.max(1, Math.round(Number(v) || 2)));
-            level = v; save();
+            level = v; save(); notify();
         },
+        refreshWeather: function () { refreshWeather(true); },
         save: save,
-        getState: function () { return { time: time, weather: weather, yaw: yawOff, level: level }; }
+        getState: snapshot
     };
 
     init();
     raf = requestAnimationFrame(loop);
+    refreshWeather();
+    setInterval(function () { if (!document.hidden) refreshWeather(); }, 15 * 60 * 1000);
+    notify();
 })();
