@@ -16,9 +16,9 @@
     <link rel="stylesheet" href="/assets/css/board.css?v=20261228b">
     <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228f">
     <script src="/assets/js/page-nav.js?v=20261227a"></script>
-    <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
     <style>
         .ui-card + .ui-card { margin-top: 12px; }
+        section > .ui-entry { margin-top: 12px; }
 
         .ui-card h2 {
             font-family: var(--font-display);
@@ -63,34 +63,6 @@
             user-select: all;
             word-break: break-all;
         }
-
-        #styleRow { display: flex; width: 100%; margin-top: 2px; }
-        #styleRow .ui-segmented__item { flex: 1 1 0; text-align: center; }
-
-        .theme-hint {
-            margin-top: 10px;
-            font-size: 11.5px;
-            color: var(--muted);
-        }
-
-        /* 主题色：iOS 风单行色点，选中用色环标出（仅默认主题可见） */
-        .theme-color-box {
-            margin-top: 14px;
-            padding: 11px 12px 12px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            background: var(--bg-soft);
-        }
-
-        .theme-color-label {
-            display: block;
-            font-size: 13px;
-            line-height: 1.4;
-            color: var(--ink);
-        }
-
-        .theme-color-box .ui-swatches { margin-top: 10px; }
-        .theme-color-box .theme-hint { margin-top: 12px; }
 
         .log {
             list-style: none;
@@ -214,56 +186,6 @@
         }
 
         .dep-note { margin-top: 14px; font-size: 11.5px; color: var(--muted); }
-
-        .snow-row { margin-top: 16px; }
-
-        .snow-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            font-size: 13px;
-            color: var(--ink);
-            margin-bottom: 8px;
-        }
-
-        .snow-head output { color: var(--muted); font-size: 12px; }
-
-        /* 雪量滑块用 ui-slider（样式在 ui-kit.css） */
-
-        .snow-ticks {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 4px;
-        }
-
-        .snow-ticks button {
-            font: inherit;
-            font-size: 11.5px;
-            padding: 4px 8px;
-            border: 0;
-            border-radius: 999px;
-            background: transparent;
-            color: var(--muted);
-            cursor: pointer;
-            transition: color .15s, background .15s;
-        }
-
-        .snow-ticks button:hover { color: var(--ink-soft); }
-
-        .snow-ticks button.active {
-            color: var(--accent-ink);
-            background: color-mix(in srgb, var(--accent) 12%, transparent);
-            font-weight: 600;
-        }
-
-        .layout-switch { margin-top: 18px; }
-
-        .layout-note {
-            margin-top: 8px;
-            font-size: 11.5px;
-            line-height: 1.7;
-            color: var(--muted);
-        }
 
         .repo {
             display: inline-block;
@@ -427,58 +349,13 @@
                 <p class="dep-note">三样都在免费额度内。真到花钱那天，最可能先超的是 OSS 下行流量。</p>
             </div>
 
-            <div class="ui-card">
-                <h2>换个风格</h2>
-                <div class="ui-segmented" id="styleRow" data-ui-segmented role="group" aria-label="风格">
-                    <button class="ui-segmented__item" type="button" data-style="default" aria-pressed="true">默认</button>
-                    <button class="ui-segmented__item" type="button" data-style="ink" aria-pressed="false">纸感</button>
-                    <button class="ui-segmented__item" type="button" data-style="snow" aria-pressed="false">雪景</button>
-                    <button class="ui-segmented__item" type="button" data-style="fireworks" aria-pressed="false">烟花</button>
-                </div>
-                <p class="theme-hint">风格四选一，会记在这台设备上；雪景、烟花切换后刷新页面生效。烟花是 2027 跨年限定，12-31 和 1-1 没选过时默认开启。</p>
-
-                <div class="theme-color-box" id="accentBox">
-                    <span class="theme-color-label" id="accentLabel">主题色</span>
-                    <div class="ui-swatches" id="accentRow" data-ui-swatches role="radiogroup" aria-labelledby="accentLabel">
-                        <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0"
-                            data-value="blue" aria-label="蓝色" title="蓝色" style="--sw:var(--palette-blue)"></button>
-                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                            data-value="cyan" aria-label="青色" title="青色" style="--sw:var(--palette-cyan)"></button>
-                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                            data-value="green" aria-label="绿色" title="绿色" style="--sw:var(--palette-green)"></button>
-                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                            data-value="orange" aria-label="橙色" title="橙色" style="--sw:var(--palette-orange)"></button>
-                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                            data-value="purple" aria-label="紫色" title="紫色" style="--sw:var(--palette-purple)"></button>
-                        <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
-                            data-value="pink" aria-label="玫红" title="玫红" style="--sw:var(--palette-pink)"></button>
-                    </div>
-                    <p class="theme-hint">仅默认主题下可换主题色；纸感固定橙棕强调，雪景、烟花保持默认蓝。</p>
-                    <span class="ui-sr-only" id="accentName" aria-live="polite">蓝色</span>
-                </div>
-
-                <div class="snow-row" id="snowRow" hidden>
-                    <div class="snow-head">
-                        <label for="snowLevel">雪量</label>
-                        <output id="snowOut">中雪</output>
-                    </div>
-                    <input class="ui-slider" type="range" id="snowLevel" min="1" max="4" step="1" value="2"
-                        aria-label="雪量">
-                    <div class="snow-ticks" id="snowTicks">
-                        <button type="button" data-v="1">小雪</button>
-                        <button type="button" data-v="2">中雪</button>
-                        <button type="button" data-v="3">大雪</button>
-                        <button type="button" data-v="4">暴雪</button>
-                    </div>
-                </div>
-
-                <label class="ui-switch layout-switch" id="layoutRow">
-                    <input type="checkbox" id="layoutBtn">
-                    <span class="ui-switch__track" aria-hidden="true"></span>
-                    <span>桌面版布局</span>
-                </label>
-                <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
-            </div>
+            <a class="ui-entry ui-entry--link" href="/pages/theme.html">
+                <span class="ui-entry__body">
+                    <span class="ui-entry__title">外观与主题</span>
+                    <span class="ui-entry__sub">风格、主题色、雪量与桌面版布局</span>
+                </span>
+                <span class="ui-entry__arrow" aria-hidden="true">→</span>
+            </a>
         </section>
 
         <div class="credit">
@@ -600,37 +477,6 @@
             })
             .catch(() => { });
 
-        /* 强制桌面版开关 */
-        (function () {
-            const btn = document.getElementById('layoutBtn');
-            const note = document.getElementById('layoutNote');
-            if (!btn || !window.zdyzLayout) return;
-
-            /* 真·桌面屏才藏；这里看物理屏宽，不能看视口——
-               强制桌面版后视口会被撑到 1280，用视口判断会把这个开关自己藏掉 */
-            const physical = Math.min(screen.width || 9999, screen.height || 9999);
-            if (physical >= 600 && !window.zdyzLayout.forced) {
-                const row = document.getElementById('layoutRow');
-                if (row) row.hidden = true;
-                if (note) note.hidden = true;
-                return;
-            }
-
-            function paint() {
-                const on = window.zdyzLayout.forced;
-                btn.checked = on;
-                note.textContent = on
-                    ? '现在是桌面版布局，页面会被缩小显示。关掉可恢复。'
-                    : '手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。';
-            }
-
-            btn.addEventListener('change', () => {
-                window.zdyzLayout.set(btn.checked);
-                paint();
-            });
-            paint();
-        })();
-
         /* 余额快照：GitHub Actions 定时抓，页面只读结果，key 不进前端 */
         fetch('/data/balance.json', { cache: 'no-store' })
             .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
@@ -689,132 +535,6 @@
                 }
             })
             .catch(() => { });
-
-        (function () {
-            const row = document.getElementById('styleRow');
-            const root = document.documentElement;
-
-            function readTheme() {
-                try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
-            }
-            /* 雪景 / 烟花：和 page-nav.js 的 readFx 同一套规则（含 12-31、1-1 默认烟花） */
-            function readFx() {
-                if (window.zdyzFxRead) return window.zdyzFxRead();
-                try {
-                    var mode = localStorage.getItem('zdyz.fx.mode') === 'fireworks' ? 'fireworks' : 'snow';
-                    return { on: localStorage.getItem('zdyz.fx') === 'on', mode: mode };
-                } catch (e) { return { on: false, mode: 'snow' }; }
-            }
-
-            const snowRow = document.getElementById('snowRow');
-            const snowInput = document.getElementById('snowLevel');
-            const snowOut = document.getElementById('snowOut');
-            const LEVEL_NAMES = { 1: '小雪', 2: '中雪', 3: '大雪', 4: '暴雪' };
-
-            function readLevel() {
-                try {
-                    const v = Number(localStorage.getItem('zdyz.fx.level'));
-                    return v >= 1 && v <= 4 ? v : 2;
-                } catch (e) { return 2; }
-            }
-
-            const snowTicks = document.getElementById('snowTicks');
-            const accentBox = document.getElementById('accentBox');
-            const accentRow = document.getElementById('accentRow');
-            const accentName = document.getElementById('accentName');
-            const ACCENT_NAMES = { blue: '蓝色', cyan: '青色', green: '绿色', orange: '橙色', purple: '紫色', pink: '玫红' };
-
-            function readAccent() {
-                try {
-                    const a = localStorage.getItem('zdyz.accent');
-                    return ACCENT_NAMES[a] ? a : 'blue';
-                } catch (e) { return 'blue'; }
-            }
-
-            function paintAccent() {
-                const a = readAccent();
-                if (accentName) accentName.textContent = ACCENT_NAMES[a] || '蓝色';
-                if (accentRow) {
-                    accentRow.querySelectorAll('.ui-swatch').forEach((b) => {
-                        const on = b.dataset.value === a;
-                        b.setAttribute('aria-checked', on ? 'true' : 'false');
-                        b.tabIndex = on ? 0 : -1;
-                    });
-                }
-            }
-
-            if (accentRow) {
-                accentRow.addEventListener('ui:swatchchange', (e) => {
-                    const a = ACCENT_NAMES[e.detail.value] ? e.detail.value : 'blue';
-                    try { localStorage.setItem('zdyz.accent', a); } catch (e) { }
-                    root.setAttribute('data-accent', a);
-                    paintAccent();
-                });
-            }
-
-            function paintLevel() {
-                const v = readLevel();
-                snowInput.value = String(v);
-                snowOut.textContent = LEVEL_NAMES[v] || '中雪';
-                snowInput.style.setProperty('--p', ((v - 1) / 3 * 100).toFixed(1) + '%');
-                if (snowTicks) {
-                    snowTicks.querySelectorAll('button').forEach((b) => {
-                        b.classList.toggle('active', Number(b.dataset.v) === v);
-                    });
-                }
-            }
-
-            function setLevel(v) {
-                v = Math.min(4, Math.max(1, Number(v) || 2));
-                try { localStorage.setItem('zdyz.fx.level', String(v)); } catch (e) { }
-                paintLevel();
-            }
-
-            if (snowTicks) {
-                snowTicks.querySelectorAll('button').forEach((b) => {
-                    b.addEventListener('click', () => setLevel(b.dataset.v));
-                });
-            }
-
-            function paint() {
-                const fx = readFx();
-                const name = fx.on ? fx.mode : readTheme();
-                row.querySelectorAll('button[data-style]').forEach((b) => {
-                    const on = b.dataset.style === name;
-                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-                    b.classList.toggle('is-active', on);
-                });
-                if (snowRow) snowRow.hidden = name !== 'snow';
-                if (snowOut) paintLevel();
-                if (accentBox) accentBox.hidden = name !== 'default';
-                paintAccent();
-            }
-
-            snowInput.addEventListener('input', () => setLevel(snowInput.value));
-
-            row.querySelectorAll('button[data-style]').forEach((b) => {
-                b.addEventListener('click', () => {
-                    const name = b.dataset.style;
-
-                    /* 四种风格互斥：雪景 / 烟花 = 默认主题 + 对应特效；纸感 = 纸感 + 无特效 */
-                    const theme = name === 'ink' ? 'ink' : 'default';
-                    const fxOn = name === 'snow' || name === 'fireworks';
-                    const mode = name === 'snow' ? 'snow' : name === 'fireworks' ? 'fireworks' : null;
-
-                    if (theme === 'default') root.removeAttribute('data-theme');
-                    else root.setAttribute('data-theme', theme);
-                    try {
-                        localStorage.setItem('theme', theme);
-                        localStorage.setItem('zdyz.fx', fxOn ? 'on' : 'off');
-                        if (mode) localStorage.setItem('zdyz.fx.mode', mode);
-                    } catch (e) { }
-
-                    paint();
-                });
-            });
-
-            paint();
-        })();
 
     </script>
     <script src="/assets/js/mail-guide.js?v=20261226b"></script>

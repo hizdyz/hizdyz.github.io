@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>外观与主题 · ZDYZ Unofficial</title>
+    <meta name="description" content="换个风格：默认 / 纸感 / 雪景 / 烟花，以及主题色、雪量和桌面版布局。">
+    <meta name="theme-color" content="#f7f7f4">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261229b">
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
+    <link rel="stylesheet" href="/assets/css/fx.css?v=20261228a">
+    <link rel="stylesheet" href="/assets/css/board.css?v=20261228b">
+    <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261228f">
+    <script src="/assets/js/page-nav.js?v=20261227a"></script>
+    <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
+    <style>
+        /* 本页只放主题页独有的布局，控件外观都在 ui-kit */
+        .theme-section { margin-top: 12px; }
+        .theme-section + .theme-section { margin-top: 12px; }
+
+        .ui-card h2 {
+            font-family: var(--font-display);
+            font-size: var(--fs-h2);
+            letter-spacing: .12em;
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: var(--sp-2);
+        }
+
+        .theme-hint {
+            margin-top: 10px;
+            font-size: 11.5px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        #styleRow { display: flex; width: 100%; margin-top: 2px; }
+        #styleRow .ui-segmented__item { flex: 1 1 0; text-align: center; }
+
+        .theme-color-box .ui-swatches { margin-top: 10px; }
+        .theme-color-box .theme-hint { margin-top: 12px; }
+
+        .snow-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .snow-head output { color: var(--muted); font-size: 12px; }
+
+        .snow-ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .snow-ticks button {
+            font: inherit;
+            font-size: 11.5px;
+            padding: 4px 8px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color .15s, background .15s;
+        }
+
+        .snow-ticks button:hover { color: var(--ink-soft); }
+
+        .snow-ticks button.active {
+            color: var(--accent-ink);
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            font-weight: 600;
+        }
+
+        .layout-card .layout-switch { margin-top: 0; }
+
+        .layout-note {
+            margin-top: 8px;
+            font-size: 11.5px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body data-page="theme">
+    <div class="wrap">
+        <header>
+            <a class="brand" href="/index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="/index.html">← 回首页</a>
+        </header>
+
+        <div class="page-title">
+            <h1>外观与主题</h1>
+            <p>换个风格、主题色和雪量；设置只保存在这台设备上，全站生效。</p>
+        </div>
+
+        <section class="theme-section">
+            <div class="ui-card">
+                <h2>风格</h2>
+                <div class="ui-segmented" id="styleRow" data-ui-segmented role="group" aria-label="风格">
+                    <button class="ui-segmented__item" type="button" data-style="default" aria-pressed="true">默认</button>
+                    <button class="ui-segmented__item" type="button" data-style="ink" aria-pressed="false">纸感</button>
+                    <button class="ui-segmented__item" type="button" data-style="snow" aria-pressed="false">雪景</button>
+                    <button class="ui-segmented__item" type="button" data-style="fireworks" aria-pressed="false">烟花</button>
+                </div>
+                <p class="theme-hint">四种风格互斥，会记在这台设备上；雪景、烟花切换后会刷新页面生效。烟花默认夜间模式，是 2027 跨年限定，12-31 和 1-1 没选过时默认开启。</p>
+            </div>
+        </section>
+
+        <section class="theme-section">
+            <div class="ui-card theme-color-box" id="accentBox">
+                <h2 id="accentLabel">主题色</h2>
+                <div class="ui-swatches" id="accentRow" data-ui-swatches role="radiogroup" aria-labelledby="accentLabel">
+                    <button class="ui-swatch" type="button" role="radio" aria-checked="true" tabindex="0"
+                        data-value="blue" aria-label="蓝色" title="蓝色" style="--sw:var(--palette-blue)"></button>
+                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                        data-value="cyan" aria-label="青色" title="青色" style="--sw:var(--palette-cyan)"></button>
+                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                        data-value="green" aria-label="绿色" title="绿色" style="--sw:var(--palette-green)"></button>
+                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                        data-value="orange" aria-label="橙色" title="橙色" style="--sw:var(--palette-orange)"></button>
+                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                        data-value="purple" aria-label="紫色" title="紫色" style="--sw:var(--palette-purple)"></button>
+                    <button class="ui-swatch" type="button" role="radio" aria-checked="false" tabindex="-1"
+                        data-value="pink" aria-label="玫红" title="玫红" style="--sw:var(--palette-pink)"></button>
+                </div>
+                <p class="theme-hint">仅默认主题下可换主题色；纸感固定橙棕强调，雪景、烟花保持默认蓝。</p>
+                <span class="ui-sr-only" id="accentName" aria-live="polite">蓝色</span>
+            </div>
+        </section>
+
+        <section class="theme-section">
+            <div class="ui-card" id="snowRow" hidden>
+                <h2>雪量</h2>
+                <div class="snow-head">
+                    <label for="snowLevel">雪下多大</label>
+                    <output id="snowOut">中雪</output>
+                </div>
+                <input class="ui-slider" type="range" id="snowLevel" min="1" max="4" step="1" value="2"
+                    aria-label="雪量">
+                <div class="snow-ticks" id="snowTicks">
+                    <button type="button" data-v="1">小雪</button>
+                    <button type="button" data-v="2">中雪</button>
+                    <button type="button" data-v="3">大雪</button>
+                    <button type="button" data-v="4">暴雪</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="theme-section">
+            <div class="ui-card layout-card" id="layoutRow">
+                <h2>布局</h2>
+                <label class="ui-switch layout-switch">
+                    <input type="checkbox" id="layoutBtn">
+                    <span class="ui-switch__track" aria-hidden="true"></span>
+                    <span>桌面版布局</span>
+                </label>
+                <p class="layout-note" id="layoutNote">手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。</p>
+            </div>
+        </section>
+
+        <footer>
+            <a class="foot-link" href="/index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="/pages/about.html">关于</a>
+            <br>
+            设置只保存在这台设备上
+        </footer>
+    </div>
+
+    <nav class="tabbar">
+        <a href="/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+        <a href="/pages/timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
+        <a href="/pages/materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+        <a href="/pages/lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+        <a href="/pages/search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
+    </nav>
+
+    <script>
+        (function () {
+            'use strict';
+            const root = document.documentElement;
+
+            function readTheme() {
+                try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
+            }
+
+            /* 雪景 / 烟花：和 page-nav.js 的 readFx 同一套规则（含 12-31、1-1 默认烟花） */
+            function readFx() {
+                if (window.zdyzFxRead) return window.zdyzFxRead();
+                try {
+                    const mode = localStorage.getItem('zdyz.fx.mode') === 'fireworks' ? 'fireworks' : 'snow';
+                    return { on: localStorage.getItem('zdyz.fx') === 'on', mode: mode };
+                } catch (e) { return { on: false, mode: 'snow' }; }
+            }
+
+            const row = document.getElementById('styleRow');
+            const snowCard = document.getElementById('snowRow');
+            const accentCard = document.getElementById('accentBox');
+            const snowInput = document.getElementById('snowLevel');
+            const snowOut = document.getElementById('snowOut');
+            const snowTicks = document.getElementById('snowTicks');
+            const accentRow = document.getElementById('accentRow');
+            const accentName = document.getElementById('accentName');
+            const LEVEL_NAMES = { 1: '小雪', 2: '中雪', 3: '大雪', 4: '暴雪' };
+            const ACCENT_NAMES = { blue: '蓝色', cyan: '青色', green: '绿色', orange: '橙色', purple: '紫色', pink: '玫红' };
+
+            function readLevel() {
+                try {
+                    const v = Number(localStorage.getItem('zdyz.fx.level'));
+                    return v >= 1 && v <= 4 ? v : 2;
+                } catch (e) { return 2; }
+            }
+
+            function readAccent() {
+                try {
+                    const a = localStorage.getItem('zdyz.accent');
+                    return ACCENT_NAMES[a] ? a : 'blue';
+                } catch (e) { return 'blue'; }
+            }
+
+            function paintAccent() {
+                const a = readAccent();
+                if (accentName) accentName.textContent = ACCENT_NAMES[a] || '蓝色';
+                if (accentRow) {
+                    accentRow.querySelectorAll('.ui-swatch').forEach((b) => {
+                        const on = b.dataset.value === a;
+                        b.setAttribute('aria-checked', on ? 'true' : 'false');
+                        b.tabIndex = on ? 0 : -1;
+                    });
+                }
+            }
+
+            if (accentRow) {
+                accentRow.addEventListener('ui:swatchchange', (e) => {
+                    const a = ACCENT_NAMES[e.detail.value] ? e.detail.value : 'blue';
+                    try { localStorage.setItem('zdyz.accent', a); } catch (e) { }
+                    root.setAttribute('data-accent', a);
+                    paintAccent();
+                });
+            }
+
+            function paintLevel() {
+                const v = readLevel();
+                snowInput.value = String(v);
+                snowOut.textContent = LEVEL_NAMES[v] || '中雪';
+                snowInput.style.setProperty('--p', ((v - 1) / 3 * 100).toFixed(1) + '%');
+                if (snowTicks) {
+                    snowTicks.querySelectorAll('button').forEach((b) => {
+                        b.classList.toggle('active', Number(b.dataset.v) === v);
+                    });
+                }
+            }
+
+            function setLevel(v) {
+                v = Math.min(4, Math.max(1, Number(v) || 2));
+                try { localStorage.setItem('zdyz.fx.level', String(v)); } catch (e) { }
+                paintLevel();
+            }
+
+            if (snowTicks) {
+                snowTicks.querySelectorAll('button').forEach((b) => {
+                    b.addEventListener('click', () => setLevel(b.dataset.v));
+                });
+            }
+
+            if (snowInput) snowInput.addEventListener('input', () => setLevel(snowInput.value));
+
+            function paint() {
+                const fx = readFx();
+                const name = fx.on ? fx.mode : readTheme();
+                row.querySelectorAll('button[data-style]').forEach((b) => {
+                    const on = b.dataset.style === name;
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    b.classList.toggle('is-active', on);
+                });
+                if (snowCard) snowCard.hidden = name !== 'snow';
+                if (snowCard && name === 'snow') paintLevel();
+                if (accentCard) accentCard.hidden = name !== 'default';
+                paintAccent();
+            }
+
+            row.querySelectorAll('button[data-style]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const name = b.dataset.style;
+                    const prevFx = readFx();
+
+                    /* 四种风格互斥：雪景 / 烟花 = 默认主题 + 对应特效；纸感 = 纸感 + 无特效 */
+                    const theme = name === 'ink' ? 'ink' : 'default';
+                    const fxOn = name === 'snow' || name === 'fireworks';
+                    const mode = name === 'snow' ? 'snow' : name === 'fireworks' ? 'fireworks' : null;
+
+                    if (theme === 'default') root.removeAttribute('data-theme');
+                    else root.setAttribute('data-theme', theme);
+                    try {
+                        localStorage.setItem('theme', theme);
+                        localStorage.setItem('zdyz.fx', fxOn ? 'on' : 'off');
+                        if (mode) localStorage.setItem('zdyz.fx.mode', mode);
+                    } catch (e) { }
+
+                    /* 雪景 / 烟花背景层在加载时挂载，涉及特效的切换直接刷新页面预览 */
+                    if (fxOn || prevFx.on) { location.reload(); return; }
+                    paint();
+                });
+            });
+
+            paint();
+
+            /* ---------- 桌面版布局 ---------- */
+            (function () {
+                const btn = document.getElementById('layoutBtn');
+                const note = document.getElementById('layoutNote');
+                const card = document.getElementById('layoutRow');
+                if (!btn || !window.zdyzLayout) return;
+
+                /* 真·桌面屏才藏；这里看物理屏宽，不能看视口——
+                   强制桌面版后视口会被撑到 1280，用视口判断会把这个开关自己藏掉 */
+                const physical = Math.min(screen.width || 9999, screen.height || 9999);
+                if (physical >= 600 && !window.zdyzLayout.forced) {
+                    if (card) card.hidden = true;
+                    return;
+                }
+
+                function paintLayout() {
+                    const on = window.zdyzLayout.forced;
+                    btn.checked = on;
+                    note.textContent = on
+                        ? '现在是桌面版布局，页面会被缩小显示。关掉可恢复。'
+                        : '手机上默认是窄栏，打开桌面版可以看大屏那种双栏布局。';
+                }
+
+                btn.addEventListener('change', () => {
+                    window.zdyzLayout.set(btn.checked);
+                    paintLayout();
+                });
+                paintLayout();
+            })();
+        })();
+    </script>
+    <script src="/assets/js/fx-auto.js?v=20261228a"></script>
+</body>
+
+</html>

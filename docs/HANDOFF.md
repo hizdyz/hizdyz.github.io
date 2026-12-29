@@ -6,7 +6,7 @@
 
 - 线上：<https://hizdyz.github.io/>（`main` 分支根目录，纯静态无构建）
 - 2026-12-29 收尾状态：仓库目录已整理（HTML 在 `pages|special|tools|ui-kit`、样式 `assets/css/`、脚本 `assets/js/`、站内链接统一根绝对路径）；设计规范库 + 组件迁移完成；超圆角调为 `superellipse(1.2)`；烟花主题默认夜间模式；首页倒计时已同步到 1 月 1 日月休（`data/site-holiday.json`：`2027-01-01T00:00` 放假、`2027-01-03T12:30` 返校）
-- 已上线内容：首页（倒计时 / 天气 / 通知 / 杂谈 / 入口）、通知、课表、资料、失物、搜索、关于、杂谈页、404
+- 已上线内容：首页（倒计时 / 天气 / 通知 / 杂谈 / 入口，右上角有外观与主题入口）、通知、课表、资料、失物、搜索、关于、外观与主题页、杂谈页、404
 - 特色页：
   - `scores.html` 成绩查询：查分 / 按班级（各科均分对比图 + 成绩表）/ 按组合 / 各科人数分布折线；`?exam=<id>` 复用为历史场次查分
   - `history.html` 历史成绩：资料页查分卡右侧入口（桌面 2:1、手机叠放）→ 选场次 → `scores.html?exam=<id>`；`scores-ai.html` / `scores-ai-final.html` 是当前场次的 AI 赋分参考
@@ -16,7 +16,7 @@
 - 目录：根目录只留 `index.html`、`404.html`（含旧地址跳转表）和文档；页面在 `pages/`、独立页在 `special/`、小工具与调试页在 `tools/`（`entry`、`fx-lab*`、`radius-lab` 超圆角调试）、设计规范库在 `ui-kit/`（`README.md` 规范、`ui-kit.css` / `ui-kit.js` 组件、`ui.html` 展示页）；文档在根目录（`README.md`、`AGENTS.md`、`THEME.md`）与 `docs/`
 - 组件层（2026-12-28/29）：`ui-kit/` 是全站唯一公共组件层（`ui-kit.css` + 按需 `ui-kit.js`），`base.css` 只留外框；旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；新增并迁移了 `ui-entry`（无跳转 / 详情 → / 链接 ↗）、`ui-entry-fold`（首页通知折叠卡）、`ui-gallery`（失物图片画廊）、`ui-swatches` / `ui-swatch`（关于页主题色）、`data-ui-copy`（声明式复制）、`ui-search--lg`；关于页风格四选一改 `ui-segmented`、雪量 `ui-slider`、桌面版 `ui-switch`；仍为页内实现的模式见 `ui-kit/README.md` 第 12 节
 - 超圆角：`theme.css` 里 `@supports (corner-shape: superellipse(1.2)) { *, *::before, *::after { corner-shape: superellipse(1.2) } }`；正圆元素（`border-radius: 50%` 色点、单选、开关钮、滑块拇指、圆点等）与开关轨道 `.ui-switch__track` 各自写 `corner-shape: round`；不支持的浏览器回退普通圆角；调参用 `tools/radius-lab.html`
-- 主题：默认 / 纸感 / 雪景 / 烟花（关于页「换个风格」四选一，互斥）。雪景、烟花全站生效（海报 / 演示 / 月相 / 诗歌 / 试卷 / 成绩查询 / 成绩 AI / history / 部分工具页除外，禁用页两主题一致）；雪景跟随系统深浅，烟花**默认夜间模式**（`html[data-fx="on"][data-fx-mode="fireworks"]` 覆盖深色 token + `color-scheme: dark`，页面级深色覆盖补烟花选择器），毛玻璃模糊降到 6px / 桌面 10px；**12-31 和 1-1 没选过风格时默认烟花**（存储键 `zdyz.fx` + `zdyz.fx.mode` + `zdyz.fx.level`，首屏判定在 `page-nav.js` 的 `readFx()`）
+- 主题：默认 / 纸感 / 雪景 / 烟花（外观与主题页 `pages/theme.html` 四选一，互斥；入口在首页右上角与关于页）。雪景、烟花全站生效（海报 / 演示 / 月相 / 诗歌 / 试卷 / 成绩查询 / 成绩 AI / history / 部分工具页除外，禁用页两主题一致）；雪景跟随系统深浅，烟花**默认夜间模式**（`html[data-fx="on"][data-fx-mode="fireworks"]` 覆盖深色 token + `color-scheme: dark`，页面级深色覆盖补烟花选择器），毛玻璃模糊降到 6px / 桌面 10px；**12-31 和 1-1 没选过风格时默认烟花**（存储键 `zdyz.fx` + `zdyz.fx.mode` + `zdyz.fx.level`，首屏判定在 `page-nav.js` 的 `readFx()`）
 - 主题色：仅默认主题支持 6 个（`zdyz.accent`，蓝/青/绿/橙/紫/玫红）；`--accent` 填充图形用取样色，文字统一 `--accent-ink`；纸感固定橙棕，雪景 / 烟花保持默认蓝
 - 首页全屏公告：`data/notice.json` 控制，当前开着 `f-2026-12-history`（「8 月、9 月历史成绩可以查了」，`until 2027-01-02`，链接 `/pages/history.html`）；同 id 只弹一次
 - CSS/JS 版本号以各页面 `<link>` / `<script>` 里的 `?v=` 为准，改哪个 bump 哪个
