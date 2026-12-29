@@ -129,6 +129,29 @@
             color: var(--muted);
         }
 
+        /* 桌面端：调控面板改成右侧浮动卡片，不挡左边样板；样板收窄留出面板位置 */
+        @media (min-width: 900px) {
+            .theme-sheet {
+                align-items: center;
+                justify-content: flex-end;
+                padding: 24px;
+                box-sizing: border-box;
+            }
+
+            .theme-sheet__panel {
+                width: 360px;
+                max-width: 360px;
+                max-height: calc(100vh - 48px);
+                padding: 4px 0;
+                border-radius: var(--radius-xl);
+                box-shadow: var(--shadow-2);
+            }
+
+            .theme-sheet__body { padding: 16px 20px 20px; }
+
+            .theme-sample { max-width: min(640px, calc(100% - 408px)); }
+        }
+
     </style>
 </head>
 
@@ -144,7 +167,7 @@
 
         <div class="page-title">
             <h1>外观与主题</h1>
-            <p>当前页面就是预览，下方调整外观。</p>
+            <p>当前页面就是预览，在面板里调整外观。</p>
         </div>
 
         <div class="theme-sample">
