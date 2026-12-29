@@ -882,7 +882,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 倒计时 / 天气条 | `index.html` | 大数字用 `--font-display` + `--lh-tight`；天气失败只留一句提示，不占满误差框 |
 | 通知列表（完整版） | `pages/notices.html` | 比 `ui-entry-fold` 多出版本号、变更记录、复制链接、过期 / 作废态；结构仍是卡片 + 头部按钮 |
 | 首页检索入口 | `index.html` | 是跳转链接不是输入框；搜索页内部用 `ui-search` |
-| 外观与主题页 | `pages/theme.html` | 背景即预览，标题下放一个空 `ui-entry` 样板；调控项放进常驻 `.ui-sheet` 底部面板（无遮罩 / 无触发按钮 / 无关闭按钮，容器 `pointer-events:none` 只让面板可点），视觉是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）；无底部导航；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
+| 外观与主题页 | `pages/theme.html` | 背景即预览，标题下放一个带示例文字的 `ui-entry` 信息盒子样板；调控项放进常驻 `.ui-sheet` 底部面板（无遮罩 / 无触发按钮 / 无关闭按钮，容器 `pointer-events:none` 只让面板可点），视觉是 `ui-segmented`（四选一）+ `ui-swatch`（主题色）+ `ui-slider`（雪量）；无底部导航；页面只负责读写 localStorage 与 `data-theme` / `data-fx`；入口在首页右上角与关于页 |
 | 桌面版布局开关 | `pages/about.html` | 关于页「布局」卡片：`ui-switch` + `window.zdyzLayout`，只在窄屏（物理屏宽 <600）显示，桌面宽度下整张卡片隐藏 |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |

@@ -18,7 +18,7 @@
     <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
     <style>
         /* 本页只放预览页与调控弹层的布局，控件外观都在 ui-kit */
-        /* 空信息盒子样板：直接看当前主题的盒子质感（毛玻璃 / 纸感 / 夜景） */
+        /* 信息盒子样板：直接看当前主题的盒子质感（毛玻璃 / 纸感 / 夜景） */
         .theme-sample { margin-top: 20px; }
         .theme-sample__box { min-height: 76px; }
 
@@ -107,8 +107,13 @@
             <p>当前页面就是预览，下方调整外观。</p>
         </div>
 
-        <div class="theme-sample" aria-hidden="true">
-            <div class="ui-entry theme-sample__box"></div>
+        <div class="theme-sample">
+            <div class="ui-entry theme-sample__box">
+                <span class="ui-entry__body">
+                    <span class="ui-entry__title">信息盒子样板</span>
+                    <span class="ui-entry__sub">标题和副标题会显示在这里，用来看当前主题的盒子质感</span>
+                </span>
+            </div>
         </div>
     </div>
 
