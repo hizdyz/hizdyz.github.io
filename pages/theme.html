@@ -129,8 +129,11 @@
             color: var(--muted);
         }
 
-        /* 桌面端：调控面板改成右侧浮动卡片，不挡左边样板；样板收窄留出面板位置 */
+        /* 桌面端：右侧留出一条 408px 栏位给调控面板，正文/返回链接都收在左边，
+           面板浮在右侧不会盖住标题、样板和回首页（窗口较矮时也不会压到顶栏） */
         @media (min-width: 900px) {
+            body[data-page="theme"] .wrap { padding-right: 408px; }
+
             .theme-sheet {
                 align-items: center;
                 justify-content: flex-end;
@@ -149,7 +152,7 @@
 
             .theme-sheet__body { padding: 16px 20px 20px; }
 
-            .theme-sample { max-width: min(640px, calc(100% - 408px)); }
+            .theme-sample { max-width: 640px; }
         }
 
     </style>
