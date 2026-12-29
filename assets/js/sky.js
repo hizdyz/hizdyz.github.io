@@ -72,7 +72,7 @@
     if (!document.querySelector('link[data-sky-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = '/assets/css/sky.css?v=20261229c';
+        link.href = '/assets/css/sky.css?v=20261229d';
         link.setAttribute('data-sky-css', '');
         document.head.appendChild(link);
     }
@@ -290,10 +290,10 @@
             [6, .85, 1, 140, 210, 11, 18, .9]
         ],
         rain: [
-            [320, .05, .32, 300, 420, .8, 1.5, .08],
-            [170, .32, .58, 440, 620, 1.2, 2.2, .18],
-            [56, .58, .84, 620, 860, 1.8, 3.0, .38],
-            [10, .84, 1, 820, 1120, 2.4, 3.8, .55]
+            [320, .05, .32, 150, 220, .8, 1.5, .08],
+            [170, .32, .58, 220, 310, 1.2, 2.2, .18],
+            [56, .58, .84, 310, 420, 1.8, 3.0, .38],
+            [10, .84, 1, 390, 520, 2.4, 3.8, .55]
         ]
     };
     var sprite = function (w, h, drawFn) {
@@ -337,6 +337,16 @@
     };
     var PART = { snow: make('snow'), rain: make('rain') };
     var bctx = back.getContext('2d'), fctx = front.getContext('2d');
+    /* 每一层的扰动都不同：远层几乎直落 / 轻轻摆，越近风摆、阵风、倾角变化越大 */
+    var SNOW_WIND = [.35, .6, .85, 1.08];       // 基础横移随风倍率
+    var SNOW_SWAY = [2.5, 6, 13, 22];           // 横摆幅度 px/s
+    var SNOW_SWAY_T = [2800, 2200, 1800, 2400]; // 横摆周期 ms
+    var SNOW_GUST = [8, 14, 24, 34];            // 暴雪阵风幅度
+    var SNOW_STRETCH = [0, .08, .16, .28];      // 近处下落拉长
+    var RAIN_SLOPE = [.018, .03, .046, .064];   // 各层风向倾角系数
+    var RAIN_SLOPE_SW = [.004, .008, .014, .022]; // 各层倾角扰动幅度
+    var RAIN_SLOPE_T = [3800, 3000, 2400, 1800]; // 各层倾角扰动周期 ms
+    var RAIN_SPEED_WOBBLE = [.02, .035, .055, .035];
 
     function particles(now, dt) {
         var dpr = Math.min(window.devicePixelRatio || 1, 2), Wd = innerWidth, Hd = innerHeight;
@@ -358,18 +368,19 @@
                 var g = ctx[i < 2 ? 0 : 1], count = Math.min(tier.list.length, Math.round(tier.n * num * amt));
                 for (var j = 0; j < count; j++) {
                     var q = tier.list[j];
-                    if (kind === 'rain') { fall(g, q, now, dt, Wd, Hd, spd, wind, size, light); continue; }
-                    /* 雪花：远处小而实，近处大而虚，带一点风的横摆和阵风 */
-                    var gust = wind > 2 ? Math.sin(now / 620 + q.p * .3) * 34 : 0;
-                    var sway = Math.sin(now / 2100 + q.p) * (8 + 10 * q.z) * wind;
+                    if (kind === 'rain') { fall(g, q, now, dt, Wd, Hd, spd, wind, size, light, i); continue; }
+                    /* 雪花：远处小而实、几乎直落；越近越大越虚，横摆 / 阵风 / 拉长逐层加强 */
+                    var gust = wind > 2 ? Math.sin(now / (620 + i * 90) + q.p * .3) * SNOW_GUST[i] * (wind - 1) : 0;
+                    var sway = Math.sin(now / SNOW_SWAY_T[i] + q.p) * SNOW_SWAY[i] * wind +
+                        Math.sin(now / (SNOW_SWAY_T[i] * .43) + q.p * 1.7) * SNOW_SWAY[i] * .35 * wind;
                     q.y += q.v * (.35 + q.z) * spd * dt / Hd;
-                    q.x += (q.vx * wind * (.5 + q.z) + sway + gust * q.z) * dt / Wd;
+                    q.x += (q.vx * wind * SNOW_WIND[i] + sway + gust * (.35 + i * .22)) * dt / Wd;
                     if (q.y > 1.08) { q.y = -.12; q.x = Math.random(); }
                     q.x = (q.x + 1.05) % 1.1 - .05;
                     var d = q.s * size * [1, 1.35, 2.1][q.b], a = [.95, .8, .52][q.b];
                     if (d > 40) { a *= Math.pow(40 / d, 1.2); d = 40; }
-                    /* 近处大雪花稍微拉长一点，像下落时的运动模糊 */
-                    var tall = 1 + Math.min(.28, (q.v * spd / Hd) * .06);
+                    /* 近处大雪花稍微拉长一点，像下落时的运动模糊（越近拉得越长） */
+                    var tall = 1 + Math.min(SNOW_STRETCH[i], (q.v * spd / Hd) * .06);
                     g.globalAlpha = Math.min(1, a * light);
                     g.drawImage(DOT[q.b], q.x * Wd - d / 2, q.y * Hd - d * tall / 2, d, d * tall);
                 }
@@ -380,17 +391,21 @@
         q.d = .6 + Math.pow(Math.random(), 2) * 2.6; q.k = R(.82, 1.18); q.x = Math.random();
         q.y = first ? R(-.1, 1.1) : R(-.7, -.08);
     }
-    function fall(g, q, now, dt, Wd, Hd, spd, wind, size, light) {
+    function fall(g, q, now, dt, Wd, Hd, spd, wind, size, light, ti) {
         if (!q.d) spawn(q, true);
-        /* 雨丝：速度用各档位自己的 px/s；长度按速度和尺寸拉长，近处雨丝更粗更亮 */
-        var v = q.v * q.k * (.82 + .18 * spd);
-        var slope = .052 * wind + .016 * Math.sin(now / 3100) + .009 * Math.sin(now / 1370);
+        /* 雨丝：速度比之前慢；每一层有自己的倾角、倾角扰动（风向摆）速度，远层近直、近层斜得明显 */
+        var wob = 1 + RAIN_SPEED_WOBBLE[ti] * Math.sin(now / (1000 + ti * 180) + q.p);
+        var v = q.v * q.k * (.82 + .18 * spd) * wob;
+        var slope = RAIN_SLOPE[ti] * wind +
+            RAIN_SLOPE_SW[ti] * Math.sin(now / RAIN_SLOPE_T[ti] + q.p * 1.4) +
+            RAIN_SLOPE_SW[ti] * .35 * Math.sin(now / (RAIN_SLOPE_T[ti] * .41) + q.p * 2.3);
         q.y += v * dt / Hd; q.x += v * slope * dt / Wd;
         if (q.y > 1.08) spawn(q, false);
         q.x = (q.x + 1.05) % 1.1 - .05;
-        var len = Math.min(68, v * .062 * (.55 + .45 * size));
+        var len = Math.min(56, v * .075 * (.55 + .45 * size));
         var w = Math.min(4.5, q.s * size * [1, 1.25, 1.7][q.b]);
-        var curtain = .72 + .28 * Math.sin(q.x * 7 + now / 1900) * Math.sin(q.x * 3.1 - q.y * 2 - now / 2900);
+        var curtain = .72 + .28 * Math.sin(q.x * 7 + now / (1900 + ti * 260)) *
+            Math.sin(q.x * 3.1 - q.y * 2 - now / (2900 + ti * 300));
         g.save(); g.translate(q.x * Wd, q.y * Hd); g.rotate(-Math.atan(slope));
         g.globalAlpha = Math.min(1, (.4 + q.z * .42) * [1, .82, .62][q.b] * curtain * Math.max(light, .72));
         g.drawImage(LINE[q.b], -w / 2, -len / 2, w, len); g.restore();
