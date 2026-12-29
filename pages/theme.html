@@ -18,38 +18,21 @@
     <script src="/ui-kit/ui-kit.js?v=20261228d" defer></script>
     <style>
         /* 本页只放预览页与调控弹层的布局，控件外观都在 ui-kit */
-        body[data-page="theme"] { padding-bottom: 150px; }
-
-        /* 全屏背景就是预览：除了标题和入口，页面不摆卡片 */
         /* 空信息盒子样板：直接看当前主题的盒子质感（毛玻璃 / 纸感 / 夜景） */
         .theme-sample { margin-top: 20px; }
         .theme-sample__box { min-height: 76px; }
 
-        .theme-open {
-            position: fixed;
-            left: 50%;
-            bottom: calc(88px + env(safe-area-inset-bottom));
-            z-index: 45;
-            transform: translateX(-50%);
-            box-shadow: var(--shadow-1);
-        }
-
         /* 调控弹层：沿用 .ui-sheet 底部弹层外观（和班级选择器一致）；
            遮罩不模糊、只轻微压暗，后面就是正在生效的背景预览 */
-        .theme-sheet .ui-sheet__mask {
-            background: rgba(10, 12, 16, .12);
-            -webkit-backdrop-filter: none;
-            backdrop-filter: none;
-        }
-
-        .theme-sheet__panel { max-height: min(78vh, 620px); }
-        .theme-sheet__panel:focus { outline: none; }
+        /* 常驻底部弹层：只让面板吃点击，背景和顶部链接仍可穿透 */
+        .theme-sheet { pointer-events: none; }
+        .theme-sheet__panel { max-height: min(78vh, 620px); pointer-events: auto; }
         .theme-sheet__body {
             flex: 1 1 auto;
             min-height: 0;
             overflow-y: auto;
             overscroll-behavior: contain;
-            padding: 4px 18px 18px;
+            padding: 14px 18px 18px;
         }
 
         .theme-group + .theme-group {
@@ -121,7 +104,7 @@
 
         <div class="page-title">
             <h1>外观与主题</h1>
-            <p>当前页面就是预览，点下方按钮调整。</p>
+            <p>当前页面就是预览，下方调整外观。</p>
         </div>
 
         <div class="theme-sample" aria-hidden="true">
@@ -129,34 +112,8 @@
         </div>
     </div>
 
-    <button class="ui-btn ui-btn--secondary theme-open" type="button" id="themeOpen"
-        aria-haspopup="dialog" aria-controls="themeSheet" aria-expanded="false">
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.9 0-.9-.6-1.4-.6-2.1 0-.8.6-1.3 1.5-1.3H16a4.5 4.5 0 0 0 4.5-4.6C20.4 6.5 16.7 3 12 3Z"/>
-            <circle cx="7.5" cy="11.5" r="1"/>
-            <circle cx="9.8" cy="7.8" r="1"/>
-            <circle cx="14.2" cy="7.6" r="1"/>
-            <circle cx="17.2" cy="10.8" r="1"/>
-        </svg>
-        调整外观
-    </button>
-
-    <div class="ui-sheet theme-sheet" id="themeSheet" hidden>
-        <div class="ui-sheet__mask" id="themeMask"></div>
-        <div class="ui-sheet__panel theme-sheet__panel" role="dialog" aria-modal="true"
-            aria-labelledby="themeSheetTitle" tabindex="-1">
-            <div class="ui-sheet__head">
-                <b id="themeSheetTitle">外观与主题</b>
-                <button class="ui-icon-btn ui-icon-btn--ghost ui-icon-btn--sm" type="button" id="themeClose"
-                    aria-label="关闭">
-                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6 6l12 12M18 6 6 18"/>
-                    </svg>
-                </button>
-            </div>
-
+    <div class="ui-sheet theme-sheet is-open" id="themeSheet">
+        <div class="ui-sheet__panel theme-sheet__panel" role="region" aria-label="外观与主题调控">
             <div class="theme-sheet__body">
                 <div class="theme-group">
                     <h3 class="theme-group__title">风格</h3>
@@ -206,14 +163,6 @@
         </div>
     </div>
 
-    <nav class="tabbar">
-        <a href="/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
-        <a href="/pages/timetable.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>课表</a>
-        <a href="/pages/materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
-        <a href="/pages/lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
-        <a href="/pages/search.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg>搜索</a>
-    </nav>
-
     <script>
         (function () {
             'use strict';
@@ -232,11 +181,6 @@
                 } catch (e) { return { on: false, mode: 'snow' }; }
             }
 
-            const sheet = document.getElementById('themeSheet');
-            const panel = sheet ? sheet.querySelector('.theme-sheet__panel') : null;
-            const openBtn = document.getElementById('themeOpen');
-            const closeBtn = document.getElementById('themeClose');
-            const mask = document.getElementById('themeMask');
             const row = document.getElementById('styleRow');
             const snowCard = document.getElementById('snowRow');
             const accentCard = document.getElementById('accentBox');
@@ -348,61 +292,6 @@
             });
 
             paint();
-
-            /* ---------- 调控弹层 ---------- */
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            let lastFocus = null;
-            let closeTimer = 0;
-
-            function openSheet() {
-                if (!sheet || !sheet.hidden) return;
-                clearTimeout(closeTimer);
-                lastFocus = document.activeElement;
-                sheet.hidden = false;
-                sheet.classList.remove('is-closing');
-                void sheet.offsetWidth;
-                sheet.classList.add('is-open');
-                if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
-                document.body.style.overflow = 'hidden';
-                if (panel) panel.focus({ preventScroll: true });
-            }
-
-            function closeSheet() {
-                if (!sheet || sheet.hidden) return;
-                sheet.classList.remove('is-open');
-                sheet.classList.add('is-closing');
-                if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-                const wait = reduceMotion.matches ? 0 : 260;
-                closeTimer = setTimeout(() => {
-                    sheet.hidden = true;
-                    sheet.classList.remove('is-closing');
-                }, wait);
-                const back = lastFocus && lastFocus.focus ? lastFocus : openBtn;
-                if (back) back.focus({ preventScroll: true });
-            }
-
-            if (openBtn) openBtn.addEventListener('click', openSheet);
-            if (closeBtn) closeBtn.addEventListener('click', closeSheet);
-            if (mask) mask.addEventListener('click', closeSheet);
-            document.addEventListener('keydown', (e) => {
-                if (!sheet || sheet.hidden) return;
-                if (e.key === 'Escape') { e.preventDefault(); closeSheet(); }
-                if (e.key === 'Tab' && panel) {
-                    const focusables = panel.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
-                    if (!focusables.length) return;
-                    const first = focusables[0];
-                    const last = focusables[focusables.length - 1];
-                    if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
-                        e.preventDefault(); last.focus();
-                    } else if (!e.shiftKey && document.activeElement === last) {
-                        e.preventDefault(); first.focus();
-                    }
-                }
-            });
-
-            /* 进入页面先把调控盒子弹出来，关掉后就是纯预览 */
-            requestAnimationFrame(openSheet);
 
         })();
     </script>
