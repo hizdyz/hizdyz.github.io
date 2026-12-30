@@ -11,12 +11,29 @@
 | `ui-kit/ui-kit.css` | 全部公共控件：按钮、标签、胶囊、卡片、表单、标签页、弹层、提示、表格、骨架、空态 | 页面布局与站点外框 |
 | `assets/css/board.css` | `≥900px` 的尺寸与布局；`900–1199` 是平板收敛档 | 重新定义组件外观 |
 | 页面 `<style>` | 该页真正独有的东西（课表表格、成绩图表、首页卡片、天气条） | 与 base.css / ui-kit.css 同名的组件选择器 |
+| `views/*.html` | 四个底栏页（首页 / 资料 / 失物 / 搜索）的内容片段：该视图自己的 `<style>` + 内容 + 内联脚本，由 `app.js` 按需挂载 | 共享外框、底栏、背景层（这些都在外壳 `index.html` 里） |
+| `assets/css/spa.css` | 底栏单页外壳的视图容器与内容切换入场动效 | 页面内布局 |
 
 > 2026-12-26 合并：旧公共类 `.card` / `.btn` / `.tag` / `.chip` / `.chips` / `.empty` / `.sk` 已迁到 `ui-kit`（`-.sk` → `ui-skeleton--row`），并从 `base.css` 删除；新代码不要再用旧类名。
 
 **任何新页面 / 新板块的公共控件都必须用设计规范库 `ui-kit` 的 `ui-*` 组件**（不要自造按钮、卡片、标签、输入框）；页面 `<style>` 不得覆写组件外观（圆角、内边距、字号、颜色等），要改就改 `ui-kit/ui-kit.css` 并同步 `ui-kit/ui.html` 与 `ui-kit/README.md`。详见 [设计规范库 README](../ui-kit/README.md)（变量、组件、文案 / 无障碍、页面注意点）与主仓 README「新增内容必须符合设计规范库」。
 
 `special/poster.html`、`special/cell-division.html` 等独立页（`special/` 下自带整套样式的页面）豁免检查。
+
+### 底栏单页外壳（SPA Shell）
+
+`index.html`、`pages/materials.html`、`pages/lost.html`、`pages/search.html` 现在是同一个外壳的四个入口：
+
+- **常驻层**：全屏背景（雪景 `.fx` 与前后雪画布、天空 `.sky`、烟花 `.fw`，脚本只启动一次）、`nav.tabbar`（4 项：首页 / 资料 / 失物 / 搜索）以及全局主题 / 特效状态。切底栏只换中间内容，背景和底栏不重建、不闪烁。
+- **视图**：内容片段放 `views/home.html`、`views/materials.html`、`views/lost.html`、`views/search.html`，外壳的 `assets/js/app.js` 首次访问时 `fetch`，把片段里的 `<style>` 收进 `#view-style`、内容塞进 `.view`，再执行片段里的内联脚本。
+- **保活**：离开某个视图时把 `.view` 节点从文档里摘下来（不是销毁），保留 DOM、事件、数据与滚动位置；回到时重新挂上。因为同一时间文档里只有一个视图，各页里同名的 id（如 `#count`）不会互相冲突。
+- **样式隔离**：当前视图的 `<style>` 放到 `#view-style`，切换时整体替换，避免多个页面同名类（`.note` / `.count` 等）互相覆盖。
+- **路由**：沿用原地址 `/index.html`（含 `/`）、`/pages/materials.html`、`/pages/lost.html`、`/pages/search.html`，用 History API 拦截底栏与指向这四个页面的链接，`popstate` 处理前进后退；直接打开 / 刷新任意地址也能进对应视图。`app.js` 同步 `body[data-page]`、标题和描述。内容切换用 180–220ms 的淡入 / 横移入场（`.view.is-enter`），`prefers-reduced-motion` 下关闭。
+- **页面脚本**：片段里的内联脚本保持原写法（IIFE），视图首次挂载时重新插入 `<script>` 执行；`ui-kit.js`、`mail-guide.js`、`fireworks.js`、`sky.js`、`fx.js` 统一由外壳加载一次。外壳页面不再引入 `fx-auto.js`。
+- **非底栏页**：通知、关于、成绩、外观与主题等页面仍是独立多页，保留 `page-nav.js` 的整页过渡；`page-nav.js` 的 `ORDER` 已改为四个底栏页。`fx.js` 在天空模式下不再启动（`.fx` 隐藏）。
+- **课表暂隐藏**：`pages/timetable.html` 文件保留、直接 URL 仍可访问，但底栏、首页瓦片和搜索结果中已移除入口，也不在单页外壳的四个视图里；`schedule.json` 仍保留。
+
+> 外壳、视图里不再重复写 `tabbar`；`views/*.html` 里也不要放共享 CSS / 公共脚本标签，脚本由外壳统一加载。
 
 改配色前先跑 `node scripts/check-contrast.mjs`，别凭眼睛判断。历史教训：警告标签在浅色下只有 2.81:1，11px 字在教室里基本糊成一片。
 
@@ -82,8 +99,8 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
   - 天空：`zdyz.fx=on` + `zdyz.fx.mode=sky`，主题为默认，**默认夜间**（深色 token + `color-scheme: dark`），毛玻璃中性深灰、不额外加饱和（避免偏蓝遮罩）；时间 / 天气 / 朝向 / 雨雪量存 `zdyz.sky`（`{time,weather,yaw,level,auto}`），主题页底部弹层实时调（不用刷新）；**时间与天气共用一个「自动」开关**（`auto`，默认开启）：开启时跟随当前时间（日出 / 日落按曾都一中经纬度 31.7195, 113.3443 与本地时区用太阳赤纬 / 时差公式实时计算，昼夜长短随日期变化）并自动获取当地天气（和风 `now` 优先，失败退回 Open-Meteo `current`，30 分钟缓存 `zdyz.sky.wx`，按 WMO / 和风图标映射到 9 种天空天气）；手动拖动时间或点天气会关闭这个自动开关，主题页再点「自动」同时恢复两者
   - 纸感：`theme=ink` + `zdyz.fx=off`
 - 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示，拖动 / 点刻度会实时调用 `window.zdyzFx.setLevel()` 重建粒子并更新背景滤镜，不用刷新
-- 全站生效（除特殊页）：首页、通知、课表、资料、失物、搜索、关于、杂谈、404 都挂，**禁用页两主题一致**
-  - 这些页面只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`
+- 全站生效（除特殊页）：首页、通知、资料、失物、搜索、关于、杂谈、404 都挂（课表页保留但已隐藏），**禁用页两主题一致**；四个底栏页共用单页外壳，背景只在外壳启动一次，切底栏不重建
+  - 独立页只引 `fx.css` + `fx-auto.js`；`fx-auto.js` 读 `window.zdyzFxNow` 后分支：雪景注入背景 SVG/画布并加载 `fx.js`，烟花动态加载 `fireworks.css` + `fireworks.js`；四个底栏页的外壳则常驻背景层，直接引入 `fireworks.js` / `sky.js` / `fx.js` 各一次
   - 首页 HTML 自带雪景背景，脚本末尾同时引入 `fireworks.js` 与 `fx.js`，各自按模式决定跑不跑
   - 例外：`special/poster.html`、`special/cell-division.html`、`special/english-writing.html`、`special/mascot.html`、`special/moon.html`、`special/poem-road-not-taken.html`、`pages/exam-*.html`（试卷页，阅读优先）、`pages/scores.html`、`pages/scores-ai.html`、`pages/scores-ai-final.html`、`pages/history.html`（读表优先）、`tools/fx-lab*`、`tools/entry.html`、`tools/radius-lab.html`、`ui-kit/ui.html`、`special/fireworks.html`
 - `?fx=1` 临时开雪景、`?fx=0` 临时关闭、`?fx=fireworks` / `?fxmode=fireworks` 临时开烟花、`?fx=sky` / `?fxmode=sky` 临时开天空；`?fxdebug=1` 显示 fps 与粒子数

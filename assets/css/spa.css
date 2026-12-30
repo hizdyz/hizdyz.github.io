@@ -1,0 +1,30 @@
+/* 底栏单页外壳（index / materials / lost / search 共用）
+   背景、底栏常驻；只切换 #viewRoot 里的 .view。各视图自己的 <style> 由 app.js
+   在激活时放进 #view-style，失活时视图节点从文档里摘下来，避免样式和 ID 互相干扰。 */
+#viewRoot {
+    position: relative;
+}
+
+.view {
+    position: relative;
+}
+
+@keyframes view-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--dir, 1) * 18px));
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.view.is-enter {
+    animation: view-in .22s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view.is-enter { animation: none; }
+}

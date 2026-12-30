@@ -3,7 +3,7 @@
    入场：新页面从这里反向滑入 */
 (function () {
     var root = document.documentElement;
-    var ORDER = ['index.html', 'timetable.html', 'materials.html', 'lost.html', 'search.html'];
+    var ORDER = ['index.html', 'materials.html', 'lost.html', 'search.html'];
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ---------- 强制桌面版 ----------

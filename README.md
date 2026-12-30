@@ -92,16 +92,16 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 ## 1. 页面
 | 文件 | 页面 | 数据来源 |
 |---|---|---|
-| `index.html` | 首页：状态卡 + 最新通知 + 杂谈 + 去看看 | `site.json`、`notices.json` |
+| `index.html` | 首页：状态卡 + 最新通知 + 杂谈 + 去看看（四个底栏页共用单页外壳，切底栏不刷新背景） | `site.json`、`notices.json` |
 | `pages/notices.html` | 通知（可按年级筛、可展开、可复制永久链接） | `notices.json` |
-| `pages/timetable.html` | 课表（按班级，记住上次选择） | `schedule.json` |
-| `pages/materials.html` | 资料（按科目筛） | `materials.json` |
+| `pages/timetable.html` | 课表（按班级，记住上次选择；**暂隐藏**：底栏、首页瓦片与搜索入口已撤，仅直接访问 URL 可进） | `schedule.json` |
+| `pages/materials.html` | 资料（按科目筛；单页壳视图，内容片段在 `views/materials.html`） | `materials.json` |
 | `pages/tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
 | `pages/scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景/烟花） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
 | `pages/history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
 | `pages/exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
-| `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载） | `lost.json` |
-| `pages/search.html` | 全站搜索（通知/资料/失物/班级课表） | 上面四个文件 |
+| `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载；单页壳视图） | `lost.json` |
+| `pages/search.html` | 全站搜索（通知/资料/失物；课表暂不参与；单页壳视图） | 通知 / 资料 / 失物三个文件 |
 | `pages/about.html` | 关于、成本、鸣谢、更新日志、桌面版布局开关 | `site.json` + GitHub API |
 | `pages/theme.html` | 外观与主题（背景即预览，标题下有一个 `ui-entry` 信息盒子样板；风格 / 主题色 / 雪量 / 天空的时间·天气·朝向·雨雪量在常驻底部弹层里，天空默认自动跟随时间与当地天气并显示日出日落；首页右上角与关于页有入口） | `localStorage` |
 | `pages/essay.html` | 杂谈正文（首页杂谈卡片进入，`?id=<id>`） | `notices.json` 的 `essays` |
@@ -120,6 +120,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `tools/radius-lab.html` | 超圆角调试页（不在导航；入口在设计规范库 04 间距与圆角） | `ui-kit/` |
 | `404.html` | 404 | 无 |
 
+**底栏单页外壳**：`index.html`、`pages/materials.html`、`pages/lost.html`、`pages/search.html` 是同一个外壳的四个入口，背景层（雪景 / 天空 / 烟花）与底栏常驻，切底栏只切换 `#viewRoot` 里的视图，不重新加载页面；视图内容片段在 `views/`，路由与前进来后由 `assets/js/app.js` 接管。其他页面仍是独立多页。
+
 ---
 
 ## 2. 目录结构
@@ -128,11 +130,11 @@ index.html         首页（GitHub Pages 入口，必须留在根目录）
 404.html           404 页 + 旧地址跳转表（旧根目录链接自动跳到新位置）
 pages/             站内页面
   notices.html        通知
-  timetable.html      课表
-  materials.html      资料
-  lost.html           失物招领
+  timetable.html      课表（暂隐藏，仅直接 URL 可进）
+  materials.html      资料（单页外壳）
+  lost.html           失物招领（单页外壳）
   tables.html         表格下载
-  search.html         搜索
+  search.html         搜索（单页外壳）
   about.html          关于
   theme.html          外观与主题
   essay.html          杂谈
@@ -154,11 +156,16 @@ tools/             小工具与调试页
   fx-lab.html / fx-lab-standalone.html  雪景调试实验室
   radius-lab.html     超圆角调试页（调 superellipse 参数与保持 round 的组件）
 ui-kit/            设计规范库（README.md 规范、ui-kit.css 控件、ui-kit.js 交互、ui.html 展示页）
+views/             四个底栏页的内容片段（home / materials / lost / search），由 app.js 懒加载
+  home.html         首页视图（含结构、页内样式与内联脚本）
+  materials.html    资料视图
+  lost.html         失物视图
+  search.html       搜索视图
 
 data/               ← 内容都在这，改内容不用碰代码
   site.json         站名、邮箱、全校假期、年级与年级假期、网址
   notices.json      通知、杂谈、小道消息
-  schedule.json     班级课表
+  schedule.json     班级课表（课表页隐藏期间仍保留，取消隐藏即可恢复）
   materials.json    资料
   tables.json       表格下载
   lost.json         失物招领
@@ -177,9 +184,11 @@ assets/
     fx.css            雪景背景与毛玻璃白名单
     fireworks.css     夜空烟花背景层
     sky.css           天空主题背景容器
+    spa.css           底栏单页外壳与视图切换动效
     poem.css          诗歌页排版
   js/               前端脚本
-    page-nav.js       页面切换动画 + 主题/主题色/特效开关
+    page-nav.js       页面切换动画 + 主题/主题色/特效开关（非底栏页仍走整页切换）
+    app.js            底栏单页外壳：路由 / 视图懒加载与保活 / 常驻背景
     mail-guide.js     发邮件分步引导
     mascot.js         Live2D 小人
     fx.js             雪景动效
@@ -206,7 +215,7 @@ android/           Android WebView 壳（APK 构建）
 |---|---|---|
 | `site.json` | 站名、投稿邮箱、放假起止、各年级放假、网址 | 首页、关于页、宣传页 |
 | `notices.json` | `news` 通知、`essays` 杂谈、`rumors` 小道消息 | 首页、通知页、搜索 |
-| `schedule.json` | 天、节次、各班课表 | 课表页、搜索 |
+| `schedule.json` | 天、节次、各班课表 | 课表页（暂隐藏；搜索暂不收录） |
 | `materials.json` | 资料条目 | 资料页、搜索 |
 | `tables.json` | 表格下载条目 | 表格下载页 |
 | `scores.json` | 月考成绩（姓名/考号/各科/排名）；**不在仓库，放 OSS** | 成绩查询页（从 OSS 取） |

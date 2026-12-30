@@ -1,0 +1,523 @@
+<style>
+        .filter-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+            margin-top: 14px;
+            scrollbar-width: none;
+        }
+
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-bar .ui-chip { flex: 0 0 auto; }
+
+        .count { font-size: 11.5px; color: var(--muted); margin: 14px 2px 8px; }
+
+        /* 成绩查询：资料页上唯一的「特别入口」卡片
+           分层：外层只负责圆角/裁剪/阴影 → 内层 .se-clip 装底色+光斑 → .se-ring 独立置顶描边 → 内容 z1
+           浅色模式：浅蓝白卡 + 深字 + 墨色按钮；深色模式：深蓝渐变卡 + 浅字 + 白按钮
+           只有背景渐变与炫光（.se-bg / .se-glow）跟随主题色，其余配色保持原样 */
+        .score-entry {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0;
+            padding: 18px 18px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(16, 24, 40, .10);
+            color: #172130;
+            text-decoration: none;
+            transition: box-shadow .2s;
+        }
+
+        /* 内层裁剪：圆角比外层小 1px，把渐变/光斑锁在自己里面，碰不到 ring */
+        .se-clip {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            border-radius: calc(var(--radius) - 1px);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .se-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 55%),
+                radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 50%),
+                linear-gradient(135deg, #ffffff 0%, #f2f6fb 55%, #e6eef7 100%);
+            background-clip: padding-box;
+        }
+
+        .se-glow {
+            position: absolute;
+            right: -34px;
+            bottom: -46px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            corner-shape: round;
+            background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+        }
+
+        /* 边框高光独立一层，压在所有背景之上；inset 阴影不会透底 */
+        .se-ring {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            border-radius: inherit;
+            box-shadow:
+                inset 0 0 0 1px rgba(16, 24, 40, .12),
+                inset 0 1px 0 rgba(255, 255, 255, .9);
+            pointer-events: none;
+        }
+
+        .score-entry > .se-ico,
+        .score-entry > .se-text,
+        .score-entry > .se-go {
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-entry:hover { box-shadow: 0 14px 36px rgba(16, 24, 40, .14); }
+        .score-entry:active { box-shadow: 0 6px 18px rgba(16, 24, 40, .10); }
+
+        .se-ico {
+            flex: 0 0 auto;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, .75);
+            border: 1px solid rgba(16, 24, 40, .12);
+            color: var(--accent-ink);
+        }
+
+        .se-text { flex: 1 1 auto; min-width: 0; }
+
+        .se-kicker {
+            display: block;
+            font-size: 10.5px;
+            letter-spacing: .14em;
+            color: #5b6c80;
+            margin-bottom: 3px;
+        }
+
+        .se-title {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 18px;
+            line-height: 1.35;
+            letter-spacing: .02em;
+            color: #172130;
+        }
+
+        .se-sub {
+            display: block;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #4a5a70;
+            margin-top: 4px;
+        }
+
+        .se-go {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #172130;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 420px) {
+            .score-entry { flex-wrap: wrap; }
+            .se-go { width: 100%; justify-content: center; margin-top: 4px; }
+        }
+
+        /* 深色模式：回到深蓝渐变卡 */
+        @media (prefers-color-scheme: dark) {
+            .score-entry {
+                color: #f3f7fc;
+                box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
+            }
+            .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
+            .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
+            .se-bg {
+                background:
+                    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 55%),
+                    linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+            }
+            .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
+            .se-ring {
+                box-shadow:
+                    inset 0 0 0 1px rgba(255, 255, 255, .18),
+                    inset 0 1px 0 rgba(255, 255, 255, .30);
+            }
+            .se-ico {
+                background: rgba(255, 255, 255, .1);
+                border-color: rgba(255, 255, 255, .16);
+                color: var(--accent-ink);
+            }
+            .se-kicker { color: rgba(207, 224, 255, .72); }
+            .se-title { color: #f6f9ff; }
+            .se-sub { color: rgba(226, 236, 250, .68); }
+            .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
+        }
+
+        /* 烟花主题：默认夜间模式，查分卡始终用深蓝渐变（不跟系统浅色） */
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .score-entry {
+            color: #f3f7fc;
+            box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
+        }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-bg {
+            background:
+                radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 55%),
+                linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
+        }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-ring {
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, .18),
+                inset 0 1px 0 rgba(255, 255, 255, .30);
+        }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-ico {
+            background: rgba(255, 255, 255, .1);
+            border-color: rgba(255, 255, 255, .16);
+            color: var(--accent-ink);
+        }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-kicker { color: rgba(207, 224, 255, .72); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-title { color: #f6f9ff; }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-sub { color: rgba(226, 236, 250, .68); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
+
+        /* 成绩入口行：手机上下排；≥640px 并排，当前查分占 2/3，历史成绩占 1/3 */
+    .score-entries {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 16px 0 4px;
+    }
+
+    .score-entries .score-entry {
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    .history-entry {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 14px 16px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background: var(--card);
+        box-shadow: var(--shadow-1);
+        color: var(--ink);
+        text-decoration: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .history-entry:hover {
+        border-color: var(--line-strong);
+        box-shadow: 0 10px 26px rgba(16, 24, 40, .10);
+    }
+
+    .history-entry:active { box-shadow: 0 4px 14px rgba(16, 24, 40, .08); }
+
+    .he-ico {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+    }
+
+    .he-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .he-kicker {
+        font-size: 10px;
+        letter-spacing: .12em;
+        color: var(--muted);
+        line-height: 1.4;
+    }
+
+    .he-title {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--ink);
+        margin-top: 1px;
+    }
+
+    .he-sub {
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    .he-go {
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-size: 15px;
+        transition: transform .2s, color .2s;
+    }
+
+    .history-entry:hover .he-go { transform: translateX(3px); color: var(--accent-ink); }
+
+    @media (min-width: 640px) {
+        .score-entries {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .score-entries .score-entry {
+            padding: 16px 14px;
+            gap: 10px;
+        }
+
+        .score-entries .score-entry .se-go { display: none; }
+        .score-entries .score-entry .se-ico { width: 40px; height: 40px; border-radius: 12px; }
+        .score-entries .score-entry .se-kicker { font-size: 9.5px; letter-spacing: .08em; }
+        .score-entries .score-entry .se-title { font-size: 17px; }
+        .score-entries .score-entry .se-sub { font-size: 11px; margin-top: 2px; }
+
+        .score-entries .history-entry {
+            padding: 14px 12px;
+            gap: 9px;
+        }
+
+        .score-entries .history-entry .he-ico { width: 34px; height: 34px; border-radius: 10px; }
+        .score-entries .history-entry .he-title { font-size: 15px; }
+        .score-entries .history-entry .he-go { display: none; }
+    }
+
+    /* 纸感（ink）：查分卡片跟着纸面走，深色蓝渐变换成纸色，文字/描边用主题 token */
+        html[data-theme="ink"] .score-entry {
+            color: var(--ink);
+            box-shadow: 0 10px 26px rgba(27, 26, 23, .12);
+        }
+
+        html[data-theme="ink"] .se-bg {
+            background:
+                radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, transparent 55%),
+                linear-gradient(135deg, var(--card) 0%, var(--card-soft) 55%, var(--bg-soft) 100%);
+        }
+
+        html[data-theme="ink"] .se-glow {
+            background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+        }
+
+        html[data-theme="ink"] .se-ring {
+            box-shadow:
+                inset 0 0 0 1px var(--line),
+                inset 0 1px 0 rgba(255, 255, 255, .55);
+        }
+
+        html[data-theme="ink"] .se-ico {
+            background: var(--bg-soft);
+            border-color: var(--line);
+            color: var(--accent-ink);
+        }
+
+        html[data-theme="ink"] .se-kicker { color: var(--muted); }
+        html[data-theme="ink"] .se-title { color: var(--ink); }
+        html[data-theme="ink"] .se-sub { color: var(--ink-soft); }
+
+        html[data-theme="ink"] .se-go {
+            background: var(--ink);
+            color: var(--bg);
+        }
+
+        html[data-theme="ink"] .score-entry:hover { box-shadow: 0 14px 32px rgba(27, 26, 23, .16); }
+        html[data-theme="ink"] .score-entry:active { box-shadow: 0 6px 16px rgba(27, 26, 23, .12); }
+
+        @media (prefers-color-scheme: dark) {
+            html[data-theme="ink"] .score-entry { box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+            html[data-theme="ink"] .score-entry:hover { box-shadow: 0 16px 36px rgba(0, 0, 0, .55); }
+            html[data-theme="ink"] .score-entry:active { box-shadow: 0 8px 20px rgba(0, 0, 0, .4); }
+            html[data-theme="ink"] .se-ring {
+                box-shadow:
+                    inset 0 0 0 1px var(--line),
+                    inset 0 1px 0 rgba(255, 255, 255, .16);
+            }
+        }
+
+        .note {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .note a { color: var(--accent-ink); text-decoration: none; }
+    
+</style>
+    <div class="wrap">
+        <header>
+            <a class="brand" href="/index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="/index.html">← 回首页</a>
+        </header>
+
+        <div class="page-title">
+            <h1>资料</h1>
+            <p>真题、讲义、笔记，都是同学之间传的。找到能用的就拿走，有更好的欢迎投递。</p>
+        </div>
+
+        <div class="score-entries">
+            <a class="score-entry" href="/pages/scores.html">
+                <span class="se-clip" aria-hidden="true">
+                    <span class="se-bg"></span>
+                    <span class="se-glow"></span>
+                </span>
+                <span class="se-ring" aria-hidden="true"></span>
+                <span class="se-ico" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5h16"/><path d="M7 16V11"/><path d="M12 16V6"/><path d="M17 16V9"/>
+                    </svg>
+                </span>
+                <span class="se-text">
+                    <span class="se-kicker">成绩查询 · 2027 届高三 12 月月考</span>
+                    <b class="se-title">查分</b>
+                    <span class="se-sub">输入姓名或考号，看各科分数、级位班位和一分一段分布</span>
+                </span>
+                <span class="se-go">去查分 →</span>
+            </a>
+
+            <a class="history-entry" href="/pages/history.html">
+                <span class="he-ico" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.8V12l2.8 1.7"/>
+                    </svg>
+                </span>
+                <span class="he-text">
+                    <span class="he-kicker">往期存档</span>
+                    <b class="he-title">历史成绩</b>
+                    <span class="he-sub">按考试场次查分</span>
+                </span>
+                <span class="he-go" aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="filter-bar ui-chips" id="filters"></div>
+
+        <div class="count" id="count"></div>
+        <ul class="list stagger" id="list"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
+        <div id="empty" class="ui-empty" hidden>这个科目还没有资料，等你来补</div>
+
+        <div class="note">
+            所有资源版权归原作者。如果这里的内容侵犯了你的权益，发邮件到
+            <a href="mailto:suyulin1596@gmail.com">suyulin1596@gmail.com</a>，核实后会立刻下架。
+        </div>
+
+        <footer>
+            <a class="foot-link" href="/index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="/pages/about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <script>
+        (async function () {
+            const filtersEl = document.getElementById('filters');
+            const listEl = document.getElementById('list');
+            const countEl = document.getElementById('count');
+            const emptyEl = document.getElementById('empty');
+
+            let MATERIALS;
+            try {
+                MATERIALS = (await (await fetch('/data/materials.json', { cache: 'no-store' })).json()).items;
+            } catch (e) {
+                emptyEl.hidden = false;
+                emptyEl.textContent = '资料加载失败，稍后再试';
+                return;
+            }
+
+            if (!MATERIALS.length) {
+                listEl.innerHTML = '';          // 清掉骨架
+                filtersEl.hidden = true;
+                countEl.textContent = '';
+                emptyEl.hidden = false;
+                emptyEl.innerHTML = '资料还在补，先空着<br>有卷子讲义欢迎投稿';
+                return;
+            }
+
+            const SUBJECTS = ['全部', ...new Set(MATERIALS.map((m) => m.subject))];
+            let current = '全部';
+
+            function renderFilters() {
+                filtersEl.innerHTML = SUBJECTS.map((s) => `
+                    <button class="ui-chip${s === current ? ' is-active' : ''}" type="button" aria-pressed="${s === current}" data-subject="${s}">${s}</button>
+                `).join('');
+                filtersEl.querySelectorAll('.ui-chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        current = c.dataset.subject;
+                        renderFilters();
+                        renderList();
+                    });
+                });
+            }
+
+            function renderList() {
+                const items = MATERIALS.filter((m) => current === '全部' || m.subject === current);
+
+                countEl.textContent = items.length
+                    ? `${current === '全部' ? '全部资料' : current} · ${items.length} 份`
+                    : '';
+
+                emptyEl.hidden = items.length > 0;
+
+                listEl.innerHTML = items.map((m, i) => `
+                    <li class="stagger-child" style="--i:${i}">
+                        <a class="ui-entry ui-entry--link ui-entry--ext" href="/${m.url}" target="_blank" rel="noopener">
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">${m.title}</span>
+                                <span class="ui-entry__meta">
+                                    <span class="ui-tag">${m.subject}</span>
+                                    <span class="ui-tag ui-tag--outline">${m.grade}</span>
+                                    <span>${m.type}</span>
+                                    <span>${m.size}</span>
+                                    <span>${m.date}</span>
+                                </span>
+                            </span>
+                            <span class="ui-entry__ext" aria-hidden="true">↗</span>
+                        </a>
+                    </li>`).join('');
+            }
+
+            renderFilters();
+            renderList();
+        })();
+    </script>

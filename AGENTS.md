@@ -31,6 +31,7 @@
 ## 不要动（除非用户明确要求）
 
 - 页面（`pages/`、`special/`、`tools/`、`ui-kit/ui.html`、根目录 `index.html`/`404.html`）的结构、`assets/css/*`、`assets/js/*` 与 `ui-kit/`（公共控件统一在 `ui-kit/ui-kit.css` + `ui-kit/ui-kit.js`；`base.css` 只留外框与底部导航）；站内链接用根绝对路径
+- 四个底栏页（首页 / 资料 / 失物 / 搜索）共用单页外壳（`index.html` 与 `pages/materials.html`、`lost.html`、`search.html` 同内容）：内容片段在 `views/*.html`，路由 / 标题 / 视图加载在 `assets/js/app.js`，视图动画在 `assets/css/spa.css`；不要在这四个外壳里加回 `tabbar` / `fx-auto.js`，也不要在 `views/` 里写共享脚本标签。课表页 `pages/timetable.html` 暂隐藏但保留文件
 - `scripts/`、`.github/`（同步脚本和内容校对属于运维，非用户明确要求不要碰）
 - 不要引入依赖、不要加构建步骤、不要加后端
 

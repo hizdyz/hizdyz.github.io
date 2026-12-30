@@ -19,6 +19,8 @@
 
 三个脚本都接进了 CI：`.github/workflows/validate.yml`，每次 push 自动跑。**失败只挂红叉，不阻止部署**——纯静态站拦不住手滑，只能让错误看得见。内容仓有自己的一份 `validate.yml`，push 时跑内容校验。
 
+**底栏单页外壳（2026-12-30）**：`index.html` / `pages/materials.html` / `pages/lost.html` / `pages/search.html` 四页是同一外壳，视图内容在 `views/*.html`，路由与保活在 `assets/js/app.js`，样式在 `assets/css/spa.css`；改这四页内容要改 `views/` 对应片段，改路由 / 标题 / 缓存策略改 `app.js`；课表 `pages/timetable.html` 暂隐藏但保留文件与 `schedule.json`。
+
 **设计规范库（2026-12-28 由组件库升级）**：`ui-kit/` 是全站唯一设计来源与公共组件层（`README.md` 规范 + `ui-kit.css` + `ui-kit.js` + `ui.html` 展示页）；`base.css` 只保留外框与过渡。旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；页面按 `theme.css` → `base.css` → `ui-kit.css` 引入，用到组件交互（picker / tabs / modal / toast / fold / gallery / swatch 等）的页面再引 `ui-kit.js`（当前：首页、通知、失物、关于、外观与主题、课表、成绩、设计规范库展示页、超圆角调试页）。
 
 **成绩数据**：当前成绩放 OSS `scores/scores.json`（`upload-scores.mjs`）；历史成绩随主仓放 `data/scores-history/index.json` + `<id>.json`（GitHub Pages，**不走 OSS**，省下行流量；校验脚本一并检查）。`scores.html` 无参数查当前场次，`?exam=<id>` 复用同一页面查历史场次；历史数据加载超过 4 秒提示「加载较慢」。

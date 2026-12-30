@@ -1,0 +1,1378 @@
+<style>
+        :root { --shadow: var(--shadow-1); }
+
+        /* ---------- 顶栏 ---------- */
+        .head-side { display: flex; align-items: center; gap: 2px; }
+        .date { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+        /* 右上角：外观与主题入口 */
+        .theme-link { color: var(--muted); margin-right: -6px; }
+
+
+        /* 放假卡：学生最关心的信息，给足层级 */
+        .cd-facts {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .cd-fact {
+            flex: 1 1 0;
+            min-width: 140px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: var(--bg-soft);
+        }
+
+        .cd-fact b {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            color: var(--muted);
+            margin-bottom: 2px;
+        }
+
+        .cd-fact span { font-size: 13px; color: var(--ink); }
+
+        /* 天气条：和放假信息同卡并列 */
+        #cdWeather {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .wx-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .wx-title {
+            font-size: 11.5px;
+            letter-spacing: .08em;
+            color: var(--muted);
+        }
+
+        .wx-line {
+            margin-top: 6px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        @media (max-width: 1199px) {
+            .wx-head, .wx-days, .wx-tip { display: none; }
+        }
+
+        @media (min-width: 1200px) {
+            .wx-line { display: none; }
+        }
+
+        .wx-compare {
+            font-size: 11.5px;
+            color: var(--accent-ink);
+            font-weight: 600;
+        }
+
+        .cd-fact-sub {
+            display: block;
+            margin-top: 3px;
+            font-style: normal;
+            font-size: 11px;
+            color: var(--warn);
+            line-height: 1.45;
+        }
+
+        .wx-days {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .wx-day {
+            text-align: center;
+            padding: 12px 6px;
+            border-radius: 12px;
+            background: var(--bg-soft);
+        }
+
+        .wx-day .d { font-size: 11.5px; color: var(--muted); }
+
+        .wx-day svg {
+            width: 26px;
+            height: 26px;
+            margin: 8px auto 6px;
+            display: block;
+            color: var(--ink);
+        }
+
+        .wx-day .t { font-size: 15px; font-weight: 600; }
+        .wx-day .t small { font-weight: 400; color: var(--muted); font-size: 12px; }
+        .wx-day .p { font-size: 10.5px; color: var(--accent-ink); margin-top: 3px; }
+
+        .wx-tip {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wx-tip em {
+            font-style: normal;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .wx-tip .dot { color: var(--muted); }
+
+        .wx-note {
+            margin-top: 6px;
+            font-size: 10.5px;
+            color: var(--muted);
+        }
+
+        .searchbar {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 4px 0 14px;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: var(--radius);
+            background: var(--card);
+            border: 0;
+            box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line);
+            color: var(--muted);
+            font-size: 13.5px;
+            text-decoration: none;
+            transition: border-color .18s;
+        }
+
+        .searchbar:hover { border-color: var(--muted); }
+        .searchbar svg { flex: 0 0 auto; }
+
+        /* ---------- 倒计时 ---------- */
+        .countdown {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            padding: 22px 20px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .cd-label {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: .1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cd-label i {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            corner-shape: round;
+            background: var(--accent);
+            animation: pulse 1.8s ease-in-out infinite;
+            will-change: opacity, transform;   /* 单独一层，别让暂停动画拖累毛玻璃重绘 */
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: .35; transform: scale(.85); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .cd-nums {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            margin-top: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 纸感：倒计时数字也用衬线，字重降下来才不压过标题 */
+        html[data-theme="ink"] .cd-nums .big {
+            font-family: var(--font-display);
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        .cd-nums .big {
+            font-size: clamp(52px, 15vw, 76px);
+            line-height: .92;
+            font-weight: 700;
+            letter-spacing: -.045em;
+        }
+
+        .cd-nums .unit {
+            font-size: 16px;
+            color: var(--muted);
+            padding-bottom: 6px;
+            margin-right: 10px;
+        }
+
+        .cd-sub {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .cd-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .cd-pending {
+            margin-top: 12px;
+            font-size: clamp(24px, 6.6vw, 32px);
+            font-weight: 600;
+            letter-spacing: -.02em;
+        }
+
+        .rumor-btn {
+            margin-top: 16px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 13px;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+        }
+
+        .rumor-btn:hover { border-color: var(--warn); color: var(--warn); }
+        .rumor-btn b { color: var(--warn); font-weight: 600; }
+        .rumor-btn .chev {
+            width: 14px;
+            height: 14px;
+            transition: transform .22s cubic-bezier(.5, 0, .25, 1);
+        }
+        .rumor-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+        .rumor-list {
+            list-style: none;
+            max-height: 0;
+            overflow: hidden;
+            will-change: max-height;
+            transition: max-height .26s cubic-bezier(.33, 1, .68, 1);
+        }
+
+        .rumor {
+            display: flex;
+            gap: 10px;
+            padding: 11px 2px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .rumor:last-child { border-bottom: 0; }
+
+        .rumor .src {
+            flex: 0 0 auto;
+            align-self: flex-start;
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: rgba(217, 119, 6, .12);
+            color: var(--warn);
+            white-space: nowrap;
+        }
+
+        .rumor .body small {
+            display: block;
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .rumor-note {
+            font-size: 11px;
+            color: var(--muted);
+            padding: 8px 2px 2px;
+        }
+
+        /* ---------- 区块 ---------- */
+        /* 首页自己的纵向节奏（base.css 只给 margin-top） */
+        body[data-page="index"] section { margin-bottom: 22px; }
+
+        .sec-head a { font-size: 12px; color: var(--accent-ink); text-decoration: none; }
+
+        ul { list-style: none; }
+
+
+        .tile-link {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--accent-ink);
+            text-decoration: none;
+        }
+
+        .tile-link:hover { text-decoration: underline; }
+
+        /* ---------- 快捷入口 ---------- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .tile {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 6px 13px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 12px;
+            transition: transform .18s cubic-bezier(.5, 0, .25, 1), border-color .18s;
+        }
+
+        .tile:active { transform: scale(.97); }
+
+        .tile svg {
+            width: 22px;
+            height: 22px;
+            display: block;
+            margin: 0 auto 7px;
+            color: var(--muted);
+        }
+
+        .tile:not(.soon) svg { color: var(--ink); }
+
+        .tile.soon { opacity: .45; }
+
+        /* ---------- 投稿弹窗 ---------- */
+        .tile {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cd-label i { animation: none; }
+        }
+    
+        /* 手机上天气只留一句话（放在最后，压过后面的组件样式） */
+        @media (max-width: 1199px) {
+            .countdown .wx-head,
+            .countdown .wx-days,
+            .countdown .wx-tip { display: none; }
+        }
+
+        /* 页脚：烟花纯享版入口（按钮外观全用 ui-btn 标准，这里只摆间距） */
+        .foot-cta { margin-bottom: 10px; }
+        .foot-links { margin-bottom: 4px; }
+
+        /* ---------- 首页全屏公告 ---------- */
+        .fs-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+            background: rgba(8, 10, 14, .56);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            animation: fs-fade .2s ease-out both;
+        }
+
+        .fs-overlay[hidden] { display: none; }
+
+        @keyframes fs-fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fs-pop { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+
+        .fs-card {
+            position: relative;
+            width: min(560px, 100%);
+            max-height: 86vh;
+            overflow: auto;
+            padding: 24px 22px 20px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 24px 70px rgba(6, 10, 18, .35);
+            color: var(--ink);
+            animation: fs-pop .26s var(--ease-out, ease-out) both;
+        }
+
+        /* 雪景下 --card 是半透明的，盖在深色蒙层上会发灰，这里给实一点 */
+        html[data-fx="on"] .fs-card {
+            background: rgba(255, 255, 255, .9);
+            -webkit-backdrop-filter: blur(18px) saturate(1.3);
+            backdrop-filter: blur(18px) saturate(1.3);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html[data-fx="on"] .fs-card { background: rgba(18, 24, 33, .9); }
+        }
+
+        .fs-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 50%;
+            corner-shape: round;
+            background: transparent;
+            color: var(--muted);
+            font-size: 19px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .fs-close:hover { background: var(--bg-soft); color: var(--ink); }
+
+        .fs-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: .06em;
+            padding-right: 34px;
+        }
+
+        .fs-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            font-size: 11px;
+            letter-spacing: .08em;
+        }
+
+        .fs-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            line-height: 1.4;
+            letter-spacing: .01em;
+            margin: 12px 0 10px;
+            padding-right: 20px;
+            color: var(--ink);
+        }
+
+        .fs-body p {
+            margin: 0 0 .9em;
+            font-size: 14.5px;
+            line-height: 1.9;
+            color: var(--ink-soft);
+        }
+
+        .fs-body p:last-child { margin-bottom: 0; }
+
+        .fs-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .fs-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: var(--radius-pill);
+            background: var(--ink);
+            color: var(--bg);
+            font: inherit;
+            font-size: 14px;
+            padding: 11px 24px;
+            cursor: pointer;
+            text-decoration: none;
+            outline: none;
+        }
+
+        .fs-btn:active { transform: scale(.98); }
+
+        /* 次按钮：透明底描边，不跟主按钮抢 */
+        .fs-ghost {
+            background: transparent;
+            color: var(--ink-soft);
+            border: 1px solid var(--line);
+        }
+
+        .fs-ghost:hover { background: var(--bg-soft); }
+
+        .fs-close:focus-visible,
+        .fs-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .fs-card:focus { outline: none; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fs-overlay, .fs-card { animation: none; }
+        }
+</style>
+    <div class="wrap">
+        <header>
+            <div class="brand">
+                <div class="mark">Z</div>
+                <div>
+                    <b>ZDYZ</b><span>Unofficial</span>
+                </div>
+            </div>
+            <div class="head-side">
+                <div class="date" id="today">——</div>
+                <a class="ui-icon-btn ui-icon-btn--ghost ui-icon-btn--sm theme-link" href="/pages/theme.html"
+                    aria-label="外观与主题" title="外观与主题">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.9 0-.9-.6-1.4-.6-2.1 0-.8.6-1.3 1.5-1.3H16a4.5 4.5 0 0 0 4.5-4.6C20.4 6.5 16.7 3 12 3Z"/>
+                        <circle cx="7.5" cy="11.5" r="1"/>
+                        <circle cx="9.8" cy="7.8" r="1"/>
+                        <circle cx="14.2" cy="7.6" r="1"/>
+                        <circle cx="17.2" cy="10.8" r="1"/>
+                    </svg>
+                </a>
+            </div>
+        </header>
+
+        <a class="searchbar" href="/pages/search.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16.2 16.2 4.3 4.3" />
+            </svg>
+            搜索通知、资料、失物…
+        </a>
+
+        <div class="countdown">
+            <div class="cd-head">
+                <div class="cd-label"><i></i><span id="cdName">放假安排</span></div>
+                <div class="ui-chips" id="gradeChips" role="group" aria-label="年级"></div>
+            </div>
+
+            <div id="cdBody"></div>
+
+            <div id="rumorBox" hidden>
+                <button class="rumor-btn" id="rumorBtn" type="button" aria-expanded="false"
+                    aria-controls="rumorList">
+                    <span>小道消息 · <b id="rumorCount">0</b> 条</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+                <ul class="rumor-list" id="rumorList"></ul>
+            </div>
+
+            <div id="cdWeather" hidden>
+                <div class="wx-head">
+                    <span class="wx-title">未来 3 天 · 气温</span>
+                    <span class="wx-compare" id="wxCompare"></span>
+                </div>
+                <p class="wx-line" id="wxLine"></p>
+                <div class="wx-days" id="wxDays"></div>
+                <div class="wx-tip" id="wxTip"></div>
+            </div>
+        </div>
+
+        <section class="sec-news">
+            <div class="sec-head">
+                <h2>最新通知</h2>
+                <a href="/pages/notices.html">全部 →</a>
+            </div>
+            <ul id="newsList" class="list stagger"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
+        </section>
+
+        <section class="sec-talk">
+            <div class="sec-head">
+                <h2>杂谈</h2>
+            </div>
+            <ul id="talkList" class="list"><li class="ui-skeleton ui-skeleton--row"></li></ul>
+        </section>
+
+        <section class="sec-go">
+            <div class="sec-head">
+                <h2>去看看</h2>
+            </div>
+            <div class="grid">
+                <a class="tile" href="/pages/materials.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5A2 2 0 0 0 9 3H4.5A1.5 1.5 0 0 0 3 4.5V19a1.5 1.5 0 0 0 1.5 1.5H9a2 2 0 0 1 2 2z"/><path d="M13 4.5A2 2 0 0 1 15 3h4.5A1.5 1.5 0 0 1 21 4.5V19a1.5 1.5 0 0 1-1.5 1.5H15a2 2 0 0 0-2 2z"/></svg>资料</a>
+                <a class="tile" href="/pages/lost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4 12 2.8l8.4 4.6v9.2L12 21.2l-8.4-4.6z"/><path d="M12 12v9.2M3.6 7.4 12 12l8.4-4.6"/></svg>失物</a>
+                <button class="tile" id="submitTile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>投稿</button>
+            </div>
+        </section>
+
+
+        <footer>
+            <div class="foot-cta">
+                <a class="ui-btn ui-btn--secondary" href="/special/fireworks.html">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+                    烟花纯享版
+                </a>
+            </div>
+            <div class="foot-links">
+                <a class="foot-link" href="/pages/about.html">关于</a>
+                <span class="foot-dot">·</span>
+                <a class="foot-link" href="mailto:suyulin1596@gmail.com" id="mailFoot">投稿</a>
+            </div>
+            本站由学生自发维护，与学校官方无关<br>
+            Maintained by students · Not affiliated with the school
+        </footer>
+    </div>
+
+    <script>
+        (async function () {
+            const $ = (id) => document.getElementById(id);
+            const pad = (n) => String(n).padStart(2, '0');
+            /* 直接读配置里的字面时间，避免观众所在时区把 10:45 显示成 02:45 */
+            const fmtTime = (iso) => {
+                const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+                if (!m) return iso || '';
+                return `${+m[2]} 月 ${+m[3]} 日 ${m[4]}:${m[5]}`;
+            };
+            const now = new Date();
+            /* 日期按北京时间显示，不跟访客时区跑 */
+            const nowBJ = new Date(Date.now() + 8 * 3600 * 1000);
+
+            $('today').textContent =
+                `${nowBJ.getUTCMonth() + 1}月${nowBJ.getUTCDate()}日 周${'日一二三四五六'[nowBJ.getUTCDay()]}`;
+
+            /* ---------- 先拿配置和内容 ---------- */
+            let cfg = {
+                holidayName: '放假',
+                holidayStart: '',
+                holidayConfidence: 'official',
+                holidaySource: '学校通知',
+                holidayUpdated: '',
+                returnAt: '',
+                termStart: '',
+                grades: [
+                    { id: 'g1', name: '高一' },
+                    { id: 'g2', name: '高二' },
+                    { id: 'g3', name: '高三', default: true }
+                ],
+                mail: 'suyulin1596@gmail.com'
+            };
+            let notices = { news: [], essays: [], rumors: [] };
+
+            /* 两个文件各自成败：一个坏了不影响另一个 */
+            let dataFailed = false;
+            try {
+                const [siteRes, ntRes] = await Promise.allSettled([
+                    fetch('/data/site.json', { cache: 'no-store' }).then((r) => r.json()),
+                    fetch('/data/notices.json', { cache: 'no-store' }).then((r) => r.json())
+                ]);
+                if (siteRes.status === 'rejected') console.warn('site.json 加载失败', siteRes.reason);
+                if (ntRes.status === 'rejected') { console.warn('notices.json 加载失败', ntRes.reason); dataFailed = true; }
+
+                const site = siteRes.status === 'fulfilled' ? siteRes.value : {};
+                const nt = ntRes.status === 'fulfilled' ? ntRes.value : {};
+                if (site.holiday) {
+                    cfg.holidayName = site.holiday.name || cfg.holidayName;
+                    cfg.holidayStart = site.holiday.start || '';
+                    cfg.termStart = site.holiday.termStart || '';
+                    cfg.returnAt = site.holiday.return || '';
+                    cfg.holidayConfidence = site.holiday.confidence || 'official';
+                    cfg.holidaySource = site.holiday.source || '学校通知';
+                    cfg.holidayUpdated = site.holiday.updated || '';
+                }
+                if (site.contact && site.contact.mail) cfg.mail = site.contact.mail;
+                if (Array.isArray(site.grades) && site.grades.length) cfg.grades = site.grades;
+                if (site.mascot) cfg.mascot = site.mascot;
+                notices = {
+                    news: nt.news || [],
+                    essays: nt.essays || [],
+                    rumors: nt.rumors || []
+                };
+            } catch (e) {
+                dataFailed = true;
+                console.warn('内容加载失败', e);
+            }
+
+            /* ---------- 投稿邮箱 ---------- */
+            $('mailFoot').href = 'mailto:' + cfg.mail;
+
+            /* ---------- 周次 ---------- */
+            let weekText = '';
+            if (cfg.termStart) {
+                const days = Math.floor((now - new Date(cfg.termStart)) / 86400000);
+                if (days >= 0) weekText = `本学期第 ${Math.floor(days / 7) + 1} 周`;
+            }
+
+            /* ---------- 放假状态（三个年级共用一套状态机） ---------- */
+            const cdName = $('cdName');
+            const cdBody = $('cdBody');
+            const rumorBox = $('rumorBox');
+
+            /* 把全局假期和年级假期统一成同一种形状 */
+            function holidayOf(g) {
+                const h = g && g.holiday;
+                if (h) {
+                    return {
+                        start: h.start || '',
+                        back: h.return || '',
+                        text: h.text || '',
+                        name: h.name || cfg.holidayName,
+                        confidence: h.confidence || 'official',
+                        source: h.source || ''
+                    };
+                }
+                if (g.id === 'g3') {
+                    return {
+                        start: cfg.holidayStart,
+                        back: cfg.returnAt,
+                        text: '',
+                        name: cfg.holidayName,
+                        confidence: cfg.holidayConfidence,
+                        source: cfg.holidaySource
+                    };
+                }
+                return null;
+            }
+
+            function tsOf(v) {
+                if (!v) return 0;
+                // 纯日期按当天 0 点（东八区）算
+                const iso = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T00:00:00+08:00' : v;
+                const t = new Date(iso).getTime();
+                return Number.isFinite(t) ? t : 0;
+            }
+
+            /* 由时间推断当前处于哪一段 */
+            function phaseOf(h) {
+                if (!h || !h.start) return 'none';
+                if (h.confidence === 'guess') return 'none';
+                const now = Date.now();
+                const startTs = tsOf(h.start);
+                const backTs = tsOf(h.back);
+                if (now < startTs) return 'before';
+                if (backTs && now >= backTs) return 'after';
+                if (backTs && now < backTs) return 'on';
+                return 'ongoing';            // 已开始，但没有返校时间
+            }
+
+            function fmtTimeOf(v) {
+                if (!v) return '';
+                const m = String(v).match(/^\d{4}-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+                if (!m) return v;
+                return `${+m[1]} 月 ${+m[2]} 日${m[3] ? ' ' + m[3] + ':' + m[4] : ''}`;
+            }
+
+            const usableGrades = cfg.grades.filter((g) => g && g.id);
+            let currentGrade = (usableGrades.find((g) => g.default) || usableGrades[0] || {}).id || 'g3';
+
+            /* ---------- 年级切换 ---------- */
+            const chipsEl = $('gradeChips');
+
+            function renderChips() {
+                chipsEl.innerHTML = usableGrades.map((g) => `
+                    <button class="ui-chip${g.id === currentGrade ? ' is-active' : ''}" type="button" aria-pressed="${g.id === currentGrade}"
+                        data-grade="${g.id}">${g.name}</button>`).join('');
+                chipsEl.querySelectorAll('.ui-chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        currentGrade = c.dataset.grade;
+                        renderChips();
+                        paintCd();
+                    });
+                });
+            }
+
+            function gradeObj() {
+                return usableGrades.find((g) => g.id === currentGrade) || { id: 'g3', name: '高三' };
+            }
+
+            /* ---------- 小道消息 ---------- */
+            const rumorBtn = $('rumorBtn');
+            const rumorList = $('rumorList');
+            let rumorOpen = false;
+
+            rumorBtn.addEventListener('click', () => {
+                rumorOpen = !rumorOpen;
+                rumorBtn.setAttribute('aria-expanded', rumorOpen ? 'true' : 'false');
+                if (rumorOpen) {
+                    rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
+                } else {
+                    rumorList.style.maxHeight = rumorList.scrollHeight + 'px';
+                    requestAnimationFrame(() => { rumorList.style.maxHeight = '0px'; });
+                }
+            });
+
+            function renderRumors() {
+                const anyOfficial = usableGrades.some((g) => {
+                    const ph = phaseOf(holidayOf(g));
+                    // 只挡未来的/进行中的官方假期；已返校的旧记录不再遮住小道消息
+                    return ph === 'before' || ph === 'on' || ph === 'ongoing';
+                });
+                if (anyOfficial || !notices.rumors.length) {
+                    rumorBox.hidden = true;
+                    return;
+                }
+                rumorBox.hidden = false;
+                $('rumorCount').textContent = notices.rumors.length;
+                rumorList.innerHTML = notices.rumors.map((r) => `
+                    <li class="rumor">
+                        <span class="src">${r.src}</span>
+                        <span class="body">${r.text}${r.date ? `<small>${r.date}</small>` : ''}</span>
+                    </li>`).join('') +
+                    '<li class="rumor-note">以上均未经证实，仅供参考</li>';
+            }
+
+            /* ---------- 渲染 ----------
+               结构只在「年级 / 阶段」变化时重建，其他时间只改数字，
+               否则每秒重建会把天气挂到返校时间上的节点冲掉。 */
+            let cdKey = '';
+
+            function factsHtml(h) {
+                const parts = [];
+                if (h.start) parts.push(`<div class="cd-fact"><b>放假</b><span>${fmtTimeOf(h.start)}</span></div>`);
+                if (h.back) {
+                    parts.push(`<div class="cd-fact"><b>返校</b><span>${fmtTimeOf(h.back)}</span>` +
+                        `<em class="cd-fact-sub" id="backWx" hidden></em></div>`);
+                }
+                return parts.length ? `<div class="cd-facts">${parts.join('')}</div>` : '';
+            }
+
+            function buildCd() {
+                const g = gradeObj();
+                const h = holidayOf(g);
+                const ph = phaseOf(h);
+                cdKey = g.id + ':' + ph;
+
+                if (ph === 'none') {
+                    const tip = h && h.confidence === 'guess'
+                        ? '目前只有传闻，没有确切安排'
+                        : (h && h.text ? h.text : '有确切消息会第一时间更新');
+                    cdName.textContent = '放假安排';
+                    cdBody.innerHTML = `<p class="cd-pending">未得到放假通知</p><p class="cd-sub">${tip}</p>`;
+                    return;
+                }
+
+                if (ph === 'after') {
+                    cdName.textContent = '已上课';
+                    cdBody.innerHTML = `
+                        <div class="cd-nums"><span class="big" id="cdDay">--</span><span class="unit">天</span></div>
+                        <p class="cd-sub" id="cdSub"></p>${factsHtml(h)}`;
+                    return;
+                }
+
+                if (ph === 'ongoing') {
+                    cdName.textContent = `已${h.name}`;
+                    cdBody.innerHTML = `
+                        <p class="cd-pending">${h.text || '已放假'}</p>
+                        <p class="cd-sub">返校时间还没拿到，等通知</p>${factsHtml(h)}`;
+                    return;
+                }
+
+                cdName.textContent = ph === 'on' ? '距离返校' : `${h.confidence === 'verbal' ? '预计' : ''}距离${h.name}`;
+                cdBody.innerHTML = `
+                    <div class="cd-nums">
+                        <span class="big" id="cdDay">--</span><span class="unit">天</span>
+                        <span class="big" id="cdHour">--</span><span class="unit">小时</span>
+                    </div>
+                    <p class="cd-sub" id="cdSub"></p>${factsHtml(h)}`;
+            }
+
+            /* 只在文字真的变了才写 DOM：每秒无脑写 textContent 会让整张毛玻璃卡片重绘重糊 */
+            function setText(el, v) {
+                if (el && el.textContent !== String(v)) el.textContent = String(v);
+            }
+
+            function updateCd() {
+                const g = gradeObj();
+                const h = holidayOf(g);
+                const ph = phaseOf(h);
+                if (g.id + ':' + ph !== cdKey) { buildCd(); reattachWx(); return; }
+
+                const nowTs = Date.now();
+                if (ph === 'after') {
+                    const n = Math.floor((nowTs - tsOf(h.back)) / 86400000) + 1;
+                    const d = document.getElementById('cdDay');
+                    const sub = document.getElementById('cdSub');
+                    setText(d, n);
+                    setText(sub, `返校后第 ${n} 天 · 下次放假等通知`);
+                    return;
+                }
+                if (ph !== 'before' && ph !== 'on') return;
+
+                const target = ph === 'on' ? tsOf(h.back) : tsOf(h.start);
+                const diff = Math.max(0, target - nowTs);
+                const days = Math.floor(diff / 86400000);
+                const hh = Math.floor((diff % 86400000) / 3600000);
+                const mm = Math.floor((diff % 3600000) / 60000);
+                const loose = days >= 1;
+                const dayEl = document.getElementById('cdDay');
+                const hourEl = document.getElementById('cdHour');
+                const subEl = document.getElementById('cdSub');
+                setText(dayEl, days);
+                setText(hourEl, loose ? '' : pad(hh));
+                if (hourEl) {
+                    const disp = loose ? 'none' : '';
+                    if (hourEl.style.display !== disp) hourEl.style.display = disp;
+                    const nxt = hourEl.nextElementSibling;
+                    if (nxt && nxt.style.display !== disp) nxt.style.display = disp;
+                }
+                if (subEl) {
+                    const when = fmtTimeOf(ph === 'on' ? h.back : h.start);
+                    const verb = ph === 'on' ? '前返校' : '放假';
+                    const tail = loose ? `还剩约 ${days} 天` : `${pad(hh)} 小时 ${pad(mm)} 分`;
+                    const src = h.confidence === 'verbal' && h.source ? `据${h.source}，预计 ` : '';
+                    setText(subEl, `${src}${when} ${verb} · ${tail}`);
+                }
+            }
+
+            function paintCd() {
+                if (!cdKey || gradeObj().id + ':' + phaseOf(holidayOf(gradeObj())) !== cdKey) {
+                    buildCd();
+                    reattachWx();
+                }
+                updateCd();
+            }
+
+            /* 天气那边如果已经拿到返校日预报，重建结构后要补回去 */
+            function reattachWx() {
+                if (typeof window.__applyBackWx === 'function') window.__applyBackWx();
+            }
+
+            renderChips();
+            renderRumors();
+            paintCd();
+            setInterval(paintCd, 1000);
+
+
+            /* ---------- 访问计数：1×1 像素，只数次数，不收集任何信息 ---------- */
+            (function () {
+                try {
+                    const px = new Image();
+                    px.referrerPolicy = 'no-referrer';
+                    px.src = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/assets/px/index.gif?t=' + Date.now();
+                } catch (e) { }
+            })();
+
+            /* ---------- 天气：体感温度 + 和昨天比较 ---------- */
+            const WX = {
+                lat: 31.7195,      // 曾都一中（青年西路）
+                lon: 113.3443,
+                city: '曾都',
+                key: 'zdyz.wx.v4',
+                // 和风天气：优先用它（本地数据更准），失败自动退回 Open-Meteo
+                qwHost: 'm665nrfr74.re.qweatherapi.com',
+                qwKey: '47c628984a5e437f8ae8999b6cfe2cb0',
+                qwLoc: '113.3443,31.7195'   // 直接给经纬度，和风会匹配到最近的站
+            };
+
+            /* 和风图标码 → 我们自己的天气类型码（沿用 Open-Meteo 的 WMO 数值） */
+            function qwCodeToWmo(icon) {
+                const n = Number(icon);
+                if (n === 100 || n === 150) return 0;                 // 晴
+                if (n >= 101 && n <= 103) return 2;                    // 多云
+                if (n === 104) return 3;                               // 阴
+                if (n >= 300 && n <= 399) return 61;                   // 雨
+                if (n >= 400 && n <= 499) return 71;                   // 雪
+                if (n >= 500 && n <= 515) return 45;                   // 雾霾
+                return 2;
+            }
+
+            async function loadQWeather() {
+                const id = WX.qwLoc;
+                const base = `https://${WX.qwHost}/v7/weather`;
+                const [nowRes, d3Res] = await Promise.all([
+                    fetch(`${base}/now?location=${id}&key=${WX.qwKey}`, { cache: 'no-store' }).then((r) => r.json()),
+                    fetch(`${base}/3d?location=${id}&key=${WX.qwKey}`, { cache: 'no-store' }).then((r) => r.json())
+                ]);
+                if (nowRes.error || d3Res.error || !d3Res.daily) throw new Error('和风返回异常');
+
+                const days = d3Res.daily.slice(0, 3).map((d) => ({
+                    date: d.fxDate,
+                    code: qwCodeToWmo(d.iconDay),
+                    max: Number(d.tempMax),
+                    min: Number(d.tempMin),
+                    feelsMax: null,
+                    rain: Number(d.precip) || 0,
+                    text: d.textDay
+                }));
+
+                return {
+                    t: Date.now(),
+                    src: 'qweather',
+                    yest: null,
+                    now: {
+                        temp: Number(nowRes.now.temp),
+                        feels: Number(nowRes.now.feelsLike),
+                        text: nowRes.now.text,
+                        code: qwCodeToWmo(nowRes.now.icon)
+                    },
+                    days
+                };
+            }
+
+            const WX_ICON = {
+                sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>',
+                cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h9.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.6 9.6 3.7 3.7 0 0 0 7 18z"/></svg>',
+                rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h9.5a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 7.7 7.2 3.4 3.4 0 0 0 7 15z"/><path d="M8.5 18.2 7.6 20M12.5 18.2 11.6 20M16.5 18.2 15.6 20"/></svg>',
+                snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h9.5a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 7.7 6.2 3.4 3.4 0 0 0 7 14z"/><path d="M9 17.6v2.2M8 18.7h2M15 17.6v2.2M14 18.7h2"/></svg>',
+                storm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h9.5a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 7.7 6.2 3.4 3.4 0 0 0 7 14z"/><path d="m12.5 16-2 3.4h3l-1.6 2.6"/></svg>',
+                fog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9h16M5.5 13h13M7 17h10"/></svg>'
+            };
+
+            function wxKind(code) {
+                if (code === 0) return { t: '晴', i: 'sun' };
+                if (code <= 2) return { t: '多云', i: 'cloud' };
+                if (code === 3) return { t: '阴', i: 'cloud' };
+                if (code === 45 || code === 48) return { t: '雾', i: 'fog' };
+                if (code >= 51 && code <= 57) return { t: '小雨', i: 'rain' };
+                if (code >= 61 && code <= 67) return { t: '雨', i: 'rain' };
+                if (code >= 71 && code <= 77) return { t: '雪', i: 'snow' };
+                if (code >= 80 && code <= 82) return { t: '阵雨', i: 'rain' };
+                if (code >= 85 && code <= 86) return { t: '阵雪', i: 'snow' };
+                if (code >= 95) return { t: '雷雨', i: 'storm' };
+                return { t: '—', i: 'cloud' };
+            }
+
+            const DAY_NAME = ['今天', '明天', '后天'];
+
+            function wxAdvice(day) {
+                const out = [];
+                const rainy = (day.rain >= 50) || (day.code >= 51 && day.code <= 82) || day.code >= 95;
+                const snowy = (day.code >= 71 && day.code <= 77) || (day.code >= 85 && day.code <= 86);
+                if (rainy || snowy) out.push('记得带伞');
+                if (snowy) out.push('路面滑，走慢点');
+                if (day.min <= 5) out.push('注意保暖');
+                if (day.max >= 32) out.push('注意防晒');
+                if (day.max - day.min >= 9) out.push('早晚温差大，带件外套');
+                return out;
+            }
+
+            function renderWeather(days, yest) {
+                $('wxDays').innerHTML = days.map((d, i) => {
+                    const k = wxKind(d.code);
+                    return `<div class="wx-day">
+                        <div class="d">${DAY_NAME[i] || d.date}</div>
+                        ${WX_ICON[k.i]}
+                        <div class="t">${Math.round(d.max)}°<small> / ${Math.round(d.min)}°</small></div>
+                        ${d.rain >= 40 ? `<div class="p">降水 ${d.rain}%</div>` : ''}
+                    </div>`;
+                }).join('');
+
+                // 和昨天比（和风没有历史数据，yest 为 null 时跳过）
+                let cmp = '';
+                if (yest) {
+                    const diff = Math.round(days[0].max - yest.max);
+                    cmp = diff === 0 ? '和昨天差不多' : `比昨天${diff > 0 ? '高' : '低'} ${Math.abs(diff)}°`;
+                    $('wxCompare').textContent = cmp;
+                }
+
+                /* 体感比气温差得多的时候单独提一句，避免「报的温度和身上感觉不一样」 */
+                const feels = days[0] && days[0].feelsMax != null
+                    ? Math.round(days[0].feelsMax - days[0].max) : 0;
+                if (Math.abs(feels) >= 3) {
+                    $('wxCompare').textContent = (cmp ? cmp + ' · ' : '') +
+                        `体感${feels > 0 ? '偏热' : '偏冷'} ${Math.abs(feels)}°`;
+                }
+
+                const tips = [];
+                days.forEach((d) => wxAdvice(d).forEach((t) => { if (tips.indexOf(t) < 0) tips.push(t); }));
+                if (!tips.length) tips.push('天气平稳，正常出行');
+                $('wxTip').innerHTML = tips.map((t) => `<em>${t}</em>`).join('<span class="dot">·</span>');
+
+                /* 手机上一句话就够，三天的图留在大屏 */
+                const t0 = days[0];
+                const k0 = wxKind(t0.code);
+                /* 「和昨天差不多」信息量低，手机那句里省掉 */
+                const cmpShort = cmp && cmp !== '和昨天差不多' ? cmp : '';
+                /* 和风用「·」，Open-Meteo 用「 - 」——一眼能看出这次的数来自哪 */
+                const sep = window.__wxSrc === 'qweather' ? ' · ' : ' - ';
+                $('wxLine').innerHTML = `今天 ${k0.t} ${Math.round(t0.max)}°/${Math.round(t0.min)}°` +
+                    (cmpShort ? sep + cmpShort : '') +
+                    (tips.length && tips[0] !== '天气平稳，正常出行' ? sep + tips[0] : '');
+
+                // 返校那天正好在预报里，就把当天的天气挂到返校时间上
+                function applyBackWx() {
+                    const g = gradeObj();
+                    const h = holidayOf(g);
+                    const backAt = h && h.back;
+                    if (!backAt) return;
+                    const backDate = (String(backAt).match(/^(\d{4}-\d{2}-\d{2})/) || [])[1];
+                    const hit = days.find((d) => d.date === backDate);
+                    const sub = document.getElementById('backWx');
+                    if (hit && sub) {
+                        const k = wxKind(hit.code);
+                        sub.textContent = `当天${k.t} ${Math.round(hit.max)}°/${Math.round(hit.min)}°` +
+                            (wxAdvice(hit).length ? `，${wxAdvice(hit)[0]}` : '');
+                        sub.hidden = false;
+                    }
+                }
+                window.__applyBackWx = applyBackWx;
+                applyBackWx();
+            }
+
+            async function loadWeather() {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(WX.key) || 'null');
+                    if (cached && Date.now() - cached.t < 3600 * 1000) return cached;
+                } catch (e) { }
+
+                /* 先试和风，成功就用它 */
+                try {
+                    const qw = await loadQWeather();
+                    try { localStorage.setItem(WX.key, JSON.stringify(qw)); } catch (e) { }
+                    return qw;
+                } catch (e) {
+                    console.info('和风不可用，改用 Open-Meteo：', e.message);
+                }
+
+                const url = 'https://api.open-meteo.com/v1/forecast' +
+                    `?latitude=${WX.lat}&longitude=${WX.lon}` +
+                    '&daily=weather_code,temperature_2m_max,temperature_2m_min,' +
+                    'apparent_temperature_max,apparent_temperature_min,precipitation_probability_max' +
+                    '&past_days=1&forecast_days=3&timezone=Asia%2FShanghai';
+
+                const res = await fetch(url, { cache: 'no-store' });
+                const json = await res.json();
+                const d = json.daily;
+
+                const all = d.time.map((date, i) => ({
+                    date,
+                    code: d.weather_code[i],
+                    max: d.temperature_2m_max[i],          // 实际气温，不是体感
+                    min: d.temperature_2m_min[i],
+                    feelsMax: d.apparent_temperature_max[i],
+                    feelsMin: d.apparent_temperature_min[i],
+                    rain: d.precipitation_probability_max[i] || 0
+                }));
+
+                const payload = { t: Date.now(), src: 'open-meteo', yest: all[0], days: all.slice(1) };
+                try { localStorage.setItem(WX.key, JSON.stringify(payload)); } catch (e) { }
+                return payload;
+            }
+
+            (async function () {
+                try {
+                    const wx = await loadWeather();
+                    window.__wxSrc = wx.src || 'open-meteo';
+                    renderWeather(wx.days, wx.yest);
+                    $('cdWeather').hidden = false;
+                } catch (e) {
+                    console.warn('天气获取失败', e);
+                    $('cdWeather').hidden = false;
+                    $('wxTip').innerHTML = '<em>天气没拿到，稍后再试</em>';
+                    $('wxCompare').textContent = '';
+                }
+            })();
+
+            /* 「今天」首屏条数固定，避免内容一多就把别的模块顶下去 */
+            /* 5 条以内全显示；再多就收在「还有 N 条」里，高度不会无限长 */
+            const TODAY_MAX = 5;
+            /* 杂谈：内容先空着，有内容再填 */
+            const talks = Array.isArray(notices.essays) ? notices.essays : [];
+            const talkList = $('talkList');
+            if (talkList) {
+                talkList.className = talks.length ? 'list stagger' : 'list';
+                talkList.innerHTML = talks.length
+                    ? talks.map((t, i) => {
+                        /* 独立页（诗歌）走 url；普通杂谈走 essay.html?id= */
+                        const raw = t.url || (t.body ? `/pages/essay.html?id=${t.id}` : '');
+                        /* 站内路径统一补一个前导斜杠（数据里可能已带 /），外链原样用 */
+                        const href = raw
+                            ? (/^(?:https?:)?\/\//.test(raw) ? raw : '/' + raw.replace(/^\/+/, ''))
+                            : '';
+                        const inner = `<span class="ui-tag">${t.tag || '杂谈'}</span>` +
+                            `<span class="ui-entry__body">` +
+                            `<span class="ui-entry__title">${t.title}</span>` +
+                            (t.note ? `<span class="ui-entry__sub">${t.note}</span>` : '') +
+                            `</span>`;
+                        if (href) {
+                            return `<li style="--i:${i}">` +
+                                `<a class="ui-entry ui-entry--link" href="${href}">${inner}` +
+                                `<span class="ui-entry__arrow" aria-hidden="true">→</span></a></li>`;
+                        }
+                        return `<li style="--i:${i}"><div class="ui-entry">${inner}</div></li>`;
+                    }).join('')
+                    : '<li><div class="ui-entry"><span class="ui-entry__body"><span class="ui-entry__title">还没有内容</span><span class="ui-entry__sub">以后会在这里写点别的</span></span></div></li>';
+            }
+
+            /* 首页只放 7 天内的，更早的去通知页看 */
+            const KEEP_DAYS = 7;
+            function daysAgo(str) {
+                if (!str) return 0;
+                const [m, d] = str.split('-').map(Number);
+                const now = new Date();
+                let dt = new Date(now.getFullYear(), m - 1, d);
+                if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
+                return (now - dt) / 86400000;
+            }
+
+
+
+            /* 作废和过期的都不进首页，避免旧安排被当成当前安排 */
+            const isDead = (n) => n.status === 'revoked' ||
+                (n.until && new Date(n.until + 'T23:59:59+08:00').getTime() < Date.now());
+
+            const freshNews = notices.news
+                .filter((n) => !isDead(n) && daysAgo(n.date) <= KEEP_DAYS)
+                .slice(0, 3);
+            const newsEl = $('newsList');
+
+            if (dataFailed) {
+                newsEl.className = 'list';
+                newsEl.innerHTML = '<li><div class="ui-entry"><span class="ui-entry__body"><span class="ui-entry__title">通知加载失败</span><span class="ui-entry__sub"><button class="ui-btn ui-btn--link ui-btn--sm" type="button" onclick="location.reload()">重试</button></span></span></div></li>';
+            } else if (!freshNews.length) {
+                newsEl.className = 'list';
+                newsEl.innerHTML = '<li><div class="ui-entry"><span class="ui-entry__body"><span class="ui-entry__title">最近 7 天没有新通知</span><span class="ui-entry__sub">更早的在通知页</span></span></div></li>';
+            } else {
+                newsEl.className = 'list stagger';
+                newsEl.innerHTML = freshNews.map((n, i) => `
+                    <li style="--i:${i}">
+                        <div class="ui-entry-fold" data-ui-fold>
+                            <button class="ui-entry ui-entry-fold__head" type="button" aria-expanded="false">
+                                <span class="ui-tag">${n.tag}</span>
+                                <span class="ui-entry__body">
+                                    <span class="ui-entry__title">${n.title}</span>
+                                    <span class="ui-entry__sub">${n.source} · ${n.date}${n.time ? ' ' + n.time : ''}</span>
+                                </span>
+                                <svg class="ui-entry__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+                            <div class="ui-entry-fold__panel">
+                                <p class="ui-entry-fold__body">${n.summary || '暂无摘要'}</p>
+                                ${n.link ? `<a class="ui-entry-fold__link" href="/${n.link}" target="_blank" rel="noopener">查看原文 ↗</a>` : ''}
+                            </div>
+                        </div>
+                    </li>`).join('');
+                if (window.UI && UI.init) UI.init(newsEl);
+            }
+
+            renderChips();
+            paintCd();
+            renderRumors();
+
+            /* ---------- 投稿：走统一的邮箱引导 ---------- */
+            $('submitTile').addEventListener('click', () => {
+                if (window.openMailGuide) {
+                    window.openMailGuide({
+                        subject: 'ZDYZ Unofficial 投稿',
+                        body: '（写在这里）\n\n——\n投稿人（可匿名）：'
+                    });
+                }
+            });
+        })();
+    </script>
+
+
+    <div class="fs-overlay" id="fsNotice" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+        <div class="fs-card" id="fsCard" tabindex="-1">
+            <button class="fs-close" id="fsClose" type="button" aria-label="关闭公告">✕</button>
+            <div class="fs-top">
+                <span class="fs-tag" id="fsTag">站点</span>
+                <span id="fsDate"></span>
+            </div>
+            <h2 class="fs-title" id="fsTitle"></h2>
+            <div class="fs-body" id="fsBody"></div>
+            <div class="fs-actions">
+                <a class="fs-btn" id="fsLink" href="#" hidden></a>
+                <button class="fs-btn fs-ghost" id="fsOk" type="button">知道了</button>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+<script>
+    /* 首页全屏公告：由 data/notice.json 控制；同一 id 只弹一次（localStorage）
+       ?notice=1 强制预览；?notice=0 不弹 */
+    (function () {
+        const box = document.getElementById('fsNotice');
+        if (!box) return;
+        const params = new URLSearchParams(location.search);
+        if (params.get('notice') === '0') return;
+        const force = params.get('notice') === '1';
+        const KEY = 'zdyz.notice.seen';
+
+        function esc(t) {
+            return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function todayCN() {
+            try {
+                return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+            } catch (e) {
+                return new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function close() {
+            box.hidden = true;
+            document.body.style.overflow = '';
+            document.removeEventListener('keydown', onKey);
+        }
+
+        function onKey(e) { if (e.key === 'Escape') close(); }
+
+        fetch('/data/notice.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                if (!d || !d.id || !d.title) return;
+                if (!d.enabled && !force) return;
+                if (d.until && todayCN() > d.until) return;
+
+                let seen = '';
+                try { seen = localStorage.getItem(KEY) || ''; } catch (e) { }
+                if (!force && seen === d.id) return;
+
+                document.getElementById('fsTag').textContent = d.tag || '通知';
+                document.getElementById('fsDate').textContent = d.date || '';
+                document.getElementById('fsTitle').textContent = d.title;
+                document.getElementById('fsBody').innerHTML = String(d.body || '')
+                    .split(/\n+/)
+                    .map((x) => x.trim())
+                    .filter(Boolean)
+                    .map((x) => `<p>${esc(x)}</p>`)
+                    .join('');
+                const link = document.getElementById('fsLink');
+                if (d.link) {
+                    link.href = d.link;
+                    link.textContent = d.linkText || '查看详情 →';
+                    link.hidden = false;
+                }
+
+                const markSeen = () => {
+                    try { localStorage.setItem(KEY, d.id); } catch (e) { }
+                };
+                if (d.link) link.addEventListener('click', markSeen);
+                document.getElementById('fsOk').addEventListener('click', () => { markSeen(); close(); });
+                document.getElementById('fsClose').addEventListener('click', () => { markSeen(); close(); });
+                box.addEventListener('click', (e) => { if (e.target === box) { markSeen(); close(); } });
+                document.addEventListener('keydown', onKey);
+
+                box.hidden = false;
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    const card = document.getElementById('fsCard');
+                    if (card) card.focus({ preventScroll: true });
+                }, 60);
+            })
+            .catch(() => { });
+    })();
+</script>

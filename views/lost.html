@@ -1,0 +1,273 @@
+<style>
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-top: 14px;
+        }
+
+
+        .ui-entry--dim .ui-entry__title { text-decoration: line-through; }
+
+        /* 图片画廊样式在 ui-kit.css（ui-gallery），这里只留位置间距 */
+        .ui-entry .ui-gallery { margin-top: 8px; }
+
+        .note {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            color: var(--warn);
+        }
+
+        .sync-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-soft);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+        }
+
+        .sync-note svg {
+            width: 13px;
+            height: 13px;
+            flex: 0 0 auto;
+        }
+
+        .contact {
+            margin-top: 5px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .submit-card {
+            margin-top: 22px;
+            margin-bottom: 10px;
+            padding: 18px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .submit-card p {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .lost-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 16px 2px 8px;
+        }
+
+        .count { font-size: 11.5px; color: var(--muted); margin: 0; }
+    
+</style>
+    <div class="wrap">
+        <header>
+            <a class="brand" href="/index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="/index.html">← 回首页</a>
+        </header>
+
+        <div class="page-title">
+            <h1>失物招领</h1>
+            <p>丢了东西、捡到东西，都可以发上来。联系方式只留班级或姓名，别写手机号。</p>
+            <p class="sync-note" id="syncNote" hidden></p>
+        </div>
+
+        <div class="tabs ui-chips" id="tabs"></div>
+
+        <div class="lost-bar">
+            <div class="count" id="count"></div>
+            <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" id="histToggle" hidden aria-expanded="false">查看历史记录</button>
+        </div>
+        <ul class="list stagger" id="list"><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li><li class="ui-skeleton ui-skeleton--row"></li></ul>
+        <div id="empty" class="ui-empty" hidden>这里还没有记录</div>
+
+        <div class="submit-card">
+            <p>有要发的，直接发邮件，标题写「失物-寻找」或「失物-拾到」，<br>内容写清物品、地点、时间和联系方式。</p>
+            <a class="ui-btn ui-btn--primary" id="mailBtn" href="#">发邮件</a>
+        </div>
+
+        <footer>
+            <a class="foot-link" href="/index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="/pages/about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+    <script>
+        (async function () {
+            const tabsEl = document.getElementById('tabs');
+            const listEl = document.getElementById('list');
+            const countEl = document.getElementById('count');
+            const emptyEl = document.getElementById('empty');
+
+            let DATA = { items: [] };
+            let ITEMS;
+            try {
+                DATA = await (await fetch('/data/lost.json', { cache: 'no-store' })).json();
+                ITEMS = DATA.items || [];
+            } catch (e) {
+                emptyEl.hidden = false;
+                emptyEl.textContent = '数据加载失败，稍后再试';
+                return;
+            }
+
+            const syncEl = document.getElementById('syncNote');
+            if (DATA.note) {
+                syncEl.innerHTML =
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+                    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>' +
+                    DATA.note;
+                syncEl.hidden = false;
+            }
+
+            if (!ITEMS.length) {
+                listEl.innerHTML = '';          // 清掉骨架
+                tabsEl.hidden = true;
+                countEl.textContent = '';
+                emptyEl.hidden = false;
+                emptyEl.innerHTML = '失物信息待补充<br>有要找的、捡到的都可以发邮件';
+                bindMail();
+                return;
+            }
+
+            const FILTERS = ['全部', '寻找', '拾到'];
+            let current = '全部';
+            let showHistory = false;
+
+            function renderTabs() {
+                tabsEl.innerHTML = FILTERS.map((f) => {
+                    const pool = showHistory ? ITEMS : ITEMS.filter(fresh);
+                    const n = f === '全部' ? pool.length : pool.filter((i) => i.kind === f).length;
+                    return `<button class="ui-chip${f === current ? ' is-active' : ''}" type="button" aria-pressed="${f === current}" data-filter="${f}">
+                        ${f}<span style="opacity:.6;margin-left:4px">${n}</span>
+                    </button>`;
+                }).join('');
+
+                tabsEl.querySelectorAll('.ui-chip').forEach((c) => {
+                    c.addEventListener('click', () => {
+                        current = c.dataset.filter;
+                        renderTabs();
+                        renderList();
+                    });
+                });
+            }
+
+            /* 默认只展示 7 天内的；更早的默认收起，可点「查看历史记录」展开全部 */
+            const KEEP_DAYS = 7;
+
+            function daysAgo(str) {
+                if (!str) return 0;
+                const [m, d] = str.split('-').map(Number);
+                const now = new Date();
+                let dt = new Date(now.getFullYear(), m - 1, d);
+                if (dt - now > 86400000) dt = new Date(now.getFullYear() - 1, m - 1, d);
+                return (now - dt) / 86400000;
+            }
+
+            function fresh(item) {
+                return daysAgo(item.date) <= KEEP_DAYS;
+            }
+
+            const histBtn = document.getElementById('histToggle');
+            if (histBtn) {
+                histBtn.addEventListener('click', () => {
+                    showHistory = !showHistory;
+                    renderTabs();
+                    renderList();
+                });
+            }
+
+            const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/>' +
+                '<path d="m4.5 17 4.8-4.4 3.4 3 2.6-2.2L19.5 17"/></svg>';
+
+            function pics(item) {
+                const list = (item.imgs && item.imgs.length) ? item.imgs : (item.img ? [item.img] : []);
+                if (!list.length) return '';
+                return '<div class="ui-gallery" data-ui-gallery data-ui-gallery-imgs=\'' +
+                    JSON.stringify(list).replace(/'/g, '&#39;') + '\'>' +
+                    '<button class="ui-gallery__btn" type="button" aria-expanded="false">' +
+                    IMG_ICON + '<span data-ui-gallery-label>查看图片 · ' + list.length + ' 张</span></button>' +
+                    '<div class="ui-gallery__box" hidden></div></div>';
+            }
+
+            function renderList() {
+                const oldCount = ITEMS.filter((i) => !fresh(i)).length;
+                if (histBtn) {
+                    histBtn.hidden = oldCount === 0;
+                    histBtn.textContent = showHistory ? `只看近 ${KEEP_DAYS} 天` : `查看历史记录（${oldCount} 条）`;
+                    histBtn.setAttribute('aria-expanded', showHistory ? 'true' : 'false');
+                }
+
+                const items = ITEMS
+                    .filter((i) => showHistory || fresh(i))
+                    .filter((i) => current === '全部' || i.kind === current);
+
+                countEl.textContent = showHistory
+                    ? `共 ${items.length} 条 · 含历史记录`
+                    : (items.length ? `共 ${items.length} 条 · 只展示 ${KEEP_DAYS} 天内的` : `只展示 ${KEEP_DAYS} 天内的`);
+                emptyEl.hidden = items.length > 0;
+                if (!items.length) {
+                    emptyEl.innerHTML = (!showHistory && oldCount > 0)
+                        ? `最近 ${KEEP_DAYS} 天没有新记录<br>可以点上方「查看历史记录」看更早的`
+                        : '这里还没有记录';
+                }
+
+                listEl.innerHTML = items.map((item, idx) => {
+                    const i = item;
+                    const resolved = i.status === '已找回';
+                    const stale = !fresh(i);
+                    const tagCls = i.kind === '寻找' ? 'warn' : 'ok';
+                    return `
+                    <li style="--i:${idx}">
+                        <div class="ui-entry ui-entry--top${resolved ? ' ui-entry--dim' : ''}">
+                            <span class="ui-tag ui-tag--${tagCls}">${i.kind}</span>
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">${i.title}</span>
+                                <span class="ui-entry__meta">
+                                    <span>${i.place}</span>
+                                    <span>${i.date}</span>
+                                    <span>${i.status}</span>
+                                    ${stale ? `<span class="ui-tag ui-tag--neutral">超过 ${KEEP_DAYS} 天</span>` : ''}
+                                </span>
+                                <span class="contact">联系方式：${i.contact}</span>
+                                ${i.note ? `<span class="note">${i.note}</span>` : ''}
+                                ${pics(i)}
+                            </span>
+                        </div>
+                    </li>`;
+                }).join('');
+                if (window.UI && UI.init) UI.init(listEl);
+            }
+
+            bindMail();
+            renderTabs();
+            renderList();
+
+            function bindMail() {
+                const subject = encodeURIComponent('失物投稿');
+                const body = encodeURIComponent(
+                    '类型（寻找/拾到）：\n物品：\n地点：\n时间：\n联系方式：\n\n（可附照片链接）'
+                );
+                document.getElementById('mailBtn').href =
+                    `mailto:suyulin1596@gmail.com?subject=${subject}&body=${body}`;
+            }
+        })();
+    </script>

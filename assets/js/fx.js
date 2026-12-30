@@ -15,13 +15,13 @@
     /* ?fx=1 临时打开，?fx=0 临时关闭，方便调试；页面导航已经算好的 fcfg 优先（含烟花默认日） */
     function enabled() {
         if (document.documentElement.hasAttribute('data-fxlab')) return true;
-        if (fcfg) return fcfg.on && fcfg.mode !== 'fireworks';
+        if (fcfg) return fcfg.on && (fcfg.mode === 'snow' || !fcfg.mode);
         const q = params.get('fx');
         if (q === '1') return true;
         if (q === '0') return false;
         try {
             if (localStorage.getItem('zdyz.fx') !== 'on') return false;
-            return (localStorage.getItem('zdyz.fx.mode') || 'snow') !== 'fireworks';
+            return (localStorage.getItem('zdyz.fx.mode') || 'snow') === 'snow';
         } catch (e) { return false; }
     }
 

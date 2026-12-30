@@ -1,0 +1,224 @@
+<style>
+        .search-page-bar { margin-top: 16px; }
+
+        .clear {
+            flex: 0 0 auto;
+            border: 0;
+            background: var(--bg-soft);
+            color: var(--muted);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            corner-shape: round;
+            font-size: 14px;
+            line-height: 1;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .clear[hidden] { display: none; }
+
+        .hints {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .hints button {
+            font: inherit;
+            font-size: 12px;
+            padding: 5px 11px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .hints button:hover { color: var(--ink); border-color: var(--muted); }
+
+        .result-head {
+            margin: 20px 2px 10px;
+            font-size: var(--fs-meta);
+            color: var(--muted);
+        }
+
+        #results .ui-entry { margin-bottom: 8px; }
+
+        .ui-entry .type {
+            flex: 0 0 auto;
+        }
+
+        mark {
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        .tips {
+            margin-top: 22px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+    
+</style>
+    <div class="wrap">
+        <header>
+            <a class="brand" href="/index.html">
+                <div class="mark">Z</div>
+                <div><b>ZDYZ</b><span>Unofficial</span></div>
+            </a>
+            <a class="back" href="/index.html">← 回首页</a>
+        </header>
+
+        <div class="page-title">
+            <h1>搜索</h1>
+            <p>通知、资料、失物，都能在这一页搜。</p>
+        </div>
+
+        <div class="ui-search ui-search--lg search-page-bar">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16.2 16.2 4.3 4.3" />
+            </svg>
+            <input id="q" type="search" placeholder="试试「放假」「数学」「雨伞」" autocomplete="off"
+                enterkeyhint="search" aria-label="搜索关键词">
+            <button class="clear" id="clear" type="button" aria-label="清空" hidden>×</button>
+        </div>
+
+        <div class="hints" id="hints"></div>
+
+        <div id="results"></div>
+
+        <p class="tips" id="tips">支持多个关键词，用空格隔开，比如「高三 数学」。</p>
+
+        <footer>
+            <a class="foot-link" href="/index.html">首页</a>
+            <span class="foot-dot">·</span>
+            <a class="foot-link" href="/pages/about.html">关于</a>
+            <br>
+            本站由学生自发维护，与学校官方无关
+        </footer>
+    </div>
+
+
+    <script>
+        (function () {
+            const qEl = document.getElementById('q');
+            const clearEl = document.getElementById('clear');
+            const hintsEl = document.getElementById('hints');
+            const resultsEl = document.getElementById('results');
+            const tipsEl = document.getElementById('tips');
+
+            let INDEX = [];
+            let ready = false;
+
+            const strip = (s) => String(s || '').toLowerCase();
+
+            function add(type, title, desc, href, extra) {
+                INDEX.push({
+                    type, title, desc, href,
+                    hay: strip([title, desc, type, extra].filter(Boolean).join(' '))
+                });
+            }
+
+            /* ---------- 先让输入框能用，数据后到 ---------- */
+            const HINTS = ['放假', '数学', '雨伞', '高三'];
+            hintsEl.innerHTML = HINTS.map((h) => `<button type="button" data-q="${h}">${h}</button>`).join('');
+            hintsEl.querySelectorAll('button').forEach((b) => {
+                b.addEventListener('click', () => {
+                    qEl.value = b.dataset.q;
+                    run();
+                });
+            });
+
+            qEl.addEventListener('input', run);
+            clearEl.addEventListener('click', () => {
+                qEl.value = '';
+                qEl.focus();
+                run();
+            });
+
+            const params = new URLSearchParams(location.search);
+            if (params.get('q')) qEl.value = params.get('q');
+            setTimeout(() => { if (!qEl.value) qEl.focus(); }, 120);
+            run();
+
+            function esc(s) {
+                return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            }
+
+            function mark(text, tokens) {
+                let out = esc(text);
+                tokens.forEach((t) => {
+                    if (!t) return;
+                    const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                    out = out.replace(re, '<mark>$1</mark>');
+                });
+                return out;
+            }
+
+            function run() {
+                const raw = qEl.value.trim();
+                clearEl.hidden = !raw;
+
+                if (!raw) {
+                    resultsEl.innerHTML = '';
+                    tipsEl.textContent = '支持多个关键词，用空格隔开，比如「高三 数学」。';
+                    return;
+                }
+
+                if (!ready) {
+                    resultsEl.innerHTML = '<div class="ui-empty">正在加载…</div>';
+                    return;
+                }
+
+                const tokens = raw.split(/\s+/).filter(Boolean).map(strip);
+                const hits = INDEX.filter((it) => tokens.every((t) => it.hay.indexOf(t) >= 0));
+
+                if (!hits.length) {
+                    resultsEl.innerHTML = `<div class="ui-empty">没找到「${esc(raw)}」<br>换个说法试试</div>`;
+                    tipsEl.textContent = '';
+                    return;
+                }
+
+                resultsEl.innerHTML = `<div class="result-head">找到 ${hits.length} 条</div>` +
+                    hits.slice(0, 40).map((it, i) => `
+                        <a class="ui-entry ui-entry--link ui-entry--top" href="/${it.href}" style="--i:${i}">
+                            <span class="ui-tag type">${it.type}</span>
+                            <span class="ui-entry__body">
+                                <span class="ui-entry__title">${mark(it.title, tokens)}</span>
+                                <span class="ui-entry__meta">${mark(it.desc, tokens)}</span>
+                            </span>
+                        </a>`).join('');
+
+                tipsEl.textContent = '';
+            }
+
+            /* ---------- 数据 ---------- */
+            Promise.all([
+                fetch('/data/notices.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+                fetch('/data/materials.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+                fetch('/data/lost.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))
+            ]).then(function ([nt, mats, lost]) {
+                (nt.news || []).forEach((n) =>
+                    add('通知', n.title, n.summary || '', '/pages/notices.html', `${n.source} ${n.tag} ${n.date}`));
+                (nt.rumors || []).forEach((r) =>
+                    add('小道消息', r.text, '未经证实', '/index.html', r.src));
+                (mats.items || []).forEach((m) =>
+                    add('资料', m.title, `${m.subject} · ${m.grade} · ${m.type}`,
+                        m.url && m.url !== '#' ? m.url : '/pages/materials.html', m.subject));
+                (lost.items || []).forEach((l) =>
+                    add('失物', l.title, `${l.kind} · ${l.place} · ${l.date}`, '/pages/lost.html', l.status));
+                ready = true;
+                run();
+            }).catch(function () {
+                tipsEl.textContent = '搜索数据加载失败，稍后再试';
+            });
+        })();
+    </script>
