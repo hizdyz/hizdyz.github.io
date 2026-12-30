@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>主题切换样板 · ZDYZ</title>
+    <meta name="description" content="主题切换样板：横滑预览卡片选主题，底部效果面板调模糊与动效。">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: #050506;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            color: #fff;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button { font: inherit; color: inherit; }
+
+        .tl {
+            /* 沿用站点设计规范：主题蓝取样色、幂出曲线、--dur / --dur-fast 时长 */
+            --tl-accent: #0090fe;
+            --tl-ease: cubic-bezier(.33, 1, .68, 1);
+            --tl-dur: .26s;
+            --tl-dur-fast: .18s;
+            height: 100vh;
+            height: 100dvh;
+            display: grid;
+            place-items: center;
+            background: #050506;
+        }
+
+        .tl-stage {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            overflow: hidden;
+        }
+
+        @media (min-width: 600px) {
+            .tl-stage {
+                height: min(900px, calc(100dvh - 48px));
+                border-radius: 44px;
+                box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 34px 90px rgba(0, 0, 0, .65);
+            }
+        }
+
+        /* ---------- 顶栏 ---------- */
+        .tl-top {
+            flex: 0 0 auto;
+            height: 58px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tl-pill {
+            min-width: 68px;
+            height: 36px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform var(--tl-dur-fast) var(--tl-ease), background var(--tl-dur-fast) ease, opacity var(--tl-dur-fast) ease;
+        }
+
+        .tl-pill:active { transform: scale(.96); opacity: .85; }
+
+        .tl-pill--dark { background: #2c2c2e; color: #fff; }
+
+        .tl-pill--blue { background: var(--tl-accent); color: #fff; }
+
+        .tl-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: .02em;
+        }
+
+        /* ---------- 壁纸（主题预览） ---------- */
+        .tl-w--default {
+            background:
+                radial-gradient(120% 85% at 82% 8%, rgba(255, 255, 255, .9), transparent 58%),
+                radial-gradient(90% 70% at 8% 92%, rgba(108, 150, 196, .55), transparent 62%),
+                linear-gradient(165deg, #8fa8c2 0%, #c6d8e9 48%, #eff5fb 100%);
+        }
+
+        .tl-w--ink {
+            background:
+                radial-gradient(rgba(96, 72, 44, .15) 1px, transparent 1.3px) 0 0 / 9px 9px,
+                radial-gradient(110% 80% at 86% 6%, rgba(255, 249, 234, .92), transparent 58%),
+                radial-gradient(90% 70% at 6% 96%, rgba(173, 138, 96, .38), transparent 60%),
+                linear-gradient(165deg, #c7b08e 0%, #e7d7be 52%, #f7f0e1 100%);
+        }
+
+        .tl-w--snow {
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, .95) 1.5px, transparent 2px) 4px 6px / 38px 42px,
+                radial-gradient(circle, rgba(255, 255, 255, .85) 1px, transparent 1.4px) 22px 26px / 28px 32px,
+                radial-gradient(circle, rgba(255, 255, 255, .7) .8px, transparent 1.2px) 12px 14px / 19px 23px,
+                radial-gradient(110% 80% at 80% 6%, rgba(255, 255, 255, .5), transparent 55%),
+                linear-gradient(170deg, #8ea9c5 0%, #c1d5e8 45%, #eef4fa 100%);
+        }
+
+        .tl-w--snow::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 24%;
+            background: linear-gradient(#e2ecf5, #c3d5e6);
+            clip-path: polygon(0 62%, 16% 40%, 33% 58%, 52% 32%, 70% 55%, 86% 36%, 100% 50%, 100% 100%, 0 100%);
+        }
+
+        .tl-w--fireworks {
+            background:
+                radial-gradient(circle at 72% 20%, rgba(255, 118, 150, .95) 0, rgba(255, 118, 150, .32) 6%, transparent 19%),
+                radial-gradient(circle at 28% 30%, rgba(255, 205, 110, .95) 0, rgba(255, 205, 110, .3) 5%, transparent 17%),
+                radial-gradient(circle at 58% 50%, rgba(96, 212, 255, .86) 0, rgba(96, 212, 255, .26) 5%, transparent 16%),
+                radial-gradient(circle at 18% 56%, rgba(170, 140, 255, .68) 0, transparent 15%),
+                linear-gradient(180deg, #04060c 0%, #0b1326 55%, #1a2338 100%);
+        }
+
+        .tl-w--fireworks::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 20%;
+            background: #070b14;
+            clip-path: polygon(0 100%, 0 64%, 6% 64%, 6% 42%, 11% 42%, 11% 60%, 17% 60%, 17% 32%, 22% 32%, 22% 56%, 28% 56%, 28% 46%, 33% 46%, 33% 66%, 40% 66%, 40% 38%, 45% 38%, 45% 58%, 52% 58%, 52% 28%, 57% 28%, 57% 52%, 63% 52%, 63% 44%, 68% 44%, 68% 62%, 74% 62%, 74% 36%, 79% 36%, 79% 56%, 86% 56%, 86% 48%, 91% 48%, 91% 64%, 100% 64%, 100% 100%);
+        }
+
+        .tl-w--sky {
+            background:
+                radial-gradient(ellipse 34% 6% at 28% 60%, rgba(255, 255, 255, .62), transparent 70%),
+                radial-gradient(ellipse 26% 5% at 72% 72%, rgba(255, 255, 255, .45), transparent 70%),
+                radial-gradient(circle at 70% 24%, #fffdf4 0 3.6%, rgba(255, 246, 219, .9) 6%, rgba(255, 214, 150, .4) 16%, transparent 35%),
+                linear-gradient(180deg, #3d7db7 0%, #6ea8d5 38%, #b6d2e6 66%, #ead9c0 92%, #f3dfc4 100%);
+        }
+
+        /* ---------- 卡片轨道 ---------- */
+        .tl-rail {
+            --blur: 0px;
+            --ws: 1.08;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 4px calc(50% - 143px) 14px;
+            scroll-behavior: smooth;
+        }
+
+        .tl-rail::-webkit-scrollbar { display: none; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tl-rail { scroll-behavior: auto; }
+            .tl-card-inner, .tl-wall, .tl-thumb-pic, .tl-switch, .tl-switch::after, .tl-toast, .tl-pill { transition: none; }
+            .tl-rail.is-3d .tl-card-inner { transform: none; }
+        }
+
+        .tl-card {
+            --rx: 0;
+            --ry: 0;
+            position: relative;
+            flex: 0 0 286px;
+            scroll-snap-align: center;
+            border-radius: 38px;
+            overflow: hidden;
+            corner-shape: superellipse(1.2);
+            background: #15171c;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .58);
+            color: var(--tl-ink, #fff);
+            isolation: isolate;
+            perspective: 900px;
+        }
+
+        .tl-card--default { --tl-ink: #fff; --tl-line: rgba(255, 255, 255, .5); --tl-entry: rgba(255, 255, 255, .26); --tl-shadow: 0 2px 14px rgba(28, 58, 90, .3); }
+        .tl-card--ink { --tl-ink: #3c3021; --tl-line: rgba(60, 48, 33, .32); --tl-entry: rgba(255, 255, 255, .42); --tl-shadow: 0 1px 10px rgba(90, 70, 40, .18); }
+        .tl-card--snow { --tl-ink: #fff; --tl-line: rgba(255, 255, 255, .55); --tl-entry: rgba(255, 255, 255, .28); --tl-shadow: 0 2px 14px rgba(38, 68, 100, .32); }
+        .tl-card--fireworks { --tl-ink: #fff; --tl-line: rgba(255, 255, 255, .42); --tl-entry: rgba(255, 255, 255, .12); --tl-shadow: 0 2px 16px rgba(0, 0, 0, .55); }
+        .tl-card--sky { --tl-ink: #fff; --tl-line: rgba(255, 255, 255, .55); --tl-entry: rgba(255, 255, 255, .26); --tl-shadow: 0 2px 14px rgba(18, 48, 88, .3); }
+
+        .tl-wall {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            filter: blur(var(--blur, 0px));
+            transform: translate(calc(var(--rx) * -7px), calc(var(--ry) * -7px)) scale(var(--ws, 1.08));
+            transition: transform var(--tl-dur) var(--tl-ease), filter var(--tl-dur) linear;
+            will-change: transform, filter;
+        }
+
+        .tl-card-inner {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 16px 14px 18px;
+            transition: transform var(--tl-dur) var(--tl-ease);
+            transform-style: preserve-3d;
+        }
+
+        /* 3D 壁纸：卡片跟随指针轻倾，壁纸反向位移出景深 */
+        .tl-rail.is-3d .tl-card-inner {
+            transform: rotateX(calc(var(--ry) * -3.5deg)) rotateY(calc(var(--rx) * 4.5deg));
+        }
+
+        .tl-rail.is-3d .tl-wall {
+            transition: transform .12s linear, filter .25s linear;
+        }
+
+        .tl-lock-time {
+            border: 1.5px solid var(--tl-line);
+            border-radius: 26px;
+            padding: 10px 8px 4px;
+            text-align: center;
+        }
+
+        .tl-date {
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: .02em;
+            opacity: .86;
+            text-shadow: var(--tl-shadow);
+        }
+
+        /* 纸感主题用衬线数字，呼应站点纸感的 --font-display: serif */
+        .tl-card--ink .tl-clock,
+        .tl-card--ink .tl-date {
+            font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+            letter-spacing: 0;
+        }
+
+        .tl-clock {
+            margin-top: 2px;
+            font-size: 62px;
+            line-height: 1.02;
+            font-weight: 700;
+            letter-spacing: -.02em;
+            font-variant-numeric: tabular-nums;
+            text-shadow: var(--tl-shadow);
+        }
+
+        /* 小组件框只占上半段，下面留出壁纸，接近锁屏卡片比例 */
+        .tl-lock-widget {
+            flex: 0 0 auto;
+            height: 34%;
+            max-height: 170px;
+            min-height: 112px;
+            border: 1.5px solid var(--tl-line);
+            border-radius: 26px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tl-entry {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: var(--tl-entry);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+
+        .tl-entry b {
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.3;
+            text-shadow: var(--tl-shadow);
+        }
+
+        .tl-entry span {
+            font-size: 11px;
+            line-height: 1.5;
+            opacity: .76;
+            text-shadow: var(--tl-shadow);
+        }
+
+        .tl-lock-bottom {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 6px;
+        }
+
+        .tl-round {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            corner-shape: round;
+            display: grid;
+            place-items: center;
+            color: var(--tl-ink);
+            background: var(--tl-entry);
+            border: 1.5px solid var(--tl-line);
+        }
+
+        .tl-round svg { width: 20px; height: 20px; }
+
+        /* ---------- 底部效果面板 ---------- */
+        .tl-panel {
+            flex: 0 0 auto;
+            position: relative;
+            z-index: 5;
+            background: rgba(28, 28, 30, .96);
+            -webkit-backdrop-filter: blur(24px);
+            backdrop-filter: blur(24px);
+            border-radius: 30px 30px 0 0;
+            corner-shape: superellipse(1.2);
+            padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+            box-shadow: 0 -12px 34px rgba(0, 0, 0, .45);
+        }
+
+        .tl-handle {
+            width: 38px;
+            height: 5px;
+            margin: 0 auto 8px;
+            border-radius: 999px;
+            background: rgba(235, 235, 245, .3);
+        }
+
+        .tl-panel-title {
+            margin: 0 0 12px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .tl-panel-in { padding: 0 18px; }
+
+        .tl-blur-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            color: rgba(235, 235, 245, .62);
+            margin-bottom: 2px;
+        }
+
+        .tl-blur-head output {
+            font-size: 11.5px;
+            font-variant-numeric: tabular-nums;
+            color: rgba(235, 235, 245, .48);
+        }
+
+        .tl-range {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            width: 100%;
+            height: 28px;
+            margin: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .tl-range::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--tl-accent) var(--p, 0%), rgba(235, 235, 245, .2) var(--p, 0%));
+        }
+
+        .tl-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            margin-top: -10px;
+            border: 0;
+            border-radius: 50%;
+            corner-shape: round;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .32), 0 0 0 .5px rgba(0, 0, 0, .06);
+            transition: transform var(--tl-dur-fast);
+        }
+
+        .tl-range:active::-webkit-slider-thumb { transform: scale(1.08); }
+
+        .tl-range::-moz-range-track {
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(235, 235, 245, .2);
+        }
+
+        .tl-range::-moz-range-progress {
+            height: 4px;
+            border-radius: 999px;
+            background: var(--tl-accent);
+        }
+
+        .tl-range::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border: 0;
+            border-radius: 50%;
+            corner-shape: round;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .32), 0 0 0 .5px rgba(0, 0, 0, .06);
+        }
+
+        .tl-range:focus-visible { outline: none; }
+
+        .tl-range:focus-visible::-webkit-slider-thumb {
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .32), 0 0 0 4px color-mix(in srgb, var(--tl-accent) 28%, transparent);
+        }
+
+        .tl-range:focus-visible::-moz-range-thumb {
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .32), 0 0 0 4px color-mix(in srgb, var(--tl-accent) 28%, transparent);
+        }
+
+        .tl-ticks {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+            margin-top: 2px;
+        }
+
+        .tl-ticks i {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            corner-shape: round;
+            background: rgba(235, 235, 245, .32);
+        }
+
+        .tl-thumbs {
+            display: flex;
+            gap: 12px;
+            margin: 10px -2px 0;
+            padding: 4px 2px 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .tl-thumbs::-webkit-scrollbar { display: none; }
+
+        .tl-thumb {
+            flex: 0 0 66px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 0;
+            border: 0;
+            background: none;
+            cursor: pointer;
+        }
+
+        .tl-thumb-pic {
+            position: relative;
+            width: 66px;
+            height: 66px;
+            border-radius: 18px;
+            overflow: hidden;
+            corner-shape: superellipse(1.2);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .12);
+            transition: box-shadow var(--tl-dur-fast) ease, transform var(--tl-dur-fast) var(--tl-ease);
+        }
+
+        .tl-thumb[aria-pressed="true"] .tl-thumb-pic {
+            box-shadow: 0 0 0 2.5px var(--tl-accent), 0 0 16px rgba(10, 132, 255, .4);
+        }
+
+        .tl-thumb:active .tl-thumb-pic { transform: scale(.95); }
+
+        .tl-thumb-name {
+            font-size: 11.5px;
+            line-height: 1.2;
+            color: rgba(235, 235, 245, .72);
+            transition: color var(--tl-dur-fast) ease;
+        }
+
+        .tl-thumb[aria-pressed="true"] .tl-thumb-name { color: #fff; }
+
+        .tl-divider {
+            height: 1px;
+            margin: 12px 0 2px;
+            background: rgba(235, 235, 245, .12);
+        }
+
+        .tl-switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 0;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .tl-switch-row input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+
+        .tl-switch {
+            flex: 0 0 auto;
+            position: relative;
+            width: 51px;
+            height: 31px;
+            border-radius: 999px;
+            /* 轨道是窄胶囊：和站点 ui-switch 一样保持正圆端，不套超圆角 */
+            corner-shape: round;
+            background: rgba(120, 120, 128, .36);
+            transition: background var(--tl-dur-fast) ease;
+        }
+
+        .tl-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            corner-shape: round;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+            transition: transform var(--tl-dur-fast) var(--tl-ease);
+        }
+
+        .tl-switch-row input:checked + .tl-switch { background: var(--tl-accent); }
+
+        .tl-switch-row input:checked + .tl-switch::after { transform: translateX(20px); }
+
+        .tl-switch-row input:focus-visible + .tl-switch { outline: 2px solid var(--tl-accent); outline-offset: 2px; }
+
+        .tl-beta {
+            margin-left: 6px;
+            padding: 1px 6px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: rgba(235, 235, 245, .7);
+            border: 1px solid rgba(235, 235, 245, .35);
+            border-radius: 6px;
+            vertical-align: 1px;
+        }
+
+        .tl-toast {
+            position: absolute;
+            left: 50%;
+            top: 66px;
+            z-index: 20;
+            transform: translate(-50%, -6px);
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(44, 44, 46, .94);
+            color: #fff;
+            font-size: 13px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--tl-dur-fast) ease, transform var(--tl-dur-fast) var(--tl-ease);
+        }
+
+        .tl-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+        /* 矮屏（小手机）压缩卡片与面板 */
+        @media (max-height: 720px) {
+            .tl-top { height: 50px; }
+            .tl-rail { padding-left: calc(50% - 112px); padding-right: calc(50% - 112px); }
+            .tl-card { flex-basis: 224px; border-radius: 30px; }
+            .tl-card-inner { padding: 12px 11px 14px; gap: 8px; }
+            .tl-clock { font-size: 42px; }
+            .tl-lock-time { padding: 6px 6px 2px; border-radius: 22px; }
+            .tl-lock-widget { border-radius: 22px; padding: 9px; min-height: 92px; }
+            .tl-entry { padding: 8px 11px; border-radius: 15px; }
+            .tl-entry b { font-size: 12.5px; }
+            .tl-entry span { font-size: 10.5px; }
+            .tl-round { width: 34px; height: 34px; }
+            .tl-round svg { width: 16px; height: 16px; }
+            .tl-panel { padding-top: 6px; }
+            .tl-handle { margin-bottom: 4px; }
+            .tl-panel-title { font-size: 15px; margin-bottom: 4px; }
+            .tl-range { height: 24px; }
+            .tl-thumbs { margin-top: 4px; padding-bottom: 4px; }
+            .tl-thumb, .tl-thumb-pic { flex-basis: 54px; }
+            .tl-thumb-pic { width: 54px; height: 54px; border-radius: 15px; }
+            .tl-divider { margin-top: 6px; }
+            .tl-switch-row { padding: 6px 0; font-size: 14px; }
+            .tl-switch { width: 46px; height: 28px; }
+            .tl-switch::after { width: 24px; height: 24px; }
+            .tl-switch-row input:checked + .tl-switch::after { transform: translateX(18px); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tl">
+        <div class="tl-stage" id="tlStage">
+            <header class="tl-top">
+                <a class="tl-pill tl-pill--dark" href="/pages/theme.html">取消</a>
+                <div class="tl-title">主题</div>
+                <button class="tl-pill tl-pill--blue" type="button" id="tlApply">应用</button>
+            </header>
+
+            <div class="tl-rail" id="tlRail" aria-label="主题预览"></div>
+
+            <section class="tl-panel" aria-label="效果">
+                <div class="tl-handle" aria-hidden="true"></div>
+                <h2 class="tl-panel-title">效果</h2>
+                <div class="tl-panel-in">
+                    <div class="tl-blur-head"><span>模糊</span><output id="tlBlurOut" for="tlBlur">0px</output></div>
+                    <input class="tl-range" id="tlBlur" type="range" min="0" max="100" value="0" aria-label="背景模糊">
+                    <div class="tl-ticks" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+
+                    <div class="tl-thumbs" id="tlThumbs" role="group" aria-label="主题"></div>
+
+                    <div class="tl-divider"></div>
+
+                    <label class="tl-switch-row">
+                        <span>壁纸放大</span>
+                        <input type="checkbox" id="tlZoom">
+                        <span class="tl-switch" aria-hidden="true"></span>
+                    </label>
+
+                    <label class="tl-switch-row">
+                        <span>3D 壁纸<span class="tl-beta">体验版</span></span>
+                        <input type="checkbox" id="tl3d" checked>
+                        <span class="tl-switch" aria-hidden="true"></span>
+                    </label>
+                </div>
+            </section>
+
+            <div class="tl-toast" id="tlToast" role="status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var THEMES = [
+                { id: 'default', name: '默认' },
+                { id: 'ink', name: '纸感' },
+                { id: 'snow', name: '雪景' },
+                { id: 'fireworks', name: '烟花' },
+                { id: 'sky', name: '天空' }
+            ];
+            var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+            var ICON_TORCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3l-2 3v11h-2V9L9 6z"/><path d="M9 6h6"/></svg>';
+            var ICON_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+
+            var rail = document.getElementById('tlRail');
+            var thumbs = document.getElementById('tlThumbs');
+            var blur = document.getElementById('tlBlur');
+            var blurOut = document.getElementById('tlBlurOut');
+            var zoom = document.getElementById('tlZoom');
+            var threeD = document.getElementById('tl3d');
+            var applyBtn = document.getElementById('tlApply');
+            var toast = document.getElementById('tlToast');
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var current = 0;
+            var cards = [];
+            var thumbEls = [];
+
+            /* ---------- 生成卡片与缩略图 ---------- */
+            THEMES.forEach(function (t) {
+                var card = document.createElement('article');
+                card.className = 'tl-card tl-card--' + t.id;
+                card.setAttribute('aria-label', t.name + '主题预览');
+                card.innerHTML =
+                    '<div class="tl-wall tl-w--' + t.id + '" aria-hidden="true"></div>' +
+                    '<div class="tl-card-inner">' +
+                    '<div class="tl-lock-time">' +
+                    '<div class="tl-date" data-date>——</div>' +
+                    '<div class="tl-clock" data-clock>--:--</div>' +
+                    '</div>' +
+                    '<div class="tl-lock-widget">' +
+                    '<div class="tl-entry"><b>信息盒子样板</b><span>标题和副标题会显示在这里，用来看当前主题的盒子质感</span></div>' +
+                    '</div>' +
+                    '<div class="tl-lock-bottom">' +
+                    '<span class="tl-round">' + ICON_TORCH + '</span>' +
+                    '<span class="tl-round">' + ICON_CAMERA + '</span>' +
+                    '</div>' +
+                    '</div>';
+                rail.appendChild(card);
+                cards.push(card);
+
+                var thumb = document.createElement('button');
+                thumb.type = 'button';
+                thumb.className = 'tl-thumb';
+                thumb.setAttribute('aria-pressed', 'false');
+                thumb.setAttribute('aria-label', t.name);
+                thumb.innerHTML = '<span class="tl-thumb-pic tl-w--' + t.id + '" aria-hidden="true"></span>' +
+                    '<span class="tl-thumb-name">' + t.name + '</span>';
+                thumb.addEventListener('click', function () { goTo(THEMES.indexOf(t)); });
+                thumbs.appendChild(thumb);
+                thumbEls.push(thumb);
+            });
+
+            /* ---------- 时钟 ---------- */
+            function tick() {
+                var d = new Date();
+                var date = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK[d.getDay()];
+                var clock = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+                Array.prototype.forEach.call(document.querySelectorAll('[data-date]'), function (el) { el.textContent = date; });
+                Array.prototype.forEach.call(document.querySelectorAll('[data-clock]'), function (el) { el.textContent = clock; });
+            }
+            tick();
+            setInterval(tick, 10000);
+
+            /* ---------- 卡片切换 ---------- */
+            function targetScroll(i) {
+                var r = rail.getBoundingClientRect();
+                var c = cards[i].getBoundingClientRect();
+                return rail.scrollLeft + (c.left - r.left) - (r.width - c.width) / 2;
+            }
+
+            function paintThumbs() {
+                thumbEls.forEach(function (el, i) {
+                    el.setAttribute('aria-pressed', i === current ? 'true' : 'false');
+                });
+                var t = thumbEls[current];
+                if (!t) return;
+                var left = t.offsetLeft - (thumbs.clientWidth - t.offsetWidth) / 2;
+                thumbs.scrollTo({ left: left, behavior: reduceMotion ? 'auto' : 'smooth' });
+            }
+
+            function setCurrent(i) {
+                if (i === current || i < 0 || i >= cards.length) return;
+                current = i;
+                paintThumbs();
+            }
+
+            function goTo(i) {
+                if (i < 0 || i >= cards.length) return;
+                setCurrent(i);
+                rail.scrollTo({ left: targetScroll(i), behavior: reduceMotion ? 'auto' : 'smooth' });
+            }
+
+            var raf = 0;
+            function onScroll() {
+                if (raf) return;
+                raf = requestAnimationFrame(function () {
+                    raf = 0;
+                    var r = rail.getBoundingClientRect();
+                    var mid = r.left + r.width / 2;
+                    var best = 0, bestDist = Infinity;
+                    cards.forEach(function (c, i) {
+                        var cr = c.getBoundingClientRect();
+                        var d = Math.abs(cr.left + cr.width / 2 - mid);
+                        if (d < bestDist) { bestDist = d; best = i; }
+                    });
+                    setCurrent(best);
+                });
+            }
+            rail.addEventListener('scroll', onScroll, { passive: true });
+
+            /* ---------- 模糊滑块 ---------- */
+            function paintBlur() {
+                var v = Number(blur.value) || 0;
+                var px = v / 100 * 22;
+                blur.style.setProperty('--p', v + '%');
+                rail.style.setProperty('--blur', px.toFixed(1) + 'px');
+                if (blurOut) blurOut.textContent = Math.round(px) + 'px';
+            }
+            blur.addEventListener('input', paintBlur);
+            paintBlur();
+
+            /* ---------- 开关 ---------- */
+            function paintZoom() {
+                rail.style.setProperty('--ws', zoom.checked ? '1.24' : '1.08');
+            }
+            zoom.addEventListener('change', paintZoom);
+            paintZoom();
+
+            function paint3d() {
+                rail.classList.toggle('is-3d', threeD.checked);
+            }
+            threeD.addEventListener('change', paint3d);
+            paint3d();
+
+            /* 3D 壁纸：仅鼠标悬停时倾斜，避免干扰触屏横滑 */
+            cards.forEach(function (card) {
+                card.addEventListener('pointermove', function (e) {
+                    if (e.pointerType !== 'mouse' || !threeD.checked) return;
+                    var r = card.getBoundingClientRect();
+                    card.style.setProperty('--rx', (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
+                    card.style.setProperty('--ry', (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
+                });
+                card.addEventListener('pointerleave', function () {
+                    card.style.setProperty('--rx', '0');
+                    card.style.setProperty('--ry', '0');
+                });
+            });
+
+            /* ---------- 应用 ---------- */
+            var toastTimer = 0;
+            applyBtn.addEventListener('click', function () {
+                var t = THEMES[current];
+                try { localStorage.setItem('zdyz.theme.lab', t.id); } catch (e) { }
+                toast.textContent = '已应用：' + t.name;
+                toast.classList.add('is-on');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { toast.classList.remove('is-on'); }, 1400);
+            });
+
+            /* ---------- 初始定位（支持 ?style=snow 直达某张卡） ---------- */
+            var q = new URLSearchParams(location.search).get('style');
+            var start = 0;
+            THEMES.forEach(function (t, i) { if (t.id === q) start = i; });
+            current = start;
+            requestAnimationFrame(function () {
+                rail.scrollLeft = targetScroll(start);
+                paintThumbs();
+            });
+        })();
+    </script>
+</body>
+
+</html>
