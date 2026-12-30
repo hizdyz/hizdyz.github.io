@@ -55,20 +55,20 @@
         P[k] = [m, o].concat(s.split(' ').flatMap(hex), X[k]);
     });
 
-    var state = {
-        time: nowMinutes(), weather: '晴', yaw: .1, level: 2,
-        autoTime: true, autoWeather: true
-    };
+    var state = { time: nowMinutes(), weather: '晴', yaw: .1, level: 2, auto: true };
     try {
         var saved = JSON.parse(localStorage.getItem(SKEY) || 'null');
         if (saved) {
-            /* autoTime 默认开启（跟随当前时间）；只有手动调过才沿用保存的时间 */
-            if (saved.autoTime === false && typeof saved.time === 'number' && isFinite(saved.time)) {
-                state.time = ((saved.time % 1440) + 1440) % 1440;
-                state.autoTime = false;
+            /* auto 是时间与天气共用的单个开关，默认开启；
+               旧数据里 autoTime / autoWeather 都关掉过则视为手动 */
+            var legacyManual = saved.auto === undefined && saved.autoTime === false && saved.autoWeather === false;
+            if (saved.auto === false || legacyManual) {
+                state.auto = false;
+                if (typeof saved.time === 'number' && isFinite(saved.time)) {
+                    state.time = ((saved.time % 1440) + 1440) % 1440;
+                }
             }
             if (P[saved.weather]) state.weather = saved.weather;
-            if (saved.autoWeather === false) state.autoWeather = false;
             if (typeof saved.yaw === 'number' && isFinite(saved.yaw)) state.yaw = saved.yaw;
             if (saved.level >= 1 && saved.level <= 4) state.level = Math.round(saved.level);
         }
@@ -85,18 +85,17 @@
     var wxCache = readWxCache();
     if (wxCache) {
         wxInfo = wxCache;
-        if (state.autoWeather) state.weather = wxCache.weather;
+        if (state.auto) state.weather = wxCache.weather;
     }
 
     var weather = state.weather, cur = P[weather].slice(), yawOff = state.yaw, yawCur = yawOff;
     var level = state.level, time = state.time, dirty = true;
-    var autoTime = state.autoTime, autoWeather = state.autoWeather;
+    var auto = state.auto;
 
     function save() {
         try {
             localStorage.setItem(SKEY, JSON.stringify({
-                time: time, weather: weather, yaw: yawOff, level: level,
-                autoTime: autoTime, autoWeather: autoWeather
+                time: time, weather: weather, yaw: yawOff, level: level, auto: auto
             }));
         } catch (e) { }
     }
@@ -359,7 +358,7 @@
         dirty = true;
     }
     function refreshWeather(force) {
-        if (!autoWeather) return;
+        if (!auto) return;
         if (!force && wxInfo.t && Date.now() - wxInfo.t < WX_TTL) {
             if (P[wxInfo.weather]) applyWeather(wxInfo.weather);
             return;
@@ -386,7 +385,7 @@
             if (!P[info.weather]) info.weather = '晴';
             wxInfo = info;
             try { localStorage.setItem(WXKEY, JSON.stringify(info)); } catch (e) { }
-            if (autoWeather) applyWeather(info.weather);
+            if (auto) applyWeather(info.weather);
             notify();
         }).catch(function () { });
     }
@@ -576,7 +575,7 @@
         var dt = Math.min(.1, (ts - last) / 1000); last = ts;
         var today = new Date();
         ensureSolar(today);
-        if (autoTime) {
+        if (auto) {
             var nm = nowMinutes();
             var minuteChanged = Math.floor(nm) !== Math.floor(time);
             var jump = Math.abs(nm - time);
@@ -625,7 +624,7 @@
         var day = solar && solar.sunrise != null && solar.sunset != null;
         return {
             time: time, weather: weather, yaw: yawOff, level: level,
-            autoTime: autoTime, autoWeather: autoWeather,
+            auto: auto, autoTime: auto, autoWeather: auto,
             sunrise: solar ? solar.sunrise : null,
             sunset: solar ? solar.sunset : null,
             dayMinutes: day ? solar.sunset - solar.sunrise : null,
@@ -639,30 +638,31 @@
         } catch (e) { }
     }
 
+    function setAuto(on) {
+        auto = !!on; state.auto = auto;
+        if (auto) {
+            time = nowMinutes(); state.time = time; dirty = true;
+            if (P[wxInfo.weather]) applyWeather(wxInfo.weather);
+            refreshWeather(true);
+        }
+        save(); notify();
+    }
+
     window.zdyzSky = {
         setTime: function (v) {
             v = Number(v); if (!isFinite(v)) return;
-            autoTime = false; state.autoTime = false;
+            auto = false; state.auto = false;
             time = ((v % 1440) + 1440) % 1440; state.time = time;
             dirty = true; save(); notify();
         },
-        setAutoTime: function (on) {
-            autoTime = !!on; state.autoTime = autoTime;
-            if (autoTime) { time = nowMinutes(); state.time = time; dirty = true; }
-            save(); notify();
-        },
+        setAuto: setAuto,
+        /* 旧接口保留作为别名：合并后都切同一个自动开关 */
+        setAutoTime: setAuto,
+        setAutoWeather: setAuto,
         setWeather: function (w) {
             if (!P[w]) return;
-            autoWeather = false; state.autoWeather = false;
+            auto = false; state.auto = false;
             applyWeather(w); save(); notify();
-        },
-        setAutoWeather: function (on) {
-            autoWeather = !!on; state.autoWeather = autoWeather;
-            if (autoWeather) {
-                if (P[wxInfo.weather]) applyWeather(wxInfo.weather);
-                refreshWeather(true);
-            }
-            save(); notify();
         },
         setYaw: function (v) {
             v = Number(v); if (!isFinite(v)) return;

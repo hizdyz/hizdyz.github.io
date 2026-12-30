@@ -241,7 +241,7 @@
                         <span class="sky-now-line">
                             <output id="skyTimeOut">--:--</output>
                             <button class="ui-chip" type="button" id="skyAuto" aria-pressed="true"
-                                title="跟随当前时间">自动</button>
+                                title="同时自动跟随当前时间与当地天气">自动</button>
                         </span>
                     </div>
                     <input class="ui-slider" type="range" id="skyTime" min="0" max="1439" step="1" value="720"
@@ -249,11 +249,7 @@
                     <p class="sky-sun" id="skySun">日出日落按当地经纬度与时区自动计算</p>
                     <div class="snow-head sky-sub">
                         <h3 class="theme-group__title">天气</h3>
-                        <span class="sky-now-line">
-                            <span class="sky-wx" id="skyWxNow">当地天气</span>
-                            <button class="ui-chip" type="button" id="skyWeatherAuto" aria-pressed="true"
-                                title="跟随当地天气">自动</button>
-                        </span>
+                        <span class="sky-wx" id="skyWxNow">当地天气</span>
                     </div>
                     <div class="ui-chips" id="skyWeather" role="group" aria-label="天气"></div>
                     <h3 class="theme-group__title sky-sub">朝向</h3>
@@ -305,7 +301,6 @@
             const skyAuto = document.getElementById('skyAuto');
             const skySun = document.getElementById('skySun');
             const skyWeatherEl = document.getElementById('skyWeather');
-            const skyWeatherAuto = document.getElementById('skyWeatherAuto');
             const skyWxNow = document.getElementById('skyWxNow');
             const skyDirEl = document.getElementById('skyDir');
             const skyLevelEl = document.getElementById('skyLevel');
@@ -321,15 +316,15 @@
             }
 
             function readSky() {
-                const def = { time: currentMinutes(), weather: '晴', yaw: .1, level: 2, autoTime: true, autoWeather: true };
+                const def = { time: currentMinutes(), weather: '晴', yaw: .1, level: 2, auto: true };
                 try {
                     const s = JSON.parse(localStorage.getItem('zdyz.sky') || 'null');
                     if (s) {
-                        if (s.autoTime === false) {
+                        const legacyManual = s.auto === undefined && s.autoTime === false && s.autoWeather === false;
+                        if (s.auto === false || legacyManual) {
                             if (typeof s.time === 'number' && isFinite(s.time)) def.time = ((s.time % 1440) + 1440) % 1440;
-                            def.autoTime = false;
+                            def.auto = false;
                         }
-                        if (s.autoWeather === false) def.autoWeather = false;
                         if (SKY_WEATHERS.indexOf(s.weather) >= 0) def.weather = s.weather;
                         if (typeof s.yaw === 'number' && isFinite(s.yaw)) def.yaw = s.yaw;
                         if (s.level >= 1 && s.level <= 4) def.level = Math.round(s.level);
@@ -372,7 +367,7 @@
             }
 
             makeSkyChips(skyWeatherEl, SKY_WEATHERS.map((w) => [w, w]), 'weather', (v) => {
-                skyState.autoWeather = false;
+                skyState.auto = false;
                 skyState.weather = v;
                 saveSky();
                 paintSky();
@@ -398,17 +393,12 @@
                 skyTime.style.setProperty('--p', (t / 1439 * 100).toFixed(1) + '%');
                 skyTimeOut.textContent = formatMinutes(t);
                 if (skyAuto) {
-                    const on = !!skyState.autoTime;
+                    const on = !!skyState.auto;
                     skyAuto.setAttribute('aria-pressed', on ? 'true' : 'false');
                     skyAuto.classList.toggle('is-active', on);
                 }
-                if (skyWeatherAuto) {
-                    const on = !!skyState.autoWeather;
-                    skyWeatherAuto.setAttribute('aria-pressed', on ? 'true' : 'false');
-                    skyWeatherAuto.classList.toggle('is-active', on);
-                }
                 if (skyWxNow) {
-                    skyWxNow.textContent = !skyState.autoWeather
+                    skyWxNow.textContent = !skyState.auto
                         ? '手动选择'
                         : (skyExt.temp != null
                             ? '当地 ' + skyExt.temp + '° ' + (skyExt.wxText || skyState.weather)
@@ -418,7 +408,7 @@
                     if (skyExt.sunrise == null || skyExt.sunset == null) {
                         skySun.textContent = '日出日落按当地经纬度与时区自动计算';
                     } else {
-                        skySun.textContent = '日出 ' + formatMinutes(skyExt.sunrise) +
+                        skySun.textContent = '今日日出 ' + formatMinutes(skyExt.sunrise) +
                             ' · 日落 ' + formatMinutes(skyExt.sunset) +
                             (skyExt.dayMinutes != null ? ' · 白天 ' + formatDayLength(skyExt.dayMinutes) : '');
                     }
@@ -451,8 +441,10 @@
                 if (!d) return;
                 if (typeof d.time === 'number') skyState.time = d.time;
                 if (d.weather) skyState.weather = d.weather;
-                if (typeof d.autoTime === 'boolean') skyState.autoTime = d.autoTime;
-                if (typeof d.autoWeather === 'boolean') skyState.autoWeather = d.autoWeather;
+                if (typeof d.auto === 'boolean') skyState.auto = d.auto;
+                else if (typeof d.autoTime === 'boolean' && typeof d.autoWeather === 'boolean') {
+                    skyState.auto = d.autoTime || d.autoWeather;
+                }
                 if (typeof d.yaw === 'number') skyState.yaw = d.yaw;
                 if (typeof d.level === 'number') skyState.level = d.level;
                 skyExt.sunrise = d.sunrise;
@@ -465,7 +457,7 @@
 
             if (skyTime) {
                 skyTime.addEventListener('input', () => {
-                    skyState.autoTime = false;
+                    skyState.auto = false;
                     skyState.time = Number(skyTime.value);
                     saveSky();
                     paintSky();
@@ -474,21 +466,16 @@
             }
             if (skyAuto) {
                 skyAuto.addEventListener('click', () => {
-                    const next = !skyState.autoTime;
-                    skyState.autoTime = next;
+                    const next = !skyState.auto;
+                    skyState.auto = next;
                     if (next) skyState.time = currentMinutes();
                     saveSky();
                     paintSky();
-                    skyCall('setAutoTime', next);
-                });
-            }
-            if (skyWeatherAuto) {
-                skyWeatherAuto.addEventListener('click', () => {
-                    const next = !skyState.autoWeather;
-                    skyState.autoWeather = next;
-                    saveSky();
-                    paintSky();
-                    skyCall('setAutoWeather', next);
+                    if (!skyCall('setAuto', next)) {
+                        /* 兼容旧缓存里的 sky.js */
+                        skyCall('setAutoTime', next);
+                        skyCall('setAutoWeather', next);
+                    }
                 });
             }
 
@@ -599,7 +586,7 @@
 
         })();
     </script>
-    <script src="/assets/js/fx-auto.js?v=20261230d"></script>
+    <script src="/assets/js/fx-auto.js?v=20261230e"></script>
 </body>
 
 </html>
