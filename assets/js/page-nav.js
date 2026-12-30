@@ -122,6 +122,18 @@
         return f || 'index.html';
     }
 
+    /* 浏览器往返缓存（bfcache）：退场时 html 上留着 .page-exit，.wrap 动画以 opacity:0 收尾。
+       如果直接从历史返回，页面从缓存恢复但脚本不会重跑，会一直停在全透明的空白状态。
+       离开前清掉过渡类，恢复时再兜底清一次。 */
+    function clearPageTransition() {
+        root.classList.remove('page-exit', 'page-enter');
+        root.style.removeProperty('--dir');
+    }
+    window.addEventListener('pagehide', clearPageTransition);
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) clearPageTransition();
+    });
+
     /* ---------- 入场 ---------- */
     try {
         var dir = sessionStorage.getItem('navDir');
