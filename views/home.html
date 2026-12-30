@@ -330,7 +330,8 @@
         /* ---------- 快捷入口 ---------- */
         .grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            /* 课表入口撤掉后剩 资料 / 失物 / 投稿 三个瓦片，按三列铺满 */
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
 
@@ -641,6 +642,9 @@
         (async function () {
             const $ = (id) => document.getElementById(id);
             const pad = (n) => String(n).padStart(2, '0');
+            /* 电脑端（有鼠标、可悬停）：投稿直接去 QQ 邮箱网页版；手机端保留邮件引导 */
+            const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            const MAIL_WEB = 'https://mail.qq.com/';
             /* 直接读配置里的字面时间，避免观众所在时区把 10:45 显示成 02:45 */
             const fmtTime = (iso) => {
                 const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
@@ -707,7 +711,13 @@
             }
 
             /* ---------- 投稿邮箱 ---------- */
-            $('mailFoot').href = 'mailto:' + cfg.mail;
+            if (isDesktop) {
+                $('mailFoot').href = MAIL_WEB;
+                $('mailFoot').target = '_blank';
+                $('mailFoot').rel = 'noopener';
+            } else {
+                $('mailFoot').href = 'mailto:' + cfg.mail;
+            }
 
             /* ---------- 周次 ---------- */
             let weekText = '';
@@ -1264,8 +1274,12 @@
             paintCd();
             renderRumors();
 
-            /* ---------- 投稿：走统一的邮箱引导 ---------- */
+            /* ---------- 投稿：电脑端直接开 QQ 邮箱网页版，手机端走统一的邮箱引导 ---------- */
             $('submitTile').addEventListener('click', () => {
+                if (isDesktop) {
+                    window.open(MAIL_WEB, '_blank', 'noopener');
+                    return;
+                }
                 if (window.openMailGuide) {
                     window.openMailGuide({
                         subject: 'ZDYZ Unofficial 投稿',
