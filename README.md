@@ -118,7 +118,6 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `tools/entry.html` | 内容录入小工具（不在导航） | 无 |
 | `tools/fx-lab.html` / `tools/fx-lab-standalone.html` | 雪景调试实验室（不在导航） | 无 |
 | `tools/radius-lab.html` | 超圆角调试页（不在导航；入口在设计规范库 04 间距与圆角） | `ui-kit/` |
-| `tools/theme-lab.html` | 主题切换样板（单张预览卡 + 底部四按钮弹层调控；不在导航） | 无 |
 | `404.html` | 404 | 无 |
 
 **底栏单页外壳**：`index.html`、`pages/materials.html`、`pages/lost.html`、`pages/search.html` 是同一个外壳的四个入口，背景层（雪景 / 天空 / 烟花）与底栏常驻，切底栏只切换 `#viewRoot` 里的视图，不重新加载页面；视图内容片段在 `views/`，路由与前进来后由 `assets/js/app.js` 接管。其他页面仍是独立多页。

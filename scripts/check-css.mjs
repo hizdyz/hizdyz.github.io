@@ -37,9 +37,8 @@ const problems = [];
    poem-*.html         诗歌页，课本排版，样式在 poem.css
    fx-lab.html         雪景实验室，独立样式，不跟主题
    fireworks.html      「夜空烟花 · 2027」纯享版，独立样式，不跟主题
-   entry.html          录入工具（tools/），独立页面
-   theme-lab.html      主题切换样板（tools/），独立样式 */
-const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html', 'entry.html', 'theme-lab.html']);
+   entry.html          录入工具（tools/），独立页面 */
+const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html', 'entry.html']);
 
 /* 页面分布在根目录与 pages / special / tools / ui-kit 下 */
 const SCAN_DIRS = [root, join(root, 'pages'), join(root, 'special'), join(root, 'tools'), join(root, 'ui-kit')];
