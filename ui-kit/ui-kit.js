@@ -195,7 +195,7 @@
                     imgs.forEach(function (src) {
                         var url = /^(https?:|\/)/.test(src) ? src : '/' + src;
                         var a = document.createElement('a');
-                        a.className = 'ui-gallery__item';
+                        a.className = 'ui-gallery__item is-loading';
                         a.href = url;
                         a.target = '_blank';
                         a.rel = 'noopener';
@@ -203,7 +203,15 @@
                         img.className = 'ui-gallery__img';
                         img.alt = '投稿图片';
                         img.loading = 'lazy';
-                        img.addEventListener('load', function () { img.classList.add('is-loaded'); });
+                        img.decoding = 'async';
+                        img.addEventListener('load', function () {
+                            img.classList.add('is-loaded');
+                            a.classList.remove('is-loading');
+                        });
+                        img.addEventListener('error', function () {
+                            a.classList.remove('is-loading');
+                            a.classList.add('is-error');
+                        });
                         img.src = url;
                         a.appendChild(img);
                         box.appendChild(a);

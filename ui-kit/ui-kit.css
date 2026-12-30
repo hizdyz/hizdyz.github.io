@@ -467,6 +467,7 @@
 }
 .ui-gallery__box--single { grid-template-columns: 1fr; }
 .ui-gallery__item {
+    position: relative;
     display: block;
     max-height: 100%;
     border-radius: var(--radius-sm);
@@ -476,14 +477,63 @@
 }
 .ui-gallery__box--single .ui-gallery__item { max-height: 340px; }
 .ui-gallery__img {
+    position: relative;
+    z-index: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
     opacity: 0;
-    transition: opacity var(--dur) var(--ease-out);
+    transform: scale(1.015);
+    transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
 }
-.ui-gallery__img.is-loaded { opacity: 1; }
+.ui-gallery__img.is-loaded { opacity: 1; transform: none; }
+
+/* 图片加载态：轻微扫光 + 中央小圆环；加载完淡入，失败显示文字 */
+.ui-gallery__item.is-loading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(100deg, transparent 20%,
+        color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 80%);
+    transform: translateX(-100%);
+    pointer-events: none;
+    animation: ui-gallery-shimmer 1.3s var(--default-bezier-start) infinite;
+}
+.ui-gallery__item.is-loading::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border: 2px solid var(--line-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    corner-shape: round;
+    pointer-events: none;
+    animation: ui-spin .8s var(--default-bezier-start) infinite;
+}
+.ui-gallery__item.is-error .ui-gallery__img { display: none; }
+.ui-gallery__item.is-error::after {
+    content: "图片加载失败";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    pointer-events: none;
+    animation: none;
+}
 
 /* ---------- 表单 ---------- */
 .ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1347,6 +1397,7 @@
 /* ---------- 动效 ---------- */
 @keyframes ui-spin { to { transform: rotate(360deg); } }
 @keyframes ui-pulse { 50% { opacity: .55; } }
+@keyframes ui-gallery-shimmer { to { transform: translateX(100%); } }
 @keyframes ui-modal-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 @media (max-width: 560px) {
@@ -1624,5 +1675,7 @@
     .ui-accordion__content { transition: none !important; animation: none !important; }
     .ui-skeleton { animation: none !important; }
     .ui-spinner, .ui-btn__spinner { animation: none !important; }
+    .ui-gallery__item.is-loading::before,
+    .ui-gallery__item.is-loading::after { animation: none !important; }
     .ui-progress__bar { animation: none !important; }
 }
