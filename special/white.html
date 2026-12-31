@@ -266,8 +266,11 @@ function buildPresetUI() {
   }
 }
 const SRC_W = 750, SRC_H = 1000, SC = 0.25;
+/* 源画布超采样：眼圈线、嘴线在原画里只有 2-3px，直接缩到小画布会被抗锯齿吃掉；
+   用 2 倍画布 + 同样坐标绘制，让线条在源纹理里更实、更清晰 */
+const RS = 2;
 const srcCanvas = document.createElement('canvas');
-srcCanvas.width = SRC_W; srcCanvas.height = SRC_H;
+srcCanvas.width = SRC_W * RS; srcCanvas.height = SRC_H * RS;
 const sctx = srcCanvas.getContext('2d');
 const imgs = {};
 let readyCount = 0;
@@ -455,7 +458,7 @@ void main(){
     float sh2 = hash(vec2(seg * 2.7 + 13.0, tick + 1.7));
     float fineRow = floor(sc.y * 480.0);
     float fine = hash1(fineRow + floor(t * 26.0) * 3.71) - 0.5;
-    float dx = fine * (0.0005 + 0.0022 * gm);
+    float dx = fine * (0.00022 + 0.0022 * gm);
     float tear = step(1.14 - 0.70 * gm, sh);
     dx += (sh2 - 0.5) * (0.02 + 0.055 * gm) * tear;
     float wire = step(0.997 - 0.04 * gm, hash(vec2(fineRow, floor(t * 7.0))));
@@ -476,7 +479,7 @@ void main(){
     /* 暗部（眼睛、嘴线）少拆一点色散，保住黑芯，只在轮廓留彩边 */
     vec4 c0 = texture2D(uSrc, uvs);
     float c0l = dot(c0.rgb * c0.a, vec3(0.2126, 0.7152, 0.0722));
-    split *= mix(0.32, 1.0, smoothstep(0.2, 0.55, c0l));
+    split *= mix(0.16, 1.0, smoothstep(0.12, 0.55, c0l));
 
     vec4 cr = texture2D(uSrc, vec2(uvs.x - split, uvs.y + vy));
     vec4 cg = c0;
@@ -485,9 +488,9 @@ void main(){
     float a = cg.a;
 
     /* 过曝白核 */
-    vec3 over = s * 1.10;
+    vec3 over = s * 1.08;
     float l = dot(over, vec3(0.2126, 0.7152, 0.0722));
-    over = mix(over, vec3(1.0), smoothstep(0.76, 1.06, l) * 0.34);
+    over = mix(over, vec3(1.0), smoothstep(0.86, 1.12, l) * 0.26);
     over *= vec3(0.985, 0.995, 1.02);
 
     /* 光晕：轮廓外溢出，角色内部不叠，保住五官 */
@@ -513,7 +516,8 @@ void main(){
     tr *= 1.0 - 0.9 * smoothstep(0.5, 0.92, a);
 
     /* 扫描线 + 滚动亮带 + 偶发干扰线 */
-    float scan = 0.95 + 0.05 * sin(sc.y * 6.2832 * 310.0);
+    float scan = 0.97 + 0.03 * sin(sc.y * 6.2832 * 310.0);
+    scan = mix(1.0, scan, smoothstep(0.25, 0.65, c0l));
     float roll = pow(max(0.0, sin((sc.y - t * 0.11) * 6.2832)), 20.0);
     float gline = step(0.9975, hash1(trow + floor(t * 30.0) * 4.7)) * (0.18 + 0.35 * gm);
 
@@ -535,7 +539,7 @@ void main(){
 
     col *= mix(1.0, 0.55, clamp(a, 0.0, 1.0) * 0.85 * mask);
     col += cc;
-    col += (hash(px + floor(t * 24.0) * 13.0) - 0.5) * 0.022;
+    col += (hash(px + floor(t * 24.0) * 13.0) - 0.5) * 0.016;
   }
 
   col *= 0.975 + 0.025 * hash1(floor(t * 60.0));
@@ -642,7 +646,7 @@ function setupGL() {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  srcTex = makeTex(SRC_W, SRC_H);
+  srcTex = makeTex(SRC_W * RS, SRC_H * RS);
 }
 
 function resize() {
@@ -767,10 +771,10 @@ function renderFallback() {
   const sw = H * 0.75, sx0 = (W - sw) / 2;
   const zoom = (W / sw < 0.9) ? 1.42 : 1.32;
   const iz = 1 / zoom, off = 0.965 - iz;
-  const srcX = (0.5 - iz / 2) * SRC_W;
-  const srcW = iz * SRC_W;
-  const srcY = (1 - (off + iz)) * SRC_H;
-  const srcH = iz * SRC_H;
+  const srcX = (0.5 - iz / 2) * SRC_W * RS;
+  const srcW = iz * SRC_W * RS;
+  const srcY = (1 - (off + iz)) * SRC_H * RS;
+  const srcH = iz * SRC_H * RS;
 
   const g = Math.min(1.2, st.glitch + (1 - st.intro) * 0.7);
   const tick = Math.floor(st.t * 15);
@@ -1049,6 +1053,7 @@ function drawMouth() {
 
 function drawSource(now) {
   const at = st.animT;
+  sctx.setTransform(RS, 0, 0, RS, 0, 0);
   sctx.clearRect(0, 0, SRC_W, SRC_H);
 
   /* 表情参数向目标值过渡 */
