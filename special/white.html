@@ -79,8 +79,8 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
     <span class="st"><i class="dot"></i><span id="status">SIGNAL LOCKED</span></span>
   </div>
   <a class="back" href="/" aria-label="返回首页">← 首页</a>
-  <div class="meta" id="meta">INS 0000 · G 0.00</div>
-  <div class="hint" id="hint">移动指针 · 点击干扰信号</div>
+  <div class="meta" id="meta">EXPR CALM · G 0.00</div>
+  <div class="hint" id="hint">移动指针 · 点击切换表情</div>
 </div>
 <div class="boot" id="boot"><span>WHITE</span></div>
 
@@ -102,7 +102,7 @@ try { gl = cvs.getContext('webgl', glAttrs) || cvs.getContext('experimental-webg
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = window.matchMedia('(pointer: coarse)').matches;
-if (coarse) hintEl.textContent = '触摸 · 轻点干扰信号';
+if (coarse) hintEl.textContent = '触摸 · 轻点切换表情';
 
 /* ---------------- 角色部件 ---------------- */
 const PARTS = {
@@ -121,13 +121,45 @@ const PARTS = {
   'mouth-chill': [1344, 1030, 114, 20],
   'mouth-happy': [1321, 1027, 209, 26]
 };
-const ORDER = ['body', 'armpits', 'head', 'orbit-l', 'orbit-r', 'eye-l', 'eye-r', 'pupil-l', 'pupil-r'];
-const HEAD_IDS = { head: 1, 'orbit-l': 1, 'orbit-r': 1, 'eye-l': 1, 'eye-r': 1, 'pupil-l': 1, 'pupil-r': 1 };
-const MOUTH = {
-  chill: ['mouth-chill'],
-  happy: ['mouth-happy'],
-  open: ['mouth-interior', 'mouth-open']
+/* 眼睛的锚点（原画 3000×4000 坐标）：o=眼眶中心, e=黑瞳中心, p=高光中心 */
+const EYES = {
+  l: { ocx: 1185.5, ocy: 814.5, ecx: 1225, ecy: 806, pcx: 1242, pcy: 796.5 },
+  r: { ocx: 1607.5, ocy: 817.5, ecx: 1573, ecy: 811, pcx: 1549, pcy: 802.5 }
 };
+
+/* ---------------- 表情库 ---------------- */
+/* eyeYL/eyeYR 眼睛开合，eyeS 眼睛整体缩放，rotL/rotR 眼珠旋转，pupil 瞳孔缩放，
+   gx/gy 视线偏移，head/headDy 歪头，blush 腮红，mS/mRot/mDx/mDy 嘴型变换 */
+const BASE_EXPR = { eyeYL: 1, eyeYR: 1, eyeS: 1, rotL: 0, rotR: 0, pupil: 1, gx: 0, gy: 0, head: 0, headDy: 0, blush: 0, mS: 1, mRot: 0, mDx: 0, mDy: 0 };
+const EXPRS = [
+  { ...BASE_EXPR, id: 'CALM',      mIds: ['mouth-chill'] },
+  { ...BASE_EXPR, id: 'HAPPY',     mIds: ['mouth-happy'], eyeYL: .58, eyeYR: .58, blush: .55, head: .025, mS: 1.12, mDy: .5, pupil: 1.06 },
+  { ...BASE_EXPR, id: 'LAUGH',     mIds: ['mouth-happy'], eyeYL: .3, eyeYR: .3, eyeS: 1.03, blush: .9, head: -.035, mS: 1.2, mDy: 1, pupil: 1.06 },
+  { ...BASE_EXPR, id: 'SURPRISED', mIds: ['mouth-interior', 'mouth-open'], eyeS: 1.13, pupil: .78, mS: .95, headDy: -1.5 },
+  { ...BASE_EXPR, id: 'THINK',     mIds: ['mouth-chill'], eyeYL: .56, eyeYR: .58, gx: .9, gy: -.5, rotL: -.05, rotR: -.05, head: .07, mS: 1.05, mDx: -2 },
+  { ...BASE_EXPR, id: 'SLEEPY',    mIds: ['mouth-chill'], eyeYL: .06, eyeYR: .06, gx: 0, gy: .3, head: .075, headDy: 5, mS: 1 },
+  { ...BASE_EXPR, id: 'ANGRY',     mIds: ['mouth-chill'], eyeYL: .55, eyeYR: .55, rotL: .18, rotR: -.18, pupil: .82, mS: 1.05, mDy: .5 },
+  { ...BASE_EXPR, id: 'CONFUSED',  mIds: ['mouth-puckered-o'], eyeYL: 1.05, eyeYR: .5, gx: .35, gy: -.2, head: .085, mS: .95, mDx: 8 },
+  { ...BASE_EXPR, id: 'WINK',      mIds: ['mouth-happy'], eyeYL: .02, eyeYR: 1, blush: .55, head: .035, mS: 1.08, gx: -.15, gy: -.1 },
+  { ...BASE_EXPR, id: 'SHY',       mIds: ['mouth-chill'], eyeYL: .68, eyeYR: .68, gx: -.8, gy: .6, head: .07, headDy: 2.5, blush: 1, mS: .95 },
+  { ...BASE_EXPR, id: 'SMUG',      mIds: ['mouth-happy'], eyeYL: .42, eyeYR: .42, gx: .45, gy: .02, head: -.045, mRot: -.08, mDx: 5, mS: 1 },
+  { ...BASE_EXPR, id: 'DIZZY',     mIds: ['mouth-interior', 'mouth-open'], eyeYL: 1.02, eyeYR: 1.02, eyeS: 1.04, spin: 1, mS: .85 }
+];
+const EXPR_KEYS = Object.keys(BASE_EXPR);
+let exprIdx = 0;
+let exprTarget = EXPRS[0];
+let exprName = EXPRS[0].id;
+let curMouth = EXPRS[0].mIds;
+const cur = Object.assign({}, BASE_EXPR);
+const AUTO_EXPRS = ['HAPPY', 'LAUGH', 'SURPRISED', 'THINK', 'SLEEPY', 'CONFUSED', 'WINK', 'SHY', 'SMUG']
+  .map((id) => EXPRS.findIndex((e) => e.id === id));
+
+function setExpr(i) {
+  exprIdx = ((i % EXPRS.length) + EXPRS.length) % EXPRS.length;
+  exprTarget = EXPRS[exprIdx];
+  exprName = exprTarget.id;
+  curMouth = exprTarget.mIds;
+}
 const SRC_W = 750, SRC_H = 1000, SC = 0.25;
 const srcCanvas = document.createElement('canvas');
 srcCanvas.width = SRC_W; srcCanvas.height = SRC_H;
@@ -158,17 +190,11 @@ const st = {
   pSpeed: 0, lastPx: 0, lastPy: 0, lastMoveT: -10, nextIdleLook: 1.6,
   lookX: 0, lookY: 0, tLookX: 0, tLookY: 0,
   blinkAt: -1, nextBlink: 900,
-  face: 'chill', faceUntil: 0, jumpAt: -1e9,
+  jumpAt: -1e9,
   hitY: 0.55, hitT: 0,
-  autoNext: 2.8, nextStatus: 0
+  autoNext: 2.8, autoExprAt: 7, nextStatus: 0
 };
 let hitTimer = 0;
-
-function setFace(f, ms) {
-  if (!MOUTH[f]) return;
-  st.face = f;
-  st.faceUntil = performance.now() + (ms || 900);
-}
 
 function aimAt(x, y) {
   st.tLookX = clamp((x / innerWidth) * 2 - 1, -1, 1);
@@ -182,8 +208,8 @@ function trigger(x, y) {
   st.hitT = 1;
   st.hitY = (y != null) ? clamp(1 - y / innerHeight, 0, 1) : 0.55;
   st.jumpAt = performance.now();
-  const faces = ['open', 'open', 'happy'];
-  setFace(faces[(Math.random() * faces.length) | 0], 820);
+  setExpr(exprIdx + 1);
+  st.autoExprAt = st.t + 8;
   hud.classList.add('is-hit');
   clearTimeout(hitTimer);
   hitTimer = setTimeout(() => hud.classList.remove('is-hit'), 440);
@@ -340,8 +366,13 @@ void main(){
     split += 0.03 * hit;
     float vy = (hash(vec2(floor(t * 21.0), 2.0)) - 0.5) * 0.012 * gm;
 
+    /* 暗部（眼睛、嘴线）少拆一点色散，保住黑芯，只在轮廓留彩边 */
+    vec4 c0 = texture2D(uSrc, uvs);
+    float c0l = dot(c0.rgb * c0.a, vec3(0.2126, 0.7152, 0.0722));
+    split *= mix(0.32, 1.0, smoothstep(0.2, 0.55, c0l));
+
     vec4 cr = texture2D(uSrc, vec2(uvs.x - split, uvs.y + vy));
-    vec4 cg = texture2D(uSrc, uvs);
+    vec4 cg = c0;
     vec4 cb = texture2D(uSrc, vec2(uvs.x + split, uvs.y - vy));
     vec3 s = vec3(cr.r * cr.a, cg.g * cg.a, cb.b * cb.a);
     float a = cg.a;
@@ -372,6 +403,7 @@ void main(){
       texture2D(uTrail, tuv + vec2(-tOff, 0.0)).b * step(0.52, rB)
     );
     tr *= 0.45 + 0.95 * hash1(trow * 0.77 + ts * 1.3);
+    tr *= 1.0 - 0.82 * smoothstep(0.5, 0.92, a);
 
     /* 扫描线 + 滚动亮带 + 偶发干扰线 */
     float scan = 0.95 + 0.05 * sin(sc.y * 6.2832 * 310.0);
@@ -678,28 +710,151 @@ function renderFallback() {
 }
 
 /* ---------------- 2D 源绘制 ---------------- */
+function drawEye(side, openY, rot, pupilS, gx, gy) {
+  const E = EYES[side];
+  const ocx = E.ocx * SC, ocy = E.ocy * SC;
+  const ecx = E.ecx * SC, ecy = E.ecy * SC;
+  const pcx = E.pcx * SC, pcy = E.pcy * SC;
+  const sc = cur.eyeS;
+
+  /* 以眼眶中心为锚：眼珠旋转 + 整体缩放 */
+  sctx.save();
+  sctx.translate(ocx, ocy);
+  sctx.rotate(rot);
+  sctx.scale(sc, sc);
+  sctx.translate(-ocx, -ocy);
+
+  /* 眼眶：第二遍正片叠底，把细圈线压实 */
+  drawPart('orbit-' + side, 1, 1, 0, 0);
+  sctx.save();
+  sctx.globalCompositeOperation = 'multiply';
+  drawPart('orbit-' + side, 1, 1, 0, 0);
+  sctx.restore();
+
+  /* 黑瞳：随视线移动 + 绕自身中心缩放 */
+  sctx.save();
+  sctx.translate(ecx + gx * 0.7, ecy + gy * 0.7);
+  sctx.scale(pupilS, pupilS);
+  sctx.translate(-ecx, -ecy);
+  drawPart('eye-' + side, 1, 1, 0, 0);
+  sctx.restore();
+
+  /* 高光：随视线 / 表情偏移 */
+  sctx.save();
+  sctx.translate(pcx + gx, pcy + gy);
+  sctx.scale(pupilS, pupilS);
+  sctx.translate(-pcx, -pcy);
+  drawPart('pupil-' + side, 1, 1, 0, 0);
+  sctx.restore();
+
+  /* 上眼皮：按开合比例从眼眶顶部盖下来，再画一条眼睑弧线（闭眼就是一条线） */
+  if (openY < 0.985) {
+    const rx = (side === 'l' ? 140.5 : 139.5) * SC + 1.4;
+    const ry = 163.5 * SC + 1.4;
+    const k = clamp(openY, 0, 1);
+    const k2 = 0.14 + 0.86 * k;
+    const yCut = ocy - ry + (1 - k2) * (2 * ry);
+    sctx.save();
+    sctx.beginPath();
+    sctx.ellipse(ocx, ocy, rx, ry, 0, Math.PI, Math.PI * 2);
+    sctx.lineTo(ocx + rx, yCut);
+    sctx.lineTo(ocx - rx, yCut);
+    sctx.closePath();
+    sctx.fillStyle = '#e8e8e8';
+    sctx.fill();
+    sctx.beginPath();
+    sctx.moveTo(ocx - rx * 0.94, yCut - ry * 0.05);
+    sctx.quadraticCurveTo(ocx, yCut + ry * 0.18, ocx + rx * 0.94, yCut - ry * 0.05);
+    sctx.lineWidth = 1.5 + 0.5 * (1 - k);
+    sctx.lineCap = 'round';
+    sctx.strokeStyle = 'rgba(14,14,14,0.92)';
+    sctx.stroke();
+    sctx.restore();
+  }
+
+  sctx.restore();
+}
+
+function drawMouth() {
+  const mc = 1416 * SC, my = 1052 * SC;
+  const lineMouth = curMouth.length === 1;
+  sctx.save();
+  sctx.translate(mc + cur.mDx * SC, my + cur.mDy * SC);
+  sctx.rotate(cur.mRot);
+  sctx.scale(cur.mS, cur.mS);
+  sctx.translate(-mc, -my);
+  for (const id of curMouth) drawPart(id, 1, 1, 0, 0);
+  /* 单线条嘴型（微笑 / 笑 / 嘟嘴）四向偏移补一遍，把线描粗一点，免得被色散切没 */
+  if (lineMouth) {
+    const d = 0.45;
+    for (const id of curMouth) {
+      drawPart(id, 1, 1, -d, 0);
+      drawPart(id, 1, 1, d, 0);
+      drawPart(id, 1, 1, 0, -d);
+      drawPart(id, 1, 1, 0, d);
+    }
+  }
+  sctx.save();
+  sctx.globalCompositeOperation = 'multiply';
+  for (const id of curMouth) drawPart(id, 1, 1, 0, 0);
+  sctx.restore();
+  sctx.restore();
+}
+
+function drawBlush(v) {
+  if (v < 0.02) return;
+  sctx.save();
+  for (const bx of [1100, 1715]) {
+    sctx.save();
+    sctx.translate(bx * SC, 1002 * SC);
+    sctx.scale(150 * SC, 78 * SC);
+    const g = sctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, 'rgba(255,68,112,' + (0.62 * v).toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(255,92,134,' + (0.34 * v).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,110,150,0)');
+    sctx.fillStyle = g;
+    sctx.beginPath();
+    sctx.arc(0, 0, 1, 0, Math.PI * 2);
+    sctx.fill();
+    sctx.restore();
+  }
+  sctx.restore();
+}
+
 function drawSource(now) {
   const t = now / 1000;
   sctx.clearRect(0, 0, SRC_W, SRC_H);
 
   st.lookX += (st.tLookX - st.lookX) * 0.13;
   st.lookY += (st.tLookY - st.lookY) * 0.13;
-  const pdx = st.lookX * 20 * SC, pdy = st.lookY * 16 * SC;
   const hx = st.lookX * 10 * SC, hy = st.lookY * 5 * SC;
 
   if (st.blinkAt < 0 && now > st.nextBlink) st.blinkAt = now;
-  let eye = 1;
+  let blink = 1;
   if (st.blinkAt >= 0) {
     const k = (now - st.blinkAt) / 140;
     if (k >= 1) {
       st.blinkAt = -1;
       st.nextBlink = now + 2200 + Math.random() * 3800;
     } else {
-      eye = Math.max(0.06, Math.abs(k * 2 - 1));
+      blink = Math.max(0.06, Math.abs(k * 2 - 1));
     }
   }
 
-  if (st.face !== 'chill' && now > st.faceUntil) st.face = 'chill';
+  /* 表情参数平滑过渡 */
+  for (const key of EXPR_KEYS) cur[key] += (exprTarget[key] - cur[key]) * 0.14;
+
+  let gx = cur.gx, gy = cur.gy, rotL = cur.rotL, rotR = cur.rotR, headRot = cur.head;
+  if (exprTarget.spin) {
+    /* 眩晕：眼珠转圈 + 头轻晃 */
+    gx = Math.cos(t * 2.6) * 0.8;
+    gy = Math.sin(t * 2.6) * 0.55;
+    headRot += Math.sin(t * 2.0) * 0.035;
+  }
+
+  const pdx = (st.lookX + gx) * 22 * SC, pdy = (st.lookY + gy) * 18 * SC;
+  const eyeL = Math.max(0.03, cur.eyeYL * blink);
+  const eyeR = Math.max(0.03, cur.eyeYR * blink);
 
   const breath = Math.sin(t * 1.35) * 5 * SC;
   const jk = Math.min(1, (now - st.jumpAt) / 300);
@@ -711,30 +866,27 @@ function drawSource(now) {
   sctx.scale(squash, squash);
   sctx.translate(-SRC_W / 2, -SRC_H + breath + jump);
 
-  for (const id of ORDER) {
-    const isHead = HEAD_IDS[id];
-    const ox = isHead ? hx : 0, oy = isHead ? hy : 0;
-    if (id === 'eye-l' || id === 'eye-r') drawPart(id, 1, eye, ox, oy);
-    else if (id === 'pupil-l' || id === 'pupil-r') drawPart(id, 1, eye, ox + pdx, oy + pdy);
-    else {
-      drawPart(id, 1, 1, ox, oy);
-      /* 袖子/腋下原本偏灰，提亮一档融进白色身体 */
-      if (id === 'armpits') {
-        sctx.save();
-        sctx.globalCompositeOperation = 'lighter';
-        drawPart(id, 1, 1, ox, oy);
-        sctx.restore();
-      }
-    }
-  }
-  const mIDs = MOUTH[st.face];
-  for (const id of mIDs) drawPart(id, 1, 1, 0, 0);
-  /* 眼圈线与嘴线很细，抗锯齿后偏淡：用 multiply 再压一遍，黑线变实、白底不变 */
+  /* 身体（袖子/腋下原本偏灰，提亮一档融进白色身体） */
+  drawPart('body', 1, 1, 0, 0);
+  drawPart('armpits', 1, 1, 0, 0);
   sctx.save();
-  sctx.globalCompositeOperation = 'multiply';
-  drawPart('orbit-l', 1, 1, hx, hy);
-  drawPart('orbit-r', 1, 1, hx, hy);
-  for (const id of mIDs) drawPart(id, 1, 1, 0, 0);
+  sctx.globalCompositeOperation = 'lighter';
+  drawPart('armpits', 1, 1, 0, 0);
+  sctx.restore();
+
+  /* 头部组：绕脖子歪头，眼睛、嘴、腮红都跟着 */
+  const neckX = 1435 * SC, neckY = 1315 * SC;
+  sctx.save();
+  sctx.translate(neckX + hx, neckY + hy + cur.headDy * SC);
+  sctx.rotate(headRot + st.lookX * 0.006);
+  sctx.translate(-neckX, -neckY);
+
+  drawPart('head', 1, 1, 0, 0);
+  drawEye('l', eyeL, rotL, cur.pupil, pdx, pdy);
+  drawEye('r', eyeR, rotR, cur.pupil, pdx, pdy);
+  drawBlush(cur.blush);
+  drawMouth();
+
   sctx.restore();
   sctx.restore();
 }
@@ -761,6 +913,13 @@ window.addEventListener('pointerleave', () => {
 document.addEventListener('pointercancel', () => { st.tLookX = 0; st.tLookY = 0; });
 
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    setExpr(exprIdx + (e.key === 'ArrowRight' ? 1 : -1));
+    st.jumpAt = performance.now();
+    st.autoExprAt = st.t + 8;
+    return;
+  }
   if (e.code !== 'Space' && e.code !== 'Enter') return;
   if (e.target && e.target.closest && e.target.closest('a,button')) return;
   e.preventDefault();
@@ -786,9 +945,12 @@ function tick(now) {
     st.pulse = Math.max(st.pulse, big ? 0.72 : 0.22 + Math.random() * 0.26);
     if (big) st.burstUntil = st.t + 0.3 + Math.random() * 0.2;
     st.autoNext = st.t + (reduced ? 9.0 : big ? 8.0 : 4.2) + Math.random() * 4.6;
-    if (st.face === 'chill' && Math.random() < 0.4) {
-      setFace(Math.random() < 0.65 ? 'happy' : 'chill', 1100 + Math.random() * 900);
-    }
+  }
+
+  if (st.t > st.autoExprAt) {
+    st.autoExprAt = st.t + 6.5 + Math.random() * 5.5;
+    if (exprIdx === 0) setExpr(AUTO_EXPRS[(Math.random() * AUTO_EXPRS.length) | 0]);
+    else setExpr(0);
   }
 
   if (st.t - st.lastMoveT > 2.2 && st.t > st.nextIdleLook) {
@@ -837,7 +999,7 @@ function tick(now) {
     } else {
       statusEl.textContent = 'SIGNAL LOCKED';
     }
-    metaEl.textContent = 'INS ' + ((Math.random() * 65535) | 0).toString(16).toUpperCase().padStart(4, '0') + ' · G ' + st.glitch.toFixed(2);
+    metaEl.textContent = 'EXPR ' + exprName + ' · G ' + st.glitch.toFixed(2);
   }
 
   requestAnimationFrame(tick);
