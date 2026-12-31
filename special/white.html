@@ -277,7 +277,11 @@ void main(){
 `;
 
 const FS_MAIN = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 vUv;
 uniform sampler2D uSrc;
 uniform sampler2D uBloomA;
@@ -415,17 +419,21 @@ function compileShader(type, src) {
   gl.shaderSource(s, src);
   gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    console.error('shader', gl.getShaderInfoLog(s));
+    const log = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error('shader: ' + log);
   }
   return s;
 }
 function makeProg(fs) {
   const p = gl.createProgram();
-  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, VS));
-  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+  const vs = compileShader(gl.VERTEX_SHADER, VS);
+  const fsh = compileShader(gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fsh);
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.error('link', gl.getProgramInfoLog(p));
+    throw new Error('link: ' + gl.getProgramInfoLog(p));
   }
   return { p, a: gl.getAttribLocation(p, 'aPos'), cache: {} };
 }
@@ -499,6 +507,7 @@ function setupGL() {
 }
 
 function resize() {
+  if (!glOK) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let w = Math.max(2, Math.round(innerWidth * dpr));
   let h = Math.max(2, Math.round(innerHeight * dpr));
@@ -562,6 +571,110 @@ function renderGL() {
       uRes: [cw, ch], uStage: [sx, sw, sh], uView: view,
       uTime: st.t, uGlitch: st.glitch, uFlash: st.flash, uIntro: st.intro, uHit: [st.hitY, st.hitT]
     });
+}
+
+/* ---------------- 2D 降级画面（WebGL 不可用时） ---------------- */
+let glOK = false, selfChecked = false;
+let fcv = null, fctx = null;
+
+function jhash(x) {
+  const s = Math.sin(x * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+function setupFallback() {
+  fcv = document.createElement('canvas');
+  fcv.id = 'gl';
+  fcv.setAttribute('aria-label', 'White 故障信号画面');
+  cvs.replaceWith(fcv);
+  fctx = fcv.getContext('2d');
+  /* 扫描线叠层 + 左右红青重影 */
+  const scan = document.createElement('div');
+  scan.className = 'vg scan';
+  scan.style.cssText = 'top:0;height:100%;opacity:.55;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.2) 0 1px,rgba(0,0,0,0) 1px 3px);';
+  const bLayer = document.querySelector('.vg.b');
+  document.body.insertBefore(scan, bLayer || hud);
+  fcv.style.filter = 'contrast(1.06) brightness(1.1) drop-shadow(-3px 0 0 rgba(255,60,112,.6)) drop-shadow(3px 0 0 rgba(66,204,255,.6)) drop-shadow(0 0 24px rgba(170,205,255,.28))';
+  resizeFallback();
+}
+function switchToFallback() {
+  if (fcv) return;
+  glOK = false;
+  setupFallback();
+  window.addEventListener('resize', resizeFallback);
+}
+function resizeFallback() {
+  if (!fcv) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+  let w = Math.max(2, Math.round(innerWidth * dpr));
+  let h = Math.max(2, Math.round(innerHeight * dpr));
+  const cap = 2.2e6;
+  if (w * h > cap) {
+    const k = Math.sqrt(cap / (w * h));
+    w = Math.round(w * k); h = Math.round(h * k);
+  }
+  fcv.width = w; fcv.height = h;
+}
+function renderFallback() {
+  if (!fctx) return;
+  const W = innerWidth, H = innerHeight;
+  const k = fcv.width / W;
+  fctx.setTransform(k, 0, 0, k, 0, 0);
+  fctx.globalCompositeOperation = 'source-over';
+  fctx.globalAlpha = 1;
+  fctx.clearRect(0, 0, W, H);
+
+  /* 与 WebGL 版本同样的胸像取景 */
+  const sw = H * 0.75, sx0 = (W - sw) / 2;
+  const zoom = (W / sw < 0.9) ? 1.42 : 1.32;
+  const iz = 1 / zoom, off = 0.965 - iz;
+  const srcX = (0.5 - iz / 2) * SRC_W;
+  const srcW = iz * SRC_W;
+  const srcY = (1 - (off + iz)) * SRC_H;
+  const srcH = iz * SRC_H;
+
+  const g = Math.min(1.2, st.glitch + (1 - st.intro) * 0.7);
+  const tick = Math.floor(st.t * 15);
+  const rows = 20;
+  const cx0 = Math.max(0, sx0), cw0 = Math.min(W, sx0 + sw) - cx0;
+  for (let i = 0; i < rows; i++) {
+    const y0 = H * i / rows, hh = H / rows + 1;
+    let shift = 0;
+    if (g > 0.16) {
+      const r = jhash(i * 7.31 + tick * 13.7);
+      if (r > 1.12 - 0.55 * Math.min(g, 1)) {
+        shift = (jhash(i * 1.7 + tick * 3.1) - 0.5) * (14 + 58 * Math.min(g, 1));
+      }
+    }
+    const sy = srcY + (y0 / H) * srcH;
+    const shh = (hh / H) * srcH;
+    fctx.save();
+    fctx.beginPath();
+    fctx.rect(cx0, y0, cw0, hh);
+    fctx.clip();
+    fctx.drawImage(srcCanvas, srcX, sy, srcW, shh, sx0 + shift, y0, sw, hh);
+    fctx.restore();
+  }
+
+  /* 舞台左右边缘擦进暗场（画布透明，底部/顶部渐隐交给 .vg 层） */
+  const fade = Math.max(8, sw * 0.045);
+  fctx.save();
+  fctx.globalCompositeOperation = 'destination-out';
+  let lg = fctx.createLinearGradient(cx0, 0, cx0 + fade, 0);
+  lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  fctx.fillStyle = lg; fctx.fillRect(cx0, 0, fade, H);
+  lg = fctx.createLinearGradient(cx0 + cw0, 0, cx0 + cw0 - fade, 0);
+  lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  fctx.fillStyle = lg; fctx.fillRect(cx0 + cw0 - fade, 0, fade, H);
+  fctx.restore();
+
+  /* 闪白只盖在角色上 */
+  if (st.flash > 0.01) {
+    fctx.save();
+    fctx.globalCompositeOperation = 'source-atop';
+    fctx.fillStyle = 'rgba(210,232,255,' + (0.55 * Math.min(1, st.flash)).toFixed(3) + ')';
+    fctx.fillRect(cx0, 0, cw0, H);
+    fctx.restore();
+  }
 }
 
 /* ---------------- 2D 源绘制 ---------------- */
@@ -691,7 +804,30 @@ function tick(now) {
   st.pSpeed *= Math.exp(-dt * 3.2);
 
   drawSource(now);
-  renderGL();
+  if (glOK) {
+    renderGL();
+    /* 首次稳定后自检一次：中心取样若是全黑（纹理/着色器在个别设备上失效），切 2D 降级 */
+    if (!selfChecked && st.t > 2.2) {
+      selfChecked = true;
+      try {
+        const probe = new Uint8Array(32 * 32 * 4);
+        const px0 = Math.max(0, (cw >> 1) - 16), py0 = Math.max(0, (ch >> 1) - 16);
+        gl.readPixels(px0, py0, 32, 32, gl.RGBA, gl.UNSIGNED_BYTE, probe);
+        let mx = 0;
+        for (let i = 0; i < probe.length; i += 4) {
+          mx = Math.max(mx, probe[i], probe[i + 1], probe[i + 2]);
+        }
+        if (mx < 60) {
+          console.warn('WebGL 画面自检未通过，改用 2D 降级画面');
+          switchToFallback();
+        }
+      } catch (err) {
+        switchToFallback();
+      }
+    }
+  } else {
+    renderFallback();
+  }
 
   if (st.t > st.nextStatus) {
     st.nextStatus = st.t + 0.11;
@@ -710,33 +846,64 @@ function tick(now) {
 /* ---------------- 启动 ---------------- */
 function start() {
   boot.classList.add('gone');
-  setTimeout(() => boot.remove(), 750);
-  window.addEventListener('resize', resize);
-  resize();
+  setTimeout(() => boot.remove(), 600);
   last = performance.now();
   requestAnimationFrame(tick);
 }
 
-if (!gl) {
-  /* WebGL 不可用：降级为静态立绘 */
-  boot.remove();
-  srcCanvas.style.cssText = 'position:fixed;left:50%;top:0;height:100%;width:auto;transform:translateX(-50%);filter:contrast(1.3) brightness(1.25) drop-shadow(0 0 28px rgba(160,200,255,.35))';
-  document.body.insertBefore(srcCanvas, hud);
-  const loop2 = (now) => { drawSource(now); requestAnimationFrame(loop2); };
-  requestAnimationFrame(loop2);
-} else {
-  setupGL();
-  const keys = Object.keys(PARTS);
-  keys.forEach((id) => {
-    const im = new Image();
-    im.onload = im.onerror = () => {
-      readyCount++;
-      if (readyCount === totalImgs) start();
-    };
-    im.src = '/assets/white/' + id + '.png?v=20270101a';
-    imgs[id] = im;
+function loadImages() {
+  return new Promise((resolve) => {
+    const keys = Object.keys(PARTS);
+    let done = 0, ok = 0;
+    keys.forEach((id) => {
+      const im = new Image();
+      const finish = () => {
+        if (im.naturalWidth) ok++;
+        if (++done === keys.length) resolve(ok);
+      };
+      im.onload = finish;
+      im.onerror = finish;
+      im.src = '/assets/white/' + id + '.png?v=20270101b';
+      imgs[id] = im;
+    });
   });
 }
+
+loadImages().then((ok) => {
+  if (!ok) {
+    /* 资源全挂了（比如直接双击本地文件打开）：给出提示，不装死 */
+    const span = boot.querySelector('span');
+    if (span) {
+      span.style.animation = 'none';
+      span.style.letterSpacing = '.2em';
+      span.style.paddingLeft = '.2em';
+      span.style.fontSize = '11.5px';
+      span.textContent = 'SIGNAL LOST · 素材未能加载，请通过站点地址访问';
+    }
+    return;
+  }
+  if (gl) {
+    try {
+      setupGL();
+      glOK = true;
+    } catch (err) {
+      console.warn('WebGL 初始化失败，改用 2D 降级画面：', err);
+      glOK = false;
+    }
+  }
+  if (glOK) {
+    window.addEventListener('resize', resize);
+    resize();
+    cvs.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      switchToFallback();
+    }, false);
+  } else {
+    setupFallback();
+    window.addEventListener('resize', resizeFallback);
+  }
+  start();
+});
 })();
 </script>
 </body>
