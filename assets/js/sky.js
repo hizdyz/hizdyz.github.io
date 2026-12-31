@@ -110,7 +110,7 @@
     if (!document.querySelector('link[data-sky-css]')) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = '/assets/css/sky.css?v=20261229e';
+        link.href = '/assets/css/sky.css?v=20261231a';
         link.setAttribute('data-sky-css', '');
         document.head.appendChild(link);
     }
@@ -295,6 +295,17 @@
         }
     }
     ensureSolar(new Date());
+
+    /* 亮暗按日出日落判定（不跟系统 prefers-color-scheme）：白天浅色玻璃、夜晚深色玻璃 */
+    function isDaytime() {
+        return !!(solar && solar.sunrise != null && solar.sunset != null &&
+            time >= solar.sunrise && time < solar.sunset);
+    }
+    function syncPhase() {
+        var v = isDaytime() ? '1' : '0';
+        if (root.getAttribute('data-sky-day') !== v) root.setAttribute('data-sky-day', v);
+    }
+
     function sunAt(m) {
         var H = (m - solar.noon) * Math.PI / 720;
         var dec = solar.decl, lat = LOC.lat * Math.PI / 180;
@@ -577,6 +588,7 @@
         var dt = Math.min(.1, (ts - last) / 1000); last = ts;
         var today = new Date();
         ensureSolar(today);
+        syncPhase();
         if (auto) {
             var nm = nowMinutes();
             var minuteChanged = Math.floor(nm) !== Math.floor(time);
@@ -627,6 +639,7 @@
         return {
             time: time, weather: weather, yaw: yawOff, level: level,
             auto: auto, autoTime: auto, autoWeather: auto,
+            day: isDaytime(),
             sunrise: solar ? solar.sunrise : null,
             sunset: solar ? solar.sunset : null,
             dayMinutes: day ? solar.sunset - solar.sunrise : null,
@@ -647,7 +660,7 @@
             if (P[wxInfo.weather]) applyWeather(wxInfo.weather);
             refreshWeather(true);
         }
-        save(); notify();
+        syncPhase(); save(); notify();
     }
 
     window.zdyzSky = {
@@ -655,7 +668,7 @@
             v = Number(v); if (!isFinite(v)) return;
             auto = false; state.auto = false;
             time = ((v % 1440) + 1440) % 1440; state.time = time;
-            dirty = true; save(); notify();
+            dirty = true; syncPhase(); save(); notify();
         },
         setAuto: setAuto,
         /* 旧接口保留作为别名：合并后都切同一个自动开关 */
@@ -679,6 +692,7 @@
         getState: snapshot
     };
 
+    syncPhase();
     init();
     raf = requestAnimationFrame(loop);
     refreshWeather();

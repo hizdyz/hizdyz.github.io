@@ -143,63 +143,63 @@
             .se-go { width: 100%; justify-content: center; margin-top: 4px; }
         }
 
-        /* 深色模式：回到深蓝渐变卡 */
+        /* 深色模式：回到深蓝渐变卡（天空白天除外：按日出日落算，不跟系统） */
         @media (prefers-color-scheme: dark) {
-            .score-entry {
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .score-entry {
                 color: #f3f7fc;
                 box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
             }
-            .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
-            .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
-            .se-bg {
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-bg {
                 background:
                     radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 55%),
                     linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
             }
-            .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
-            .se-ring {
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-ring {
                 box-shadow:
                     inset 0 0 0 1px rgba(255, 255, 255, .18),
                     inset 0 1px 0 rgba(255, 255, 255, .30);
             }
-            .se-ico {
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-ico {
                 background: rgba(255, 255, 255, .1);
                 border-color: rgba(255, 255, 255, .16);
                 color: var(--accent-ink);
             }
-            .se-kicker { color: rgba(207, 224, 255, .72); }
-            .se-title { color: #f6f9ff; }
-            .se-sub { color: rgba(226, 236, 250, .68); }
-            .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-kicker { color: rgba(207, 224, 255, .72); }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-title { color: #f6f9ff; }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-sub { color: rgba(226, 236, 250, .68); }
+            html:not([data-fx="on"][data-fx-mode="sky"][data-sky-day="1"]) .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
         }
 
-        /* 烟花主题：默认夜间模式，查分卡始终用深蓝渐变（不跟系统浅色） */
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .score-entry {
+        /* 烟花始终深蓝；天空只在夜晚用深蓝（白天走浅色卡，不跟系统亮暗） */
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .score-entry {
             color: #f3f7fc;
             box-shadow: 0 12px 34px rgba(16, 24, 40, .22);
         }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-bg {
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .score-entry:hover { box-shadow: 0 18px 44px rgba(16, 24, 40, .3); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .score-entry:active { box-shadow: 0 8px 22px rgba(16, 24, 40, .22); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-bg {
             background:
                 radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 55%),
                 linear-gradient(135deg, #151c27 0%, #1e2938 55%, #27374d 100%);
         }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-ring {
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-ring {
             box-shadow:
                 inset 0 0 0 1px rgba(255, 255, 255, .18),
                 inset 0 1px 0 rgba(255, 255, 255, .30);
         }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-ico {
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-ico {
             background: rgba(255, 255, 255, .1);
             border-color: rgba(255, 255, 255, .16);
             color: var(--accent-ink);
         }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-kicker { color: rgba(207, 224, 255, .72); }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-title { color: #f6f9ff; }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-sub { color: rgba(226, 236, 250, .68); }
-        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-kicker { color: rgba(207, 224, 255, .72); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-title { color: #f6f9ff; }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-sub { color: rgba(226, 236, 250, .68); }
+        html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
 
         /* 成绩入口行：手机上下排；≥640px 并排，当前查分占 2/3，历史成绩占 1/3 */
     .score-entries {

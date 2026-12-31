@@ -77,7 +77,7 @@
 | 不写（`:root`） | 默认：中性灰底、常规圆角 |
 | `ink` | 纸感：微暖底、橙棕标签、圆角收紧、点阵纹理 |
 
-雪景 / 夜空烟花 / 天空不属于 `data-theme`，而是特效层：`html[data-fx="on"]` + `html[data-fx-mode="snow|fireworks|sky"]`。外观与主题页（`pages/theme.html`，入口在首页右上角与关于页）把默认 / 纸感 / 雪景 / 烟花 / 天空做五选一（互斥，存 `theme` / `zdyz.fx` / `zdyz.fx.mode`，全站生效）。烟花与天空**默认夜间**：`theme.css` 在 `html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"])` 里覆盖整套深色 token 并写 `color-scheme: dark`，不跟系统浅色；雪景跟随系统深浅。天空的时间 / 天气 / 朝向 / 雨雪量 / 共用自动开关存 `zdyz.sky`（`auto` 默认 true，同时控制时间与天气自动），当地天气缓存存 `zdyz.sky.wx`；默认自动跟随当前时间（日出日落按当地经纬度与时区计算，昼夜长短随日期变化）和当地天气，盒子在天空下用中性深灰毛玻璃、不额外加饱和。细节见 [`docs/STYLE.md`](docs/STYLE.md) 第 3、5.7 节。
+雪景 / 夜空烟花 / 天空不属于 `data-theme`，而是特效层：`html[data-fx="on"]` + `html[data-fx-mode="snow|fireworks|sky"]`。外观与主题页（`pages/theme.html`，入口在首页右上角与关于页）把默认 / 纸感 / 雪景 / 烟花 / 天空做五选一（互斥，存 `theme` / `zdyz.fx` / `zdyz.fx.mode`，全站生效）。烟花**默认夜间**：`theme.css` 在 `html[data-fx="on"][data-fx-mode="fireworks"]` 里覆盖整套深色 token 并写 `color-scheme: dark`，不跟系统浅色；天空按当地日出日落切亮暗（`html[data-sky-day="1"]` 白天浅色玻璃、其余夜晚中性深灰，不跟系统）；雪景跟随系统深浅。天空的时间 / 天气 / 朝向 / 雨雪量 / 共用自动开关存 `zdyz.sky`（`auto` 默认 true，同时控制时间与天气自动），当地天气缓存存 `zdyz.sky.wx`；默认自动跟随当前时间（日出日落按当地经纬度与时区计算，昼夜长短随日期变化）和当地天气，盒子在天空下白天用浅色玻璃、夜晚用中性深灰毛玻璃，均不额外加饱和。细节见 [`docs/STYLE.md`](docs/STYLE.md) 第 3、5.7 节。
 
 注意主题选择器写的是 `html[data-theme="xxx"]`，不是 `[data-theme="xxx"]`——否则页面里任何带同名属性的元素都会被套上主题变量。
 

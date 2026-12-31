@@ -205,7 +205,7 @@ html[data-fx="on"] {
 
 html[data-fx="on"] :is(
     .ui-card, .ui-entry, .ui-entry-fold, .ui-skeleton, .tabbar, .countdown,
-    .notice, .search-box, .searchbar, .tile,
+    .notice, .search-box, .searchbar, .tile, .history-entry,
     .table-scroll, .ui-sheet__panel, .ui-select__trigger, .essay,
     .dep, .balance, .repo, .log-sk,
     .sc-card, .sc-search, .sc-dist, .sc-overall, .ui-empty, .sc-dist-tip, .sc-subj,
@@ -221,7 +221,7 @@ html[data-fx="on"] :is(
 @media (min-width: 900px) {
     html[data-fx="on"] :is(
         .ui-card, .ui-entry, .ui-entry-fold, .ui-skeleton, .tabbar, .countdown,
-        .notice, .search-box, .searchbar, .tile,
+        .notice, .search-box, .searchbar, .tile, .history-entry,
         .table-scroll, .ui-sheet__panel, .ui-select__trigger, .essay,
         .dep, .balance, .repo, .log-sk,
     .sc-card, .sc-search, .sc-dist, .sc-overall, .ui-empty, .sc-dist-tip, .sc-subj,
@@ -243,11 +243,10 @@ html[data-fx="on"] :is(
     }
 }
 
-/* ---------- 夜空烟花 / 天空（data-fx-mode=fireworks / sky） ----------
-   夜空与天空都按深色处理，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
-   烟花模糊度比雪景低（--fx-blur 6px / 桌面 10px），让烟花的光透得过卡片；
-   天空用 10px / 16px，白天背景下也保证卡片可读 */
-html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) {
+/* ---------- 夜空烟花（data-fx-mode=fireworks） ----------
+   夜空是深色，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
+   模糊度比雪景低（--fx-blur 6px / 桌面 10px），让烟花的光透得过卡片 */
+html[data-fx="on"][data-fx-mode="fireworks"] {
     color-scheme: dark;
     --bg: #0d0f13;
     --bg-soft: rgba(16, 22, 31, .45);
@@ -273,17 +272,63 @@ html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) {
     --fx-blur-lg: 10px;
 }
 
-/* 天空：毛玻璃用中性深灰、不额外加饱和度，避免盒子透出一层偏蓝的遮罩 */
+/* ---------- 天空（data-fx-mode=sky） ----------
+   亮暗不跟系统，按当地日出日落算（sky.js 计算，page-nav.js 首屏先写 data-sky-day 防闪）：
+   白天（data-sky-day="1"）浅色玻璃 + 深字；夜晚（默认 / "0"）中性深灰玻璃 + 浅字。
+   毛玻璃不额外加饱和度、用中性灰，避免盒子透出一层偏蓝的遮罩；模糊 10px / 桌面 16px */
 html[data-fx="on"][data-fx-mode="sky"] {
-    --bg: #101012;
-    --bg-soft: rgba(20, 20, 22, .45);
-    --card: rgba(20, 20, 22, .55);
-    --card-soft: rgba(20, 20, 22, .4);
-    --tabbar-bg: rgba(14, 14, 16, .6);
     --fx-blur: 10px;
     --fx-blur-lg: 16px;
     --fx-sat: 1;
     --fx-sat-lg: 1;
+}
+
+html[data-fx="on"][data-fx-mode="sky"]:not([data-sky-day="1"]) {
+    color-scheme: dark;
+    --bg: #101012;
+    --bg-soft: rgba(20, 20, 22, .45);
+    --card: rgba(20, 20, 22, .55);
+    --card-soft: rgba(20, 20, 22, .4);
+    --ink: #f2f4f8;
+    --ink-soft: #d7dce5;
+    --muted: #98a1b0;
+    --line: rgba(255, 255, 255, .14);
+    --line-strong: rgba(255, 255, 255, .22);
+    --line-control: rgba(255, 255, 255, .4);
+    --accent: #0090fe;
+    --accent-ink: #0090fe;
+    --accent-soft: rgba(0, 144, 254, .12);
+    --warn: #f0a640;
+    --warn-soft: rgba(240, 166, 64, .14);
+    --ok: #4ade80;
+    --ok-soft: rgba(74, 222, 128, .14);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .3);
+    --shadow-2: 0 20px 60px rgba(0, 0, 0, .55);
+    --tabbar-bg: rgba(14, 14, 16, .6);
+}
+
+html[data-fx="on"][data-fx-mode="sky"][data-sky-day="1"] {
+    color-scheme: light;
+    --bg: #f7f7f4;
+    --bg-soft: rgba(255, 255, 255, .42);
+    --card: rgba(255, 255, 255, .58);
+    --card-soft: rgba(255, 255, 255, .42);
+    --ink: #14161a;
+    --ink-soft: #2c3038;
+    --muted: #4f5863;
+    --line: rgba(20, 22, 26, .1);
+    --line-strong: rgba(20, 22, 26, .2);
+    --line-control: rgba(20, 22, 26, .5);
+    --accent: #0090fe;
+    --accent-ink: #0a69d2;
+    --accent-soft: rgba(0, 144, 254, .12);
+    --warn: #a34a08;
+    --warn-soft: rgba(163, 74, 8, .12);
+    --ok: #146c34;
+    --ok-soft: rgba(20, 108, 52, .12);
+    --shadow-1: 0 1px 2px rgba(16, 18, 22, .04), 0 8px 24px rgba(16, 18, 22, .08);
+    --shadow-2: 0 20px 60px rgba(10, 12, 16, .25);
+    --tabbar-bg: rgba(250, 251, 253, .62);
 }
 
 /* 雪景下的减法：倒计时卡片是唯一带大阴影的卡片，

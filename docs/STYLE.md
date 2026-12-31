@@ -96,7 +96,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 - 风格五选一：**外观与主题页（`pages/theme.html`，首页右上角 / 关于页入口）→ 默认 / 纸感 / 雪景 / 烟花 / 天空**，互斥
   - 雪景：`zdyz.fx=on` + `zdyz.fx.mode=snow`（旧数据没写 mode 也按雪景），主题为默认
   - 烟花：`zdyz.fx=on` + `zdyz.fx.mode=fireworks`，主题为默认，**默认夜间模式**（内容层强制深色、`color-scheme: dark`，不跟系统浅色）；**12-31 和 1-1（东八区）没选过时默认开启**（不写存储，1-2 自动回到默认；显式选过默认 / 纸感 / 雪景就不再默认）
-  - 天空：`zdyz.fx=on` + `zdyz.fx.mode=sky`，主题为默认，**默认夜间**（深色 token + `color-scheme: dark`），毛玻璃中性深灰、不额外加饱和（避免偏蓝遮罩）；时间 / 天气 / 朝向 / 雨雪量存 `zdyz.sky`（`{time,weather,yaw,level,auto}`），主题页底部弹层实时调（不用刷新）；**时间与天气共用一个「自动」开关**（`auto`，默认开启）：开启时跟随当前时间（日出 / 日落按曾都一中经纬度 31.7195, 113.3443 与本地时区用太阳赤纬 / 时差公式实时计算，昼夜长短随日期变化）并自动获取当地天气（和风 `now` 优先，失败退回 Open-Meteo `current`，30 分钟缓存 `zdyz.sky.wx`，按 WMO / 和风图标映射到 9 种天空天气）；手动拖动时间或点天气会关闭这个自动开关，主题页再点「自动」同时恢复两者
+  - 天空：`zdyz.fx=on` + `zdyz.fx.mode=sky`，主题为默认，**亮暗按当地日出日落自动切换**（`html[data-sky-day="1"]` 白天浅色玻璃 + 深字，其余夜晚中性深灰玻璃 + 浅字；`sky.js` 计算、`page-nav.js` 首屏先写；不跟系统 `prefers-color-scheme`），毛玻璃不额外加饱和（避免偏蓝遮罩）；时间 / 天气 / 朝向 / 雨雪量存 `zdyz.sky`（`{time,weather,yaw,level,auto}`），主题页底部弹层实时调（不用刷新）；**时间与天气共用一个「自动」开关**（`auto`，默认开启）：开启时跟随当前时间（日出 / 日落按曾都一中经纬度 31.7195, 113.3443 与本地时区用太阳赤纬 / 时差公式实时计算，昼夜长短随日期变化）并自动获取当地天气（和风 `now` 优先，失败退回 Open-Meteo `current`，30 分钟缓存 `zdyz.sky.wx`，按 WMO / 和风图标映射到 9 种天空天气）；手动拖动时间或点天气会关闭这个自动开关，主题页再点「自动」同时恢复两者
   - 纸感：`theme=ink` + `zdyz.fx=off`
 - 雪量：`zdyz.fx.level`（1 小雪 / 2 中雪 / 3 大雪 / 4 暴雪），影响粒子数、速度、风、背景滤镜、雾气；`?fxlevel=4` 可临时覆盖；雪量滑块只在选中「雪景」时显示，拖动 / 点刻度会实时调用 `window.zdyzFx.setLevel()` 重建粒子并更新背景滤镜，不用刷新
 - 全站生效（除特殊页）：首页、通知、资料、失物、搜索、关于、杂谈、404 都挂（课表页保留但已隐藏），**禁用页两主题一致**；四个底栏页共用单页外壳，背景只在外壳启动一次，切底栏不重建
@@ -181,8 +181,8 @@ OSS 侧有两个坑，配置一次就好：
 - 所有用 `--card` / `--card-soft` / `--bg-soft` / `--tabbar-bg` 做背景的盒子（卡片、行、条目、通知、搜索框、表格、标签等）统一加 `backdrop-filter: blur(var(--fx-blur, 8px)) saturate(var(--fx-sat, 1.4))`，≥900px 用 `blur(var(--fx-blur-lg, 14px)) saturate(var(--fx-sat-lg, 1.5))`；规则是一个 `:is(...)` 列表，漏了就往里加
 - 同时把 `--card` 等变量改成半透明值（雪景浅色 `rgba(255,255,255,.5)`、深色 `rgba(16,22,31,.55)`），否则 blur 看不到背景
 - 烟花（`html[data-fx="on"][data-fx-mode="fireworks"]`）：夜空是深色，**内容层强制用深色毛玻璃那套变量**（同雪景深色玻璃的值，并覆盖 `--bg/--ink/--muted/--accent/--warn/--ok` 等深色 token），不跟系统浅色；同时写 `color-scheme: dark`，滚动条 / 原生表单控件也走夜间；页面级的深色覆盖（如资料页 `.score-entry` 深蓝渐变卡）也要额外补 `html[data-fx="on"][data-fx-mode="fireworks"]` 选择器，不能只写在 `@media (prefers-color-scheme: dark)` 里；同时 `--fx-blur: 6px; --fx-blur-lg: 10px`，**模糊度比雪景低**，让烟花的光能透出来
-- 天空（`html[data-fx="on"][data-fx-mode="sky"]`）：和烟花共用深色 token + `color-scheme: dark`，但盒子变量改为中性深灰（`rgba(20,20,22,…)`，`--bg: #101012`），并把毛玻璃饱和拉回 `--fx-sat: 1` / `--fx-sat-lg: 1`，去掉偏蓝遮罩；模糊度 `--fx-blur: 10px` / `--fx-blur-lg: 16px`；页面级深色覆盖（如资料页 `.score-entry`）同样用 `:is([data-fx-mode="fireworks"], [data-fx-mode="sky"])`
-- 烟花 / 天空模式在 `fx.css`（与 `sky.css`）里会隐藏雪景的 `.fx` / `.fx-snow`，并把首页全屏公告 `.fs-card` 强制成深色（免浅底配浅字）
+- 天空（`html[data-fx="on"][data-fx-mode="sky"]`）：亮暗不跟系统，按当地日出日落切两套 token——`data-sky-day="1"` 白天用浅色玻璃（`--card: rgba(255,255,255,.58)`、深字、`color-scheme: light`），其余（夜晚）用中性深灰玻璃（`rgba(20,20,22,…)`、`--bg: #101012`、`color-scheme: dark`）；毛玻璃饱和拉回 `--fx-sat: 1` / `--fx-sat-lg: 1`，去掉偏蓝遮罩；模糊度 `--fx-blur: 10px` / `--fx-blur-lg: 16px`；`data-sky-day` 由 `sky.js` 按当前显示时间（自动 = 真实当前时间，手动 = 存的时间）与当日日出日落算并切换，`page-nav.js` 首屏先算一次防闪，主题页拖时间滑块实时切换；页面级深色覆盖（如资料页 `.score-entry`）只对「烟花 / 天空夜晚」生效：`:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"]))`，`@media (prefers-color-scheme: dark)` 里的同类覆盖也要排除天空白天
+- 烟花 / 天空模式在 `fx.css`（与 `sky.css`）里会隐藏雪景的 `.fx` / `.fx-snow`；首页全屏公告 `.fs-card` 烟花始终深色，天空夜晚深色、白天浅色（免浅底配浅字）
 - 按钮、输入框、标签不变，只改“盒子”
 
 ## 5.8 纸感主题的衬线字体

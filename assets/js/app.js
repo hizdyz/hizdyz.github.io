@@ -10,25 +10,25 @@
     var ROUTES = {
         index: {
             path: '/index.html',
-            src: '/views/home.html?v=20261231a',
+            src: '/views/home.html?v=20261231b',
             title: 'ZDYZ Unofficial',
             desc: '曾都区第一高级中学（曾都一中）非官方网站，由学生维护。'
         },
         materials: {
             path: '/pages/materials.html',
-            src: '/views/materials.html?v=20261231a',
+            src: '/views/materials.html?v=20261231c',
             title: '资料 · ZDYZ Unofficial',
             desc: '曾都一中非官方资料整理：真题、讲义、笔记。'
         },
         lost: {
             path: '/pages/lost.html',
-            src: '/views/lost.html?v=20261231a',
+            src: '/views/lost.html?v=20261231b',
             title: '失物招领 · ZDYZ Unofficial',
             desc: '曾都一中非官方失物招领。'
         },
         search: {
             path: '/pages/search.html',
-            src: '/views/search.html?v=20261231a',
+            src: '/views/search.html?v=20261231b',
             title: '搜索 · ZDYZ Unofficial',
             desc: '曾都一中非官方搜索：通知、资料、失物。'
         }

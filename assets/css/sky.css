@@ -1,6 +1,6 @@
 /* 天空主题（html[data-fx="on"][data-fx-mode="sky"]）
    全屏 fixed 的 WebGL 天空层，不随滚动变化；容器 pointer-events:none，不挡页面交互。
-   内容层毛玻璃 / 深色 token 在 theme.css。 */
+   内容层毛玻璃 token 在 theme.css；亮暗按日出日落（data-sky-day）在 theme.css 切。 */
 .sky {
     position: fixed;
     inset: 0;
@@ -24,8 +24,9 @@
 html[data-fx-mode="sky"] .fx,
 html[data-fx-mode="sky"] .fx-snow { display: none; }
 
-/* 首页全屏公告卡：和烟花一样用深色卡 */
-html[data-fx="on"][data-fx-mode="sky"] .fs-card { background: rgba(14, 19, 28, .9); }
+/* 首页全屏公告卡：天空夜晚深色、白天浅色 */
+html[data-fx="on"][data-fx-mode="sky"]:not([data-sky-day="1"]) .fs-card { background: rgba(14, 19, 28, .9); }
+html[data-fx="on"][data-fx-mode="sky"][data-sky-day="1"] .fs-card { background: rgba(255, 255, 255, .9); }
 
 /* 前景雨雪层：在内容与底部导航之上（z-index 44），不挡点击 */
 .sky-front {

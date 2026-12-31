@@ -21,8 +21,9 @@ html[data-fx-mode="fireworks"] .fx-snow,
 html[data-fx-mode="sky"] .fx,
 html[data-fx-mode="sky"] .fx-snow { display: none; }
 
-/* 首页全屏公告卡：烟花模式下首屏就用深色，别等 fireworks.css 才变深 */
-html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]) .fs-card { background: rgba(14, 19, 28, .9); }
+/* 首页全屏公告卡：烟花始终深色；天空跟着昼夜走（夜晚深色、白天浅色），首屏不闪 */
+html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .fs-card { background: rgba(14, 19, 28, .9); }
+html[data-fx="on"][data-fx-mode="sky"][data-sky-day="1"] .fs-card { background: rgba(255, 255, 255, .9); }
 
 /* ---------- 第 1 层：背景 ----------
    背景铺满视口不再整体位移；视差交给里面每层山各自平移，

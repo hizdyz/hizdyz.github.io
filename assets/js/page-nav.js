@@ -69,6 +69,41 @@
         if (ACCENTS.indexOf(accent) < 0) accent = 'blue';
         root.setAttribute('data-accent', accent);
 
+        /* 天空主题的亮暗：按曾都一中的日出日落算（与 sky.js 同一套公式），不跟系统。
+           首屏先写 data-sky-day，避免白天先闪一下深色；手动调过时间就按存的时间算。 */
+        function skyDayNow() {
+            var time = null;
+            try {
+                var s = JSON.parse(localStorage.getItem('zdyz.sky') || 'null');
+                if (s) {
+                    var manual = s.auto === false ||
+                        (s.auto === undefined && s.autoTime === false && s.autoWeather === false);
+                    if (manual && typeof s.time === 'number' && isFinite(s.time)) {
+                        time = ((s.time % 1440) + 1440) % 1440;
+                    }
+                }
+            } catch (e) { }
+            var d = new Date();
+            if (time === null) time = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+            var lat = 31.7195 * Math.PI / 180, lon = 113.3443;
+            var start = new Date(d.getFullYear(), 0, 0);
+            var doy = Math.floor((d - start) / 864e5);
+            var g = 2 * Math.PI / 365 * (doy - 1 + .5);
+            var eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) -
+                .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+            var decl = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) -
+                .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) -
+                .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+            var tz = -d.getTimezoneOffset();
+            var noon = 720 - 4 * lon - eq + tz;
+            var cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(lat) * Math.cos(decl)) -
+                Math.tan(lat) * Math.tan(decl);
+            if (cosH <= -1) return true;
+            if (cosH >= 1) return false;
+            var H = Math.acos(cosH) * 180 / Math.PI;
+            return time >= (noon - 4 * H) && time < (noon + 4 * H);
+        }
+
         /* 季节特效（雪景 / 烟花）：首屏就写好 html 属性，避免毛玻璃闪一下。
            zdyz.fx = on/off；zdyz.fx.mode = snow/fireworks/sky（没写按 snow）。
            没选过时，12-31 和 1-1（东八区）默认开启烟花；只在引入 fx.css 的页面生效（禁用页保持原样）。 */
@@ -113,6 +148,7 @@
                 document.querySelector('link[href*="fx.css"]')) {
                 root.setAttribute('data-fx', 'on');
                 if (fcfg.mode === 'fireworks' || fcfg.mode === 'sky') root.setAttribute('data-fx-mode', fcfg.mode);
+                if (fcfg.mode === 'sky') root.setAttribute('data-sky-day', skyDayNow() ? '1' : '0');
             }
         } catch (e) { }
     })();
