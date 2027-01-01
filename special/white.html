@@ -19,9 +19,10 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 #frame{position:fixed;left:0;right:0;top:0;bottom:var(--panel,0px);z-index:1;
   display:flex;align-items:center;justify-content:center;padding:66px 16px 18px;pointer-events:none}
 .box{position:relative;pointer-events:auto;overflow:hidden;
-  width:min(100%,420px,calc((100vh - var(--panel,0px) - 96px)*.72));
-  width:min(100%,420px,calc((100dvh - var(--panel,0px) - 96px)*.72));
-  aspect-ratio:.72;border-radius:22px;corner-shape:superellipse(1.2);background:#151515;
+  /* 电脑端横向加宽一倍（同高 2 倍宽），手机端在下方媒体查询恢复竖版 */
+  width:min(100%,840px,calc((100vh - var(--panel,0px) - 96px)*1.44));
+  width:min(100%,840px,calc((100dvh - var(--panel,0px) - 96px)*1.44));
+  aspect-ratio:1.44;border-radius:22px;corner-shape:superellipse(1.2);background:#151515;
   box-shadow:0 30px 80px rgba(0,0,0,.62),0 0 0 1px rgba(176,198,236,.09)}
 
 /* 官方引擎的舞台 */
@@ -160,7 +161,7 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 }
 @media (max-width:600px){
   #frame{padding:54px 14px 14px}
-  .box{border-radius:18px;
+  .box{border-radius:18px;aspect-ratio:.72;
     width:min(100%,calc((100vh - var(--panel,0px) - 78px)*.72));
     width:min(100%,calc((100dvh - var(--panel,0px) - 78px)*.72))}
   .brand{left:max(16px,env(safe-area-inset-left));top:max(15px,env(safe-area-inset-top))}
