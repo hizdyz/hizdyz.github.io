@@ -24770,7 +24770,25 @@ void main() {
       else if (src === "camera" || src === "phone") {
         targets = this.mapper.play(t2, dt2, S2) || {};
         tracked = true;
-      } else if (src === "mouse") targets = this.mouseTargets(t2, dt2);
+      } else if (src === "mouse") {
+        targets = this.mouseTargets(t2, dt2);
+        /* 站点兼容：鼠标 / 体感源下把预设表情的完整姿态叠在指针跟随之上（嘴、眼睑、歪头、视线），
+           跟 expr 源一样有完整表情，同时头部朝向仍由指针/陀螺仪决定 */
+        if (S2.expr && S2.expr.over !== false) {
+          const mp = this.expr.out.params;
+          const add = (a, b, lo, hi) => clamp((a || 0) + (b || 0), lo, hi);
+          targets.ParamAngleX = add(targets.ParamAngleX, mp.ParamAngleX, -30, 30);
+          targets.ParamAngleY = add(targets.ParamAngleY, mp.ParamAngleY, -30, 30);
+          targets.ParamAngleZ = add(targets.ParamAngleZ, mp.ParamAngleZ, -30, 30);
+          targets.ParamEyeBallX = add(targets.ParamEyeBallX, mp.ParamEyeBallX, -1, 1);
+          targets.ParamEyeBallY = add(targets.ParamEyeBallY, mp.ParamEyeBallY, -1, 1);
+          targets.ParamEyeLOpen = mp.ParamEyeLOpen;
+          targets.ParamEyeROpen = mp.ParamEyeROpen;
+          targets.ParamMouthOpenY = mp.ParamMouthOpenY;
+          targets.ParamMouthForm = mp.ParamMouthForm;
+          targets.ParamMouthPucker = mp.ParamMouthPucker;
+        }
+      }
       else if (src === "expr") targets = { ...this.expr.out.params };
       if (this.switchBlend && !this.switchBlend.apply(targets, t2)) this.switchBlend = null;
       if (src !== "manual" || this.sweep) {
@@ -24831,7 +24849,7 @@ void main() {
       this.lastT = t2;
       let undoTwitch = null;
       try {
-        const S0 = this.settings, drive = S0.tracking.source === "expr" && !this.sweep;
+        const S0 = this.settings, drive = (S0.tracking.source === "expr" || (S0.tracking.source === "mouse" && S0.expr && S0.expr.over !== false)) && !this.sweep;
         this.expr.update(t2, dt2, S0, drive);
         const XO = this.expr.out;
         this.exprLive = drive || S0.expr.over !== false ? XO : null;
