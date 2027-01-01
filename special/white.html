@@ -806,12 +806,12 @@ function onOrient(e) {
     wCur = [0, 0, 0]; yieldF = 1;
     stillRefQ = qRaw; stillSince = now;
   } else {
-    /* 稳定约 1.6 秒（抖动 ±1.2° 内）→ 才把当前姿势当新中位，且慢慢靠过去（τ≈1.2s）：
-       保持倾斜时前 1~2 秒内容稳稳跟着不动，之后才轻轻放松回中；换握法/躺下后陀螺仪依然可用 */
+    /* 稳定约 0.75 秒（抖动 ±1.2° 内）→ 把当前姿势当成新中位，τ≈0.5s 平滑靠拢：
+       倾斜保持 0.75 秒后开始放松回中，3 秒内完全回到中位（<0.5°）；换握法/躺下后陀螺仪依然可用 */
     if (!stillRefQ || qAngle(stillRefQ, qRaw) > 1.2 * Math.PI / 180) {
       stillRefQ = qRaw; stillSince = now;
-    } else if (now - stillSince > 1600 && dt > 0) {
-      qBase = qSlerp(qBase, qRaw, 1 - Math.exp(-dt / 1.2));
+    } else if (now - stillSince > 750 && dt > 0) {
+      qBase = qSlerp(qBase, qRaw, 1 - Math.exp(-dt / 0.5));
     }
     qTarget = qNorm(qMul(qConj(qBase), qRaw));
   }
