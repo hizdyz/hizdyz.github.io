@@ -91,7 +91,7 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   touch-action:pan-x;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #side::-webkit-scrollbar{display:none}
 #side .foot{display:none}
-/* 摄像头开关（官方 SitePanel 的 cam-box）：只用脸，模型懒加载。
+/* 摄像头开关（官方 SitePanel 的 cam-box）：人脸 + 可选手势，模型懒加载。
    整行定高、按钮定宽，提示文字单行省略 / 移动端最多两行，加载与报错浮在提示位上，切换状态不顶动布局 */
 #side .cam-box{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;
   height:30px;margin:0 0 6px}
@@ -105,6 +105,15 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 #side .cam[data-state="on"] .dot{background:#9ed4ff;box-shadow:0 0 8px rgba(150,210,255,.9)}
 #side .cam[data-state="wait"]{opacity:.86;cursor:progress}
 #side .cam[data-state="wait"] .dot{background:#ffd28a;box-shadow:0 0 8px rgba(255,200,120,.8);animation:beat 1s ease-in-out infinite}
+#side .hand{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;
+  min-width:64px;border:1px solid rgba(190,205,235,.22);background:rgba(255,255,255,.03);color:rgba(206,218,244,.62);
+  font-family:inherit;font-size:11px;line-height:1;letter-spacing:.06em;padding:7px 10px;border-radius:999px;cursor:pointer;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+#side .hand:hover{color:#e9edf8;background:rgba(255,255,255,.07)}
+#side .hand i{width:5px;height:5px;border-radius:50%;background:rgba(180,196,228,.42);flex:0 0 auto}
+#side .hand[aria-pressed="true"]{border-color:rgba(150,210,255,.5);background:rgba(140,200,255,.15);color:#edf6ff}
+#side .hand[aria-pressed="true"] i{background:#9ed4ff;box-shadow:0 0 8px rgba(150,210,255,.9)}
+#side .hand[aria-busy="true"]{opacity:.55;cursor:progress}
 #side .cam-note{display:none}
 #side .cam-status{position:relative;flex:1 1 auto;min-width:0;max-width:560px;height:100%;display:flex;align-items:center;justify-content:center}
 #side .cam-note-zh{margin:0;max-width:100%;font-size:10.5px;line-height:1.4;letter-spacing:.03em;color:rgba(190,204,232,.42);
@@ -144,6 +153,7 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   #side section h2{padding:0 3px 0 6px}
   #side .cam-box{gap:8px;height:30px;margin-bottom:4px}
   #side .cam{font-size:10.5px;padding:6px 10px;min-width:94px}
+  #side .hand{font-size:10.5px;padding:6px 8px;min-width:56px;gap:5px}
   #side .cam-status{justify-content:flex-start}
   #side .cam-note-zh{font-size:10px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;
     -webkit-box-orient:vertical;text-align:left}
@@ -210,13 +220,13 @@ const GZH = { Calm: '平静', Bright: '开朗', Startled: '受惊', 'One shot': 
 
 /* 官方引擎文件：主走 jsDelivr（固定在 commit 上，CDN 自动压缩），失败回退同源仓库文件。
    自己拉取以便给出真实下载进度 */
-const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@056a0f2f04f97dbd1ecc9809f3da7099153a43ce';
+const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@a3e01bd71764f6ff80e6a0110dce9f919f8897b4';
 const SRC = [
   { urls: [CDN + '/special/white/assets.js', '/special/white/assets.js?v=20270101a'], size: 1056066 },
   { urls: [CDN + '/special/white/white-stream.js', '/special/white/white-stream.js?v=20270101c'], size: 1835664 }
 ];
 
-/* 人脸捕捉用的 MediaPipe 资源（只做脸：不含 7.8 MB 手模型）。点开摄像头才加载，主源 jsDelivr、失败回退同源 */
+/* MediaPipe 资源：人脸（约 13 MB，点开摄像头才加载）+ 手部模型（7.8 MB，手势开关打开才加载）；主源 jsDelivr、失败回退同源 */
 const MP_LOCAL_BASE = '/special/white/app/mediapipe/';
 const MP_CDN_BASE = CDN + '/special/white/app/mediapipe/';
 const MP_FILES = [
@@ -224,7 +234,8 @@ const MP_FILES = [
   { name: 'face_landmarker.task', size: 3758596 },
   { name: 'vision_wasm_internal.js', size: 209826 }
 ];
-const MP_TOTAL = MP_FILES.reduce((a, b) => a + b.size, 0);
+/* 手部模型：只有打开「手势」开关且开摄像头时才下载（约 7.8 MB） */
+const HAND_FILE = { name: 'hand_landmarker.task', size: 7819105 };
 
 /* 取景：只留头 + 肩与上胸（原画 3000×4000 坐标），下半身不露 */
 const CROP = { cx: 1385, top: 160, bottom: 2000 };
@@ -319,20 +330,21 @@ function patchFit(w) {
   fitHead.call(w);
 }
 
-/* ---------------- 摄像头（只做脸） ---------------- */
+/* ---------------- 摄像头（人脸 + 可选手势） ---------------- */
 const CAM_LABEL = {
   'Camera off': '开启摄像头',
   'Camera on': '关闭摄像头',
   'Starting camera…': '正在启动…',
   'Looking for your face…': '正在寻找你的脸…'
 };
+const CAM_DEFAULT_NOTE = 'White is moving by itself. Turn the camera on and White follows your face.';
 const CAM_NOTE = {
   'White is moving by itself. Turn the camera on and White follows your face.':
-    '开启摄像头后 White 会跟着你的表情和头部动；只用脸，画面在浏览器本地处理、不上传。',
+    '开启摄像头后跟着你的表情和头部动；画面只在本地处理、不上传。',
   'Allow the camera when your browser asks. The face tracker takes a few seconds to load the first time.':
-    '请在浏览器询问时允许使用摄像头；首次开启要加载人脸模型（约 13 MB，仅一次）。',
+    '请在浏览器询问时允许使用摄像头；首次开启要加载人脸模型。',
   'White is following your face. The expressions still work on top of it.':
-    'White 正在跟着你的脸动；下面的预设表情仍可叠加。',
+    '正在跟着你的脸动；下面的预设表情仍可叠加。',
   'Looking for your face…': '正在寻找你的脸…',
   'The camera was blocked. Allow it for this site (the camera icon in the address bar) and try again.':
     '摄像头被拦截了：在地址栏的摄像头图标里允许本网站后再试。',
@@ -341,6 +353,7 @@ const CAM_NOTE = {
   'The camera did not start. Try again, or try another browser.': '摄像头没启动成功，再试一次或换个浏览器。'
 };
 let lastCamLabel = '', lastCamNote = '', mpReady = false, mpLoading = false;
+let handsOn = false, handsReady = false, handBusy = false;
 
 function localizeCam() {
   const btn = side.querySelector('.cam');
@@ -359,18 +372,77 @@ function localizeCam() {
   if (noteEl && zhEl) {
     const errOn = noteEl.classList.contains('err');
     const raw = noteEl.textContent;
-    const key = (errOn ? '1' : '0') + raw;
+    const key = (errOn ? '1' : '0') + (handsOn ? '1' : '0') + raw;
     if (key !== lastCamNote) {
       lastCamNote = key;
-      zhEl.textContent = CAM_NOTE[raw] || raw;
+      let txt = CAM_NOTE[raw] || raw;
+      /* 摄像头还没开但手势已勾上：提示开摄像头时会一起加载 */
+      if (!errOn && handsOn && raw === CAM_DEFAULT_NOTE) {
+        txt = '开启摄像头后跟着你的表情和头部动；手势捕捉已开，开摄像头时一起加载。';
+      }
+      zhEl.textContent = txt;
       zhEl.classList.toggle('err', errOn);
     }
+  }
+}
+
+function updateHandUI() {
+  const hb = side.querySelector('.hand');
+  if (!hb) return;
+  hb.setAttribute('aria-pressed', handsOn ? 'true' : 'false');
+  hb.setAttribute('aria-busy', handBusy ? 'true' : 'false');
+  hb.title = handsOn ? '手势捕捉：开（需开启摄像头）' : '手势捕捉：关（需开启摄像头）';
+}
+
+async function toggleHands() {
+  const w = window.__white;
+  if (!w || !w.settings || handBusy) return;
+  const box = side.querySelector('.cam-box');
+  handsOn = !handsOn;
+  updateHandUI();
+  if (!w.settings.hands) w.settings.hands = { on: false };
+  if (w.settings.tracking.source !== 'camera') {
+    /* 摄像头没开：先记下偏好，开摄像头时再一起加载手部模型 */
+    return;
+  }
+  if (!handsOn) {
+    w.settings.hands.on = false;
+    try { if (typeof w.syncHands === 'function') w.syncHands(); } catch (e) {}
+    return;
+  }
+  /* 摄像头已在运行：加载手部模型后把手的追踪打开 */
+  handBusy = true;
+  updateHandUI();
+  if (box) { box.classList.remove('err'); box.classList.add('busy'); }
+  setCamStage('加载手势模型');
+  setCamProgress(0);
+  try {
+    await ensureHandModel(setCamProgress);
+    w.settings.hands.on = true;
+    try { if (typeof w.syncHands === 'function') w.syncHands(); } catch (e) {}
+    if (box) box.classList.remove('busy');
+  } catch (e) {
+    handsOn = false;
+    if (box) box.classList.remove('busy');
+    showCamErr('手势模型加载失败，请检查网络后重试');
+    setTimeout(() => { if (box) box.classList.remove('err'); }, 4200);
+  } finally {
+    handBusy = false;
+    updateHandUI();
   }
 }
 
 function setupCam() {
   const box = side.querySelector('.cam-box');
   if (!box || box.querySelector('.cam-status')) return;
+  const hb = document.createElement('button');
+  hb.type = 'button';
+  hb.className = 'hand';
+  hb.setAttribute('aria-label', '手势捕捉（需开启摄像头）');
+  hb.innerHTML = '<i></i><span>手势</span>';
+  hb.addEventListener('click', toggleHands);
+  box.insertBefore(hb, box.querySelector('.cam'));
+  updateHandUI();
   const st = document.createElement('div');
   st.className = 'cam-status';
   const zh = document.createElement('p');
@@ -382,6 +454,11 @@ function setupCam() {
   st.appendChild(load);
   box.appendChild(st);
   localizeCam();
+}
+
+function setCamStage(text) {
+  const el = side.querySelector('.cam-txt');
+  if (el) el.textContent = text;
 }
 
 function setCamProgress(r) {
@@ -403,10 +480,11 @@ function showCamErr(msg) {
   if (err) err.textContent = msg;
 }
 
-async function fetchModelFiles(base, onProgress, opts) {
+async function fetchFiles(base, files, onProgress, opts) {
   const ctrl = new AbortController();
   const o = opts || {};
   const stallMs = o.stallMs || 15000, maxMs = o.maxMs || 120000;
+  const total = files.reduce((a, b) => a + b.size, 0);
   const got = { n: 0, last: performance.now() };
   const started = performance.now();
   const watch = setInterval(() => {
@@ -414,7 +492,7 @@ async function fetchModelFiles(base, onProgress, opts) {
     if (now - got.last > stallMs || now - started > maxMs) ctrl.abort();
   }, 800);
   try {
-    await Promise.all(MP_FILES.map(async (f) => {
+    await Promise.all(files.map(async (f) => {
       const res = await fetch(base + f.name, { signal: ctrl.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       if (res.body && res.body.getReader) {
@@ -424,13 +502,13 @@ async function fetchModelFiles(base, onProgress, opts) {
           if (done) break;
           got.n += value.length;
           got.last = performance.now();
-          onProgress(got.n / MP_TOTAL);
+          onProgress(got.n / total);
         }
       } else {
         const buf = await res.arrayBuffer();
         got.n += buf.byteLength || 0;
         got.last = performance.now();
-        onProgress(got.n / MP_TOTAL);
+        onProgress(got.n / total);
       }
     }));
   } finally {
@@ -444,13 +522,13 @@ async function ensureModels(onProgress) {
   let base = MP_CDN_BASE;
   window.WHITE_MP_BASE = base;
   try {
-    await fetchModelFiles(base, onProgress, { stallMs: 10000, maxMs: 40000 });
+    await fetchFiles(base, MP_FILES, onProgress, { stallMs: 10000, maxMs: 40000 });
   } catch (e) {
     if (base !== MP_LOCAL_BASE) {
       onProgress(0);
       base = MP_LOCAL_BASE;
       window.WHITE_MP_BASE = base;
-      await fetchModelFiles(base, onProgress, { stallMs: 15000, maxMs: 120000 });
+      await fetchFiles(base, MP_FILES, onProgress, { stallMs: 15000, maxMs: 120000 });
     } else {
       throw e;
     }
@@ -458,25 +536,71 @@ async function ensureModels(onProgress) {
   mpReady = true;
 }
 
+/* 懒加载手部模型：沿用人脸模型选定的源（CDN 或同源），同样带超时回退 */
+async function ensureHandModel(onProgress) {
+  if (handsReady) return;
+  let base = window.WHITE_MP_BASE || MP_CDN_BASE;
+  try {
+    await fetchFiles(base, [HAND_FILE], onProgress, { stallMs: 10000, maxMs: 40000 });
+  } catch (e) {
+    if (base !== MP_LOCAL_BASE) {
+      onProgress(0);
+      base = MP_LOCAL_BASE;
+      window.WHITE_MP_BASE = base;
+      await fetchFiles(base, [HAND_FILE], onProgress, { stallMs: 15000, maxMs: 120000 });
+    } else {
+      throw e;
+    }
+  }
+  handsReady = true;
+}
+
 async function startCamFlow(w) {
   const box = side.querySelector('.cam-box');
   if (!box || mpLoading) return;
   if (mpReady) {
-    if (w.settings.hands) w.settings.hands.on = false;
+    if (handsOn && !handsReady) {
+      mpLoading = true;
+      box.classList.remove('err');
+      box.classList.add('busy');
+      setCamStage('加载手势模型');
+      setCamProgress(0);
+      try {
+        await ensureHandModel(setCamProgress);
+      } catch (e) {
+        handsOn = false; updateHandUI();
+        box.classList.remove('busy');
+        showCamErr('手势模型加载失败，请检查网络后重试');
+        mpLoading = false;
+        return;
+      }
+      box.classList.remove('busy');
+      mpLoading = false;
+    }
+    if (w.settings.hands) w.settings.hands.on = handsOn;
     if (w.panel && typeof w.panel.toggleCamera === 'function') w.panel.toggleCamera();
     return;
   }
   mpLoading = true;
   box.classList.remove('err');
   box.classList.add('busy');
+  setCamStage('加载人脸模型');
   setCamProgress(0);
+  let stage = '人脸模型';
   try {
     await ensureModels(setCamProgress);
+    if (handsOn) {
+      stage = '手势模型';
+      setCamStage('加载手势模型');
+      setCamProgress(0);
+      await ensureHandModel(setCamProgress);
+    }
     box.classList.remove('busy');
-    if (w.settings.hands) w.settings.hands.on = false;
+    if (w.settings.hands) w.settings.hands.on = handsOn;
     if (w.panel && typeof w.panel.toggleCamera === 'function') w.panel.toggleCamera();
   } catch (e) {
-    showCamErr('人脸模型加载失败，请检查网络后重试');
+    if (stage === '手势模型') { handsOn = false; updateHandUI(); }
+    showCamErr(stage + '加载失败，请检查网络后重试');
   } finally {
     mpLoading = false;
   }
@@ -679,6 +803,19 @@ function setupFollow() {
   }, 900);
 }
 
+/* 手势追踪在引擎里彻底起不来时，把开关退回关闭，避免看起来开着却没反应 */
+function checkHandStatus() {
+  const w = window.__white;
+  if (!w || !w.camera || !w.settings || !w.settings.hands) return;
+  const H = w.camera.hands;
+  if (handsOn && !handBusy && H && H.failed && w.settings.tracking.source === 'camera') {
+    handsOn = false;
+    w.settings.hands.on = false;
+    updateHandUI();
+    try { if (typeof w.syncHands === 'function') w.syncHands(); } catch (e) {}
+  }
+}
+
 /* 摄像头关闭后官方会切回 expr（自主动），这里拉回默认的鼠标/体感跟随 */
 function ensureFollowSource() {
   const w = window.__white;
@@ -693,7 +830,7 @@ function initApp(w) {
   if (starting) return;
   starting = true;
   try {
-    if (w.settings.hands) w.settings.hands.on = false; /* 只做脸：手势模型不加载 */
+    if (w.settings.hands) w.settings.hands.on = false; /* 手势默认关：打开「手势」开关并开摄像头才加载手模型 */
     if (typeof w.setSource === 'function') w.setSource('mouse', true); /* 默认跟随：电脑鼠标 / 手机陀螺仪 */
     if (typeof w.setExpression === 'function') w.setExpression('idle');
   } catch (e) {}
@@ -704,7 +841,7 @@ function initApp(w) {
   updateMeta();
   syncPanel();
   clearInterval(metaTimer);
-  metaTimer = setInterval(() => { localizeCam(); ensureFollowSource(); updateMeta(); }, 180);
+  metaTimer = setInterval(() => { localizeCam(); ensureFollowSource(); checkHandStatus(); updateMeta(); }, 180);
 }
 
 if (window.ResizeObserver) new ResizeObserver(syncPanel).observe(side);
@@ -802,13 +939,13 @@ Promise.all(SRC.map((it, i) => fetchWithProgress(it, (r) => onChunk(i, r))))
   });
 
 /* ---------------- 交互 ---------------- */
-/* 摄像头按钮：开启前先带进度预取人脸模型（只做脸），再交给官方 toggleCamera */
+/* 摄像头按钮：开启前带进度预取人脸模型（手势开着就连手模型一起），再交给官方 toggleCamera */
 side.addEventListener('click', (e) => {
   const btn = e.target && e.target.closest && e.target.closest('.cam');
   if (!btn) return;
   const w = window.__white;
   if (!w || !w.panel || !w.settings) return;
-  if (w.panel.starting) return;
+  if (w.panel.starting || handBusy) return;
   e.preventDefault();
   e.stopPropagation();
   e.stopImmediatePropagation();
