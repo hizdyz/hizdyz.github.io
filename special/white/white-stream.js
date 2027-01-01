@@ -24781,9 +24781,12 @@ void main() {
         targets.ParamBodyAngleZ = b2.z;
       }
       let want;
-      const exprMouth = src === "expr" && !this.sweep && S2.mouth.mode === "auto" && !this.keyMouth;
+      /* 站点兼容：鼠标 / 体感源下，预设表情的嘴型也叠在跟随之上（与 expr 源一致） */
+      const exprOverMouth = src === "mouse" && S2.expr && S2.expr.over !== false;
+      const exprMouth = (src === "expr" || exprOverMouth) && !this.sweep && S2.mouth.mode === "auto" && !this.keyMouth;
       if (exprMouth) {
-        const o2 = targets.ParamMouthOpenY || 0, f2 = targets.ParamMouthForm || 0, pk = targets.ParamMouthPucker || 0;
+        const mp = exprOverMouth ? this.expr.out.params : targets;
+        const o2 = mp.ParamMouthOpenY || 0, f2 = mp.ParamMouthForm || 0, pk = mp.ParamMouthPucker || 0;
         want = pk > 0.45 ? "o" : o2 > 0.45 ? "open" : f2 > 0.35 ? "happy" : f2 < -0.35 ? "sad" : "chill";
       } else if (S2.mouth.mode !== "auto") want = S2.mouth.mode;
       else if (this.keyMouth) want = this.keyMouth;
