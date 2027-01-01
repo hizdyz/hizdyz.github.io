@@ -38,8 +38,9 @@ const problems = [];
    fx-lab.html         雪景实验室，独立样式，不跟主题
    fireworks.html      「夜空烟花 · 2027」纯享版，独立样式，不跟主题
    white.html          White 故障信号隐藏页（WebGL 特效页），独立样式，不跟主题
+   gyro.html           陀螺仪回正演示（临时测试页），独立样式，不跟主题
    entry.html          录入工具（tools/），独立页面 */
-const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html', 'white.html', 'entry.html']);
+const STANDALONE = new Set(['poster.html', 'cell-division.html', 'english-writing.html', 'mascot.html', 'poem-road-not-taken.html', 'moon.html', 'fx-lab.html', 'fireworks.html', 'white.html', 'gyro.html', 'entry.html']);
 
 /* 页面分布在根目录与 pages / special / tools / ui-kit 下 */
 const SCAN_DIRS = [root, join(root, 'pages'), join(root, 'special'), join(root, 'tools'), join(root, 'ui-kit')];
