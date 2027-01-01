@@ -82,7 +82,36 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   background:linear-gradient(to top,rgba(8,8,10,.97) 0%,rgba(8,8,10,.86) 58%,rgba(8,8,10,0) 100%);
   touch-action:pan-x;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #side::-webkit-scrollbar{display:none}
-#side .cam-box,#side .foot{display:none}
+#side .foot{display:none}
+/* 摄像头开关（官方 SitePanel 的 cam-box）：只用脸，模型懒加载 */
+#side .cam-box{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 5px}
+#side .cam{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid rgba(150,210,255,.26);background:rgba(140,200,255,.06);color:rgba(224,233,250,.84);font-family:inherit;
+  font-size:11px;line-height:1;letter-spacing:.06em;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,color .2s}
+#side .cam:hover{background:rgba(140,200,255,.13);border-color:rgba(150,210,255,.48);color:#f2f7ff}
+#side .cam .dot{width:5px;height:5px;border-radius:50%;background:rgba(180,196,228,.45);box-shadow:none;animation:none}
+#side .cam[data-state="on"]{background:rgba(140,200,255,.18);border-color:rgba(150,210,255,.56);color:#f2f7ff}
+#side .cam[data-state="on"] .dot{background:#9ed4ff;box-shadow:0 0 8px rgba(150,210,255,.9)}
+#side .cam[data-state="wait"]{opacity:.86;cursor:progress}
+#side .cam[data-state="wait"] .dot{background:#ffd28a;box-shadow:0 0 8px rgba(255,200,120,.8);animation:beat 1s ease-in-out infinite}
+#side .cam-note{display:none}
+#side .cam-note-zh{margin:0;font-size:10.5px;line-height:1.4;letter-spacing:.03em;color:rgba(190,204,232,.42)}
+#side .cam-note-zh.err{color:#ff9a9a}
+#side .cam-load{display:none;align-items:center;gap:8px;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.1em;color:rgba(190,204,232,.55)}
+#side .cam-txt{font-family:inherit;letter-spacing:.04em;color:rgba(190,204,232,.6)}
+#side .cam-box.busy .cam-note-zh{visibility:hidden}
+#side .cam-box.busy .cam-load{display:inline-flex}
+#side .cam-track{position:relative;display:block;width:96px;height:2px;border-radius:2px;overflow:hidden;background:rgba(190,205,235,.14)}
+#side .cam-fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(140,196,255,.55),#cfe6ff);transition:transform .2s ease}
+#side .cam-pct{font-variant-numeric:tabular-nums;min-width:32px}
+#side .cam-box.err .cam-note-zh{visibility:hidden}
+#side .cam-box.err .cam-load{display:inline-flex;color:#ff9a9a;letter-spacing:.04em;font-family:inherit;font-size:10.5px}
+#side .cam-box.err .cam-track,#side .cam-box.err .cam-pct,#side .cam-box.err .cam-txt{display:none}
+#side .cam-err{display:none}
+#side .cam-box.err .cam-err{display:inline}
 #side .exprs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 16px}
 #side section{display:flex;align-items:center;gap:2px;flex:none;white-space:nowrap;margin:0}
 #side section h2{font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;
@@ -101,6 +130,9 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   #side .exprs{flex-wrap:nowrap;justify-content:flex-start;gap:2px 8px}
   #side .ex{font-size:11px;padding:8px 10px}
   #side section h2{padding:0 3px 0 6px}
+  #side .cam-box{gap:8px;margin-bottom:4px}
+  #side .cam{font-size:10.5px;padding:6px 11px}
+  #side .cam-note-zh{font-size:10px}
 }
 @media (max-width:600px){
   #frame{padding:54px 14px 14px}
@@ -163,11 +195,21 @@ const GZH = { Calm: '平静', Bright: '开朗', Startled: '受惊', 'One shot': 
 
 /* 官方引擎文件：主走 jsDelivr（固定在 commit 上，CDN 自动压缩），失败回退同源仓库文件。
    自己拉取以便给出真实下载进度 */
-const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@fe0fd522914953560990cf0dd93a1ae5874cb1e7';
+const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@4edd94b10c7c8924f340c459cb257c0d7229e824';
 const SRC = [
   { urls: [CDN + '/special/white/assets.js', '/special/white/assets.js?v=20270101a'], size: 1056066 },
-  { urls: [CDN + '/special/white/white-stream.js', '/special/white/white-stream.js?v=20270101a'], size: 1835117 }
+  { urls: [CDN + '/special/white/white-stream.js', '/special/white/white-stream.js?v=20270101b'], size: 1835305 }
 ];
+
+/* 人脸捕捉用的 MediaPipe 资源（只做脸：不含 7.8 MB 手模型）。点开摄像头才加载，主源 jsDelivr、失败回退同源 */
+const MP_LOCAL_BASE = '/special/white/app/mediapipe/';
+const MP_CDN_BASE = CDN + '/special/white/app/mediapipe/';
+const MP_FILES = [
+  { name: 'vision_wasm_internal.wasm', size: 9423986 },
+  { name: 'face_landmarker.task', size: 3758596 },
+  { name: 'vision_wasm_internal.js', size: 209826 }
+];
+const MP_TOTAL = MP_FILES.reduce((a, b) => a + b.size, 0);
 
 /* 取景：只留头 + 肩与上胸（原画 3000×4000 坐标），下半身不露 */
 const CROP = { cx: 1385, top: 160, bottom: 2000 };
@@ -261,6 +303,165 @@ function patchFit(w) {
   fitHead.call(w);
 }
 
+/* ---------------- 摄像头（只做脸） ---------------- */
+const CAM_LABEL = {
+  'Camera off': '开启摄像头',
+  'Camera on': '关闭摄像头',
+  'Starting camera…': '正在启动…',
+  'Looking for your face…': '正在寻找你的脸…'
+};
+const CAM_NOTE = {
+  'White is moving by itself. Turn the camera on and White follows your face.':
+    '开启摄像头后 White 会跟着你的表情和头部动；只用脸，画面在浏览器本地处理、不上传。',
+  'Allow the camera when your browser asks. The face tracker takes a few seconds to load the first time.':
+    '请在浏览器询问时允许使用摄像头；首次开启要加载人脸模型（约 13 MB，仅一次）。',
+  'White is following your face. The expressions still work on top of it.':
+    'White 正在跟着你的脸动；下面的预设表情仍可叠加。',
+  'The camera was blocked. Allow it for this site (the camera icon in the address bar) and try again.':
+    '摄像头被拦截了：在地址栏的摄像头图标里允许本网站后再试。',
+  'No camera found.': '没有找到摄像头。',
+  'The camera is busy in another app. Close it and try again.': '摄像头被其他应用占用，关掉那个应用后再试。',
+  'The camera did not start. Try again, or try another browser.': '摄像头没启动成功，再试一次或换个浏览器。'
+};
+let lastCamLabel = '', lastCamNote = '', mpReady = false, mpLoading = false;
+
+function localizeCam() {
+  const btn = side.querySelector('.cam');
+  if (!btn) return;
+  const labelEl = btn.querySelector('.cam-label');
+  if (labelEl) {
+    const raw = labelEl.textContent;
+    if (raw !== lastCamLabel) {
+      lastCamLabel = raw;
+      const zh = CAM_LABEL[raw];
+      if (zh) labelEl.textContent = zh;
+    }
+  }
+  const noteEl = side.querySelector('.cam-note');
+  const zhEl = side.querySelector('.cam-note-zh');
+  if (noteEl && zhEl) {
+    const errOn = noteEl.classList.contains('err');
+    const raw = noteEl.textContent;
+    const key = (errOn ? '1' : '0') + raw;
+    if (key !== lastCamNote) {
+      lastCamNote = key;
+      zhEl.textContent = CAM_NOTE[raw] || raw;
+      zhEl.classList.toggle('err', errOn);
+    }
+  }
+}
+
+function setupCam() {
+  const box = side.querySelector('.cam-box');
+  if (!box || box.querySelector('.cam-load')) return;
+  const zh = document.createElement('p');
+  zh.className = 'cam-note-zh';
+  box.appendChild(zh);
+  const load = document.createElement('span');
+  load.className = 'cam-load';
+  load.innerHTML = '<span class="cam-txt">加载人脸模型</span><i class="cam-track"><i class="cam-fill"></i></i><span class="cam-pct">0%</span><span class="cam-err"></span>';
+  box.appendChild(load);
+  localizeCam();
+}
+
+function setCamProgress(r) {
+  const box = side.querySelector('.cam-box');
+  if (!box) return;
+  const fill = box.querySelector('.cam-fill');
+  const pct = box.querySelector('.cam-pct');
+  const k = Math.max(0, Math.min(1, r));
+  if (fill) fill.style.transform = 'scaleX(' + k.toFixed(4) + ')';
+  if (pct) pct.textContent = Math.round(k * 100) + '%';
+}
+
+function showCamErr(msg) {
+  const box = side.querySelector('.cam-box');
+  if (!box) return;
+  box.classList.remove('busy');
+  box.classList.add('err');
+  const err = box.querySelector('.cam-err');
+  if (err) err.textContent = msg;
+}
+
+async function fetchModelFiles(base, onProgress, opts) {
+  const ctrl = new AbortController();
+  const o = opts || {};
+  const stallMs = o.stallMs || 15000, maxMs = o.maxMs || 120000;
+  const got = { n: 0, last: performance.now() };
+  const started = performance.now();
+  const watch = setInterval(() => {
+    const now = performance.now();
+    if (now - got.last > stallMs || now - started > maxMs) ctrl.abort();
+  }, 800);
+  try {
+    await Promise.all(MP_FILES.map(async (f) => {
+      const res = await fetch(base + f.name, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          got.n += value.length;
+          got.last = performance.now();
+          onProgress(got.n / MP_TOTAL);
+        }
+      } else {
+        const buf = await res.arrayBuffer();
+        got.n += buf.byteLength || 0;
+        got.last = performance.now();
+        onProgress(got.n / MP_TOTAL);
+      }
+    }));
+  } finally {
+    clearInterval(watch);
+  }
+}
+
+/* 懒加载人脸模型：先试 CDN（卡住或太慢就放弃），失败换同源；成功后再让引擎启动摄像头（引擎会命中 HTTP 缓存） */
+async function ensureModels(onProgress) {
+  if (mpReady) return;
+  let base = MP_CDN_BASE;
+  window.WHITE_MP_BASE = base;
+  try {
+    await fetchModelFiles(base, onProgress, { stallMs: 10000, maxMs: 25000 });
+  } catch (e) {
+    if (base !== MP_LOCAL_BASE) {
+      onProgress(0);
+      base = MP_LOCAL_BASE;
+      window.WHITE_MP_BASE = base;
+      await fetchModelFiles(base, onProgress, { stallMs: 15000, maxMs: 120000 });
+    } else {
+      throw e;
+    }
+  }
+  mpReady = true;
+}
+
+async function startCamFlow(w) {
+  const box = side.querySelector('.cam-box');
+  if (!box || mpLoading) return;
+  if (mpReady) {
+    if (w.settings.hands) w.settings.hands.on = false;
+    if (w.panel && typeof w.panel.toggleCamera === 'function') w.panel.toggleCamera();
+    return;
+  }
+  mpLoading = true;
+  box.classList.remove('err');
+  box.classList.add('busy');
+  setCamProgress(0);
+  try {
+    await ensureModels(setCamProgress);
+    box.classList.remove('busy');
+    if (w.settings.hands) w.settings.hands.on = false;
+    if (w.panel && typeof w.panel.toggleCamera === 'function') w.panel.toggleCamera();
+  } catch (e) {
+    showCamErr('人脸模型加载失败，请检查网络后重试');
+  } finally {
+    mpLoading = false;
+  }
+}
+
 function localize() {
   if (localized) return;
   const btns = side.querySelectorAll('.ex');
@@ -292,6 +493,13 @@ function syncPanel() {
 function updateMeta() {
   const w = window.__white;
   if (!w || !w.settings || !w.settings.expr) return;
+  if (w.settings.tracking.source === 'camera') {
+    const cam = w.camera || {};
+    const found = !!(cam.latest && cam.latest.found);
+    const txt = 'CAM ' + (cam.running ? (found ? '跟随中' : '寻找中') : '启动中');
+    if (txt !== lastCur) { lastCur = txt; metaEl.textContent = txt; }
+    return;
+  }
   const cur = w.settings.expr.current;
   if (!cur || cur === lastCur) return;
   lastCur = cur;
@@ -302,15 +510,17 @@ function initApp(w) {
   if (starting) return;
   starting = true;
   try {
+    if (w.settings.hands) w.settings.hands.on = false; /* 只做脸：手势模型不加载 */
     if (w.settings.tracking.source !== 'expr' && typeof w.setSource === 'function') w.setSource('expr');
     if (typeof w.setExpression === 'function') w.setExpression('idle');
   } catch (e) {}
   patchFit(w);
   localize();
+  setupCam();
   updateMeta();
   syncPanel();
   clearInterval(metaTimer);
-  metaTimer = setInterval(updateMeta, 180);
+  metaTimer = setInterval(() => { localizeCam(); updateMeta(); }, 180);
 }
 
 if (window.ResizeObserver) new ResizeObserver(syncPanel).observe(side);
@@ -408,6 +618,19 @@ Promise.all(SRC.map((it, i) => fetchWithProgress(it, (r) => onChunk(i, r))))
   });
 
 /* ---------------- 交互 ---------------- */
+/* 摄像头按钮：开启前先带进度预取人脸模型（只做脸），再交给官方 toggleCamera */
+side.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest && e.target.closest('.cam');
+  if (!btn) return;
+  const w = window.__white;
+  if (!w || !w.panel || !w.settings) return;
+  if (w.settings.tracking.source === 'camera' || w.panel.starting) return; /* 关闭/启动中交给官方 */
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+  startCamFlow(w);
+}, true);
+
 /* 点击画面：官方 glitch 一下（B 键那个效果） */
 stage.addEventListener('click', () => {
   const w = window.__white;
