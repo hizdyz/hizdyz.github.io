@@ -652,35 +652,24 @@ function updateMeta() {
 
 /* ---------------- 跟随：电脑鼠标 / 手机陀螺仪 ---------------- */
 /* 电脑：官方 mouse 源直接跟指针。
-   手机：给「内容/虚拟视角姿态」q_content 做被控量，手机融合姿态 q_phone 映射出 q_target，
-   用限幅弱回正（死区 + 阻尼 + 分轴）把内容慢慢拉回目标；快速转动/触摸拖动会把内容甩开，
-   再由很小的回正力追回。动的一直是内容姿态，手机物理姿态从不被改写。 */
+   手机（按演示页「陀螺仪回正」的临界阻尼弹簧方案）：
+   偏移 off（相对手机中位的 [pitch,yaw,roll] 旋转向量，rad）由姿态增量直接累加，手机角速度超过
+   停止阈值就即时跟随；停手/松手后，按临界阻尼弹簧（ω=4/τ，ζ=1，无过冲）把 off 拉回 0，
+   同时每帧把当前手机姿态吸收为新的中位——动的始终是内容，手机物理姿态从不被改写。 */
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const gyroPermAPI = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 let gyroActive = false, gyroListen = false, tipTimer = 0;
 
-/* 弱回正参数：roll / pitch / yaw 分轴（rad、rad/s、度）。
-   yaw 只用相对目标的误差，不做固定世界方向拉回（避开磁力计/航向漂移）；力度也最保守 */
 const ATT = {
-  /* 误差一阶收敛：k 越大追得越快（时间常数 ≈ 1/k）；vmax 给的是回正角速度上限（rad/s）。
-     上限仍然明显低于人的甩手速度，所以快速转动/拖动时内容会被甩开一点再平滑追上，但正常倾手机几乎跟手 */
-  axes: {
-    pitch: { idx: 0, sign: 1, k: 11.0, vmax: 3.0, dead: 0.004 },
-    yaw:   { idx: 1, sign: 1, k: 10.0, vmax: 3.0, dead: 0.004 },
-    roll:  { idx: 2, sign: 1, k: 5.5, vmax: 1.4, dead: 0.003 }
-  },
-  damp: 0.03,          // 回正角速度一阶阻尼时间常数 (s)
-  lead: 0.08,          // 指针目标前馈 (s)：抵消官方 mouse 源 0.12s 平滑带来的滞后
-  yieldSpeed: 260,     // 手机角速度超过此值 (°/s) → 明显甩动才让权，日常慢倾不打断
-  yieldIn: 0.04,       // 让权到 0 的速度
-  yieldOut: 0.32,      // 停稳/松手后恢复回正的速度（慢慢恢复，甩开后柔和收回）
-  aimYaw: 1,           // 内容 yaw/pitch/roll → 头部输出的符号与幅度校准
-  aimPitch: 1,
-  aimRoll: 1,
-  fullDeg: 24,         // ±24° 映射到满幅
-  dragYaw: 0.0038,     // 手指拖动甩开的灵敏度 (rad/px)
-  dragPitch: 0.0042,
-  rollMaxDeg: 16
+  tau: 0.8,          // 回正时间常数：临界阻尼弹簧固有频率 w = 4/tau（0.8s → 5 rad/s）
+  zeta: 1,           // 临界阻尼：自然回到 0，不过冲
+  stopTh: 15,        // 停止阈值 (°/s)：手机角速度低于它视为停手，开始回正
+  maxDeg: 28,        // 偏移限幅（度）
+  fullDeg: 24,       // ±24° 映射到头部满幅
+  rollMaxDeg: 16,    // roll 输出限幅（度）
+  lead: 0.06,        // 指针前馈 (s)：抵消官方 mouse 源 0.12s 平滑的滞后
+  dragDeg: 0.25,     // 手指拖动灵敏度 (度/px)
+  stillMs: 60        // 输入静默多久进入回正 (ms)
 };
 
 /* ---------- 四元数工具 [w, x, y, z] ---------- */
@@ -711,14 +700,6 @@ function qLog(q) {
   const k = 2 * Math.atan2(s, q[0]) / s;
   return [q[1]*k, q[2]*k, q[3]*k];
 }
-function qSlerp(a, b, t) {
-  let d = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
-  if (d < 0) { b = [-b[0], -b[1], -b[2], -b[3]]; d = -d; }
-  if (d > 0.9995) return qNorm([a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t, a[3] + (b[3]-a[3])*t]);
-  const th = Math.acos(Math.min(1, d)), s = Math.sin(th);
-  const wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
-  return qNorm([a[0]*wa + b[0]*wb, a[1]*wa + b[1]*wb, a[2]*wa + b[2]*wb, a[3]*wa + b[3]*wb]);
-}
 function qAngle(a, b) {
   const d = Math.abs(a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3]);
   return 2 * Math.acos(Math.min(1, d));
@@ -731,31 +712,18 @@ function qFromDev(aDeg, bDeg, gDeg) {
   const qy = [Math.cos(g), 0, Math.sin(g), 0];
   return qNorm(qMul(qMul(qz, qx), qy));
 }
-/* 四元数 → 内容欧拉角 [pitch, yaw, roll]（度）：q = Ry(yaw) Rx(pitch) Rz(roll) */
-function qToYpr(q) {
-  q = qNorm(q);
-  const w = q[0], x = q[1], y = q[2], z = q[3];
-  const r02 = 2 * (x*z + w*y), r12 = 2 * (y*z - w*x), r22 = 1 - 2 * (x*x + y*y);
-  const r10 = 2 * (x*y + w*z), r11 = 1 - 2 * (x*x + z*z);
-  const pitch = Math.asin(Math.max(-1, Math.min(1, -r12)));
-  const yaw = Math.atan2(r02, r22);
-  const roll = Math.atan2(r10, r11);
-  const D = 180 / Math.PI;
-  return [pitch * D, yaw * D, roll * D];
-}
 function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 function clampAbs(v, m) { return v < -m ? -m : v > m ? m : v; }
 
-/* 内容姿态状态 */
-let qBase = null;              // 校准中位姿态（稳定时缓慢跟到当前手机姿态）
-let qTarget = [1, 0, 0, 0];    // q_target = q_phone · q_map（q_phone = qBase⁻¹·qRaw，q_map 为恒等/分轴符号）
-let qContent = [1, 0, 0, 0];   // 内容/虚拟视角姿态（被控量）
-let wCur = [0, 0, 0];          // 阻尼后的回正角速度
-let yieldF = 1;                // 回正让权系数 0..1
-let gyroSpeed = 0;             // 手机角速度估计 (°/s)
-let attLastT = 0;
-let stillRefQ = null, stillSince = 0;
-let qPhoneLast = null, gyroLastT = 0;
+/* 姿态状态 */
+let qRef = null;                 // 手机姿态中位：offset = log(qRef⁻¹·qRaw)
+let qRawLatest = null;           // 最近一次手机融合姿态
+let off = [0, 0, 0];             // 内容偏移（rad）：[pitch, yaw, roll]
+let offV = [0, 0, 0];            // 回正弹簧角速度（rad/s）
+let offRate = [0, 0, 0];         // 偏移变化率低通（rad/s，仅用于显示前馈）
+let gyroSpeed = 0;               // 手机角速度低通 (°/s)
+let qPhoneLast = null, gyroLastT = 0, attLastT = 0;
+let lastInput = -1e9, springing = true;
 let dragId = null, dragX = 0, dragY = 0, dragActive = false;
 const activePointers = new Set();
 
@@ -782,7 +750,8 @@ function aimFromPointer(e) {
   w.mouse.inside = true;
 }
 
-/* 手机：实时融合姿态 → q_phone → q_target；稳定时自动修正中位 */
+/* 手机：实时融合姿态。动得比停止阈值快 → 直接累加偏移（跟手）；
+   停住 → 帧循环里由弹簧回正，中位随回正吸收当前姿态 */
 function onOrient(e) {
   if (e.beta == null || e.gamma == null) return;
   /* 没有陀螺仪的设备会一直给 0,0，忽略 */
@@ -794,26 +763,22 @@ function onOrient(e) {
   const dt = gyroLastT ? Math.min(0.1, (now - gyroLastT) / 1000) : 0;
   if (qPhoneLast && dt > 0) {
     const spd = qAngle(qPhoneLast, qRaw) / dt * 180 / Math.PI; // °/s
-    gyroSpeed += (spd - gyroSpeed) * Math.min(1, dt / (dt + 0.05));
+    gyroSpeed += (spd - gyroSpeed) * Math.min(1, dt / (dt + 0.04));
   }
-  qPhoneLast = qRaw;
-  gyroLastT = now;
+  qPhoneLast = qRaw; gyroLastT = now; qRawLatest = qRaw;
 
-  if (!qBase) {
-    qBase = qRaw;
-    qTarget = [1, 0, 0, 0];
-    qContent = [1, 0, 0, 0];
-    wCur = [0, 0, 0]; yieldF = 1;
-    stillRefQ = qRaw; stillSince = now;
-  } else {
-    /* 稳定约 0.75 秒（抖动 ±1.2° 内）→ 把当前姿势当成新中位，τ≈0.5s 平滑靠拢：
-       倾斜保持 0.75 秒后开始放松回中，3 秒内完全回到中位（<0.5°）；换握法/躺下后陀螺仪依然可用 */
-    if (!stillRefQ || qAngle(stillRefQ, qRaw) > 1.2 * Math.PI / 180) {
-      stillRefQ = qRaw; stillSince = now;
-    } else if (now - stillSince > 750 && dt > 0) {
-      qBase = qSlerp(qBase, qRaw, 1 - Math.exp(-dt / 0.5));
-    }
-    qTarget = qNorm(qMul(qConj(qBase), qRaw));
+  if (!qRef) {
+    qRef = qRaw; off = [0, 0, 0]; offV = [0, 0, 0];
+  } else if (!dragActive && gyroSpeed > ATT.stopTh) {
+    /* 跟手：offset = log(qRef⁻¹·qRaw)，按轴限幅 */
+    const v = qLog(qNorm(qMul(qConj(qRef), qRaw)));
+    const m = ATT.maxDeg * Math.PI / 180;
+    off[0] = clampAbs(v[0], m);
+    off[1] = clampAbs(v[1], m);
+    off[2] = clampAbs(v[2], m);
+    offV = [0, 0, 0];
+    springing = false;
+    lastInput = now;
   }
   if (!gyroActive) {
     gyroActive = true;
@@ -824,68 +789,52 @@ function onOrient(e) {
   }
 }
 
-/* 单个子步：误差 → 分轴死区/比例/限幅/让权 → 阻尼 → 只积分 q_content */
-function attitudeStep(dt) {
-  /* 用户触摸拖动 / 手机明显转动时回正让权到 0，停稳或松手后平滑恢复 */
-  const wantYield = (dragActive || gyroSpeed > ATT.yieldSpeed) ? 0 : 1;
-  yieldF += (wantYield - yieldF) * (1 - Math.exp(-dt / (wantYield ? ATT.yieldOut : ATT.yieldIn)));
-
-  /* 误差 e = log(q_target⁻¹ · q_content)（目标系内的旋转向量） */
-  const e = qLog(qMul(qConj(qTarget), qContent));
-
-  /* 分轴：死区 → 比例 → 限幅 → 让权 */
-  const wCmd = [0, 0, 0];
-  for (const key in ATT.axes) {
-    const c = ATT.axes[key];
-    let ei = c.sign * e[c.idx];
-    const mag = Math.abs(ei);
-    if (mag <= c.dead) continue;
-    ei -= Math.sign(ei) * c.dead;
-    const tq = clampAbs(-c.k * ei, c.vmax) * yieldF;
-    wCmd[c.idx] += c.sign * tq;
-  }
-  /* 阻尼：角速度一阶平滑 */
-  const kd = 1 - Math.exp(-dt / ATT.damp);
-  for (let i = 0; i < 3; i++) wCur[i] += (wCmd[i] - wCur[i]) * kd;
-  /* 内容姿态积分 q_content = q_target · exp(e + ω·dt) */
-  qContent = qNorm(qMul(qTarget, qExp([e[0] + wCur[0] * dt, e[1] + wCur[1] * dt, e[2] + wCur[2] * dt])));
-}
-
-/* 每帧驱动：低帧率时拆成 ≤20ms 子步积分，慢设备上回正节奏也不走样；
-   只有 q_content 在动，手机姿态（q_phone）不参与回写 */
+/* 每帧驱动：低帧率时拆成 ≤20ms 子步积分。停手/松手 → 临界阻尼弹簧把 off 拉回 0；
+   帧末同步中位 qRef，使 log(qRef⁻¹·qRaw) 始终等于 off（回正到 0 即当前手机姿态成为新中位） */
 function attitudeLoop(now) {
   requestAnimationFrame(attitudeLoop);
   const w = window.__white;
   const elapsed = attLastT ? Math.min(0.25, Math.max(0.001, (now - attLastT) / 1000)) : 0.016;
   attLastT = now;
   if (!w || !w.view || !w.mouse || !w.settings) return;
+
+  springing = !dragActive && (now - lastInput > ATT.stillMs);
+  const prev = [off[0], off[1], off[2]];
   let rem = elapsed;
   while (rem > 1e-4) {
     const dt = Math.min(0.02, rem);
-    attitudeStep(dt);
+    if (springing) {
+      const om = 4 / ATT.tau, z = ATT.zeta;
+      for (let i = 0; i < 3; i++) {
+        offV[i] += (-om * om * off[i] - 2 * z * om * offV[i]) * dt;
+        off[i] += offV[i] * dt;
+      }
+    }
     rem -= dt;
   }
+  /* 偏移变化率（50ms 低通），只用于显示前馈 */
+  const kr = 1 - Math.exp(-elapsed / 0.05);
+  for (let i = 0; i < 3; i++) offRate[i] += ((off[i] - prev[i]) / elapsed - offRate[i]) * kr;
+
+  if (qRawLatest) qRef = qNorm(qMul(qRawLatest, qExp([-off[0], -off[1], -off[2]])));
+
   if (w.settings.tracking.source !== 'mouse') {
     if (w.pinned && w.pinned.has('ParamAngleZ')) w.pinned.delete('ParamAngleZ');
     return;
   }
-  /* 内容姿态 → 头部：yaw/pitch 走官方 mouse 源的 aim，roll 用官方 pinned 覆盖 ParamAngleZ。
-     官方 mouse 源还会对指针做 0.12s 一阶平滑，这里按回正角速度加一点前馈提前量，避免叠加后发钝 */
-  const ypr = qToYpr(qContent);
-  const leadYaw = ATT.lead * (wCur[1] * 180 / Math.PI) / ATT.fullDeg * ATT.aimYaw;
-  const leadPitch = ATT.lead * (wCur[0] * 180 / Math.PI) / ATT.fullDeg * ATT.aimPitch;
-  setAim(ATT.aimYaw * ypr[1] / ATT.fullDeg + leadYaw, ATT.aimPitch * ypr[0] / ATT.fullDeg + leadPitch);
-  if (w.pinned) w.pinned.set('ParamAngleZ', clampAbs(ATT.aimRoll * ypr[2], ATT.rollMaxDeg));
+  const R2D = 180 / Math.PI;
+  const yaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
+  /* 官方 mouse 源还会对指针做 0.12s 一阶平滑，这里按偏移变化率加一点前馈提前量，避免发钝 */
+  const leadYaw = ATT.lead * offRate[1] * R2D / ATT.fullDeg;
+  const leadPitch = ATT.lead * offRate[0] * R2D / ATT.fullDeg;
+  setAim(yaw / ATT.fullDeg + leadYaw, pitch / ATT.fullDeg + leadPitch);
+  if (w.pinned) w.pinned.set('ParamAngleZ', clampAbs(roll, ATT.rollMaxDeg));
 }
 
 function recenterGyro() {
-  qBase = qPhoneLast || null;
-  qTarget = [1, 0, 0, 0];
-  qContent = [1, 0, 0, 0];
-  wCur = [0, 0, 0];
-  yieldF = 1;
-  stillRefQ = qBase;
-  stillSince = performance.now();
+  off = [0, 0, 0]; offV = [0, 0, 0]; offRate = [0, 0, 0];
+  if (qRawLatest) qRef = qRawLatest;
+  springing = true;
 }
 
 function startGyro() {
@@ -944,15 +893,15 @@ function setupFollow() {
     });
     return;
   }
-  /* 手机：倾斜 = 改 q_target，内容姿态 q_content 弱回正跟上；
-     手指在盒子里拖动 = 直接把内容甩开（此时回正让权到 0），松手后缓慢回正；没陀螺仪也能这么玩 */
+  /* 手机：倾斜手机（角速度超过停止阈值）直接带动内容偏移，停手后由临界阻尼弹簧回正；
+     手指在盒子里拖动 = 同样累加偏移，松手后弹簧回正；没陀螺仪也能这么玩 */
   hudTip.textContent = '倾斜手机 · 点击画面干扰';
   requestAnimationFrame(attitudeLoop);
   stage.addEventListener('pointerdown', (e) => {
     const w = window.__white;
     if (!w || !w.settings || w.settings.tracking.source !== 'mouse') return;
     activePointers.add(e.pointerId);
-    if (activePointers.size > 1) { dragId = null; dragActive = false; return; } /* 双指缩放不甩动 */
+    if (activePointers.size > 1) { dragId = null; dragActive = false; return; } /* 双指缩放不拖动 */
     dragId = e.pointerId;
     dragX = e.clientX; dragY = e.clientY;
     dragActive = true;
@@ -962,14 +911,17 @@ function setupFollow() {
     const dx = e.clientX - dragX, dy = e.clientY - dragY;
     dragX = e.clientX; dragY = e.clientY;
     if (dx || dy) {
-      const dry = ATT.dragYaw * ATT.aimYaw * dx;
-      const drx = -ATT.dragPitch * ATT.aimPitch * dy;
-      qContent = qNorm(qMul(qExp([drx, dry, 0]), qContent));
+      const m = ATT.maxDeg * Math.PI / 180, k = ATT.dragDeg * Math.PI / 180;
+      off[1] = clampAbs(off[1] + dx * k, m);
+      off[0] = clampAbs(off[0] - dy * k, m);
+      offV = [0, 0, 0];
+      springing = false;
+      lastInput = performance.now();
     }
   }, { passive: true });
   const endDrag = (e) => {
     activePointers.delete(e.pointerId);
-    if (e.pointerId === dragId) { dragId = null; dragActive = false; }
+    if (e.pointerId === dragId) { dragId = null; dragActive = false; lastInput = performance.now(); }
   };
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
