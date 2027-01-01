@@ -317,6 +317,7 @@ const CAM_NOTE = {
     '请在浏览器询问时允许使用摄像头；首次开启要加载人脸模型（约 13 MB，仅一次）。',
   'White is following your face. The expressions still work on top of it.':
     'White 正在跟着你的脸动；下面的预设表情仍可叠加。',
+  'Looking for your face…': '正在寻找你的脸…',
   'The camera was blocked. Allow it for this site (the camera icon in the address bar) and try again.':
     '摄像头被拦截了：在地址栏的摄像头图标里允许本网站后再试。',
   'No camera found.': '没有找到摄像头。',
@@ -424,7 +425,7 @@ async function ensureModels(onProgress) {
   let base = MP_CDN_BASE;
   window.WHITE_MP_BASE = base;
   try {
-    await fetchModelFiles(base, onProgress, { stallMs: 10000, maxMs: 25000 });
+    await fetchModelFiles(base, onProgress, { stallMs: 10000, maxMs: 40000 });
   } catch (e) {
     if (base !== MP_LOCAL_BASE) {
       onProgress(0);
