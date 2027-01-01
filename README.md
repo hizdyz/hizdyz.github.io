@@ -112,7 +112,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `special/poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
 | `special/fireworks.html` | 「夜空烟花 · 2027」纯享版（全屏独立页，点击夜空发射，可开声音；入口在首页页脚「烟花纯享版」） | 无 |
 | `special/moon.html` | 月相演示（独立页） | 无 |
-| `special/white.html` | White 故障信号（隐藏页，**不设站内入口**，直接访问；直接嵌入官方 White Stream 引擎（`WHITE_SITE` 模式，默认渲染与 37 个预设表情，含手势/一次性表情），底部为官方 SitePanel 的中文表情面板（平静/开朗/受惊/一下/强硬/低落）；点击画面 glitch 一下、← → 换表情、滚轮/双指缩放、双击复位） | `special/white/`（`assets.js`、`white-stream.js`） |
+| `special/white.html` | White 故障信号（隐藏页，**不设站内入口**，直接访问；带加载进度条，直接嵌入官方 White Stream 引擎（`WHITE_SITE` 模式，默认渲染与 37 个预设表情，含手势/一次性表情），人物装在居中圆角盒子＋暗角里、只框头肩（下半身裁掉），底部为官方 SitePanel 的中文表情面板（平静/开朗/受惊/一下/强硬/低落）；点击画面 glitch 一下、← → 换表情、滚轮/双指缩放、双击复位） | `special/white/`（`assets.js`、`white-stream.js`） |
 | `special/poem-road-not-taken.html` | 诗歌页（课本排版） | 无 |
 | `special/english-writing.html` | 英语写作语料学习平台（独立页） | 无 |
 | `ui-kit/ui.html` | 站内设计规范库展示页（规范板块 + 组件 demo，开发对照用，不在导航） | `ui-kit/` |

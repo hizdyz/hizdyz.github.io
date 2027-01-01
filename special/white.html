@@ -15,18 +15,48 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 
-/* 官方引擎的舞台：底部给表情面板让位（--panel 由脚本量出） */
-#stage{position:fixed;left:0;right:0;top:0;bottom:var(--panel,0px);z-index:0;touch-action:none;background:#0a0a0c}
+/* 舞台外框：White 装在一个居中的盒子里，底部给表情面板让位（--panel 由脚本量出） */
+#frame{position:fixed;left:0;right:0;top:0;bottom:var(--panel,0px);z-index:1;
+  display:flex;align-items:center;justify-content:center;padding:66px 16px 18px;pointer-events:none}
+.box{position:relative;pointer-events:auto;overflow:hidden;
+  width:min(100%,420px,calc((100vh - var(--panel,0px) - 96px)*.72));
+  width:min(100%,420px,calc((100dvh - var(--panel,0px) - 96px)*.72));
+  aspect-ratio:.72;border-radius:22px;corner-shape:superellipse(1.2);background:#151515;
+  box-shadow:0 30px 80px rgba(0,0,0,.62),0 0 0 1px rgba(176,198,236,.09)}
+
+/* 官方引擎的舞台 */
+#stage{position:absolute;inset:0;z-index:0;touch-action:none;background:#151515}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{display:none}
 
+/* 盒子暗角：四周压暗、底部渐隐（下半身在这里收掉），顶部轻收边 */
+.vig{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    linear-gradient(to top,#050507 0%,rgba(5,5,7,.86) 2%,rgba(5,5,7,.6) 5%,rgba(5,5,7,.28) 9%,rgba(5,5,7,0) 15%),
+    linear-gradient(to bottom,rgba(5,5,7,.62) 0%,rgba(5,5,7,.2) 6%,rgba(5,5,7,0) 15%),
+    radial-gradient(ellipse 80% 100% at 50% 42%,rgba(5,5,7,0) 42%,rgba(5,5,7,.18) 72%,rgba(5,5,7,.55) 90%,rgba(5,5,7,.9) 100%);
+  box-shadow:inset 0 0 0 1px rgba(200,216,246,.05),inset 0 0 60px rgba(0,0,0,.6)}
+
 /* 引擎加载 / 启动失败提示（官方启动成功后会把 #boot 移除） */
-#boot{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#050507;padding:24px;text-align:center;
-  font:600 12px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.55em;text-indent:.55em;
-  color:rgba(233,239,252,.55);white-space:pre-wrap}
-#boot.err{font-weight:500;letter-spacing:.04em;text-indent:0;color:#ff9a9a;line-height:1.7}
+#boot{display:none}
+#boot.err{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#050507;padding:24px;text-align:center;
+  font:500 13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;color:#ff9a9a;white-space:pre-wrap}
 #boot.err::after{content:'这个浏览器没有可用的 WebGL，换一个浏览器再来看 White 吧。';display:block;margin-top:12px;
   color:rgba(206,218,244,.5);font-size:11.5px;letter-spacing:.06em}
+
+/* 加载进度条 */
+#loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:#050507;transition:opacity .45s ease}
+#loader.gone{opacity:0;pointer-events:none}
+.ld-name{font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.62em;padding-left:.62em;
+  color:rgba(233,239,252,.82);text-shadow:0 0 22px rgba(150,195,255,.38)}
+.ld-bar{position:relative;width:min(220px,54vw);height:2px;border-radius:2px;overflow:hidden;background:rgba(190,205,235,.12)}
+.ld-fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(140,196,255,.5),#cfe6ff);box-shadow:0 0 12px rgba(140,200,255,.75);
+  transition:transform .28s ease}
+.ld-pct{font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;
+  color:rgba(190,204,232,.46);font-variant-numeric:tabular-nums;min-height:10px}
+.ld-note{font-size:10.5px;letter-spacing:.14em;color:rgba(190,204,232,.34);min-height:11px}
 
 /* 顶部 HUD（id 避开引擎会写字的 #hud） */
 #ui{position:fixed;inset:0;z-index:4;pointer-events:none}
@@ -73,6 +103,10 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   #side section h2{padding:0 3px 0 6px}
 }
 @media (max-width:600px){
+  #frame{padding:54px 14px 14px}
+  .box{border-radius:18px;
+    width:min(100%,calc((100vh - var(--panel,0px) - 78px)*.72));
+    width:min(100%,calc((100dvh - var(--panel,0px) - 78px)*.72))}
   .brand{left:max(16px,env(safe-area-inset-left));top:max(15px,env(safe-area-inset-top))}
   .back{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
   .tip{display:none}
@@ -82,11 +116,15 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 <script>window.WHITE_SITE = true;</script>
 </head>
 <body>
-<main id="stage" aria-label="White">
-  <canvas id="gl"></canvas>
-  <canvas id="ov"></canvas>
-</main>
-<div id="boot">WHITE</div>
+<div id="frame">
+  <div class="box" id="box">
+    <main id="stage" aria-label="White">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+    </main>
+    <div class="vig" aria-hidden="true"></div>
+  </div>
+</div>
 
 <div id="ui">
   <div class="brand">
@@ -100,8 +138,14 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 
 <div id="side"></div>
 
-<script src="/special/white/assets.js?v=20270101a"></script>
-<script src="/special/white/white-stream.js?v=20270101a"></script>
+<div id="loader">
+  <span class="ld-name">WHITE</span>
+  <div class="ld-bar"><i class="ld-fill" id="ldFill"></i></div>
+  <span class="ld-pct" id="ldPct">0%</span>
+  <span class="ld-note" id="ldNote"></span>
+</div>
+<div id="boot">WHITE</div>
+
 <script>
 (() => {
 'use strict';
@@ -117,13 +161,94 @@ const ZH = {
 };
 const GZH = { Calm: '平静', Bright: '开朗', Startled: '受惊', 'One shot': '一下', Hard: '强硬', Low: '低落' };
 
-const side = document.getElementById('side');
-const stage = document.getElementById('stage');
-const metaEl = document.getElementById('meta');
-const root = document.documentElement;
-let localized = false, lastCur = '', panelH = -1, fitTimer = 0;
+/* 官方引擎文件（自己拉取以便给出真实下载进度） */
+const SRC = [
+  { url: '/special/white/assets.js?v=20270101a', size: 1056066 },
+  { url: '/special/white/white-stream.js?v=20270101a', size: 1835117 }
+];
 
-/* 把官方面板的英文按钮/分组标题换成中文 */
+/* 取景：只留头 + 肩与上胸（原画 3000×4000 坐标），下半身不露 */
+const CROP = { cx: 1385, top: 160, bottom: 2000 };
+
+const $ = (id) => document.getElementById(id);
+const side = $('side'), stage = $('stage'), metaEl = $('meta');
+const root = document.documentElement;
+const loader = $('loader'), ldFill = $('ldFill'), ldPct = $('ldPct'), ldNote = $('ldNote');
+
+/* ---------------- 加载进度条 ---------------- */
+const DL_END = 66, BOOT_END = 95;
+let progress = 0;
+function setProgress(v) {
+  if (v <= progress) return;
+  progress = Math.min(100, v);
+  ldFill.style.transform = 'scaleX(' + (progress / 100).toFixed(4) + ')';
+  ldPct.textContent = Math.round(progress) + '%';
+}
+function finishLoad() {
+  setProgress(99.5);
+  setTimeout(() => {
+    setProgress(100);
+    loader.classList.add('gone');
+    setTimeout(() => loader.remove(), 640);
+  }, 160);
+}
+
+async function fetchWithProgress(item, onRatio) {
+  const res = await fetch(item.url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  if (!res.body || !res.body.getReader) {
+    const t = await res.text();
+    onRatio(1);
+    return t;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    onRatio(Math.min(1, got / item.size));
+  }
+  onRatio(1);
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  const all = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { all.set(c, off); off += c.length; }
+  return new TextDecoder().decode(all);
+}
+
+const ratios = [0, 0];
+const totalSize = SRC.reduce((a, b) => a + b.size, 0);
+function onChunk(i, r) {
+  ratios[i] = r;
+  const got = ratios[0] * SRC[0].size + ratios[1] * SRC[1].size;
+  setProgress(DL_END * got / totalSize);
+}
+
+/* ---------------- 引擎接入（SITE 模式） ---------------- */
+let patched = false, localized = false, lastCur = '', panelH = -1, fitTimer = 0, metaTimer = 0;
+let starting = false;
+
+/* 把官方的 fit 换成只框头肩的取景，其余（渲染、缩放、拖拽、双击复位）都走官方实现 */
+function patchFit(w) {
+  if (patched) return;
+  patched = true;
+  const fitHead = function () {
+    const r = this.stage.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = r.width * dpr, H = r.height * dpr;
+    const scale = H / (CROP.bottom - CROP.top);
+    this.view = { scale, ox: W / 2 - CROP.cx * scale, oy: -CROP.top * scale };
+    this.fitScale = scale;
+  };
+  w.fit = fitHead;
+  fitHead.call(w);
+}
+
 function localize() {
   if (localized) return;
   const btns = side.querySelectorAll('.ex');
@@ -139,7 +264,7 @@ function localize() {
   });
 }
 
-/* 面板高度变化 → 给舞台底部让位，并让引擎重新 fit */
+/* 面板高度变化 → 给盒子让位，并让引擎重新 fit */
 function syncPanel() {
   const h = Math.ceil(side.getBoundingClientRect().height);
   if (h === panelH || h <= 0) return;
@@ -161,23 +286,107 @@ function updateMeta() {
   metaEl.textContent = 'EXPR ' + (ZH[cur] || cur);
 }
 
-/* 等引擎就绪：默认「平静」、确保是“自己动”的来源、本地化面板 */
-(function waitReady() {
-  const w = window.__white;
-  if (!w) { setTimeout(waitReady, 120); return; }
+function initApp(w) {
+  if (starting) return;
+  starting = true;
   try {
     if (w.settings.tracking.source !== 'expr' && typeof w.setSource === 'function') w.setSource('expr');
     if (typeof w.setExpression === 'function') w.setExpression('idle');
   } catch (e) {}
+  patchFit(w);
   localize();
   updateMeta();
   syncPanel();
-  setInterval(updateMeta, 180);
-})();
+  clearInterval(metaTimer);
+  metaTimer = setInterval(updateMeta, 180);
+}
 
 if (window.ResizeObserver) new ResizeObserver(syncPanel).observe(side);
-window.addEventListener('resize', syncPanel);
+window.addEventListener('resize', () => {
+  syncPanel();
+  /* 盒子尺寸随视口变，等布局稳定后按头肩取景重新 fit（官方的 resize 监听会跳过 SITE 模式） */
+  requestAnimationFrame(() => {
+    const w = window.__white;
+    if (w && typeof w.fit === 'function') w.fit();
+  });
+});
 
+/* 启动：拉取引擎脚本（带进度）→ 注入执行 → 等官方初始化完成 */
+let readyDone = false;
+
+function startPoll() {
+  const t0 = performance.now();
+  const tick = () => {
+    if (readyDone) return;
+    const bootEl = document.getElementById('boot');
+    if (bootEl && bootEl.classList.contains('err')) {
+      /* 官方初始化失败（如无 WebGL）：收起进度条，露出 #boot 的报错 */
+      loader.classList.add('gone');
+      return;
+    }
+    const w = window.__white;
+    if (w && w.view) {
+      initApp(w);
+      readyDone = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => finishLoad()));
+      return;
+    }
+    const t = (performance.now() - t0) / 1000;
+    setProgress(DL_END + (BOOT_END - DL_END) * (1 - Math.exp(-t / 1.5)));
+    if (t > 18) ldNote.textContent = '网络较慢，仍在加载…';
+    setTimeout(tick, 110);
+  };
+  tick();
+  /* 兜底：如果引擎脚本本身没能跑起来又没有报错 */
+  setTimeout(() => {
+    if (!readyDone && !window.__white) {
+      const bootEl = document.getElementById('boot');
+      if (!(bootEl && bootEl.classList.contains('err'))) {
+        ldNote.textContent = '引擎未能启动，请刷新重试';
+      }
+    }
+  }, 30000);
+}
+
+/* 盒子里画面不大，低 DPR 屏（常见桌面 1x）按 1:1 画布会很软；注入引擎前把 devicePixelRatio 抬到 2，
+   让官方的画布与取景都按 2 倍像素走（指针坐标同样用这个值，缩放/拖拽一致） */
+try {
+  if ((window.devicePixelRatio || 1) < 2) {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 });
+  }
+} catch (e) {}
+
+function injectScripts(codes) {
+  if (codes) {
+    for (const code of codes) {
+      const s = document.createElement('script');
+      s.textContent = code;
+      document.head.appendChild(s);
+    }
+  } else {
+    /* 拉取失败（例如本地 file:// 打开）：退回普通 script 标签 */
+    SRC.forEach((it, i) => {
+      const s = document.createElement('script');
+      s.src = it.url;
+      if (i === SRC.length - 1) s.onerror = () => { ldNote.textContent = '引擎脚本加载失败'; };
+      document.head.appendChild(s);
+    });
+  }
+  startPoll();
+}
+
+setProgress(3);
+Promise.all(SRC.map((it, i) => fetchWithProgress(it, (r) => onChunk(i, r))))
+  .then((codes) => {
+    setProgress(DL_END);
+    injectScripts(codes);
+  })
+  .catch(() => {
+    setProgress(DL_END);
+    injectScripts(null);
+  });
+
+/* ---------------- 交互 ---------------- */
 /* 点击画面：官方 glitch 一下（B 键那个效果） */
 stage.addEventListener('click', () => {
   const w = window.__white;
@@ -193,6 +402,9 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault();
   w.stepExpression(e.key === 'ArrowRight' ? 1 : -1);
 });
+
+/* 舞台内不弹右键菜单 */
+stage.addEventListener('contextmenu', (e) => e.preventDefault());
 })();
 </script>
 </body>
