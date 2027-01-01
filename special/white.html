@@ -91,10 +91,12 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   touch-action:pan-x;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #side::-webkit-scrollbar{display:none}
 #side .foot{display:none}
-/* 摄像头开关（官方 SitePanel 的 cam-box）：只用脸，模型懒加载 */
-#side .cam-box{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 5px}
-#side .cam{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:7px;
-  border:1px solid rgba(150,210,255,.26);background:rgba(140,200,255,.06);color:rgba(224,233,250,.84);font-family:inherit;
+/* 摄像头开关（官方 SitePanel 的 cam-box）：只用脸，模型懒加载。
+   整行定高、按钮定宽，提示文字单行省略 / 移动端最多两行，加载与报错浮在提示位上，切换状态不顶动布局 */
+#side .cam-box{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;
+  height:30px;margin:0 0 6px}
+#side .cam{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;
+  min-width:98px;border:1px solid rgba(150,210,255,.26);background:rgba(140,200,255,.06);color:rgba(224,233,250,.84);font-family:inherit;
   font-size:11px;line-height:1;letter-spacing:.06em;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
   -webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s,color .2s}
 #side .cam:hover{background:rgba(140,200,255,.13);border-color:rgba(150,210,255,.48);color:#f2f7ff}
@@ -104,21 +106,23 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 #side .cam[data-state="wait"]{opacity:.86;cursor:progress}
 #side .cam[data-state="wait"] .dot{background:#ffd28a;box-shadow:0 0 8px rgba(255,200,120,.8);animation:beat 1s ease-in-out infinite}
 #side .cam-note{display:none}
-#side .cam-note-zh{margin:0;font-size:10.5px;line-height:1.4;letter-spacing:.03em;color:rgba(190,204,232,.42)}
+#side .cam-status{position:relative;flex:1 1 auto;min-width:0;max-width:560px;height:100%;display:flex;align-items:center;justify-content:center}
+#side .cam-note-zh{margin:0;max-width:100%;font-size:10.5px;line-height:1.4;letter-spacing:.03em;color:rgba(190,204,232,.42);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #side .cam-note-zh.err{color:#ff9a9a}
-#side .cam-load{display:none;align-items:center;gap:8px;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  letter-spacing:.1em;color:rgba(190,204,232,.55)}
+#side .cam-load{display:none;position:absolute;inset:0;align-items:center;justify-content:center;gap:8px;
+  font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;color:rgba(190,204,232,.55);
+  white-space:nowrap;overflow:hidden}
 #side .cam-txt{font-family:inherit;letter-spacing:.04em;color:rgba(190,204,232,.6)}
-#side .cam-box.busy .cam-note-zh{visibility:hidden}
-#side .cam-box.busy .cam-load{display:inline-flex}
-#side .cam-track{position:relative;display:block;width:96px;height:2px;border-radius:2px;overflow:hidden;background:rgba(190,205,235,.14)}
+#side .cam-box.busy .cam-note-zh,#side .cam-box.err .cam-note-zh{visibility:hidden}
+#side .cam-box.busy .cam-load{display:flex}
+#side .cam-track{position:relative;display:block;flex:0 0 auto;width:96px;height:2px;border-radius:2px;overflow:hidden;background:rgba(190,205,235,.14)}
 #side .cam-fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);
   background:linear-gradient(90deg,rgba(140,196,255,.55),#cfe6ff);transition:transform .2s ease}
 #side .cam-pct{font-variant-numeric:tabular-nums;min-width:32px}
-#side .cam-box.err .cam-note-zh{visibility:hidden}
-#side .cam-box.err .cam-load{display:inline-flex;color:#ff9a9a;letter-spacing:.04em;font-family:inherit;font-size:10.5px}
+#side .cam-box.err .cam-load{display:flex;color:#ff9a9a;letter-spacing:.04em;font-family:inherit;font-size:10.5px}
 #side .cam-box.err .cam-track,#side .cam-box.err .cam-pct,#side .cam-box.err .cam-txt{display:none}
-#side .cam-err{display:none}
+#side .cam-err{display:none;overflow:hidden;text-overflow:ellipsis}
 #side .cam-box.err .cam-err{display:inline}
 #side .exprs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 16px}
 #side section{display:flex;align-items:center;gap:2px;flex:none;white-space:nowrap;margin:0}
@@ -138,9 +142,11 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   #side .exprs{flex-wrap:nowrap;justify-content:flex-start;gap:2px 8px}
   #side .ex{font-size:11px;padding:8px 10px}
   #side section h2{padding:0 3px 0 6px}
-  #side .cam-box{gap:8px;margin-bottom:4px}
-  #side .cam{font-size:10.5px;padding:6px 11px}
-  #side .cam-note-zh{font-size:10px}
+  #side .cam-box{gap:8px;height:30px;margin-bottom:4px}
+  #side .cam{font-size:10.5px;padding:6px 10px;min-width:94px}
+  #side .cam-status{justify-content:flex-start}
+  #side .cam-note-zh{font-size:10px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;text-align:left}
 }
 @media (max-width:600px){
   #frame{padding:54px 14px 14px}
@@ -364,14 +370,17 @@ function localizeCam() {
 
 function setupCam() {
   const box = side.querySelector('.cam-box');
-  if (!box || box.querySelector('.cam-load')) return;
+  if (!box || box.querySelector('.cam-status')) return;
+  const st = document.createElement('div');
+  st.className = 'cam-status';
   const zh = document.createElement('p');
   zh.className = 'cam-note-zh';
-  box.appendChild(zh);
+  st.appendChild(zh);
   const load = document.createElement('span');
   load.className = 'cam-load';
   load.innerHTML = '<span class="cam-txt">加载人脸模型</span><i class="cam-track"><i class="cam-fill"></i></i><span class="cam-pct">0%</span><span class="cam-err"></span>';
-  box.appendChild(load);
+  st.appendChild(load);
+  box.appendChild(st);
   localizeCam();
 }
 
@@ -522,6 +531,7 @@ function updateMeta() {
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const gyroPermAPI = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 let gyroBase = null, gyroActive = false, gyroListen = false, tipTimer = 0;
+let gyroStillRef = null, gyroStillSince = 0, gyroLastT = 0;
 
 function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 
@@ -556,6 +566,19 @@ function onOrient(e) {
   const w = window.__white;
   if (!w || !w.view || !w.settings) return;
   if (!gyroBase) gyroBase = { beta: e.beta, gamma: e.gamma };
+  const now = performance.now();
+  const dt = gyroLastT ? Math.min(0.1, (now - gyroLastT) / 1000) : 0;
+  gyroLastT = now;
+  /* 中位角自动修正：设备稳住约 0.85 秒（抖动 ±1.6° 内）就把当前姿势慢慢当新的中位，
+     用户换姿势（躺下、换个拿法）时陀螺仪仍然可用；持续转动时不动中位 */
+  if (!gyroStillRef || Math.abs(e.beta - gyroStillRef.beta) + Math.abs(e.gamma - gyroStillRef.gamma) > 1.6) {
+    gyroStillRef = { beta: e.beta, gamma: e.gamma };
+    gyroStillSince = now;
+  } else if (now - gyroStillSince > 750 && dt > 0) {
+    const k = 1 - Math.exp(-dt / 0.65);
+    gyroBase.beta += (e.beta - gyroBase.beta) * k;
+    gyroBase.gamma += (e.gamma - gyroBase.gamma) * k;
+  }
   if (!gyroActive) {
     gyroActive = true;
     /* 有读数了：把「点按钮授权」提示换成「转动手机」 */
@@ -814,14 +837,19 @@ window.addEventListener('keydown', (e) => {
   w.stepExpression(e.key === 'ArrowRight' ? 1 : -1);
 });
 
-/* 双击 / 双击屏幕：陀螺仪重新对中（同时官方会复位缩放） */
-stage.addEventListener('dblclick', () => { gyroBase = null; });
+/* 双击 / 双击屏幕：陀螺仪立即重新对中（同时官方会复位缩放） */
+function recenterGyro() {
+  gyroBase = null;
+  gyroStillRef = null;
+  gyroStillSince = 0;
+}
+stage.addEventListener('dblclick', recenterGyro);
 let tapT = 0, tapX = 0, tapY = 0;
 stage.addEventListener('pointerup', (e) => {
   if (e.pointerType !== 'touch') return;
   const now = performance.now();
   if (now - tapT < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 36) {
-    gyroBase = null;
+    recenterGyro();
     tapT = 0;
   } else {
     tapT = now; tapX = e.clientX; tapY = e.clientY;
