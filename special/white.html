@@ -13,1301 +13,185 @@ html{color-scheme:dark}
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
-  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.vg{position:fixed;left:0;right:0;z-index:1;pointer-events:none}
-.vg.t{top:0;height:17vh;background:linear-gradient(to bottom,rgba(5,5,7,.8),rgba(5,5,7,.36) 50%,rgba(5,5,7,0))}
-.vg.b{bottom:0;height:24vh;background:linear-gradient(to top,#050507 3%,rgba(5,5,7,.86) 26%,rgba(5,5,7,.42) 58%,rgba(5,5,7,0))}
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 
-.hud{position:fixed;inset:0;z-index:2;pointer-events:none}
+/* 官方引擎的舞台：底部给表情面板让位（--panel 由脚本量出） */
+#stage{position:fixed;left:0;right:0;top:0;bottom:var(--panel,0px);z-index:0;touch-action:none;background:#0a0a0c}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{display:none}
+
+/* 引擎加载 / 启动失败提示（官方启动成功后会把 #boot 移除） */
+#boot{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#050507;padding:24px;text-align:center;
+  font:600 12px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.55em;text-indent:.55em;
+  color:rgba(233,239,252,.55);white-space:pre-wrap}
+#boot.err{font-weight:500;letter-spacing:.04em;text-indent:0;color:#ff9a9a;line-height:1.7}
+#boot.err::after{content:'这个浏览器没有可用的 WebGL，换一个浏览器再来看 White 吧。';display:block;margin-top:12px;
+  color:rgba(206,218,244,.5);font-size:11.5px;letter-spacing:.06em}
+
+/* 顶部 HUD（id 避开引擎会写字的 #hud） */
+#ui{position:fixed;inset:0;z-index:4;pointer-events:none}
 .brand{position:absolute;left:max(22px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));
-  display:flex;flex-direction:column;gap:8px;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+  display:flex;flex-direction:column;gap:8px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
 .name{font:600 14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.58em;padding-left:.58em;
-  color:rgba(233,239,252,.86);text-shadow:0 0 22px rgba(150,195,255,.4);will-change:transform}
+  color:rgba(233,239,252,.86);text-shadow:0 0 22px rgba(150,195,255,.4)}
 .st{display:flex;align-items:center;gap:7px;font:500 10.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  letter-spacing:.16em;color:rgba(196,210,240,.46);white-space:nowrap;transition:color .2s}
+  letter-spacing:.16em;color:rgba(196,210,240,.5);white-space:nowrap}
 .dot{width:5px;height:5px;border-radius:50%;background:#9ed4ff;box-shadow:0 0 9px rgba(150,210,255,.9);animation:beat 2.6s ease-in-out infinite}
 @keyframes beat{0%,100%{opacity:.32}50%{opacity:1}}
-
+.meta{font:500 9.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.16em;
+  color:rgba(190,204,232,.46);white-space:nowrap}
+.tip{font-size:10px;letter-spacing:.12em;color:rgba(190,204,232,.3);white-space:nowrap}
 .back{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
   pointer-events:auto;font-size:11px;letter-spacing:.14em;color:rgba(206,218,244,.42);text-decoration:none;
   padding:9px 13px;border-radius:999px;transition:color .25s,background .25s}
 .back:hover{color:rgba(233,239,252,.86);background:rgba(255,255,255,.045)}
 
-.meta{font:500 9.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.16em;
-  color:rgba(190,204,232,.42);white-space:nowrap}
-.tip{font-size:10px;letter-spacing:.12em;color:rgba(190,204,232,.28);white-space:nowrap}
-
-/* 表情预设面板：按官方分组排开 */
-.presets{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-  gap:3px 16px;padding:38px 16px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(to top,rgba(5,5,7,.96) 0%,rgba(5,5,7,.82) 58%,rgba(5,5,7,0) 100%);
+/* 官方 SitePanel（引擎生成）→ 底部中文表情面板 */
+#side{position:fixed;left:0;right:0;bottom:0;z-index:6;
+  padding:38px 16px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(8,8,10,.97) 0%,rgba(8,8,10,.86) 58%,rgba(8,8,10,0) 100%);
   touch-action:pan-x;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.presets::-webkit-scrollbar{display:none}
-.pgroup{display:flex;align-items:center;gap:2px;flex:none;white-space:nowrap}
-.pgname{font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;
-  color:rgba(170,190,230,.36);padding:0 4px 0 8px}
-.preset{appearance:none;-webkit-appearance:none;border:1px solid transparent;background:transparent;
+#side::-webkit-scrollbar{display:none}
+#side .cam-box,#side .foot{display:none}
+#side .exprs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 16px}
+#side section{display:flex;align-items:center;gap:2px;flex:none;white-space:nowrap;margin:0}
+#side section h2{font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;
+  color:rgba(170,190,230,.36);margin:0;padding:0 4px 0 8px}
+#side .grp{display:flex;align-items:center;gap:2px}
+#side .ex{appearance:none;-webkit-appearance:none;border:1px solid transparent;background:transparent;
   color:rgba(206,218,244,.56);font-family:inherit;font-size:11.5px;line-height:1;padding:7px 10px;border-radius:999px;
   cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
   transition:color .18s,background .18s,border-color .18s,box-shadow .18s}
-.preset:hover{color:#e9edf8;background:rgba(255,255,255,.06)}
-.preset.on{color:#edf6ff;background:rgba(140,200,255,.16);border-color:rgba(150,210,255,.5);box-shadow:0 0 18px rgba(120,190,255,.22)}
-.preset:focus-visible{outline:1px solid rgba(160,210,255,.8);outline-offset:1px}
+#side .ex:hover{color:#e9edf8;background:rgba(255,255,255,.06)}
+#side .ex.on{color:#edf6ff;background:rgba(140,200,255,.16);border-color:rgba(150,210,255,.5);box-shadow:0 0 18px rgba(120,190,255,.22)}
+#side .ex:focus-visible{outline:1px solid rgba(160,210,255,.8);outline-offset:1px}
 
-.hud.is-hit .name{animation:hit .34s steps(2) 2}
-.hud.is-hit .st{color:rgba(158,212,255,.92)}
-@keyframes hit{
-  0%{transform:translate(0,0)}
-  20%{transform:translate(-1.5px,1px);text-shadow:2px 0 rgba(255,60,90,.65),-2px 0 rgba(60,200,255,.65)}
-  45%{transform:translate(1.5px,0)}
-  70%{transform:translate(-1px,-1px);text-shadow:-2px 0 rgba(255,60,90,.55),2px 0 rgba(60,200,255,.55)}
-  100%{transform:none}
+@media (max-width:760px){
+  #side{padding:26px 8px calc(8px + env(safe-area-inset-bottom))}
+  #side .exprs{flex-wrap:nowrap;justify-content:flex-start;gap:2px 8px}
+  #side .ex{font-size:11px;padding:8px 10px}
+  #side section h2{padding:0 3px 0 6px}
 }
-
-.boot{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#050507;transition:opacity .45s ease}
-.boot span{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.6em;padding-left:.6em;
-  color:rgba(233,239,252,.55);animation:beat 1.1s ease-in-out infinite}
-.boot.gone{opacity:0;pointer-events:none}
-
 @media (max-width:600px){
   .brand{left:max(16px,env(safe-area-inset-left));top:max(15px,env(safe-area-inset-top))}
   .back{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
   .tip{display:none}
 }
-@media (max-width:760px){
-  .presets{flex-wrap:nowrap;justify-content:flex-start;gap:2px 8px;padding:26px 8px calc(8px + env(safe-area-inset-bottom))}
-  .preset{font-size:11px;padding:8px 10px}
-  .pgname{padding:0 3px 0 6px}
-}
-@media (prefers-reduced-motion:reduce){
-  .dot,.boot span{animation:none}
-  .hud.is-hit .name{animation:none}
-}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
+<script>window.WHITE_SITE = true;</script>
 </head>
 <body>
-<canvas id="gl" aria-label="White 故障信号画面"></canvas>
-<div class="vg t"></div><div class="vg b"></div>
-<div class="hud" id="hud">
+<main id="stage" aria-label="White">
+  <canvas id="gl"></canvas>
+  <canvas id="ov"></canvas>
+</main>
+<div id="boot">WHITE</div>
+
+<div id="ui">
   <div class="brand">
     <span class="name">WHITE</span>
     <span class="st"><i class="dot"></i><span id="status">SIGNAL LOCKED</span></span>
-    <span class="meta" id="meta">EXPR 平静 · G 0.00</span>
-    <span class="tip">点击画面 · 干扰信号</span>
+    <span class="meta" id="meta">EXPR 平静</span>
+    <span class="tip">点击画面 · 干扰一下 · ← → 换表情</span>
   </div>
   <a class="back" href="/" aria-label="返回首页">← 首页</a>
 </div>
-<div class="presets" id="presets" role="group" aria-label="表情预设"></div>
-<div class="boot" id="boot"><span>WHITE</span></div>
 
+<div id="side"></div>
+
+<script src="/special/white/assets.js?v=20270101a"></script>
+<script src="/special/white/white-stream.js?v=20270101a"></script>
 <script>
 (() => {
 'use strict';
 
-const cvs = document.getElementById('gl');
-const boot = document.getElementById('boot');
-const hud = document.getElementById('hud');
-const statusEl = document.getElementById('status');
+/* 官方 PRESETS 的中文名（取自 White Stream controller 的 EXPR_ZH），用来本地化 SitePanel 的按钮 */
+const ZH = {
+  idle: '平静', bliss: '满足', thinking: '思考', bored: '无聊', sleepy: '困', relieved: '松了口气', masked: '假装没事',
+  happy: '开心', moved: '感动', laugh: '大笑', cute: '卖萌', shy: '害羞', smug: '得意', defiant: '以下犯上',
+  excited: '兴奋', wonder: '惊叹', embarrassed: '尴尬', surprised: '惊讶', shocked: '震惊', afraid: '害怕',
+  panicked: '慌张', angry: '生气', frown: '皱眉', notHappy: '不高兴', determined: '坚定', disgusted: '嫌弃',
+  suspicious: '怀疑', confused: '疑惑', sad: '难过', sorrow: '悲伤', crying: '哭', depressed: '消沉',
+  pleading: '恳求', guilty: '内疚', surprisedOnce: '惊讶一下', shockedOnce: '震惊一下', afraidOnce: '害怕一下'
+};
+const GZH = { Calm: '平静', Bright: '开朗', Startled: '受惊', 'One shot': '一下', Hard: '强硬', Low: '低落' };
+
+const side = document.getElementById('side');
+const stage = document.getElementById('stage');
 const metaEl = document.getElementById('meta');
-const presetsEl = document.getElementById('presets');
-
-const glAttrs = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
-let gl = null;
-try { gl = cvs.getContext('webgl', glAttrs) || cvs.getContext('experimental-webgl', glAttrs); } catch (e) { gl = null; }
-
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ---------------- 角色部件 ---------------- */
-const PARTS = {
-  body: [486, 1050, 1786, 2351],
-  armpits: [903, 1901, 1000, 1747],
-  head: [897, 314, 976, 976],
-  'orbit-l': [1045, 651, 281, 327],
-  'orbit-r': [1468, 654, 279, 327],
-  'eye-l': [1148, 703, 154, 206],
-  'eye-r': [1496, 708, 154, 206],
-  'pupil-l': [1218, 766, 48, 61],
-  'pupil-r': [1525, 772, 48, 61],
-  'mouth-interior': [1296, 970, 229, 172],
-  'mouth-open': [1321, 992, 171, 97],
-  'mouth-puckered-o': [1364, 1010, 73, 61],
-  'mouth-chill': [1344, 1030, 114, 20],
-  'mouth-happy': [1321, 1027, 209, 26]
-};
-/* 眼睛的锚点（原画 3000×4000 坐标）：o=眼眶中心, e=黑瞳中心, p=高光中心 */
-const EYES = {
-  l: { ocx: 1185.5, ocy: 814.5, ecx: 1225, ecy: 806, pcx: 1242, pcy: 796.5 },
-  r: { ocx: 1607.5, ocy: 817.5, ecx: 1573, ecy: 811, pcx: 1549, pcy: 802.5 }
-};
-
-/* ---------------- 官方预设表情（取自 White Stream 的 PRESETS） ---------------- */
-const GROUPS = [['calm', '平静'], ['bright', '开朗'], ['startled', '受惊'], ['hard', '强硬'], ['low', '低落']];
-const PRESETS = [{"id":"idle","zh":"平静","en":"Idle","g":"calm"},{"id":"bliss","zh":"满足","en":"Content","g":"calm","p":{"shape":{"cheek":0.1},"lid":1,"head":[0,3,7],"mouth":[0,0.55,0]},"m":{"speed":0.75,"glitch":0.5,"violence":0.6,"chrome":0.85,"bloom":1.25,"breath":1.4}},{"id":"thinking","zh":"思考","en":"Thinking","g":"calm","p":{"shape":{"cheek":0.04},"pupil":[0.95,0.95],"gaze":[0.45,0.55],"head":[5,4,6],"mouth":[0,-0.05,0.3]},"l":{"blink":[2.5,6],"range":[0.3,0.2]},"m":{"speed":0.85}},{"id":"bored","zh":"无聊","en":"Bored","g":"calm","p":{"shape":{"top":0.18},"lid":0.15,"eye":[0.97,0.97],"pupil":[0.9,0.9],"gaze":[0.3,0.25],"head":[0,-2,8],"mouth":[0,-0.1,0]},"l":{"blink":[2.5,6],"range":[0.5,0.35]},"m":{"speed":0.7,"glitch":0.6,"violence":0.7,"bloom":0.9,"breath":1.2}},{"id":"sleepy","zh":"困","en":"Sleepy","g":"calm","p":{"shape":{"droop":0.06,"top":0.08},"lid":0.5,"pupil":[1.1,1.1],"gaze":[0,-0.15],"head":[0,-6,5]},"l":{"blink":[3,7],"range":[0.2,0.1]},"m":{"speed":0.55,"glitch":0.4,"violence":0.5,"bloom":0.85,"breath":1.5}},{"id":"relieved","zh":"松了口气","en":"Relieved","g":"calm","p":{"shape":{"tilt":12,"droop":0.09,"cheek":0.1},"lid":0.2,"orbit":[0.98,0.96],"pupil":[1.1,1.1],"gaze":[0,-0.12],"head":[3,-6,8],"mouth":[0.03,0.5,0],"shine":0.45},"l":{"blink":[2.8,6.5],"range":[0.14,0.08]},"m":{"speed":0.7,"glitch":0.45,"violence":0.55,"chrome":0.85,"bloom":1.12,"breath":1.5}},{"id":"masked","zh":"假装没事","en":"Acting normal","g":"calm","p":{"orbit":[1.02,1.04],"pupil":[0.92,0.92],"mouth":[0,0.6,0]},"l":{"blink":[3.2,3.3],"range":[0.05,0.03]},"m":{"speed":0.9,"glitch":0.2,"violence":0.4,"chrome":0.7,"bloom":0.9,"breath":1.15}},{"id":"happy","zh":"开心","en":"Happy","g":"bright","p":{"shape":{"tilt":-5,"cheek":0.14},"orbit":[1,0.97],"eye":[1.02,1.02],"pupil":[1.1,1.1],"head":[0,3,5],"mouth":[0.08,0.75,0],"shine":0.25},"l":{"blink":[1.8,4.5]},"m":{"speed":1.1,"glitch":0.85,"violence":0.85,"bloom":1.15}},{"id":"moved","zh":"感动","en":"Moved","g":"bright","p":{"shape":{"tilt":10,"droop":0.04,"squash":[1,0.94]},"orbit":[0.97,0.97],"eye":[1.08,1.08],"pupil":[0.88,0.88],"gaze":[0,-0.08],"head":[0,3,5],"mouth":[0.08,0.75,0],"shine":0.6},"l":{"blink":[2.6,6],"range":[0.3,0.18]},"m":{"speed":0.8,"glitch":0.6,"violence":0.6,"chrome":0.9,"bloom":1.2,"breath":1.25}},{"id":"laugh","zh":"大笑","en":"Laughing","g":"bright","p":{"shape":{"tilt":-6,"cheek":0.2},"lid":1,"head":[0,5,4],"mouth":[0.55,1,0],"tears":0.12},"m":{"speed":1.25,"glitch":1.3,"violence":0.8,"bloom":1.2,"breath":0.6}},{"id":"cute","zh":"卖萌","en":"Playing cute","g":"bright","p":{"shape":{"cheek":0.06},"orbit":[1.06,1.08],"eye":[1.15,1.15],"pupil":[1.45,1.45],"gaze":[0,0.2],"head":[0,-4,12],"mouth":[0,0.35,0.3],"shine":0.7},"l":{"blink":[1.4,3.5],"range":[0.4,0.25]},"m":{"speed":1.05,"glitch":0.7,"violence":0.6,"bloom":1.2}},{"id":"shy","zh":"害羞","en":"Shy","g":"bright","p":{"shape":{"cheek":0.08,"droop":0.04},"orbit":[1,0.96],"eye":[1.04,1.04],"pupil":[1.25,1.25],"gaze":[-0.45,-0.45],"head":[-8,-8,6],"mouth":[0,0.3,0.12],"shine":0.35},"l":{"blink":[1.2,3],"range":[0.3,0.2]},"m":{"speed":0.95,"glitch":0.8,"bloom":1.08}},{"id":"smug","zh":"得意","en":"Smug","g":"bright","p":{"shape":{"tilt":-4,"cheek":0.1},"lid":0.3,"eye":[0.97,0.97],"pupil":[0.92,0.92],"gaze":[0,-0.1],"head":[5,6,-5],"mouth":[0,0.6,0]},"l":{"blink":[2.5,6],"range":[0.4,0.2]},"m":{"speed":0.95,"chrome":1.1}},{"id":"defiant","zh":"以下犯上","en":"以下犯上","g":"bright","p":{"shape":{"tilt":-40,"brow":0.31,"bottom":0.13,"squash":[1.05,1.14]},"orbit":[1.06,1.04],"eye":[1.1,1.02],"pupil":[0.4,0.49],"gaze":[0.05,-0.7],"head":[2,26,-27],"mouth":[0.22,1,0],"shine":0.15},"l":{"blink":[2.8,6],"range":[0.3,0.18]},"m":{"speed":1.15,"glitch":1.35,"violence":1.3,"chrome":1.3,"bloom":1.05,"breath":0.85}},{"id":"excited","zh":"兴奋","en":"Excited","g":"bright","p":{"shape":{"tilt":-8,"cheek":0.1},"orbit":[1.1,1.14],"eye":[1.2,1.2],"pupil":[1.6,1.6],"gaze":[0,0.15],"head":[0,9,-6],"mouth":[0.5,1,0],"shine":0.8},"l":{"blink":[1.2,3.2],"range":[0.65,0.4]},"m":{"speed":1.3,"glitch":1.25,"violence":0.9,"chrome":1.15,"bloom":1.3,"breath":0.65}},{"id":"wonder","zh":"惊叹","en":"Wonder","g":"bright","p":{"shape":{"tilt":-6},"orbit":[1.06,1.12],"eye":[1.18,1.18],"pupil":[1.7,1.7],"gaze":[0.15,0.55],"head":[6,12,7],"mouth":[0.25,0.2,0.55],"shine":0.9},"l":{"blink":[3.5,8],"range":[0.25,0.15]},"m":{"speed":0.7,"glitch":0.45,"violence":0.5,"chrome":0.9,"bloom":1.45,"breath":1.35}},{"id":"embarrassed","zh":"尴尬","en":"Embarrassed","g":"bright","p":{"shape":{"tilt":6,"droop":0.05,"bottom":0.08},"orbit":[1.06,1.1],"eye":[1.08,1.08],"pupil":[0.85,0.85],"gaze":[-0.35,-0.15],"head":[-8,-4,-7],"mouth":[0.18,0.15,0.1],"shine":0.4},"l":{"blink":[0.9,2.4],"range":[0.6,0.35]},"m":{"speed":1.25,"glitch":1.5,"violence":0.9,"chrome":1.2,"bloom":1.05,"breath":0.7}},{"id":"surprised","zh":"惊讶","en":"Surprised","g":"startled","p":{"orbit":[1.07,1.2],"eye":[1.12,1.12],"pupil":[1.25,1.25],"head":[0,6,0],"mouth":[0.45,0,0.6]},"l":{"blink":[3,7]},"m":{"speed":1.2,"glitch":1.2,"violence":1.1,"chrome":1.15}},{"id":"shocked","zh":"震惊","en":"Shocked","g":"startled","p":{"orbit":[1.1,1.25],"eye":[1.3,1.3],"pupil":[0.32,1.5],"head":[0,9,0],"mouth":[0.85,-0.1,0.25]},"l":{"blink":[4,9],"range":[0.15,0.1]},"m":{"speed":1.15,"glitch":1.4,"violence":1.3,"chrome":1.3}},{"id":"afraid","zh":"害怕","en":"Afraid","g":"startled","p":{"shape":{"tilt":8,"droop":0.06},"orbit":[1,1.15],"eye":[0.86,0.86],"pupil":[1.2,1.2],"head":[0,-5,0],"mouth":[0.2,-0.45,0],"shine":0.2},"l":{"blink":[0.9,2.4],"range":[0.7,0.4]},"m":{"speed":1.4,"glitch":2,"violence":0.7,"chrome":1.25,"breath":0.5}},{"id":"panicked","zh":"慌张","en":"Panicked","g":"startled","p":{"shape":{"tilt":8,"droop":0.04,"bottom":0.06},"orbit":[1.12,1.22],"eye":[1.08,1.08],"pupil":[0.45,0.45],"head":[0,3,0],"mouth":[0.55,-0.55,0.1],"shine":0.25},"l":{"blink":[0.7,2],"range":[0.9,0.55]},"m":{"speed":1.6,"glitch":2.4,"violence":1.4,"chrome":1.45,"bloom":0.95,"breath":0.4}},{"id":"angry","zh":"生气","en":"Angry","g":"hard","p":{"shape":{"tilt":-26,"brow":0.15},"orbit":[1,0.96],"eye":[0.92,0.92],"pupil":[0.75,0.75],"head":[0,-6,0],"mouth":[0.05,-0.6,0]},"l":{"blink":[5,9],"range":[0.35,0.2]},"m":{"speed":1.3,"glitch":1.6,"violence":1.5,"chrome":1.5,"bloom":0.95,"breath":0.7}},{"id":"frown","zh":"皱眉","en":"Frown","g":"hard","p":{"shape":{"tilt":-12,"brow":0.08},"orbit":[1,0.98],"eye":[0.97,0.97],"pupil":[0.9,0.9],"head":[0,-3,0],"mouth":[0,-0.55,0]},"l":{"blink":[2.5,6]},"m":{"speed":1.05,"glitch":1.1,"chrome":1.15}},{"id":"notHappy","zh":"不高兴","en":"Not happy","g":"hard","p":{"shape":{"tilt":-4,"top":0.1,"brow":0.04},"orbit":[1,0.95],"eye":[0.97,0.97],"pupil":[0.95,0.95],"gaze":[0.35,0],"head":[-6,0,-3],"mouth":[0,-0.3,0.1]},"l":{"blink":[2.5,5.5],"range":[0.3,0.2]},"m":{"speed":0.9,"glitch":0.8,"bloom":0.95}},{"id":"determined","zh":"坚定","en":"Determined","g":"hard","p":{"shape":{"tilt":-10,"brow":0.07,"top":0.04},"orbit":[1,0.97],"eye":[0.95,0.95],"pupil":[0.85,0.85],"head":[0,-3,0],"mouth":[0,-0.15,0]},"l":{"blink":[3.5,7],"range":[0.25,0.15]},"m":{"speed":1.1,"chrome":1.2}},{"id":"disgusted","zh":"嫌弃","en":"Disgusted","g":"hard","p":{"shape":{"tilt":-8,"brow":0.08,"bottom":0.15},"orbit":[1,0.92],"eye":[0.95,0.95],"pupil":[1.15,1.15],"gaze":[0.2,-0.1],"head":[-8,4,-4],"mouth":[0.12,-0.5,0]},"l":{"blink":[2,5]},"m":{"speed":1,"glitch":1.1,"chrome":1.2}},{"id":"suspicious","zh":"怀疑","en":"Suspicious","g":"hard","p":{"shape":{"squash":[1.01,0.5]},"orbit":[1,0.92],"eye":[0.95,0.95],"pupil":[0.8,0.8],"gaze":[-0.55,0],"head":[7,-2,0],"mouth":[0,-0.15,0]},"l":{"blink":[3,7],"range":[0.2,0.05]},"m":{"speed":0.9,"chrome":1.1}},{"id":"confused","zh":"疑惑","en":"Confused","g":"hard","p":{"gaze":[0.2,0.25],"head":[0,0,11],"mouth":[0,-0.15,0.25],"l":{"shape":{"tilt":-10,"brow":0.1},"orbit":[1,0.97]},"r":{"orbit":[1.02,1.1],"pupil":[1.08,1.08]}},"l":{"blink":[1.5,4],"range":[0.5,0.35]},"m":{"glitch":1.2}},{"id":"sad","zh":"难过","en":"Sad","g":"low","p":{"shape":{"tilt":13,"droop":0.115},"orbit":[0.97,0.97],"eye":[1.08,1.08],"pupil":[1.25,1.25],"gaze":[0,-0.35],"head":[0,-8,4],"mouth":[0,-0.6,0],"shine":0.4},"l":{"blink":[2.5,6],"range":[0.35,0.2]},"m":{"speed":0.6,"glitch":0.5,"violence":0.6,"chrome":0.85,"bloom":0.85,"breath":1.3}},{"id":"sorrow","zh":"悲伤","en":"Sorrow","g":"low","p":{"shape":{"tilt":16,"droop":0.16},"orbit":[0.95,0.95],"eye":[1.1,1.1],"pupil":[1.3,1.3],"gaze":[0.2,-0.45],"head":[3,-10,6],"mouth":[0.05,-0.75,0],"shine":0.6,"tears":0.3},"l":{"blink":[2.5,6],"range":[0.3,0.15]},"m":{"speed":0.5,"glitch":0.4,"violence":0.5,"chrome":0.8,"bloom":0.8,"breath":1.4}},{"id":"crying","zh":"哭","en":"Crying","g":"low","p":{"shape":{"tilt":14,"droop":0.14,"cheek":0.08},"orbit":[0.97,0.94],"eye":[1.1,1.1],"pupil":[1.35,1.35],"gaze":[0,-0.25],"head":[0,-6,3],"mouth":[0.3,-0.9,0],"shine":0.9,"tears":1},"l":{"blink":[1.2,3],"range":[0.35,0.2]},"m":{"speed":0.75,"glitch":1.2,"violence":0.8,"chrome":1.1,"bloom":0.9,"breath":0.8}},{"id":"depressed","zh":"消沉","en":"Depressed","g":"low","p":{"shape":{"tilt":8,"droop":0.12,"top":0.16},"lid":0.12,"orbit":[0.96,0.9],"eye":[0.95,0.95],"pupil":[0.85,0.85],"gaze":[-0.35,-0.6],"head":[-4,-14,3],"mouth":[0,-0.25,0]},"l":{"blink":[4,9],"range":[0.12,0.08]},"m":{"speed":0.35,"glitch":0.25,"violence":0.4,"chrome":0.75,"bloom":0.7,"breath":1.6}},{"id":"pleading","zh":"恳求","en":"Pleading","g":"low","p":{"shape":{"tilt":18,"droop":0.1},"orbit":[1.04,1.08],"eye":[1.15,1.15],"pupil":[1.6,1.6],"gaze":[0,0.45],"head":[0,-9,8],"mouth":[0.06,-0.3,0.12],"shine":0.85},"l":{"blink":[2,5],"range":[0.15,0.1]},"m":{"speed":0.85,"glitch":0.7,"violence":0.6,"chrome":0.95,"bloom":1.15,"breath":1.1}},{"id":"guilty","zh":"内疚","en":"Guilty","g":"low","p":{"shape":{"tilt":9,"droop":0.08,"top":0.08},"lid":0.18,"orbit":[0.97,0.94],"eye":[0.96,0.96],"pupil":[0.9,0.9],"gaze":[-0.5,-0.55],"head":[-12,-12,-5],"mouth":[0,-0.35,0.15],"shine":0.3},"l":{"blink":[2.2,5.5],"range":[0.25,0.15]},"m":{"speed":0.75,"glitch":0.75,"violence":0.6,"chrome":0.9,"bloom":0.85,"breath":1.25}}];
-
-/* 单眼参数（默认 1 / 0）：o=orbit 眼眶大小，e=eye 眼睛整体，p=pupil 瞳孔，sq=shape.squash 拉伸，
-   tilt=shape.tilt 眼形倾斜（度），brow/droop/cheek/top/bottom/inLow = 眼形切口（DENTS） */
-const EYE_BASE = { oW: 1, oH: 1, eW: 1, eH: 1, pW: 1, pH: 1, sqW: 1, sqH: 1, tilt: 0,
-  brow: 0, droop: 0, cheek: 0, topCut: 0, bottomCut: 0, inLow: 0 };
-const EYE_KEYS = Object.keys(EYE_BASE);
-/* 全局参数：gaze / head(turn,nod,tilt) / mouth(open,smile,pucker) / lid / shine / tears / mood */
-const G_BASE = { gx: 0, gy: 0, turn: 0, nod: 0, hTilt: 0, mOpen: 0, mSmile: 0, mPucker: 0, lid: 0, shine: 0, tears: 0,
-  speed: 1, glitch: 1, violence: 1, chrome: 1, bloom: 1, breath: 1 };
-const G_KEYS = Object.keys(G_BASE);
-
-const curL = { ...EYE_BASE }, curR = { ...EYE_BASE }, curG = { ...G_BASE };
-let tgtL = { ...EYE_BASE }, tgtR = { ...EYE_BASE }, tgtG = { ...G_BASE };
-let tgtLive = { blinkMin: 2.2, blinkMax: 5.8, rangeX: 0.22, rangeY: 0.14 };
-let presetIdx = 0, presetName = PRESETS[0].zh;
-
-function resolveEye(pose, side) {
-  const out = { ...EYE_BASE };
-  const apply = (src) => {
-    if (!src) return;
-    const sh = src.shape;
-    if (sh) {
-      if (sh.tilt != null) out.tilt = sh.tilt;
-      if (sh.brow != null) out.brow = sh.brow;
-      if (sh.droop != null) out.droop = sh.droop;
-      if (sh.cheek != null) out.cheek = sh.cheek;
-      if (sh.top != null) out.topCut = sh.top;
-      if (sh.bottom != null) out.bottomCut = sh.bottom;
-      if (sh.inLow != null) out.inLow = sh.inLow;
-      if (sh.squash) { out.sqW = sh.squash[0]; out.sqH = sh.squash[1]; }
-    }
-    if (src.orbit) { out.oW = src.orbit[0]; out.oH = src.orbit[1]; }
-    if (src.eye) { out.eW = src.eye[0]; out.eH = src.eye[1]; }
-    if (src.pupil) { out.pW = src.pupil[0]; out.pH = src.pupil[1]; }
-  };
-  apply(pose);
-  apply(pose[side]);
-  return out;
-}
-
-function presetTargets(p) {
-  const po = p.p || {}, md = p.m || {}, lv = p.l || {};
-  const g = {
-    gx: po.gaze ? po.gaze[0] : 0,
-    gy: po.gaze ? po.gaze[1] : 0,
-    turn: po.head ? po.head[0] : 0,
-    nod: po.head ? po.head[1] : 0,
-    hTilt: po.head ? po.head[2] : 0,
-    mOpen: po.mouth ? po.mouth[0] : 0,
-    mSmile: po.mouth ? po.mouth[1] : 0,
-    mPucker: po.mouth ? po.mouth[2] : 0,
-    lid: po.lid || 0,
-    shine: po.shine || 0,
-    tears: po.tears || 0,
-    speed: md.speed || 1,
-    glitch: md.glitch || 1,
-    violence: md.violence || 1,
-    chrome: md.chrome || 1,
-    bloom: md.bloom || 1,
-    breath: md.breath || 1
-  };
-  return {
-    g,
-    l: resolveEye(po, 'l'),
-    r: resolveEye(po, 'r'),
-    live: {
-      blinkMin: lv.blink ? lv.blink[0] : 2.2,
-      blinkMax: lv.blink ? lv.blink[1] : 5.8,
-      rangeX: lv.range ? lv.range[0] : 0.22,
-      rangeY: lv.range ? lv.range[1] : 0.14
-    }
-  };
-}
-
-let presetBtns = null;
-function setPreset(i, bang) {
-  presetIdx = ((i % PRESETS.length) + PRESETS.length) % PRESETS.length;
-  const p = PRESETS[presetIdx];
-  const t = presetTargets(p);
-  tgtG = t.g; tgtL = t.l; tgtR = t.r; tgtLive = t.live;
-  presetName = p.zh;
-  if (bang) st.jumpAt = performance.now();
-  if (presetBtns) {
-    for (let k = 0; k < presetBtns.length; k++) {
-      const on = k === presetIdx;
-      presetBtns[k].classList.toggle('on', on);
-      presetBtns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    const cur = presetBtns[presetIdx];
-    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  }
-}
-
-function buildPresetUI() {
-  presetBtns = [];
-  for (const [gid, gname] of GROUPS) {
-    const wrap = document.createElement('div');
-    wrap.className = 'pgroup';
-    const lab = document.createElement('span');
-    lab.className = 'pgname';
-    lab.textContent = gname;
-    wrap.appendChild(lab);
-    PRESETS.forEach((p, i) => {
-      if (p.g !== gid) return;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'preset';
-      b.textContent = p.zh;
-      b.title = p.en + ' · ' + p.id;
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => {
-        setPreset(i, true);
-        st.pulse = Math.max(st.pulse, 0.15);
-      });
-      presetBtns[i] = b;
-      wrap.appendChild(b);
-    });
-    presetsEl.appendChild(wrap);
-  }
-}
-const SRC_W = 750, SRC_H = 1000, SC = 0.25;
-/* 源画布超采样：眼圈线、嘴线在原画里只有 2-3px，直接缩到小画布会被抗锯齿吃掉；
-   用 2 倍画布 + 同样坐标绘制，让线条在源纹理里更实、更清晰 */
-const RS = 2;
-const srcCanvas = document.createElement('canvas');
-srcCanvas.width = SRC_W * RS; srcCanvas.height = SRC_H * RS;
-const sctx = srcCanvas.getContext('2d');
-const imgs = {};
-let readyCount = 0;
-const totalImgs = Object.keys(PARTS).length;
-
-function drawPart(id, sx, sy, ox, oy) {
-  const p = PARTS[id], im = imgs[id];
-  if (!im || !im.naturalWidth) return;
-  const w = p[2] * SC, h = p[3] * SC;
-  const cx = p[0] * SC + w / 2 + ox, cy = p[1] * SC + h / 2 + oy;
-  if (sx === 1 && sy === 1) {
-    sctx.drawImage(im, cx - w / 2, cy - h / 2, w, h);
-  } else {
-    sctx.save();
-    sctx.translate(cx, cy);
-    sctx.scale(sx, sy);
-    sctx.drawImage(im, -w / 2, -h / 2, w, h);
-    sctx.restore();
-  }
-}
-
-/* ---------------- 状态 ---------------- */
-const st = {
-  t: 0, animT: 0, intro: 0, glitch: 0.9, flash: 1.1, pulse: 1.12, burstUntil: 0,
-  pSpeed: 0, lastPx: 0, lastPy: 0, lastMoveT: -10,
-  lookX: 0, lookY: 0, tLookX: 0, tLookY: 0,
-  driftX: 0, driftY: 0, tDriftX: 0, tDriftY: 0, nextDrift: 2.4,
-  blinkAt: -1, nextBlink: 900,
-  jumpAt: -1e9,
-  hitY: 0.55, hitT: 0,
-  autoNext: 2.8, nextStatus: 0
-};
-let hitTimer = 0;
-
-function aimAt(x, y) {
-  st.tLookX = clamp((x / innerWidth) * 2 - 1, -1, 1);
-  st.tLookY = clamp((y / innerHeight) * 2 - 1, -1, 1);
-  st.lastMoveT = st.t;
-}
-
-function trigger(x, y) {
-  st.pulse = Math.max(st.pulse, 0.92 + Math.random() * 0.28);
-  st.flash = Math.min(1.25, st.flash + 0.8);
-  st.hitT = 1;
-  st.hitY = (y != null) ? clamp(1 - y / innerHeight, 0, 1) : 0.55;
-  st.jumpAt = performance.now();
-  hud.classList.add('is-hit');
-  clearTimeout(hitTimer);
-  hitTimer = setTimeout(() => hud.classList.remove('is-hit'), 440);
-  if (x != null) aimAt(x, y);
-}
-
-/* ---------------- WebGL ---------------- */
-const VS = `
-attribute vec2 aPos;
-varying vec2 vUv;
-void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }
-`;
-
-const HASH = `
-float hash(vec2 p){
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-float hash1(float x){ return hash(vec2(x, x * 0.731 + 1.37)); }
-`;
-
-const FS_BRIGHT = `
-precision mediump float;
-varying vec2 vUv;
-uniform sampler2D uTex;
-uniform float uThreshold;
-uniform float uKnee;
-void main(){
-  vec4 c = texture2D(uTex, vUv);
-  vec3 p = c.rgb * c.a;
-  float l = max(p.r, max(p.g, p.b));
-  float w = smoothstep(uThreshold, uThreshold + uKnee, l);
-  gl_FragColor = vec4(p * w, 1.0);
-}
-`;
-
-const FS_BLUR = `
-precision mediump float;
-varying vec2 vUv;
-uniform sampler2D uTex;
-uniform vec2 uDir;
-void main(){
-  vec3 s = texture2D(uTex, vUv).rgb * 0.2270270270;
-  s += (texture2D(uTex, vUv + uDir * 1.3846153846).rgb + texture2D(uTex, vUv - uDir * 1.3846153846).rgb) * 0.3162162162;
-  s += (texture2D(uTex, vUv + uDir * 3.2307692308).rgb + texture2D(uTex, vUv - uDir * 3.2307692308).rgb) * 0.0702702703;
-  gl_FragColor = vec4(s, 1.0);
-}
-`;
-
-const FS_COPY = `
-precision mediump float;
-varying vec2 vUv;
-uniform sampler2D uTex;
-void main(){ gl_FragColor = vec4(texture2D(uTex, vUv).rgb, 1.0); }
-`;
-
-const FS_SHIFT = `
-precision mediump float;
-varying vec2 vUv;
-uniform sampler2D uPrev;
-uniform float uShift;
-uniform float uDecay;
-uniform float uTime;
-${HASH}
-void main(){
-  vec2 uv = vUv;
-  vec3 p = texture2D(uPrev, vec2(uv.x - uShift, uv.y)).rgb;
-  float row = floor(uv.y * 150.0);
-  float n = 0.56 + 0.62 * hash(vec2(row, floor(uTime * 8.0)));
-  p *= uDecay * n;
-  if (uv.x < uShift) p *= uv.x / uShift;
-  gl_FragColor = vec4(p, 1.0);
-}
-`;
-
-const FS_INJECT = `
-precision mediump float;
-varying vec2 vUv;
-uniform sampler2D uCur;
-uniform sampler2D uSrc;
-uniform float uInject;
-void main(){
-  vec4 c = texture2D(uSrc, vUv);
-  vec3 p = c.rgb * c.a;
-  float l = max(p.r, max(p.g, p.b));
-  vec3 inj = p * smoothstep(0.42, 0.9, l) * uInject;
-  vec3 cur = texture2D(uCur, vUv).rgb;
-  gl_FragColor = vec4(max(cur, inj), 1.0);
-}
-`;
-
-const FS_MAIN = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-varying vec2 vUv;
-uniform sampler2D uSrc;
-uniform sampler2D uBloomA;
-uniform sampler2D uBloomB;
-uniform sampler2D uTrail;
-uniform vec2 uRes;
-uniform vec3 uStage;
-uniform float uTime;
-uniform float uGlitch;
-uniform float uFlash;
-uniform float uIntro;
-uniform float uChrome;
-uniform float uBloom;
-uniform vec2 uView;
-uniform vec2 uHit;
-${HASH}
-void main(){
-  vec2 px = vUv * uRes;
-  vec2 sc = vec2((px.x - uStage.x) / uStage.y, px.y / uStage.z);
-  vec2 bq = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
-  float t = uTime;
-
-  vec3 col = vec3(0.0225, 0.0235, 0.0285);
-  col += vec3(0.016, 0.020, 0.030) * exp(-dot(bq, bq) * 3.0);
-  col += (hash(floor(px * 0.5) + floor(t * 12.0) * 7.31) - 0.5) * 0.016;
-  col += vec3(0.005, 0.006, 0.008) * (0.5 + 0.5 * sin(px.y * 0.09));
-
-  if (sc.x >= 0.0 && sc.x <= 1.0 && sc.y >= 0.0 && sc.y <= 1.0) {
-    /* 源图取景：放大成胸像构图，顶部留 3.5% */
-    vec2 uv = vec2((sc.x - 0.5) * uView.x + 0.5, sc.y * uView.x + uView.y);
-    float g = clamp(uGlitch + (1.0 - smoothstep(0.0, 1.0, uIntro)) * 0.7, 0.0, 1.25);
-    float gm = min(g, 1.0);
-    /* 点击处的一条电平脉冲 */
-    float hd = (sc.y - uHit.x) * 13.0;
-    float hit = uHit.y * exp(-hd * hd);
-
-    /* 故障：细行抖动 + 撕裂带 + 拖丝 */
-    float tick = floor(t * 15.0);
-    float seg = floor(sc.y * 36.0);
-    float sh = hash(vec2(seg, tick));
-    float sh2 = hash(vec2(seg * 2.7 + 13.0, tick + 1.7));
-    float fineRow = floor(sc.y * 480.0);
-    float fine = hash1(fineRow + floor(t * 26.0) * 3.71) - 0.5;
-    float dx = fine * (0.00022 + 0.0022 * gm);
-    float tear = step(1.14 - 0.70 * gm, sh);
-    dx += (sh2 - 0.5) * (0.02 + 0.055 * gm) * tear;
-    float wire = step(0.997 - 0.04 * gm, hash(vec2(fineRow, floor(t * 7.0))));
-    dx += wire * 0.015 * hash1(fineRow * 0.7 + 2.0);
-    dx += (hash1(fineRow * 1.9 + floor(t * 40.0)) - 0.5) * 0.16 * hit;
-    vec2 uvs = vec2(uv.x + dx, uv.y);
-
-    /* 通道分离：左青右红 */
-    float edge = clamp((sc.x - 0.5) * 1.7, -1.0, 1.0);
-    float split = 0.0048 + 0.0065 * gm + 0.0022 * abs(edge);
-    split *= 1.0 + 0.5 * fine;
-    split += tear * (0.008 + 0.036 * sh2) * gm;
-    split += wire * 0.03;
-    split += 0.03 * hit;
-    split *= uChrome;
-    float vy = (hash(vec2(floor(t * 21.0), 2.0)) - 0.5) * 0.012 * gm;
-
-    /* 暗部（眼睛、嘴线）少拆一点色散，保住黑芯，只在轮廓留彩边 */
-    vec4 c0 = texture2D(uSrc, uvs);
-    float c0l = dot(c0.rgb * c0.a, vec3(0.2126, 0.7152, 0.0722));
-    split *= mix(0.16, 1.0, smoothstep(0.12, 0.55, c0l));
-
-    vec4 cr = texture2D(uSrc, vec2(uvs.x - split, uvs.y + vy));
-    vec4 cg = c0;
-    vec4 cb = texture2D(uSrc, vec2(uvs.x + split, uvs.y - vy));
-    vec3 s = vec3(cr.r * cr.a, cg.g * cg.a, cb.b * cb.a);
-    float a = cg.a;
-
-    /* 过曝白核 */
-    vec3 over = s * 1.08;
-    float l = dot(over, vec3(0.2126, 0.7152, 0.0722));
-    over = mix(over, vec3(1.0), smoothstep(0.86, 1.12, l) * 0.26);
-    over *= vec3(0.985, 0.995, 1.02);
-
-    /* 光晕：轮廓外溢出，角色内部不叠，保住五官 */
-    vec2 buv = vec2(uv.x + dx, uv.y);
-    float pulse = 1.0 + 0.12 * sin(t * 2.1);
-    vec3 bloom = (texture2D(uBloomA, buv).rgb * 0.55 + texture2D(uBloomB, buv).rgb * 1.2) * pulse * uBloom;
-    bloom *= 1.0 - 0.95 * smoothstep(0.55, 0.95, a);
-
-    /* 拖尾彩条 */
-    float trow = floor(uv.y * 420.0);
-    float ts = floor(t * 10.0);
-    float rR = hash1(trow * 1.31 + ts * 5.1);
-    float rG = hash1(trow * 2.17 + ts * 2.9 + 17.0);
-    float rB = hash1(trow * 3.03 + ts * 4.3 + 41.0);
-    float tOff = 0.010 + 0.020 * gm;
-    vec2 tuv = vec2(uv.x + dx, uv.y);
-    vec3 tr = vec3(
-      texture2D(uTrail, tuv + vec2(tOff, 0.0)).r * step(0.42, rR),
-      texture2D(uTrail, tuv + vec2(-tOff * 0.4, 0.0)).g * step(0.26, rG),
-      texture2D(uTrail, tuv + vec2(-tOff, 0.0)).b * step(0.52, rB)
-    );
-    tr *= 0.45 + 0.95 * hash1(trow * 0.77 + ts * 1.3);
-    tr *= 1.0 - 0.9 * smoothstep(0.5, 0.92, a);
-
-    /* 扫描线 + 滚动亮带 + 偶发干扰线 */
-    float scan = 0.97 + 0.03 * sin(sc.y * 6.2832 * 310.0);
-    scan = mix(1.0, scan, smoothstep(0.25, 0.65, c0l));
-    float roll = pow(max(0.0, sin((sc.y - t * 0.11) * 6.2832)), 20.0);
-    float gline = step(0.9975, hash1(trow + floor(t * 30.0) * 4.7)) * (0.18 + 0.35 * gm);
-
-    vec3 cc = over * scan;
-    cc += bloom;
-    cc += tr * (1.05 + 0.5 * gm);
-    cc += roll * vec3(0.55, 0.7, 0.95) * (0.06 + 0.5 * a);
-    cc += gline * vec3(0.8, 0.9, 1.0);
-    cc += uFlash * vec3(0.85, 0.95, 1.1) * clamp(a * 0.9 + dot(bloom, vec3(0.333)) * 0.55, 0.0, 1.2);
-    cc += uFlash * 0.07 * vec3(0.8, 0.9, 1.0);
-    cc += hit * vec3(0.6, 0.78, 1.0) * 0.3 * a;
-
-    /* 边缘淡出 + 暗角 */
-    vec2 e = smoothstep(vec2(0.0), vec2(0.07), sc) * smoothstep(vec2(1.0), vec2(0.93), sc);
-    float mask = e.x * e.y;
-    vec2 vq = (sc - 0.5) * 2.0;
-    mask *= 1.0 - 0.24 * smoothstep(0.5, 1.3, length(vq));
-    cc *= mask;
-
-    col *= mix(1.0, 0.55, clamp(a, 0.0, 1.0) * 0.85 * mask);
-    col += cc;
-    col += (hash(px + floor(t * 24.0) * 13.0) - 0.5) * 0.016;
-  }
-
-  col *= 0.975 + 0.025 * hash1(floor(t * 60.0));
-  col *= 1.0 - 0.30 * smoothstep(0.5, 1.15, length((vUv - 0.5) * vec2(1.1, 1.0)));
-  col += (hash(px * 1.7 + 3.0) - 0.5) / 255.0;
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}
-`;
-
-let pBright = null, pBlur = null, pCopy = null, pShift = null, pInject = null, pMain = null;
-let quadBuf = null;
-let srcTex = null;
-let cw = 0, ch = 0, sw = 0, sh = 0, sx = 0;
-let BW = 0, BH = 0, FW = 0, FH = 0, TW = 0, TH = 0;
-let view = [0.7576, 0.207];
-let bloomA = null, bloomT = null, bloomB = null, bloomT2 = null, trailA = null, trailB = null;
-
-function compileShader(type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(s);
-    gl.deleteShader(s);
-    throw new Error('shader: ' + log);
-  }
-  return s;
-}
-function makeProg(fs) {
-  const p = gl.createProgram();
-  const vs = compileShader(gl.VERTEX_SHADER, VS);
-  const fsh = compileShader(gl.FRAGMENT_SHADER, fs);
-  gl.attachShader(p, vs);
-  gl.attachShader(p, fsh);
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    throw new Error('link: ' + gl.getProgramInfoLog(p));
-  }
-  return { p, a: gl.getAttribLocation(p, 'aPos'), cache: {} };
-}
-function getU(prog, name) {
-  if (!(name in prog.cache)) prog.cache[name] = gl.getUniformLocation(prog.p, name);
-  return prog.cache[name];
-}
-function draw(prog, target, w, h, texs, vals) {
-  gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
-  gl.viewport(0, 0, w, h);
-  gl.useProgram(prog.p);
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.enableVertexAttribArray(prog.a);
-  gl.vertexAttribPointer(prog.a, 2, gl.FLOAT, false, 0, 0);
-  let unit = 0;
-  for (const name in texs) {
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, texs[name]);
-    const loc = getU(prog, name);
-    if (loc) gl.uniform1i(loc, unit);
-    unit++;
-  }
-  for (const name in vals) {
-    const loc = getU(prog, name);
-    if (!loc) continue;
-    const v = vals[name];
-    if (typeof v === 'number') gl.uniform1f(loc, v);
-    else if (v.length === 2) gl.uniform2f(loc, v[0], v[1]);
-    else if (v.length === 3) gl.uniform3f(loc, v[0], v[1], v[2]);
-  }
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-}
-function makeTex(w, h) {
-  const tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  return tex;
-}
-function makeFBO(w, h) {
-  const tex = makeTex(w, h);
-  const fb = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return { tex, fb, w, h };
-}
-function dropFBO(f) {
-  if (!f) return;
-  gl.deleteTexture(f.tex);
-  gl.deleteFramebuffer(f.fb);
-}
-
-function setupGL() {
-  pBright = makeProg(FS_BRIGHT);
-  pBlur = makeProg(FS_BLUR);
-  pCopy = makeProg(FS_COPY);
-  pShift = makeProg(FS_SHIFT);
-  pInject = makeProg(FS_INJECT);
-  pMain = makeProg(FS_MAIN);
-
-  quadBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  srcTex = makeTex(SRC_W * RS, SRC_H * RS);
-}
-
-function resize() {
-  if (!glOK) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let w = Math.max(2, Math.round(innerWidth * dpr));
-  let h = Math.max(2, Math.round(innerHeight * dpr));
-  const cap = 3.2e6;
-  if (w * h > cap) {
-    const k = Math.sqrt(cap / (w * h));
-    w = Math.round(w * k);
-    h = Math.round(h * k);
-  }
-  if (w === cw && h === ch) return;
-  cw = w; ch = h;
-  cvs.width = cw; cvs.height = ch;
-  sw = Math.round(ch * 0.75); sh = ch; sx = Math.round((cw - sw) / 2);
-  BW = Math.max(4, Math.round(sw / 4)); BH = Math.max(4, Math.round(sh / 4));
-  FW = Math.max(4, Math.round(sw / 12)); FH = Math.max(4, Math.round(sh / 12));
-  TW = Math.max(4, Math.round(sw / 3)); TH = Math.max(4, Math.round(sh / 3));
-  /* 窄屏（舞台比屏幕宽）时再推近一点，做成大特写 */
-  const zoom = (cw / sw < 0.9) ? 1.42 : 1.32;
-  const iz = 1 / zoom;
-  view = [iz, 0.965 - iz];
-
-  [bloomA, bloomT, bloomB, bloomT2, trailA, trailB].forEach(dropFBO);
-  bloomA = makeFBO(BW, BH);
-  bloomT = makeFBO(BW, BH);
-  bloomB = makeFBO(FW, FH);
-  bloomT2 = makeFBO(FW, FH);
-  trailA = makeFBO(TW, TH);
-  trailB = makeFBO(TW, TH);
-
-  gl.clearColor(0, 0, 0, 1);
-  for (const f of [bloomA, bloomT, bloomB, bloomT2, trailA, trailB]) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-  }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-}
-
-function renderGL() {
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, srcTex);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
-
-  /* 光晕 */
-  draw(pBright, bloomA, BW, BH, { uTex: srcTex }, { uThreshold: 0.44, uKnee: 0.42 });
-  draw(pBlur, bloomT, BW, BH, { uTex: bloomA.tex }, { uDir: [1 / BW, 0] });
-  draw(pBlur, bloomA, BW, BH, { uTex: bloomT.tex }, { uDir: [0, 1 / BH] });
-  draw(pCopy, bloomB, FW, FH, { uTex: bloomA.tex }, {});
-  draw(pBlur, bloomT2, FW, FH, { uTex: bloomB.tex }, { uDir: [1 / FW, 0] });
-  draw(pBlur, bloomB, FW, FH, { uTex: bloomT2.tex }, { uDir: [0, 1 / FH] });
-
-  /* 向右拖尾 */
-  const shift = 0.0075 + 0.008 * Math.min(1, st.glitch);
-  draw(pShift, trailB, TW, TH, { uPrev: trailA.tex }, { uShift: shift, uDecay: 0.925, uTime: st.animT });
-  draw(pInject, trailA, TW, TH, { uCur: trailB.tex, uSrc: srcTex }, { uInject: 0.92 });
-
-  /* 合成 */
-  draw(pMain, null, cw, ch,
-    { uSrc: srcTex, uBloomA: bloomA.tex, uBloomB: bloomB.tex, uTrail: trailB.tex },
-    {
-      uRes: [cw, ch], uStage: [sx, sw, sh], uView: view,
-      uTime: st.animT, uGlitch: st.glitch * curG.violence, uFlash: st.flash, uIntro: st.intro, uHit: [st.hitY, st.hitT],
-      uChrome: curG.chrome, uBloom: curG.bloom
-    });
-}
-
-/* ---------------- 2D 降级画面（WebGL 不可用时） ---------------- */
-let glOK = false, selfChecked = false;
-let fcv = null, fctx = null;
-
-function jhash(x) {
-  const s = Math.sin(x * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-}
-function setupFallback() {
-  fcv = document.createElement('canvas');
-  fcv.id = 'gl';
-  fcv.setAttribute('aria-label', 'White 故障信号画面');
-  cvs.replaceWith(fcv);
-  fctx = fcv.getContext('2d');
-  /* 扫描线叠层 + 左右红青重影 */
-  const scan = document.createElement('div');
-  scan.className = 'vg scan';
-  scan.style.cssText = 'top:0;height:100%;opacity:.55;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.2) 0 1px,rgba(0,0,0,0) 1px 3px);';
-  const bLayer = document.querySelector('.vg.b');
-  document.body.insertBefore(scan, bLayer || hud);
-  fcv.style.filter = 'contrast(1.06) brightness(1.1) drop-shadow(-3px 0 0 rgba(255,60,112,.6)) drop-shadow(3px 0 0 rgba(66,204,255,.6)) drop-shadow(0 0 24px rgba(170,205,255,.28))';
-  resizeFallback();
-}
-function switchToFallback() {
-  if (fcv) return;
-  glOK = false;
-  setupFallback();
-  window.addEventListener('resize', resizeFallback);
-}
-function resizeFallback() {
-  if (!fcv) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-  let w = Math.max(2, Math.round(innerWidth * dpr));
-  let h = Math.max(2, Math.round(innerHeight * dpr));
-  const cap = 2.2e6;
-  if (w * h > cap) {
-    const k = Math.sqrt(cap / (w * h));
-    w = Math.round(w * k); h = Math.round(h * k);
-  }
-  fcv.width = w; fcv.height = h;
-}
-function renderFallback() {
-  if (!fctx) return;
-  const W = innerWidth, H = innerHeight;
-  const k = fcv.width / W;
-  fctx.setTransform(k, 0, 0, k, 0, 0);
-  fctx.globalCompositeOperation = 'source-over';
-  fctx.globalAlpha = 1;
-  fctx.clearRect(0, 0, W, H);
-
-  /* 与 WebGL 版本同样的胸像取景 */
-  const sw = H * 0.75, sx0 = (W - sw) / 2;
-  const zoom = (W / sw < 0.9) ? 1.42 : 1.32;
-  const iz = 1 / zoom, off = 0.965 - iz;
-  const srcX = (0.5 - iz / 2) * SRC_W * RS;
-  const srcW = iz * SRC_W * RS;
-  const srcY = (1 - (off + iz)) * SRC_H * RS;
-  const srcH = iz * SRC_H * RS;
-
-  const g = Math.min(1.2, st.glitch + (1 - st.intro) * 0.7);
-  const tick = Math.floor(st.t * 15);
-  const rows = 20;
-  const cx0 = Math.max(0, sx0), cw0 = Math.min(W, sx0 + sw) - cx0;
-  for (let i = 0; i < rows; i++) {
-    const y0 = H * i / rows, hh = H / rows + 1;
-    let shift = 0;
-    if (g > 0.16) {
-      const r = jhash(i * 7.31 + tick * 13.7);
-      if (r > 1.12 - 0.55 * Math.min(g, 1)) {
-        shift = (jhash(i * 1.7 + tick * 3.1) - 0.5) * (14 + 58 * Math.min(g, 1));
-      }
-    }
-    const sy = srcY + (y0 / H) * srcH;
-    const shh = (hh / H) * srcH;
-    fctx.save();
-    fctx.beginPath();
-    fctx.rect(cx0, y0, cw0, hh);
-    fctx.clip();
-    fctx.drawImage(srcCanvas, srcX, sy, srcW, shh, sx0 + shift, y0, sw, hh);
-    fctx.restore();
-  }
-
-  /* 舞台左右边缘擦进暗场（画布透明，底部/顶部渐隐交给 .vg 层） */
-  const fade = Math.max(8, sw * 0.045);
-  fctx.save();
-  fctx.globalCompositeOperation = 'destination-out';
-  let lg = fctx.createLinearGradient(cx0, 0, cx0 + fade, 0);
-  lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
-  fctx.fillStyle = lg; fctx.fillRect(cx0, 0, fade, H);
-  lg = fctx.createLinearGradient(cx0 + cw0, 0, cx0 + cw0 - fade, 0);
-  lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
-  fctx.fillStyle = lg; fctx.fillRect(cx0 + cw0 - fade, 0, fade, H);
-  fctx.restore();
-
-  /* 闪白只盖在角色上 */
-  if (st.flash > 0.01) {
-    fctx.save();
-    fctx.globalCompositeOperation = 'source-atop';
-    fctx.fillStyle = 'rgba(210,232,255,' + (0.55 * Math.min(1, st.flash)).toFixed(3) + ')';
-    fctx.fillRect(cx0, 0, cw0, H);
-    fctx.restore();
-  }
-}
-
-/* ---------------- 2D 源绘制 ---------------- */
-function drawDents(side, ocx, ocy, p) {
-  /* 官方眼形切口：0°=内眼角（朝鼻子），90°=上，180°=外，-90°=下 */
-  const sgn = side === 'l' ? 1 : -1;
-  const rx = (side === 'l' ? 140.5 : 139.5) * SC * p.oW + 0.4;
-  const ry = 163.5 * SC * p.oH + 0.4;
-  const cuts = [
-    [p.brow, 35], [p.droop, 139], [p.cheek, -130],
-    [p.topCut, 90], [p.bottomCut, -90], [p.inLow, -45]
-  ];
-  for (const [v, ang] of cuts) {
-    if (v < 0.015) continue;
-    const th = ang * Math.PI / 180;
-    const ux = Math.cos(th) * sgn, uy = -Math.sin(th);
-    const bx = ocx + rx * ux, by = ocy + ry * uy;
-    const depth = Math.min(ry, v * 200 * SC);
-    if (depth < 1) continue;
-    const br = depth * 2.3 + 1.2;
-    const cx = bx + ux * (br - depth), cy = by + uy * (br - depth);
-    sctx.save();
-    sctx.beginPath();
-    sctx.ellipse(ocx, ocy, rx, ry, 0, 0, Math.PI * 2);
-    sctx.clip();
-    sctx.beginPath();
-    sctx.arc(cx, cy, br, 0, Math.PI * 2);
-    sctx.fillStyle = '#e8e8e8';
-    sctx.fill();
-    sctx.lineWidth = 1.5;
-    sctx.strokeStyle = 'rgba(14,14,14,0.92)';
-    sctx.stroke();
-    sctx.restore();
-  }
-}
-
-function drawLid(side, ocx, ocy, p, openY) {
-  /* 上眼皮：从眼眶顶部按 (1-lid) 盖下来，闭眼就是一条眼睑线 */
-  const rx = (side === 'l' ? 140.5 : 139.5) * SC * p.oW + 1.5;
-  const ry = 163.5 * SC * p.oH + 1.5;
-  const k = clamp(openY, 0, 1);
-  const k2 = 0.14 + 0.86 * k;
-  const yCut = ocy - ry + (1 - k2) * (2 * ry);
-  sctx.save();
-  sctx.beginPath();
-  sctx.ellipse(ocx, ocy, rx, ry, 0, Math.PI, Math.PI * 2);
-  sctx.lineTo(ocx + rx, yCut);
-  sctx.lineTo(ocx - rx, yCut);
-  sctx.closePath();
-  sctx.fillStyle = '#e8e8e8';
-  sctx.fill();
-  sctx.beginPath();
-  sctx.moveTo(ocx - rx * 0.94, yCut - ry * 0.05);
-  sctx.quadraticCurveTo(ocx, yCut + ry * 0.18, ocx + rx * 0.94, yCut - ry * 0.05);
-  sctx.lineWidth = 1.5 + 0.5 * (1 - k);
-  sctx.lineCap = 'round';
-  sctx.strokeStyle = 'rgba(14,14,14,0.92)';
-  sctx.stroke();
-  sctx.restore();
-}
-
-function drawTearShine(side, ocx, ocy, p) {
-  const rx = (side === 'l' ? 140.5 : 139.5) * SC * p.oW;
-  const ry = 163.5 * SC * p.oH;
-  const tv = Math.min(1, curG.tears);
-  sctx.save();
-  sctx.beginPath();
-  sctx.ellipse(ocx, ocy + ry * 0.06, rx * 0.74, ry * 0.62, 0, Math.PI * 0.18, Math.PI * 0.82);
-  sctx.lineWidth = 1.2 + 1.7 * tv;
-  sctx.lineCap = 'round';
-  sctx.strokeStyle = 'rgba(128,198,255,' + (0.5 + 0.45 * tv).toFixed(2) + ')';
-  sctx.stroke();
-  sctx.restore();
-}
-
-function teardrop(x, y, s, alpha) {
-  sctx.save();
-  sctx.beginPath();
-  sctx.moveTo(x, y - s * 1.65);
-  sctx.bezierCurveTo(x + s * 0.15, y - s * 0.9, x + s, y - s * 0.35, x + s, y + s * 0.2);
-  sctx.arc(x, y + s * 0.2, s, 0, Math.PI);
-  sctx.bezierCurveTo(x - s, y - s * 0.35, x - s * 0.15, y - s * 0.9, x, y - s * 1.65);
-  sctx.closePath();
-  sctx.fillStyle = 'rgba(84,156,255,' + alpha.toFixed(2) + ')';
-  sctx.fill();
-  sctx.beginPath();
-  sctx.arc(x - s * 0.3, y + s * 0.1, s * 0.24, 0, Math.PI * 2);
-  sctx.fillStyle = 'rgba(255,255,255,.85)';
-  sctx.fill();
-  sctx.restore();
-}
-
-function drawTears(at) {
-  const tv = curG.tears;
-  if (tv < 0.22) return;
-  const a = Math.min(1, tv);
-  for (const side of ['l', 'r']) {
-    const E = EYES[side];
-    const dir = side === 'l' ? -1 : 1;
-    const bob = Math.sin(at * 1.5 + (side === 'l' ? 0 : 1.3)) * 1.1;
-    const x = E.ocx * SC + dir * 132 * SC;
-    const y = E.ocy * SC + 132 * SC + bob;
-    if (a > 0.68) {
-      const g = sctx.createLinearGradient(0, y - 10, 0, y + 68);
-      g.addColorStop(0, 'rgba(96,164,255,' + (0.5 * a).toFixed(2) + ')');
-      g.addColorStop(1, 'rgba(96,164,255,0)');
-      sctx.fillStyle = g;
-      sctx.beginPath();
-      sctx.moveTo(x - 2.4, y - 8);
-      sctx.lineTo(x + 2.4, y - 8);
-      sctx.lineTo(x + 4, y + 66);
-      sctx.lineTo(x - 4, y + 66);
-      sctx.closePath();
-      sctx.fill();
-      teardrop(x + dir * 3, y + 30, 2.6 + 1.6 * a, Math.min(1, 0.45 + 0.35 * a));
-    }
-    teardrop(x, y, 3.4 + 2.8 * a, Math.min(1, 0.55 + 0.35 * a));
-  }
-}
-
-function drawEye(side, p, openY, gpx, gpy) {
-  const E = EYES[side];
-  const ocx = E.ocx * SC, ocy = E.ocy * SC;
-  const ecx = E.ecx * SC, ecy = E.ecy * SC;
-  const pcx = E.pcx * SC, pcy = E.pcy * SC;
-  const sgn = side === 'l' ? 1 : -1;
-
-  /* 以眼眶中心为锚：眼形倾斜（shape.tilt，+ = 顶朝鼻子）+ 眼睛整体缩放 + squash */
-  sctx.save();
-  sctx.translate(ocx, ocy);
-  sctx.rotate(sgn * p.tilt * Math.PI / 180 * 0.85);
-  sctx.scale(p.eW * p.sqW, p.eH * p.sqH);
-  sctx.translate(-ocx, -ocy);
-
-  /* 眼眶（orbit 参数缩放），第二遍正片叠底压实细圈线 */
-  sctx.save();
-  sctx.translate(ocx, ocy);
-  sctx.scale(p.oW, p.oH);
-  sctx.translate(-ocx, -ocy);
-  drawPart('orbit-' + side, 1, 1, 0, 0);
-  sctx.save();
-  sctx.globalCompositeOperation = 'multiply';
-  drawPart('orbit-' + side, 1, 1, 0, 0);
-  sctx.restore();
-  sctx.restore();
-
-  /* 黑瞳：随视线移动 + 瞳孔缩放（pupil 参数） */
-  sctx.save();
-  sctx.translate(ecx + gpx * 0.7, ecy + gpy * 0.7);
-  sctx.scale(p.pW, p.pH);
-  sctx.translate(-ecx, -ecy);
-  drawPart('eye-' + side, 1, 1, 0, 0);
-  sctx.restore();
-
-  /* 高光：随视线移动；湿润（shine）时放大并补一颗小高光 */
-  const sh = 1 + 0.35 * curG.shine;
-  sctx.save();
-  sctx.translate(pcx + gpx, pcy + gpy);
-  sctx.scale(p.pW * sh, p.pH * sh);
-  sctx.translate(-pcx, -pcy);
-  drawPart('pupil-' + side, 1, 1, 0, 0);
-  sctx.restore();
-  if (curG.shine > 0.03) {
-    sctx.beginPath();
-    sctx.arc(pcx + gpx - 5.5, pcy + gpy + 7.5, 1.4 + 2.6 * curG.shine, 0, Math.PI * 2);
-    sctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.4 * Math.min(1, curG.shine)).toFixed(2) + ')';
-    sctx.fill();
-  }
-
-  /* 眼形切口 → 泪光 → 上眼皮 */
-  drawDents(side, ocx, ocy, p);
-  if (curG.tears > 0.02) drawTearShine(side, ocx, ocy, p);
-  if (openY < 0.985) drawLid(side, ocx, ocy, p, openY);
-
-  sctx.restore();
-}
-
-function mouthSpec() {
-  const o = curG.mOpen, sm = curG.mSmile, pu = curG.mPucker;
-  if (pu > 0.14 && o < 0.3) {
-    const k = 0.8 + 0.55 * pu;
-    return { ids: ['mouth-puckered-o'], sx: k, sy: k, line: true };
-  }
-  if (o > 0.12) {
-    return {
-      ids: ['mouth-interior', 'mouth-open'],
-      sx: 0.6 + 0.42 * o + 0.14 * Math.max(0, sm),
-      sy: 0.48 + 0.75 * o,
-      line: false
-    };
-  }
-  if (sm > 0.3) {
-    return { ids: ['mouth-happy'], sx: 0.82 + 0.32 * sm, sy: 0.78 + 0.3 * sm, line: true };
-  }
-  if (sm > 0.1) {
-    return { ids: ['mouth-happy'], sx: 0.66 + 0.4 * sm, sy: 0.68 + 0.25 * sm, line: true };
-  }
-  if (sm >= -0.12) {
-    return { ids: ['mouth-chill'], sx: 1, sy: 1, line: true };
-  }
-  const k = Math.min(1, -sm);
-  if (k > 0.42) {
-    return { ids: ['mouth-happy'], sx: 0.76 + 0.2 * k, sy: -(0.68 + 0.25 * k), line: true };
-  }
-  return { ids: ['mouth-chill'], sx: 0.95 + 0.15 * k, sy: -(0.85 + 0.25 * k), line: true };
-}
-
-function drawMouth() {
-  const sp = mouthSpec();
-  const mc = 1416 * SC, my = 1052 * SC;
-  sctx.save();
-  sctx.translate(mc, my);
-  sctx.scale(sp.sx, sp.sy);
-  sctx.translate(-mc, -my);
-  for (const id of sp.ids) drawPart(id, 1, 1, 0, 0);
-  if (sp.line) {
-    /* 单线条嘴型四向偏移补一遍，描粗一点免得被色散切没 */
-    const d = 0.45;
-    for (const id of sp.ids) {
-      drawPart(id, 1, 1, -d, 0);
-      drawPart(id, 1, 1, d, 0);
-      drawPart(id, 1, 1, 0, -d);
-      drawPart(id, 1, 1, 0, d);
-    }
-  }
-  sctx.save();
-  sctx.globalCompositeOperation = 'multiply';
-  for (const id of sp.ids) drawPart(id, 1, 1, 0, 0);
-  sctx.restore();
-  sctx.restore();
-}
-
-function drawSource(now) {
-  const at = st.animT;
-  sctx.setTransform(RS, 0, 0, RS, 0, 0);
-  sctx.clearRect(0, 0, SRC_W, SRC_H);
-
-  /* 表情参数向目标值过渡 */
-  const k = 0.15;
-  for (const key of G_KEYS) curG[key] += (tgtG[key] - curG[key]) * k;
-  for (const key of EYE_KEYS) {
-    curL[key] += (tgtL[key] - curL[key]) * k;
-    curR[key] += (tgtR[key] - curR[key]) * k;
-  }
-
-  st.lookX += (st.tLookX - st.lookX) * 0.13;
-  st.lookY += (st.tLookY - st.lookY) * 0.13;
-  st.driftX += (st.tDriftX - st.driftX) * 0.05;
-  st.driftY += (st.tDriftY - st.driftY) * 0.05;
-
-  /* 眨眼：间隔取预设的 live.blink（秒） */
-  if (st.blinkAt < 0 && now > st.nextBlink) st.blinkAt = now;
-  let blink = 1;
-  if (st.blinkAt >= 0) {
-    const bk = (now - st.blinkAt) / 150;
-    if (bk >= 1) {
-      st.blinkAt = -1;
-      const lo = Math.min(tgtLive.blinkMin, tgtLive.blinkMax);
-      const hi = Math.max(tgtLive.blinkMin, tgtLive.blinkMax);
-      st.nextBlink = now + (lo + Math.random() * (hi - lo)) * 1000;
-    } else {
-      blink = Math.max(0.06, Math.abs(bk * 2 - 1));
-    }
-  }
-
-  /* 视线：预设 gaze + 空闲游移 + 指针 */
-  const gazeX = curG.gx + st.driftX + st.lookX * 0.3;
-  const gazeY = curG.gy + st.driftY + st.lookY * 0.25;
-  const gpx = gazeX * 30 * SC;
-  const gpy = -gazeY * 26 * SC;
-
-  /* 头与五官：官方 head [转, 点(+上), 歪]（度） */
-  const hx = st.lookX * 6 * SC, hy = st.lookY * 3 * SC;
-  const headDx = curG.turn * 0.5 * SC, headDy = -curG.nod * 0.28 * SC;
-  const featDx = curG.turn * 0.95 * SC, featDy = -curG.nod * 0.5 * SC;
-  const headRot = curG.hTilt * Math.PI / 180 * 0.72 + st.lookX * 0.004;
-
-  const breath = Math.sin(at * 1.35) * 5 * SC * curG.breath;
-  const jk = Math.min(1, (now - st.jumpAt) / 300);
-  const jump = jk < 1 ? -Math.sin(jk * Math.PI) * 18 * SC : 0;
-  const squash = jk < 1 ? 1 + Math.sin(jk * Math.PI) * 0.014 : 1;
-
-  sctx.save();
-  sctx.translate(SRC_W / 2, SRC_H);
-  sctx.scale(squash, squash);
-  sctx.translate(-SRC_W / 2, -SRC_H + breath + jump);
-
-  /* 身体（袖子/腋下原本偏灰，提亮一档融进白色身体） */
-  drawPart('body', 1, 1, 0, 0);
-  drawPart('armpits', 1, 1, 0, 0);
-  sctx.save();
-  sctx.globalCompositeOperation = 'lighter';
-  drawPart('armpits', 1, 1, 0, 0);
-  sctx.restore();
-
-  /* 头部组：绕脖子歪头，眼睛、泪、嘴都跟着 */
-  const neckX = 1435 * SC, neckY = 1315 * SC;
-  sctx.save();
-  sctx.translate(neckX + hx + headDx, neckY + hy + headDy);
-  sctx.rotate(headRot);
-  sctx.translate(-neckX, -neckY);
-
-  drawPart('head', 1, 1, 0, 0);
-
-  const openY = (1 - curG.lid) * blink;
-  sctx.save();
-  sctx.translate(featDx, featDy);
-  drawEye('l', curL, openY, gpx, gpy);
-  drawEye('r', curR, openY, gpx, gpy);
-  drawTears(at);
-  drawMouth();
-  sctx.restore();
-
-  sctx.restore();
-  sctx.restore();
-}
-
-/* ---------------- 交互 ---------------- */
-window.addEventListener('pointermove', (e) => {
-  if (e.target && e.target.closest && e.target.closest('.presets')) return;
-  const now = performance.now();
-  const dx = e.clientX - st.lastPx, dy = e.clientY - st.lastPy;
-  st.lastPx = e.clientX; st.lastPy = e.clientY;
-  const v = Math.hypot(dx, dy) * 1000 / Math.max(8, 16);
-  st.pSpeed = Math.max(st.pSpeed, Math.min(2400, v));
-  aimAt(e.clientX, e.clientY);
-}, { passive: true });
-
-window.addEventListener('pointerdown', (e) => {
-  if (e.target && e.target.closest && e.target.closest('a,button,.presets')) return;
-  st.lastPx = e.clientX; st.lastPy = e.clientY;
-  trigger(e.clientX, e.clientY);
-}, { passive: true });
-
-window.addEventListener('pointerleave', () => {
-  st.tLookX = 0; st.tLookY = 0;
-});
-document.addEventListener('pointercancel', () => { st.tLookX = 0; st.tLookY = 0; });
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-    e.preventDefault();
-    setPreset(presetIdx + (e.key === 'ArrowRight' ? 1 : -1), true);
-    st.pulse = Math.max(st.pulse, 0.12);
-    return;
-  }
-  if (e.code !== 'Space' && e.code !== 'Enter') return;
-  if (e.target && e.target.closest && e.target.closest('a,button')) return;
-  e.preventDefault();
-  trigger();
-});
-
-/* ---------------- 主循环 ---------------- */
-let last = performance.now();
-
-function tick(now) {
-  const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
-  last = now;
-  st.t += dt;
-  st.animT += dt * curG.speed;
-  st.intro = Math.min(1, st.intro + dt / 1.5);
-  st.pulse *= Math.exp(-dt * (st.t < 1.2 ? 1.5 : 5.4));
-  st.flash *= Math.exp(-dt * 6.5);
-  st.hitT *= Math.exp(-dt * 3.4);
-
-  if (st.t > st.autoNext) {
-    const big = Math.random() < 0.18;
-    st.pulse = Math.max(st.pulse, big ? 0.72 : 0.22 + Math.random() * 0.26);
-    if (big) st.burstUntil = st.t + 0.3 + Math.random() * 0.2;
-    const gm = Math.max(0.25, curG.glitch);
-    st.autoNext = st.t + ((reduced ? 9.0 : big ? 8.0 : 4.2) + Math.random() * 4.6) / gm;
-  }
-
-  /* 空闲视线游移（幅度取预设的 live.range） */
-  if (st.t - st.lastMoveT > 1.6 && st.t > st.nextDrift) {
-    st.nextDrift = st.t + 1.8 + Math.random() * 2.8;
-    st.tDriftX = (Math.random() * 2 - 1) * tgtLive.rangeX;
-    st.tDriftY = (Math.random() * 2 - 1) * tgtLive.rangeY;
-  }
-
-  const burst = st.t < st.burstUntil ? 0.38 : 0;
-  const pBase = Math.min(0.22, st.pSpeed / 2800);
-  const wob = 0.028 + 0.035 * (0.5 + 0.5 * Math.sin(st.t * 0.9)) * Math.abs(Math.sin(st.t * 5.7 + 0.4));
-  st.glitch = clamp((st.pulse + burst + pBase + wob * (reduced ? 0.35 : 1)) * (reduced ? 0.7 : 1), 0, 1.35);
-  st.pSpeed *= Math.exp(-dt * 3.2);
-
-  drawSource(now);
-  if (glOK) {
-    renderGL();
-    /* 首次稳定后自检一次：中心取样若是全黑（纹理/着色器在个别设备上失效），切 2D 降级 */
-    if (!selfChecked && st.t > 2.2) {
-      selfChecked = true;
-      try {
-        const probe = new Uint8Array(32 * 32 * 4);
-        const px0 = Math.max(0, (cw >> 1) - 16), py0 = Math.max(0, (ch >> 1) - 16);
-        gl.readPixels(px0, py0, 32, 32, gl.RGBA, gl.UNSIGNED_BYTE, probe);
-        let mx = 0;
-        for (let i = 0; i < probe.length; i += 4) {
-          mx = Math.max(mx, probe[i], probe[i + 1], probe[i + 2]);
-        }
-        if (mx < 60) {
-          console.warn('WebGL 画面自检未通过，改用 2D 降级画面');
-          switchToFallback();
-        }
-      } catch (err) {
-        switchToFallback();
-      }
-    }
-  } else {
-    renderFallback();
-  }
-
-  if (st.t > st.nextStatus) {
-    st.nextStatus = st.t + 0.11;
-    if (st.glitch > 0.46) {
-      const words = ['CARRIER LOST', 'FRAME DROP', 'SYNC ERR', 'SIGNAL UNSTABLE', '0x' + ((Math.random() * 65535) | 0).toString(16).toUpperCase().padStart(4, '0')];
-      statusEl.textContent = words[(Math.random() * words.length) | 0];
-    } else {
-      statusEl.textContent = 'SIGNAL LOCKED';
-    }
-    metaEl.textContent = 'EXPR ' + presetName + ' · G ' + st.glitch.toFixed(2);
-  }
-
-  requestAnimationFrame(tick);
-}
-
-/* ---------------- 启动 ---------------- */
-buildPresetUI();
-setPreset(0, false);
-
-function start() {
-  boot.classList.add('gone');
-  setTimeout(() => boot.remove(), 600);
-  last = performance.now();
-  requestAnimationFrame(tick);
-}
-
-function loadImages() {
-  return new Promise((resolve) => {
-    const keys = Object.keys(PARTS);
-    let done = 0, ok = 0;
-    keys.forEach((id) => {
-      const im = new Image();
-      const finish = () => {
-        if (im.naturalWidth) ok++;
-        if (++done === keys.length) resolve(ok);
-      };
-      im.onload = finish;
-      im.onerror = finish;
-      im.src = '/assets/white/' + id + '.png?v=20270101b';
-      imgs[id] = im;
-    });
+const root = document.documentElement;
+let localized = false, lastCur = '', panelH = -1, fitTimer = 0;
+
+/* 把官方面板的英文按钮/分组标题换成中文 */
+function localize() {
+  if (localized) return;
+  const btns = side.querySelectorAll('.ex');
+  if (!btns.length) return;
+  localized = true;
+  btns.forEach((b) => {
+    const z = ZH[b.dataset.id];
+    if (z) b.textContent = z;
+  });
+  side.querySelectorAll('section > h2').forEach((h) => {
+    const z = GZH[h.textContent.trim()];
+    if (z) h.textContent = z;
   });
 }
 
-loadImages().then((ok) => {
-  if (!ok) {
-    /* 资源全挂了（比如直接双击本地文件打开）：给出提示，不装死 */
-    const span = boot.querySelector('span');
-    if (span) {
-      span.style.animation = 'none';
-      span.style.letterSpacing = '.2em';
-      span.style.paddingLeft = '.2em';
-      span.style.fontSize = '11.5px';
-      span.textContent = 'SIGNAL LOST · 素材未能加载，请通过站点地址访问';
-    }
-    return;
-  }
-  if (gl) {
-    try {
-      setupGL();
-      glOK = true;
-    } catch (err) {
-      console.warn('WebGL 初始化失败，改用 2D 降级画面：', err);
-      glOK = false;
-    }
-  }
-  if (glOK) {
-    window.addEventListener('resize', resize);
-    resize();
-    cvs.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      switchToFallback();
-    }, false);
-  } else {
-    setupFallback();
-    window.addEventListener('resize', resizeFallback);
-  }
-  start();
+/* 面板高度变化 → 给舞台底部让位，并让引擎重新 fit */
+function syncPanel() {
+  const h = Math.ceil(side.getBoundingClientRect().height);
+  if (h === panelH || h <= 0) return;
+  panelH = h;
+  root.style.setProperty('--panel', h + 'px');
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    const w = window.__white;
+    if (w && typeof w.fit === 'function') w.fit();
+  }, 40);
+}
+
+function updateMeta() {
+  const w = window.__white;
+  if (!w || !w.settings || !w.settings.expr) return;
+  const cur = w.settings.expr.current;
+  if (!cur || cur === lastCur) return;
+  lastCur = cur;
+  metaEl.textContent = 'EXPR ' + (ZH[cur] || cur);
+}
+
+/* 等引擎就绪：默认「平静」、确保是“自己动”的来源、本地化面板 */
+(function waitReady() {
+  const w = window.__white;
+  if (!w) { setTimeout(waitReady, 120); return; }
+  try {
+    if (w.settings.tracking.source !== 'expr' && typeof w.setSource === 'function') w.setSource('expr');
+    if (typeof w.setExpression === 'function') w.setExpression('idle');
+  } catch (e) {}
+  localize();
+  updateMeta();
+  syncPanel();
+  setInterval(updateMeta, 180);
+})();
+
+if (window.ResizeObserver) new ResizeObserver(syncPanel).observe(side);
+window.addEventListener('resize', syncPanel);
+
+/* 点击画面：官方 glitch 一下（B 键那个效果） */
+stage.addEventListener('click', () => {
+  const w = window.__white;
+  if (w && typeof w.glitchNow === 'function') w.glitchNow();
+});
+
+/* 键盘 ← →：按官方 PRESETS 顺序切换表情（stepExpression 会自动同步面板高亮） */
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const w = window.__white;
+  if (!w || typeof w.stepExpression !== 'function') return;
+  if (e.target && e.target.closest && e.target.closest('a,input,textarea')) return;
+  e.preventDefault();
+  w.stepExpression(e.key === 'ArrowRight' ? 1 : -1);
 });
 })();
 </script>
