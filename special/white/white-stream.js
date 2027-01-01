@@ -7116,6 +7116,8 @@ void main() { o = uColor; }`;
 
   // src/tracking/camera.js
   var BASE = "app/mediapipe/";
+  /* 站点接入：模型/加载器地址允许页面用 window.WHITE_MP_BASE 指定（CDN 或同源），默认仍在 app/mediapipe/ */
+  var mpBase = () => (typeof window !== "undefined" && window.WHITE_MP_BASE) || BASE;
   var RAD = 180 / Math.PI;
   function loadScript(src) {
     return new Promise((res, rej) => {
@@ -7138,23 +7140,23 @@ void main() { o = uColor; }`;
   }) {
     if (landmarkerPromise) return landmarkerPromise;
     landmarkerPromise = (async () => {
-      let wasmBinaryPath = BASE + "vision_wasm_internal.wasm";
+      let wasmBinaryPath = mpBase() + "vision_wasm_internal.wasm";
       const baseOptions = {};
       if (local()) {
         onStatus("Loading the face tracker\u2026");
-        if (!window.WHITE_MP_WASM) await loadScript(BASE + "wasm-data.js");
-        if (!window.WHITE_MP_MODEL) await loadScript(BASE + "model-data.js");
+        if (!window.WHITE_MP_WASM) await loadScript(mpBase() + "wasm-data.js");
+        if (!window.WHITE_MP_MODEL) await loadScript(mpBase() + "model-data.js");
         wasmBinaryPath = "data:application/wasm;base64," + window.WHITE_MP_WASM;
         baseOptions.modelAssetBuffer = b64ToBytes(window.WHITE_MP_MODEL);
       } else {
-        baseOptions.modelAssetPath = BASE + "face_landmarker.task";
+        baseOptions.modelAssetPath = mpBase() + "face_landmarker.task";
       }
       const fileset = { wasmLoaderPath: "", wasmBinaryPath };
       let lastErr;
       for (const delegate of ["GPU", "CPU"]) {
         try {
           onStatus("Starting the face tracker (" + delegate + ")\u2026");
-          if (!self.ModuleFactory) await loadScript(BASE + "vision_wasm_internal.js");
+          if (!self.ModuleFactory) await loadScript(mpBase() + "vision_wasm_internal.js");
           const lm = await yh.createFromOptions(fileset, {
             baseOptions: { ...baseOptions, delegate },
             runningMode: "VIDEO",
@@ -7182,12 +7184,12 @@ void main() { o = uColor; }`;
     filesPromise = (async () => {
       onStatus("Loading the face tracker\u2026");
       if (local()) {
-        if (!window.WHITE_MP_WASM) await loadScript(BASE + "wasm-data.js");
-        if (!window.WHITE_MP_MODEL) await loadScript(BASE + "model-data.js");
+        if (!window.WHITE_MP_WASM) await loadScript(mpBase() + "wasm-data.js");
+        if (!window.WHITE_MP_MODEL) await loadScript(mpBase() + "model-data.js");
         return { wasm: b64ToBytes(window.WHITE_MP_WASM), model: b64ToBytes(window.WHITE_MP_MODEL) };
       }
       const get = async (f2) => {
-        const r2 = await fetch(BASE + f2);
+        const r2 = await fetch(mpBase() + f2);
         if (!r2.ok) throw new Error("Could not load " + f2);
         return new Uint8Array(await r2.arrayBuffer());
       };
@@ -7205,10 +7207,10 @@ void main() { o = uColor; }`;
     handModelPromise = (async () => {
       onStatus("Loading the hand tracker\u2026");
       if (local()) {
-        if (!window.WHITE_MP_HAND_MODEL) await loadScript(BASE + "hand-model-data.js");
+        if (!window.WHITE_MP_HAND_MODEL) await loadScript(mpBase() + "hand-model-data.js");
         return b64ToBytes(window.WHITE_MP_HAND_MODEL);
       }
-      const r2 = await fetch(BASE + "hand_landmarker.task");
+      const r2 = await fetch(mpBase() + "hand_landmarker.task");
       if (!r2.ok) throw new Error("Could not load hand_landmarker.task");
       return new Uint8Array(await r2.arrayBuffer());
     })();
@@ -7219,15 +7221,15 @@ void main() { o = uColor; }`;
   }
   async function pageHandLandmarker(onStatus) {
     const model = await loadHandModel(onStatus);
-    let wasmBinaryPath = BASE + "vision_wasm_internal.wasm";
+    let wasmBinaryPath = mpBase() + "vision_wasm_internal.wasm";
     if (local()) {
-      if (!window.WHITE_MP_WASM) await loadScript(BASE + "wasm-data.js");
+      if (!window.WHITE_MP_WASM) await loadScript(mpBase() + "wasm-data.js");
       wasmBinaryPath = "data:application/wasm;base64," + window.WHITE_MP_WASM;
     }
     let lastErr;
     for (const delegate of ["GPU", "CPU"]) {
       try {
-        await loadScript(BASE + "vision_wasm_internal.js");
+        await loadScript(mpBase() + "vision_wasm_internal.js");
         return await kh.createFromOptions({ wasmLoaderPath: "", wasmBinaryPath }, {
           baseOptions: { modelAssetBuffer: model.slice(0), delegate },
           runningMode: "VIDEO",
