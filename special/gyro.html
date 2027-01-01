@@ -35,7 +35,7 @@ button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--a);c
 <button id="btn">启用陀螺仪</button>
 <p id="msg"></p>
 <label>回正时间常数 <b id="tv"></b><input id="tau" type="range" min="0.2" max="2" step="0.1" value="0.8"></label>
-<label>停止阈值 <b id="hv"></b><input id="th" type="range" min="1" max="15" step="1" value="4"></label>
+<label>停止阈值 <b id="hv"></b><input id="th" type="range" min="1" max="15" step="1" value="10"></label>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -103,20 +103,23 @@ s.onpointerdown=e=>{p=[e.clientX,e.clientY];s.setPointerCapture(e.pointerId)};
 s.onpointermove=e=>{if(!p)return;input((e.clientX-p[0])*.25,(p[1]-e.clientY)*.25);p=[e.clientX,e.clientY]};
 s.onpointerup=s.onpointercancel=()=>p=null;
 
-let last=performance.now();
+let last=performance.now(),vx=0,vy=0;
 function frame(t){
   const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
   const still=t-lastInput>50; // 仅 50ms 防抖，体感即时
   let status='跟随中';
   if(still){
     stillFor+=dt;
-    const ease=Math.min(1,stillFor/.15); // 起步柔化，避免顿挫
+    const r=Math.min(1,stillFor/.45),ease=r*r*(3-2*r); // 450ms S 形缓入
     const f=Math.exp(-dt*ease/+$('tau').value);
     x*=f;y*=f;
     status=Math.hypot(x,y)<.2?'已居中':'回正中';
   }
-  $('card').style.transform=`rotateX(${y*.9}deg) rotateY(${x*.9}deg)`;
-  $('dot').style.transform=`translate3d(${x*2.6}px,${-y*2.6}px,45px)`;
+  // 显示值低通追随目标值，时间常数 90ms
+  const s=1-Math.exp(-dt/.09);
+  vx+=(x-vx)*s;vy+=(y-vy)*s;
+  $('card').style.transform=`rotateX(${vy*.9}deg) rotateY(${vx*.9}deg)`;
+  $('dot').style.transform=`translate3d(${vx*2.6}px,${-vy*2.6}px,45px)`;
   $('state').textContent=`${status}　偏移 ${Math.hypot(x,y).toFixed(1)}°`;
   $('tv').textContent=(+$('tau').value).toFixed(1)+' 秒';
   $('hv').textContent=$('th').value+'°/秒';
