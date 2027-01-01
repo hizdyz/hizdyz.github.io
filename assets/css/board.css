@@ -188,8 +188,15 @@
     body[data-page="index"] header { grid-row: 1; }
     body[data-page="index"] .countdown { grid-row: 2; }
     /* 用类名定位，不依赖第几个 section——以后加减模块不会错位 */
-    body[data-page="index"] .sec-news { grid-column: 2 / 3; grid-row: 2; }
-    body[data-page="index"] .sec-talk { grid-column: 2 / 3; grid-row: 3; }
+    /* 右栏：最新通知 + 杂谈 同在一列，杂谈紧跟通知，不再和左栏「去看看」对齐 */
+    body[data-page="index"] .home-feed {
+        grid-column: 2 / 3;
+        grid-row: 2 / 4;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    body[data-page="index"] .home-feed > section:last-child { margin-bottom: 0; }
     body[data-page="index"] .sec-go { grid-column: 1 / 2; grid-row: 3; }
 
     body[data-page="index"] .ui-entry { padding: 14px 16px; border-radius: 12px; }

@@ -12,7 +12,7 @@
   - `history.html` 历史成绩：资料页查分卡右侧入口（桌面 2:1、手机叠放）→ 选场次 → `scores.html?exam=<id>`；`scores-ai.html` / `scores-ai-final.html` 是当前场次的 AI 赋分参考
   - `exam-math-2026-12.html` 高三 12 月月考数学试题（4 页图片，不挂特效）
   - `tables.html` 表格下载（入口已从资料页撤掉，只有直链）
-  - `essay.html` 杂谈正文（`?id=<id>`）；`special/fireworks.html`「夜空烟花 · 2027」纯享版（首页页脚入口，不挂主题）
+  - `essay.html` 杂谈正文（`?id=<id>`）；`special/fireworks.html`「夜空烟花 · 2027」纯享版（不挂主题，仅直达）；`special/white.html` White 故障信号（首页页脚「White」入口）
 - 目录：根目录只留 `index.html`、`404.html`（含旧地址跳转表）和文档；页面在 `pages/`、独立页在 `special/`、小工具与调试页在 `tools/`（`entry`、`fx-lab*`、`radius-lab` 超圆角调试）、设计规范库在 `ui-kit/`（`README.md` 规范、`ui-kit.css` / `ui-kit.js` 组件、`ui.html` 展示页）；文档在根目录（`README.md`、`AGENTS.md`、`THEME.md`）与 `docs/`
 - 单页外壳（2026-12-30）：`index.html`、`pages/materials.html`、`pages/lost.html`、`pages/search.html` 共用同一个外壳（背景层与底栏常驻，视图片段在 `views/`，`assets/js/app.js` 管路由 / 懒加载 / 保活 / 样式切换，`assets/css/spa.css` 管入场动效）；其他页面保持独立多页；`fx.js` 已排除天空模式。
 - 组件层（2026-12-28/29）：`ui-kit/` 是全站唯一公共组件层（`ui-kit.css` + 按需 `ui-kit.js`），`base.css` 只留外框；旧 `.card/.btn/.tag/.chip/.empty/.sk` 已删除；新增并迁移了 `ui-entry`（无跳转 / 详情 → / 链接 ↗）、`ui-entry-fold`（首页通知折叠卡）、`ui-gallery`（失物图片画廊）、`ui-swatches` / `ui-swatch`（关于页主题色）、`data-ui-copy`（声明式复制）、`ui-search--lg`；关于页风格四选一改 `ui-segmented`、雪量 `ui-slider`、桌面版 `ui-switch`；仍为页内实现的模式见 `ui-kit/README.md` 第 12 节

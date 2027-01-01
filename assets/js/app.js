@@ -10,7 +10,7 @@
     var ROUTES = {
         index: {
             path: '/index.html',
-            src: '/views/home.html?v=20261231b',
+            src: '/views/home.html?v=20270101a',
             title: 'ZDYZ Unofficial',
             desc: '曾都区第一高级中学（曾都一中）非官方网站，由学生维护。'
         },

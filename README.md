@@ -110,9 +110,9 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `special/cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
 | `special/mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
 | `special/poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
-| `special/fireworks.html` | 「夜空烟花 · 2027」纯享版（全屏独立页，点击夜空发射，可开声音；入口在首页页脚「烟花纯享版」） | 无 |
+| `special/fireworks.html` | 「夜空烟花 · 2027」纯享版（全屏独立页，点击夜空发射，可开声音；原首页页脚入口现改为 White，此页仅直达） | 无 |
 | `special/moon.html` | 月相演示（独立页） | 无 |
-| `special/white.html` | White 故障信号（隐藏页，**不设站内入口**，直接访问；带加载进度条，直接嵌入官方 White Stream 引擎（`WHITE_SITE` 模式，默认渲染与 37 个预设表情，含手势/一次性表情），人物装在居中圆角盒子＋暗角里、只框头肩（下半身裁掉），底部为官方 SitePanel 的中文表情面板（平静/开朗/受惊/一下/强硬/低落）；点击画面 glitch 一下、← → 换表情、滚轮/双指缩放、双击复位；「开启摄像头」做**面部捕捉（只用脸）**：点击才懒加载约 13 MB MediaPipe 模型（wasm + face landmarker，jsDelivr 固定 commit 主源、失败回退同源），浏览器本地推理，不加载手势模型；引擎仅加了一行兼容钩子 `window.WHITE_MP_BASE` 让模型路径可配） | `special/white/`（`assets.js`、`white-stream.js`、`app/mediapipe/`；页面主走 jsDelivr（固定 commit），失败回退同源） |
+| `special/white.html` | White 故障信号（**入口在首页页脚「White」**；带加载进度条，直接嵌入官方 White Stream 引擎（`WHITE_SITE` 模式，默认渲染与 37 个预设表情，含手势/一次性表情），人物装在居中圆角盒子＋暗角里、只框头肩（下半身裁掉），底部为官方 SitePanel 的中文表情面板（平静/开朗/受惊/一下/强硬/低落）；点击画面 glitch 一下、← → 换表情、滚轮/双指缩放、双击复位；「开启摄像头」做**面部捕捉（只用脸）**：点击才懒加载约 13 MB MediaPipe 模型（wasm + face landmarker，jsDelivr 固定 commit 主源、失败回退同源），浏览器本地推理，不加载手势模型；引擎仅加了一行兼容钩子 `window.WHITE_MP_BASE` 让模型路径可配） | `special/white/`（`assets.js`、`white-stream.js`、`app/mediapipe/`；页面主走 jsDelivr（固定 commit），失败回退同源） |
 | `special/poem-road-not-taken.html` | 诗歌页（课本排版） | 无 |
 | `special/english-writing.html` | 英语写作语料学习平台（独立页） | 无 |
 | `ui-kit/ui.html` | 站内设计规范库展示页（规范板块 + 组件 demo，开发对照用，不在导航） | `ui-kit/` |

@@ -126,7 +126,7 @@ animation-delay: calc(var(--i) * 55ms + 180ms);   // 延迟交给 CSS
 
 文件：样式在 `assets/css/`（`fx.css`、`fireworks.css`、`sky.css`），脚本在 `assets/js/`（`fx.js`、`fireworks.js`、`sky.js`、`fx-auto.js`）。
 
-另有独立页 `special/fireworks.html`（完整纯享版：保留「2027 · 新年快乐」文案、底部提示、右上声音按钮、左上回到首页，以及原版的点击发射与 WebAudio 音效；不加载 `theme.css` / `page-nav.js`，不参与季节主题），入口在首页页脚「烟花纯享版」。
+另有独立页 `special/fireworks.html`（完整纯享版：保留「2027 · 新年快乐」文案、底部提示、右上声音按钮、左上回到首页，以及原版的点击发射与 WebAudio 音效；不加载 `theme.css` / `page-nav.js`，不参与季节主题），原首页页脚入口现改为 White，此页仅直达。
 
 ## 4. 海报页的「光标重建」动画
 `special/poster.html` 用 [swarm-rebuild](https://github.com/MaximeBoulle/Swarm-Rebuild)（MIT）把页面“重搭”一遍。
