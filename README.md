@@ -22,6 +22,7 @@
 | [`docs/STYLE.md`](docs/STYLE.md) | 样式分层、动效、雪景 / 烟花 / 天空、桌面版 | 改页面的人 |
 | [`docs/OPS.md`](docs/OPS.md) | 自动化、部署、余额、待办、已知问题 | 管运维的人 |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | 交接：现状、关键路径、待办 | 接手的人 |
+| [`docs/GYRO.md`](docs/GYRO.md) | 陀螺仪回正方法：演示页四种回正公式与 White 临界阻尼弹簧参数 | 改 White / 体感的人 |
 
 ## 内容仓（内容录入入口）
 
