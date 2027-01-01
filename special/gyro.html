@@ -34,6 +34,7 @@ button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--a);c
 <p id="state" aria-live="off">已居中</p>
 <button id="btn">启用陀螺仪</button>
 <p id="msg"></p>
+<label>回正方式<select id="mode" style="width:100%;padding:10px;font:inherit"><option value="para">类抛物：先加速后减速</option><option value="exp">指数阻尼：长尾缓停</option><option value="spring">临界阻尼弹簧：自然不过冲</option><option value="bounce">回弹弹簧：略微过冲</option></select></label>
 <label>回正时间常数 <b id="tv"></b><input id="tau" type="range" min="0.2" max="2" step="0.1" value="0.8"></label>
 <label>停止阈值 <b id="hv"></b><input id="th" type="range" min="1" max="15" step="1" value="10"></label>
 </main>
@@ -103,17 +104,29 @@ s.onpointerdown=e=>{p=[e.clientX,e.clientY];s.setPointerCapture(e.pointerId)};
 s.onpointermove=e=>{if(!p)return;input((e.clientX-p[0])*.25,(p[1]-e.clientY)*.25);p=[e.clientX,e.clientY]};
 s.onpointerup=s.onpointercancel=()=>p=null;
 
-let last=performance.now(),vx=0,vy=0;
+let last=performance.now(),vx=0,vy=0,x0=0,y0=0,wx=0,wy=0;
 function frame(t){
   const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
   const still=t-lastInput>50; // 仅 50ms 防抖，体感即时
   let status='跟随中';
   if(still){
+    const mode=$('mode').value,tau=+$('tau').value;
+    if(stillFor===0){x0=x;y0=y;wx=wy=0} // 刚停下：记录起点
     stillFor+=dt;
-    const r=Math.min(1,stillFor/.45),ease=r*r*(3-2*r); // 450ms S 形缓入
-    const f=Math.exp(-dt*ease/+$('tau').value);
-    x*=f;y*=f;
-    status=Math.hypot(x,y)<.2?'已居中':'回正中';
+    if(mode==='para'){
+      // 两段抛物线拼接，起点和终点速度都为 0
+      const u=Math.min(1,stillFor/(tau*2)),k=u<.5?1-2*u*u:2*(1-u)*(1-u);
+      x=x0*k;y=y0*k;
+    }else if(mode==='exp'){
+      const r=Math.min(1,stillFor/.45),ease=r*r*(3-2*r);
+      const f=Math.exp(-dt*ease/tau);
+      x*=f;y*=f;
+    }else{
+      const w=4/tau,z=mode==='spring'?1:.45;
+      wx+=(-w*w*x-2*z*w*wx)*dt;x+=wx*dt;
+      wy+=(-w*w*y-2*z*w*wy)*dt;y+=wy*dt;
+    }
+    status=Math.hypot(x,y)<.2&&Math.hypot(wx,wy)<1?'已居中':'回正中';
   }
   // 显示值低通追随目标值，时间常数 90ms
   const s=1-Math.exp(-dt/.09);
