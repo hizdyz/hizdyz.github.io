@@ -161,10 +161,12 @@ const ZH = {
 };
 const GZH = { Calm: '平静', Bright: '开朗', Startled: '受惊', 'One shot': '一下', Hard: '强硬', Low: '低落' };
 
-/* 官方引擎文件（自己拉取以便给出真实下载进度） */
+/* 官方引擎文件：主走 jsDelivr（固定在 commit 上，CDN 自动压缩），失败回退同源仓库文件。
+   自己拉取以便给出真实下载进度 */
+const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@fe0fd522914953560990cf0dd93a1ae5874cb1e7';
 const SRC = [
-  { url: '/special/white/assets.js?v=20270101a', size: 1056066 },
-  { url: '/special/white/white-stream.js?v=20270101a', size: 1835117 }
+  { urls: [CDN + '/special/white/assets.js', '/special/white/assets.js?v=20270101a'], size: 1056066 },
+  { urls: [CDN + '/special/white/white-stream.js', '/special/white/white-stream.js?v=20270101a'], size: 1835117 }
 ];
 
 /* 取景：只留头 + 肩与上胸（原画 3000×4000 坐标），下半身不露 */
@@ -194,30 +196,40 @@ function finishLoad() {
 }
 
 async function fetchWithProgress(item, onRatio) {
-  const res = await fetch(item.url);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  if (!res.body || !res.body.getReader) {
-    const t = await res.text();
-    onRatio(1);
-    return t;
+  let lastErr = null;
+  for (const url of item.urls) {
+    try {
+      onRatio(0);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.body || !res.body.getReader) {
+        const t = await res.text();
+        onRatio(1);
+        return t;
+      }
+      const reader = res.body.getReader();
+      const chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        onRatio(Math.min(1, got / item.size));
+      }
+      onRatio(1);
+      let total = 0;
+      for (const c of chunks) total += c.length;
+      if (!total) throw new Error('empty');
+      const all = new Uint8Array(total);
+      let off = 0;
+      for (const c of chunks) { all.set(c, off); off += c.length; }
+      return new TextDecoder().decode(all);
+    } catch (e) {
+      lastErr = e;
+    }
   }
-  const reader = res.body.getReader();
-  const chunks = [];
-  let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    got += value.length;
-    onRatio(Math.min(1, got / item.size));
-  }
-  onRatio(1);
-  let total = 0;
-  for (const c of chunks) total += c.length;
-  const all = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) { all.set(c, off); off += c.length; }
-  return new TextDecoder().decode(all);
+  throw lastErr || new Error('load failed');
 }
 
 const ratios = [0, 0];
@@ -364,13 +376,22 @@ function injectScripts(codes) {
       document.head.appendChild(s);
     }
   } else {
-    /* 拉取失败（例如本地 file:// 打开）：退回普通 script 标签 */
-    SRC.forEach((it, i) => {
+    /* 拉取失败（例如本地 file:// 打开）：退回普通 script 标签，按顺序加载，源地址逐个回退 */
+    const loadTag = (idx) => {
+      if (idx >= SRC.length) return;
+      const urls = SRC[idx].urls;
+      let n = 0;
       const s = document.createElement('script');
-      s.src = it.url;
-      if (i === SRC.length - 1) s.onerror = () => { ldNote.textContent = '引擎脚本加载失败'; };
+      s.onload = () => loadTag(idx + 1);
+      s.onerror = () => {
+        n++;
+        if (n < urls.length) s.src = urls[n];
+        else ldNote.textContent = '引擎脚本加载失败';
+      };
+      s.src = urls[0];
       document.head.appendChild(s);
-    });
+    };
+    loadTag(0);
   }
   startPoll();
 }
