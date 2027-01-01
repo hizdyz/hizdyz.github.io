@@ -75,6 +75,14 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
   pointer-events:auto;font-size:11px;letter-spacing:.14em;color:rgba(206,218,244,.42);text-decoration:none;
   padding:9px 13px;border-radius:999px;transition:color .25s,background .25s}
 .back:hover{color:rgba(233,239,252,.86);background:rgba(255,255,255,.045)}
+.gyro-tip{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;
+  max-width:calc(100vw - 160px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:8px 13px;border-radius:999px;border:1px solid rgba(150,210,255,.22);background:rgba(8,10,14,.62);
+  color:rgba(220,230,250,.82);font-family:inherit;font-size:10.5px;letter-spacing:.06em;line-height:1;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:1;transition:opacity .4s ease}
+.gyro-tip[hidden]{display:none}
+.gyro-tip.is-btn{pointer-events:auto;cursor:pointer;border-color:rgba(150,210,255,.42);background:rgba(140,200,255,.14);color:#edf6ff}
+.gyro-tip.gone{opacity:0}
 
 /* 官方 SitePanel（引擎生成）→ 底部中文表情面板 */
 #side{position:fixed;left:0;right:0;bottom:0;z-index:6;
@@ -163,8 +171,9 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
     <span class="name">WHITE</span>
     <span class="st"><i class="dot"></i><span id="status">SIGNAL LOCKED</span></span>
     <span class="meta" id="meta">EXPR 平静</span>
-    <span class="tip">点击画面 · 干扰一下 · ← → 换表情</span>
+    <span class="tip" id="hudTip">点击画面 · 干扰一下 · ← → 换表情</span>
   </div>
+  <button class="gyro-tip" id="gyroTip" type="button" hidden></button>
   <a class="back" href="/" aria-label="返回首页">← 首页</a>
 </div>
 
@@ -195,10 +204,10 @@ const GZH = { Calm: '平静', Bright: '开朗', Startled: '受惊', 'One shot': 
 
 /* 官方引擎文件：主走 jsDelivr（固定在 commit 上，CDN 自动压缩），失败回退同源仓库文件。
    自己拉取以便给出真实下载进度 */
-const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@4edd94b10c7c8924f340c459cb257c0d7229e824';
+const CDN = 'https://cdn.jsdelivr.net/gh/hizdyz/hizdyz.github.io@056a0f2f04f97dbd1ecc9809f3da7099153a43ce';
 const SRC = [
   { urls: [CDN + '/special/white/assets.js', '/special/white/assets.js?v=20270101a'], size: 1056066 },
-  { urls: [CDN + '/special/white/white-stream.js', '/special/white/white-stream.js?v=20270101b'], size: 1835305 }
+  { urls: [CDN + '/special/white/white-stream.js', '/special/white/white-stream.js?v=20270101c'], size: 1835664 }
 ];
 
 /* 人脸捕捉用的 MediaPipe 资源（只做脸：不含 7.8 MB 手模型）。点开摄像头才加载，主源 jsDelivr、失败回退同源 */
@@ -216,6 +225,7 @@ const CROP = { cx: 1385, top: 160, bottom: 2000 };
 
 const $ = (id) => document.getElementById(id);
 const side = $('side'), stage = $('stage'), metaEl = $('meta');
+const hudTip = $('hudTip'), gyroTipEl = $('gyroTip');
 const root = document.documentElement;
 const loader = $('loader'), ldFill = $('ldFill'), ldPct = $('ldPct'), ldNote = $('ldNote');
 
@@ -507,21 +517,171 @@ function updateMeta() {
   metaEl.textContent = 'EXPR ' + (ZH[cur] || cur);
 }
 
+/* ---------------- 跟随：电脑鼠标 / 手机陀螺仪 ---------------- */
+/* 两种输入都喂给官方 mouse 源（平滑、眨眼、预设表情叠加全走官方），只是来源不同 */
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const gyroPermAPI = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+let gyroBase = null, gyroActive = false, gyroListen = false, tipTimer = 0;
+
+function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
+
+/* 把归一化方向 (-1..1) 换算成官方 mouse 源用的指针位置（反推 mouseTargets 的公式） */
+function setAim(px, py) {
+  const w = window.__white;
+  if (!w || !w.view || !w.mouse || !w.settings || w.settings.tracking.source !== 'mouse') return;
+  const v = w.view, hd = w.settings.head, r = stage.getBoundingClientRect();
+  const dpr = w.renderer.dpr || 1;
+  const hx = v.ox + hd.cx * v.scale, hy = v.oy + hd.cy * v.scale;
+  w.mouse.x = hx + clamp1(px) * r.width * dpr * 0.45;
+  w.mouse.y = hy - clamp1(py) * r.height * dpr * 0.45;
+  w.mouse.inside = true;
+}
+
+function aimFromPointer(e) {
+  const w = window.__white;
+  if (!w || !w.view || !w.mouse || !w.settings) return;
+  if (w.settings.tracking.source !== 'mouse') return;
+  const r = stage.getBoundingClientRect();
+  const dpr = w.renderer.dpr || 1;
+  w.mouse.x = (e.clientX - r.left) * dpr;
+  w.mouse.y = (e.clientY - r.top) * dpr;
+  w.mouse.inside = true;
+}
+
+/* 手机：倾角 → 转头 / 点头；第一次读数作为中位，双击盒子重新对中 */
+function onOrient(e) {
+  if (e.beta == null || e.gamma == null) return;
+  /* 没有陀螺仪的设备会一直给 0,0，忽略 */
+  if (Math.abs(e.beta) < 1e-4 && Math.abs(e.gamma) < 1e-4) return;
+  const w = window.__white;
+  if (!w || !w.view || !w.settings) return;
+  if (!gyroBase) gyroBase = { beta: e.beta, gamma: e.gamma };
+  if (!gyroActive) {
+    gyroActive = true;
+    /* 有读数了：把「点按钮授权」提示换成「转动手机」 */
+    if (gyroTipEl && !gyroTipEl.hidden && gyroTipEl.classList.contains('is-btn')) {
+      showGyroTip('转动手机 · White 会跟着倾', false);
+      hideGyroTip(2600);
+    }
+  }
+  const k = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  const db = e.beta - gyroBase.beta, dg = e.gamma - gyroBase.gamma;
+  let tx, ty;
+  if (k === 90) { tx = db; ty = dg; }
+  else if (k === 270 || k === -90) { tx = -db; ty = -dg; }
+  else if (k === 180 || k === -180) { tx = -dg; ty = -db; }
+  else { tx = dg; ty = db; }
+  setAim(tx / 25, ty / 25); /* 约 ±25° 摆满 */
+}
+
+function startGyro() {
+  if (gyroListen) return;
+  gyroListen = true;
+  window.addEventListener('deviceorientation', onOrient);
+}
+
+function showGyroTip(text, clickable) {
+  if (!gyroTipEl) return;
+  clearTimeout(tipTimer);
+  gyroTipEl.hidden = false;
+  gyroTipEl.textContent = text;
+  gyroTipEl.classList.toggle('is-btn', !!clickable);
+  gyroTipEl.classList.remove('gone');
+}
+
+function hideGyroTip(delay) {
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => {
+    gyroTipEl.classList.add('gone');
+    setTimeout(() => { gyroTipEl.hidden = true; }, 450);
+  }, delay || 0);
+}
+
+function onGyroTipClick() {
+  if (!gyroPermAPI) { hideGyroTip(0); return; }
+  gyroTipEl.textContent = '正在申请体感权限…';
+  const done = (wait) => setTimeout(() => {
+    if (gyroActive) {
+      showGyroTip('体感已开启', false);
+      hideGyroTip(1400);
+    } else {
+      showGyroTip('未开启体感 · 可在盒子里拖动', false);
+      hideGyroTip(3200);
+    }
+  }, wait || 0);
+  Promise.resolve().then(() => DeviceOrientationEvent.requestPermission()).then((state) => {
+    if (state === 'granted') startGyro();
+    done(250);
+  }).catch(() => done(350));
+}
+if (gyroTipEl) gyroTipEl.addEventListener('click', onGyroTipClick);
+
+function setupFollow() {
+  if (finePointer) {
+    /* 电脑：鼠标在页面任意位置移动，White 的视线和头都跟着 */
+    hudTip.textContent = '移动鼠标 · 点击画面干扰 · ← → 换表情';
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      aimFromPointer(e);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      const w = window.__white;
+      if (w && w.mouse) w.mouse.inside = false;
+    });
+    return;
+  }
+  /* 手机：优先陀螺仪；没授权 / 没陀螺仪时，手指在盒子里拖动也能带着走 */
+  hudTip.textContent = '倾斜手机 · 点击画面干扰';
+  window.addEventListener('pointermove', (e) => {
+    if (gyroActive) return;
+    /* 面板 / 返回按钮上的滑动（比如横滑表情）不要带动视线 */
+    if (e.target && e.target.closest && e.target.closest('#side, .back, .gyro-tip')) return;
+    const w = window.__white;
+    if (!w || !w.settings || w.settings.tracking.source !== 'mouse') return;
+    aimFromPointer(e);
+  }, { passive: true });
+  /* 先直接监听：安卓等不需要授权的浏览器立刻有读数；iOS 13+ 没授权不会有事件，再提示点按钮申请 */
+  startGyro();
+  setTimeout(() => {
+    if (!window.__white) return;
+    if (gyroActive) {
+      showGyroTip('转动手机 · White 会跟着倾', false);
+      hideGyroTip(3200);
+    } else if (gyroPermAPI) {
+      showGyroTip('轻点开启体感跟随', true);
+    } else {
+      showGyroTip('在盒子里拖动 · White 会跟着你', false);
+      hideGyroTip(3600);
+    }
+  }, 900);
+}
+
+/* 摄像头关闭后官方会切回 expr（自主动），这里拉回默认的鼠标/体感跟随 */
+function ensureFollowSource() {
+  const w = window.__white;
+  if (!w || !w.settings || !w.settings.tracking || !w.camera) return;
+  if (w.panel && w.panel.starting) return;
+  if (w.settings.tracking.source === 'expr' && !w.camera.running) {
+    try { w.setSource('mouse', true); } catch (e) {}
+  }
+}
+
 function initApp(w) {
   if (starting) return;
   starting = true;
   try {
     if (w.settings.hands) w.settings.hands.on = false; /* 只做脸：手势模型不加载 */
-    if (w.settings.tracking.source !== 'expr' && typeof w.setSource === 'function') w.setSource('expr');
+    if (typeof w.setSource === 'function') w.setSource('mouse', true); /* 默认跟随：电脑鼠标 / 手机陀螺仪 */
     if (typeof w.setExpression === 'function') w.setExpression('idle');
   } catch (e) {}
   patchFit(w);
   localize();
   setupCam();
+  setupFollow();
   updateMeta();
   syncPanel();
   clearInterval(metaTimer);
-  metaTimer = setInterval(() => { localizeCam(); updateMeta(); }, 180);
+  metaTimer = setInterval(() => { localizeCam(); ensureFollowSource(); updateMeta(); }, 180);
 }
 
 if (window.ResizeObserver) new ResizeObserver(syncPanel).observe(side);
@@ -625,10 +785,16 @@ side.addEventListener('click', (e) => {
   if (!btn) return;
   const w = window.__white;
   if (!w || !w.panel || !w.settings) return;
-  if (w.settings.tracking.source === 'camera' || w.panel.starting) return; /* 关闭/启动中交给官方 */
+  if (w.panel.starting) return;
   e.preventDefault();
   e.stopPropagation();
   e.stopImmediatePropagation();
+  if (w.settings.tracking.source === 'camera') {
+    /* 关闭摄像头：直接回鼠标/体感跟随（官方 toggleCamera 会切到 expr 自主动） */
+    try { w.setSource('mouse', true); } catch (err) {}
+    if (w.panel && typeof w.panel.refresh === 'function') w.panel.refresh();
+    return;
+  }
   startCamFlow(w);
 }, true);
 
@@ -646,6 +812,20 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.closest && e.target.closest('a,input,textarea')) return;
   e.preventDefault();
   w.stepExpression(e.key === 'ArrowRight' ? 1 : -1);
+});
+
+/* 双击 / 双击屏幕：陀螺仪重新对中（同时官方会复位缩放） */
+stage.addEventListener('dblclick', () => { gyroBase = null; });
+let tapT = 0, tapX = 0, tapY = 0;
+stage.addEventListener('pointerup', (e) => {
+  if (e.pointerType !== 'touch') return;
+  const now = performance.now();
+  if (now - tapT < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 36) {
+    gyroBase = null;
+    tapT = 0;
+  } else {
+    tapT = now; tapX = e.clientX; tapY = e.clientY;
+  }
 });
 
 /* 舞台内不弹右键菜单 */
