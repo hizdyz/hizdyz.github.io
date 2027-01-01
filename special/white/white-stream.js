@@ -24052,7 +24052,10 @@ void main() {
     exprHandList(t2, dt2, tracked) {
       const S2 = this.settings, H2 = S2.hands || {}, E3 = S2.expr || {};
       const drive = S2.tracking.source === "expr" && !this.sweep;
-      const want = !!this.exprLive && H2.on !== false && E3.hands !== false && (drive || E3.handsOver !== false) && !(tracked && tracked.length) && (H2.test || "off") === "off";
+      /* 站点兼容：hands.on 是摄像头手势追踪的开关（我们默认关着以免下载手部模型），
+         不应连表情自带的手部动作（托下巴、哭时的手）一起关掉；非摄像头源始终显示表情手 */
+      const handsOn = H2.on !== false || S2.tracking.source !== "camera";
+      const want = !!this.exprLive && handsOn && E3.hands !== false && (drive || E3.handsOver !== false) && !(tracked && tracked.length) && (H2.test || "off") === "off";
       const X2 = this.expr.hands();
       if (!want && !this.exprHands.list.length) return this.exprHands.list;
       return this.exprHands.update(t2, dt2, want ? X2.spec : null, this.exprHandAnchors(), { hz: X2.hz, tremble: X2.tremble, S: S2 });
