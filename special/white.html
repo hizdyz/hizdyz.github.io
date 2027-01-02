@@ -659,7 +659,8 @@ function updateMeta() {
    手机（按演示页「陀螺仪回正」的临界阻尼弹簧方案）：
    偏移 off（相对手机中位的 [pitch,yaw,roll] 旋转向量，rad）由姿态增量直接累加，手机角速度超过
    停止阈值就即时跟随；停手/松手后，按临界阻尼弹簧（ω=4/τ，ζ=1，无过冲）把 off 拉回 0，
-   同时每帧把当前手机姿态吸收为新的中位——动的始终是内容，手机物理姿态从不被改写。 */
+   同时每帧把当前手机姿态吸收为新的中位——动的始终是内容，手机物理姿态从不被改写。
+   回正覆盖三个轴（含 yaw）：转头、歪头、俯仰松手后都会回到正面，当前手机姿态成为新中位。 */
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gyroPermAPI = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
@@ -674,7 +675,8 @@ const ATT = {
   rollMaxDeg: 16,    // roll 输出限幅（度）
   lead: 0.06,        // 指针前馈 (s)：抵消官方 mouse 源 0.12s 平滑的滞后
   dragDeg: 0.25,     // 手指拖动灵敏度 (度/px)
-  stillMs: 60        // 输入静默多久进入回正 (ms)
+  stillMs: 60,       // 输入静默多久进入回正 (ms)
+  speedWin: 100      // 角速度测量窗口 (ms)：用窗口内的平均姿态变化判定，避免单帧传感器抖动一直打断回正
 };
 /* 临时开关：false = 暂时关掉盒子的陀螺仪效果（盒子/画面固定，无倾斜无视差）；true = 恢复 */
 const BOX_GYRO = false;
@@ -719,37 +721,24 @@ function qFromDev(aDeg, bDeg, gDeg) {
   const qy = [Math.cos(g), 0, Math.sin(g), 0];
   return qNorm(qMul(qMul(qz, qx), qy));
 }
-/* 绕世界竖直轴的旋转四元数 */
-function qRz(rad) { return [Math.cos(rad / 2), 0, 0, Math.sin(rad / 2)]; }
 function wrapPi(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
-/* 世界航向：屏幕法线(z 轴)与机身反向 y 轴的水平投影叠加后的方位角。
-   两者在常见持握姿势下水平方向一致，竖屏时 z 占主、平放时 -y 占主，
-   连续过渡不会在某个姿态阈值处跳变（之前按阈值切换会抽动） */
-function worldHeadingOf(q) {
-  const w = q[0], x = q[1], y = q[2], z = q[3];
-  const zx = 2 * (x * z + w * y), zy = 2 * (y * z - w * x);
-  const yx = 2 * (x * y - w * z), yy = 1 - 2 * (x * x + z * z);
-  return Math.atan2(zy - yy, zx - yx);
-}
 function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 function clampAbs(v, m) { return v < -m ? -m : v > m ? m : v; }
 
 /* 姿态状态 */
-let qRef = null;                 // 去掉世界偏航后的倾斜中位：offset = log(qRef⁻¹·qTilt)
-let qRawLatest = null;           // 最近一次手机融合姿态
-let qTiltLatest = null;          // 去掉世界偏航后的手机姿态（用于 pitch / roll）
-let off = [0, 0, 0];             // 倾斜/拖动偏移（rad）：[pitch, dragYaw, roll]，弹簧回正
+let qRef = null;                 // 中位：offset = log(qRef⁻¹·qFilt)
+let qRawLatest = null;           // 最近一次手机融合姿态（原始）
+let qFilt = null;                // 轻度低通后的姿态（≈45ms），用于偏移，滤掉高频噪声
+let qFiltT = 0;
+let off = [0, 0, 0];             // 偏移（rad）：[pitch, yaw, roll]，三轴都走弹簧回正
 let offV = [0, 0, 0];            // 回正弹簧角速度（rad/s）
 let offRate = [0, 0, 0];         // 偏移变化率低通（rad/s，仅用于显示前馈）
-let gyroSpeed = 0;               // 手机角速度低通 (°/s)
-let qPhoneLast = null, gyroLastT = 0, attLastT = 0;
+let gyroSpeed = 0;               // 手机角速度（°/s，窗口平均）
+let qHist = [];                  // 最近约 260ms 的姿态样本，用来算窗口平均角速度
+let attLastT = 0;
 let lastInput = -1e9, springing = true;
 let dragId = null, dragX = 0, dragY = 0, dragActive = false;
 const activePointers = new Set();
-/* 世界航向（偏航角 θ）：手机累计转过的世界偏航，左转为正；头部反向补偿，不回正 */
-let heading = 0;                 // rad（原始累计，用于抵消航向得到 qTilt）
-let headingDisp = 0;             // rad（显示用，轻度低通抑制传感器抖动）
-let lastHead = 0;                // 上一帧屏幕方位角（用于跨 ±π 展开）
 
 /* 把归一化方向 (-1..1) 换算成官方 mouse 源用的指针位置（反推 mouseTargets 的公式） */
 function setAim(px, py) {
@@ -774,8 +763,9 @@ function aimFromPointer(e) {
   w.mouse.inside = true;
 }
 
-/* 手机：实时融合姿态。动得比停止阈值快 → 直接累加偏移（跟手）；
-   停住 → 帧循环里由弹簧回正，中位随回正吸收当前姿态 */
+/* 手机：实时融合姿态。动得比停止阈值快 → 直接累加偏移（三轴跟手）；
+   停住 → 帧循环里由弹簧回正，中位随回正吸收当前姿态。
+   角速度用 speedWin 窗口内的平均姿态变化，单帧传感器抖动不会误判成“还在动”。 */
 function onOrient(e) {
   if (e.beta == null || e.gamma == null) return;
   /* 没有陀螺仪的设备会一直给 0,0，忽略 */
@@ -784,43 +774,46 @@ function onOrient(e) {
   if (!w || !w.view || !w.settings) return;
   const now = performance.now();
   const qRaw = qFromDev(e.alpha || 0, e.beta, e.gamma);
-  const dt = gyroLastT ? Math.min(0.1, (now - gyroLastT) / 1000) : 0;
-  if (qPhoneLast && dt > 0) {
-    const spd = qAngle(qPhoneLast, qRaw) / dt * 180 / Math.PI; // °/s
-    gyroSpeed += (spd - gyroSpeed) * Math.min(1, dt / (dt + 0.04));
+  qRawLatest = qRaw;
+  if (!qFilt) { qFilt = qRaw; qFiltT = now; }
+  else {
+    const a = 1 - Math.exp(-Math.min(0.1, Math.max(0.008, (now - qFiltT) / 1000)) / 0.045);
+    const dot = qFilt[0]*qRaw[0] + qFilt[1]*qRaw[1] + qFilt[2]*qRaw[2] + qFilt[3]*qRaw[3];
+    const sgn = dot < 0 ? -1 : 1;
+    qFilt = qNorm([
+      qFilt[0] + (sgn*qRaw[0] - qFilt[0]) * a,
+      qFilt[1] + (sgn*qRaw[1] - qFilt[1]) * a,
+      qFilt[2] + (sgn*qRaw[2] - qFilt[2]) * a,
+      qFilt[3] + (sgn*qRaw[3] - qFilt[3]) * a
+    ]);
+    qFiltT = now;
   }
-  qPhoneLast = qRaw; gyroLastT = now; qRawLatest = qRaw;
+
+  /* 窗口平均角速度 */
+  qHist.push({ t: now, q: qRaw });
+  while (qHist.length > 1 && now - qHist[0].t > 260) qHist.shift();
+  let ref = qHist[0];
+  for (let i = 0; i < qHist.length - 1; i++) {
+    if (now - qHist[i].t <= ATT.speedWin) { ref = qHist[i]; break; }
+  }
+  const win = (now - ref.t) / 1000;
+  if (win >= 0.025) {
+    const spd = qAngle(ref.q, qRaw) / win * 180 / Math.PI; // °/s
+    gyroSpeed += (spd - gyroSpeed) * 0.5;
+  }
 
   if (!qRef) {
-    lastHead = worldHeadingOf(qRaw);
-    heading = headingDisp = 0;
-    qTiltLatest = qRaw;
     qRef = qRaw; off = [0, 0, 0]; offV = [0, 0, 0];
-  } else {
-    /* 1) 世界偏航 θ：累计方位角变化（跨 ±π 连续展开），世界锁定用，不回正。
-       加小死区滤掉静止时的传感器抖动；单帧角度跳变（磁力计/融合跳变）直接丢弃，避免头和盒子抽动 */
-    const hNow = worldHeadingOf(qRaw);
-    const dh = wrapPi(hNow - lastHead);
-    if (Math.abs(dh) > Math.max(0.45, (dt || 0.016) * 14)) {
-      gyroSpeed = 0;
-      return;
-    }
-    lastHead = hNow;
-    if (Math.abs(dh) > 0.0012) heading += dh;
-    /* 2) 去掉世界偏航后的姿态，只留俯仰 / 侧倾，用于倾斜跟随与弹簧回正 */
-    const qTilt = qNorm(qMul(qRz(-heading), qRaw));
-    qTiltLatest = qTilt;
-    if (!dragActive && gyroSpeed > ATT.stopTh) {
-      const v = qLog(qNorm(qMul(qConj(qRef), qTilt)));
-      const m = ATT.maxDeg * Math.PI / 180;
-      /* 轻度平滑（≈45ms）再写入 tilt，滤掉传感器高频噪声与航向抵消残差，避免盒子/画面抽动 */
-      const k = Math.min(1, 1 - Math.exp(-Math.max(dt, 0.008) / 0.045));
-      off[0] += (clampAbs(v[0], m) - off[0]) * k;
-      off[2] += (clampAbs(v[2], m) - off[2]) * k;
-      offV = [0, 0, 0];
-      springing = false;
-      lastInput = now;
-    }
+    lastInput = -1e9; springing = true;
+  } else if (!dragActive && gyroSpeed > ATT.stopTh) {
+    /* 直接写入 log(qRef⁻¹·qFilt)（含累计增量），不逐帧平滑 off，避免转动被慢半拍吃掉；
+       噪声已在 qFilt 上做过 ≈45ms 低通，gyroSpeed 也按窗口平均 */
+    const v = qLog(qNorm(qMul(qConj(qRef), qFilt)));
+    const m = ATT.maxDeg * Math.PI / 180;
+    for (let i = 0; i < 3; i++) off[i] = clampAbs(v[i], m);
+    offV = [0, 0, 0];
+    springing = false;
+    lastInput = now;
   }
   if (!gyroActive) {
     gyroActive = true;
@@ -857,15 +850,12 @@ function attitudeLoop(now) {
   /* 偏移变化率（50ms 低通），只用于 pitch 显示前馈 */
   const kr = 1 - Math.exp(-elapsed / 0.05);
   for (let i = 0; i < 3; i++) offRate[i] += ((off[i] - prev[i]) / elapsed - offRate[i]) * kr;
-  /* 显示用世界航向轻度低通（45ms），抑制 alpha 抖动导致的头部抽动；qTilt 仍用原始 heading */
-  headingDisp += (heading - headingDisp) * (1 - Math.exp(-elapsed / 0.045));
 
-  /* 帧末同步倾斜中位（只吸收 pitch / roll，不吸收世界偏航 θ） */
-  if (qTiltLatest) qRef = qNorm(qMul(qTiltLatest, qExp([-off[0], 0, -off[2]])));
+  /* 帧末同步中位（三轴都吸收，回正到 0 即当前姿态成为新中位） */
+  if (qFilt) qRef = qNorm(qMul(qFilt, qExp([-off[0], -off[1], -off[2]])));
 
   const R2D = 180 / Math.PI;
   const dragYaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
-  const thetaDeg = headingDisp * R2D;
 
   /* 盒子（设备锁定 / 随动）：固定在屏幕坐标系内，屏幕内不做航向反向补偿。
      盒子的陀螺仪效果（倾角 3D 倾斜 + 画面视差）已暂时关闭：BOX_GYRO=false 时盒子/画面完全固定；
@@ -879,24 +869,18 @@ function attitudeLoop(now) {
     if (w.pinned && w.pinned.has('ParamAngleZ')) w.pinned.delete('ParamAngleZ');
     return;
   }
-  /* White 头部（世界锁定）：屏幕内反向补偿 -θ，世界朝向保持锁定；
-     手指拖动仍叠加屏幕内 yaw（拖动松手后弹簧回正），平移/俯仰沿用 tilt 偏移 */
-  const headYawTarget = -thetaDeg + dragYaw;
-  const yawMaxDeg = (w.settings.head && w.settings.head.yawMax) || 37;
-  /* yaw 不再加微分前馈：航向噪声会被微分放大成抽动，只靠 45ms+官方 0.12s 平滑；pitch 保留小前馈 */
+  /* White 头部：yaw / pitch / roll 全部来自同一份 off，停手后一起弹簧回正；
+     手指拖动叠加屏幕内 yaw（松手后同样回正）。yaw 不加微分前馈（噪声会被放大成抽动），pitch 保留小前馈 */
   const leadPitch = ATT.lead * offRate[0] * R2D / ATT.fullDeg;
-  setAim(headYawTarget / yawMaxDeg, pitch / ATT.fullDeg + leadPitch);
+  setAim(dragYaw / ATT.fullDeg, pitch / ATT.fullDeg + leadPitch);
   if (w.pinned) w.pinned.set('ParamAngleZ', clampAbs(roll, ATT.rollMaxDeg));
 }
 
 function recenterGyro() {
   off = [0, 0, 0]; offV = [0, 0, 0]; offRate = [0, 0, 0];
-  heading = 0; headingDisp = 0;
-  if (qRawLatest) {
-    lastHead = worldHeadingOf(qRawLatest);
-    qTiltLatest = qRawLatest;
-    qRef = qRawLatest;
-  }
+  qHist = qRawLatest ? [{ t: performance.now(), q: qRawLatest }] : [];
+  if (qRawLatest) { qRef = qRawLatest; qFilt = qRawLatest; qFiltT = performance.now(); }
+  lastInput = -1e9;
   springing = true;
 }
 
