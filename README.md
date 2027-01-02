@@ -81,12 +81,13 @@
 
 - **页面侧声明 data tag**（`<html data-theme-tags="…">`，引入 `page-nav.js` 的页面都要写）：列出该页接受的主题 tag，如首页 `default ink snow fireworks sky`，查分页 `default ink`（非通用页只列通用主题），文件名不带 `page-nav.js` 的独立页不参与主题。`default` 必须出现在每个页面的列表里。
 - **解析**（`window.zdyzAppearance` 提供 `current() / resolve() / setStyle() / refresh()`）：读出页面 data tag → 拿用户当前选择的主题的 tag 列表按顺序逐个检查：先查列表第一项（主主题），页面不接受就继续查下一项，直到某个 tag 页面接受，就用它对应的主题；全部拒绝时兜底 `default`。例如查分页 data tag 为 `default ink`，用户选雪景：检查 `snow` 被拒绝 → 检查回退项 `default` 被接受 → 该页使用默认主题，雪景不生效、回退到默认，但**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到支持的页面自动恢复。主题页里**所有主题都可选**，不置灰、不隐藏；当前页会回退的主题最多给一句提示（说明会临时回退为默认）。
-- **其他约定**：tag 用固定枚举（不要自由字符串）；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` / `data-dark` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 在解析器里运行时判断（不满足时按回退处理）；SPA 四页共用外壳（视图都支持全部主题），切页时调用 `zdyzAppearance.refresh()` 重算；`theme` / `zdyz.fx` / `zdyz.fx.mode` 已合并为 `zdyz.appearance`（JSON `{ style }`，首次读取自动迁移旧键，并继续镜像写旧键兼容旧缓存）；`scripts/validate-data.mjs` 已加校验：`THEME_TAGS` 枚举、主主题在首项、`default` 收尾、页面 `data-theme-tags` 合法且含 `default`、声明 fx tag 的页面必须引 `fx.css`。
+- **其他约定**：tag 用固定枚举（不要自由字符串）；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` / `data-dark` / `data-appearance` 防止闪烁；主题色覆盖不作用于天空 / 烟花（与纸感一样固定色板）；`webgl2` 与 `prefers-reduced-motion` 在解析器里运行时判断（不满足时按回退处理）；SPA 四页共用外壳（视图都支持全部主题），切页时调用 `zdyzAppearance.refresh()` 重算；`theme` / `zdyz.fx` / `zdyz.fx.mode` 已合并为 `zdyz.appearance`（JSON `{ style }`，首次读取自动迁移旧键，并继续镜像写旧键兼容旧缓存）；`scripts/validate-data.mjs` 已加校验：`THEME_TAGS` 枚举、主主题在首项、`default` 收尾、页面 `data-theme-tags` 合法且含 `default`、声明 fx tag 的页面必须引 `fx.css`。
 - **已定**：
   - 默认与纸感都是通用主题，`plain` 页（查分、成绩、历史、试卷、表格等）的 data tag 允许全部通用主题（`default ink`）；纸感不需要在界面上标注或向用户解释「为什么通用 / 为什么不通用」。
   - 主题页全部主题可选，不置灰 / 不隐藏；页面不支持时最多提示会回退。
   - 分散的 `theme` / `zdyz.fx` / `zdyz.fx.mode` 存储键合并为 `zdyz.appearance`，**必须带旧键迁移**（首次读取时从旧键取值并写回，迁移成功后保留或清理旧键要兼容回退）。
   - **烟花主题的默认暗色**：选了烟花主题就固定夜间（深色 token + `color-scheme: dark`，不跟随系统亮暗模式）；即使页面不支持、主题回退成 `default`，也**仍然不跟随系统**、保持暗色，回退逻辑和存储迁移都不能把烟花的默认暗色弄丢（烟花主题的暗色是主题选择本身的属性，不是匹配到 `fireworks` tag 才有的）。
+  - **天空主题的亮暗**：选了天空主题就按自己的日出日落计算切亮 / 暗（不跟随系统）；即使页面不支持、回退成 `default`，也继续按天空算出的昼夜选色（夜间强制暗色、白天强制亮色），页面里针对系统的深色样式也不能把天空白天带暗。主题解析会写 `data-appearance`（当前选择的风格）与 `data-dark="1"`（强制暗色：烟花、天空夜间），CSS 和页面局部样式按这两个属性走。
 
 ### 五分钟上手
 

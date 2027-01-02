@@ -232,20 +232,30 @@
         function applyAppearance() {
             var style = selectedStyle();
             var res = resolveStyle(style);
+            root.setAttribute('data-appearance', style);
             if (res.tag === 'ink') root.setAttribute('data-theme', 'ink');
             else root.removeAttribute('data-theme');
             if (FX_TAGS[res.tag]) {
                 root.setAttribute('data-fx', 'on');
                 if (res.tag === 'snow') root.removeAttribute('data-fx-mode');
                 else root.setAttribute('data-fx-mode', res.tag);
-                if (res.tag === 'sky') root.setAttribute('data-sky-day', skyDayNow() ? '1' : '0');
             } else {
                 root.removeAttribute('data-fx');
                 root.removeAttribute('data-fx-mode');
+            }
+            /* 天空主题的亮暗永远按自己的日出日落算，即使页面回退成 default 也不跟系统 */
+            var skyNight = false;
+            if (style === 'sky') {
+                var isDay = skyDayNow();
+                skyNight = !isDay;
+                if (res.tag !== 'sky' || root.getAttribute('data-sky-day') !== (isDay ? '1' : '0')) {
+                    root.setAttribute('data-sky-day', isDay ? '1' : '0');
+                }
+            } else {
                 root.removeAttribute('data-sky-day');
             }
-            /* 烟花主题固定夜间暗色：不跟系统，回退到 default 也保持暗色 */
-            if (style === 'fireworks') root.setAttribute('data-dark', '1');
+            /* 烟花固定夜间暗色；天空在夜间也强制暗色。回退到 default 同样保持，不随系统 */
+            if (style === 'fireworks' || skyNight) root.setAttribute('data-dark', '1');
             else root.removeAttribute('data-dark');
             root.setAttribute('data-resolved-theme', res.tag);
             return res;
@@ -265,6 +275,13 @@
 
         window.zdyzFxRead = readFx;
         var lastRes = applyAll();
+
+        /* 回退到普通页面的天空主题没有 sky.js 推时间，自己每分钟重算一次昼夜 */
+        try {
+            if (selectedStyle() === 'sky' && !root.hasAttribute('data-fx')) {
+                setInterval(function () { applyAll(); }, 60000);
+            }
+        } catch (e) { }
 
         window.zdyzAppearance = {
             STYLE_KEY: STYLE_KEY,
