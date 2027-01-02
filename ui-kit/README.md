@@ -156,7 +156,7 @@ UI.init(document.querySelector('#my-panel'));
 
 ### 2.7 动效变量
 
-`--ease-out` `--ease-soft` 用于页面过渡；四套统一曲线见第 3 节；时长 `--dur-fast` .18s、`--dur` .26s、进度条 `--ui-width-duration` .5s。
+`--ease-out` `--ease-soft` 用于页面过渡；四套页面 / 交互曲线与三套物理反馈根曲线（`--ease-press` / `--ease-spring` / `--ease-spring-soft`）见第 3 节；时长 `--dur-fast` .18s、`--dur` .26s、`--dur-press` .1s、`--dur-spring` .34s、进度条 `--ui-width-duration` .5s。
 
 ### 2.8 装饰层
 
@@ -176,7 +176,7 @@ UI.init(document.querySelector('#my-panel'));
 |---|---|
 | 默认 | 文字 `--ink` / `--muted`，控件边界 `--line-control`（≥ 3:1） |
 | hover | 边框 `--line-strong` 或 `--muted`；强调色元素可用 `--accent-ink`；过渡 `--dur-fast` + `start` 曲线 |
-| active / 按下 | 轻微缩放或背景 `--bg-soft`；表格行 hover 用 `--accent-soft` |
+| active / 按下 | 物理反馈轻微缩放（`--ui-press-scale*`）或背景 `--bg-soft`；表格行 hover 用 `--accent-soft` |
 | focus-visible | `outline: 2px solid var(--accent)`、`outline-offset: 2px`；输入类用 `border-color: var(--accent)` + `box-shadow: var(--ui-focus-ring)`；鼠标点击不显示焦点框 |
 | disabled | 原生 `disabled` 或 `aria-disabled="true"`，透明度约 0.55、`cursor: not-allowed` |
 | invalid | `aria-invalid="true"`（或外层 `ui-field--invalid`），边框 `--warn`，错误说明 `ui-error` |
@@ -195,7 +195,16 @@ UI.init(document.querySelector('#my-panel'));
 | `--default-bezier-ios-start` | `cubic-bezier(.25, 1, .25, 1)` | 大面积宽度增长（进度条等） |
 | `--default-bezier-ios-end` | `cubic-bezier(.48, 1.23, .25, 1)` | 大面积宽度收缩 |
 
-- 组件基础 transition 默认按“回退”用 `end`，交互态用 `start`；组件自身不用再写延迟或曲线。
+- 物理反馈另用三套根曲线（同样写在 `theme.css` 的 `:root`）：
+
+| 变量 | 曲线 | 用途 |
+|---|---|---|
+| `--ease-press` | `cubic-bezier(.3, .72, .3, 1)` | 按下压实（短促，不回弹） |
+| `--ease-spring` | `cubic-bezier(.34, 1.56, .64, 1)` | 松手回弹 / 勾选、开关滑块、图标（轻微过冲） |
+| `--ease-spring-soft` | `cubic-bezier(.25, 1.25, .45, 1)` | 卡片、信息盒子、触控行等大块表面的轻回弹 |
+
+- 组件基础 transition 默认按“回退”用 `end`，交互态用 `start`；`transform` 的物理反馈例外：按下走 `--dur-press` + `--ease-press`，松手走 `--dur-spring` + `--ease-spring*`；组件自身不用再写延迟或曲线。
+- 物理反馈只动 `transform`：按钮、图标按钮、标签、色点、卡片、信息盒子、折叠头、图片按钮、选择器、标签页、分段、菜单项、分页、底部选项、折叠箭头、开关、勾选 / 单选、滑块都自带按下压实与回弹；力度由 `--ui-press-scale`（.96）/ `--ui-press-scale-sm`（.93）/ `--ui-press-scale-soft`（.992）统一控制。自定义可点元素加 `.ui-pressable` 即可复用同一套（不要再写裸缓动）；`prefers-reduced-motion` 下过渡关闭且 active 的 `transform` 归零。
 - 时长沿用 `--dur-fast`（控件、Toast、弹层关闭）和 `--dur`（Modal、Tab、大块入场）；进度条宽度用 `--ui-width-duration`，当前 .5s。
 - 按钮、输入、开关、勾选/单选、分段、分页、表格行、菜单项等都有短反馈；Modal、Menu、Sheet Picker、Toast、Tab 面板、折叠内容有进入动画，Modal / Menu / Sheet Picker 关闭会等动画结束再切 `hidden`。
 - 骨架、spinner 的持续动画也走这四套曲线；`prefers-reduced-motion: reduce` 下全部关闭，Modal / Menu 直接切换。
@@ -847,7 +856,7 @@ UI.chart(el, options);      // 渲染折线/面积图（type:'line'）或条形�
 | `README.md` | 本文件：设计规范 + 组件用法 |
 | `ui.html` | 可交互展示页（规范与组件 demo） |
 
-CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体。`ui-kit.css` 额外声明了几个组件内部变量：`--ui-control-h`（40px）、`--ui-control-h-sm`（32px）、`--ui-control-h-lg`（46px）、`--ui-control-radius`（`var(--radius-sm)`）、`--ui-focus-ring`、`--ui-pop-shadow`、`--ui-width-duration`（.5s），它们只是组件尺寸 / 焦点 / 阴影 / 宽动画时长的统一入口。
+CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体。`ui-kit.css` 额外声明了几个组件内部变量：`--ui-control-h`（40px）、`--ui-control-h-sm`（32px）、`--ui-control-h-lg`（46px）、`--ui-control-radius`（`var(--radius-sm)`）、`--ui-focus-ring`、`--ui-pop-shadow`、`--ui-width-duration`（.5s）、`--ui-press-scale`（.96）、`--ui-press-scale-sm`（.93）、`--ui-press-scale-soft`（.992），它们只是组件尺寸 / 焦点 / 阴影 / 宽动画时长 / 按压力度的统一入口。
 
 ### 页面上的注意点
 
@@ -918,3 +927,4 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 2026-12-30 | 课表暂隐藏（底栏 / 首页瓦片 / 搜索入口撤掉，文件保留）；首页 / 资料 / 失物 / 搜索四个底栏页改成单页外壳（常驻背景与底栏，视图片段在 `views/`，`app.js` 路由与保活，`spa.css` 内容入场） |
 | 2026-12-31 | 天空主题亮暗改为按当地日出日落自动切换（`data-sky-day`，不跟系统；烟花仍默认夜间）；资料页历史成绩盒子 `.history-entry` 加入毛玻璃白名单 |
 | 2026-12-30 | 图片画廊加入加载动画：`ui-gallery__item.is-loading` 扫光 + 小圆环，加载完成淡入回正，失败显示占位文字 |
+| 2027-01-02 | 新增物理反馈：根曲线 `--ease-press` / `--ease-spring` / `--ease-spring-soft` 与时长 `--dur-press` / `--dur-spring`，组件按下压实、松手轻微回弹（力度 `--ui-press-scale*`），新增通用 `.ui-pressable`；减少动效下关闭 |

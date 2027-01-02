@@ -99,6 +99,12 @@
     --default-bezier-ios-end: cubic-bezier(.48, 1.23, .25, 1);
     --dur-fast: .18s;
     --dur: .26s;
+    /* 物理反馈：按下快压、松手带一点过冲回弹；用于 ui-kit 组件与 .ui-pressable */
+    --ease-press: cubic-bezier(.3, .72, .3, 1);
+    --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --ease-spring-soft: cubic-bezier(.25, 1.25, .45, 1);
+    --dur-press: .1s;
+    --dur-spring: .34s;
 
     /* ---------- 装饰层（风格化的入口） ---------- */
     --deco-image: none;          /* 背景纹理，可换成 svg/图片 URL */

@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#f7f7f4">
 <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/css/theme.css?v=20270102b">
+<link rel="stylesheet" href="/assets/css/theme.css?v=20270102c">
 <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
 <link rel="stylesheet" href="/assets/css/board.css?v=20261231a">
-<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261230a">
+<link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20270102a">
 <script src="/assets/js/page-nav.js?v=20270102b"></script>
 <style>
     /* 本页是设计规范库的展示页，布局与展示小样样式只放这里，不改公共组件外观 */
@@ -514,8 +514,27 @@
                             <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-motion="end">离开 · end</button>
                             <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-motion="ios-start">进度 · ios-start</button>
                             <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-motion="ios-end">回退 · ios-end</button>
+                            <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-motion="press">按下 · press</button>
+                            <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-motion="spring">回弹 · spring</button>
+                            <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-motion="spring-soft">轻回弹 · spring-soft</button>
                         </div>
-                        <p class="ui-note" style="margin:10px 0 0">时长 <code>--dur-fast</code> .18s（控件反馈）/ <code>--dur</code> .26s（弹层、大块入场）/ <code>--ui-width-duration</code> .5s（进度条）；<code>prefers-reduced-motion</code> 下全部关闭。</p>
+                        <p class="ui-note" style="margin:10px 0 0">时长 <code>--dur-fast</code> .18s（控件反馈）/ <code>--dur</code> .26s（弹层、大块入场）/ <code>--ui-width-duration</code> .5s（进度条）；物理反馈用 <code>--dur-press</code> .1s 与 <code>--dur-spring</code> .34s；<code>prefers-reduced-motion</code> 下全部关闭。</p>
+                    </div>
+                    <div class="ui-demo">
+                        <span class="ui-demo__label">物理反馈：按下压实，松手轻微回弹（只动 transform）</span>
+                        <div class="ui-cluster">
+                            <button class="ui-btn ui-btn--primary" type="button">主按钮</button>
+                            <button class="ui-btn ui-btn--secondary" type="button">次按钮</button>
+                            <button class="ui-icon-btn" type="button" aria-label="图标按钮">＋</button>
+                            <button class="ui-chip" type="button" aria-pressed="false">标签</button>
+                            <label class="ui-switch">
+                                <input type="checkbox" checked>
+                                <span class="ui-switch__track" aria-hidden="true"></span>
+                                <span>开关</span>
+                            </label>
+                            <label class="ui-check"><input type="checkbox" checked> 勾选</label>
+                        </div>
+                        <p class="ui-note" style="margin:10px 0 0">根曲线 <code>--ease-press</code> / <code>--ease-spring</code> / <code>--ease-spring-soft</code>；力度 <code>--ui-press-scale</code>、<code>--ui-press-scale-sm</code>、<code>--ui-press-scale-soft</code>；自定义可点元素可加 <code>.ui-pressable</code>。</p>
                     </div>
                 </section>
 
@@ -1320,7 +1339,16 @@
                         var key = btn.getAttribute('data-motion');
                         var dist = Math.max(0, motionTrack.clientWidth - motionDot.offsetWidth - 8);
                         motionToEnd = !motionToEnd;
-                        motionDot.style.transition = 'transform 800ms var(--default-bezier-' + key + ')';
+                        var motionCurves = {
+                            start: 'var(--default-bezier-start)',
+                            end: 'var(--default-bezier-end)',
+                            'ios-start': 'var(--default-bezier-ios-start)',
+                            'ios-end': 'var(--default-bezier-ios-end)',
+                            press: 'var(--ease-press)',
+                            spring: 'var(--ease-spring)',
+                            'spring-soft': 'var(--ease-spring-soft)'
+                        };
+                        motionDot.style.transition = 'transform 800ms ' + (motionCurves[key] || motionCurves.start);
                         motionDot.style.transform = 'translateX(' + (motionToEnd ? dist : 0) + 'px)';
                     });
                 });

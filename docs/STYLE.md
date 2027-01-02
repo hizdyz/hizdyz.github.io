@@ -59,7 +59,8 @@
 |---|---|---|
 | 进场 / 渐显 | `cubic-bezier(.22,.61,.36,1)` | 300–900ms |
 | 位移 / 划走 | `cubic-bezier(.36,.1,.25,1)` | 300–450ms |
-| 小反馈（按钮、hover） | `ease` | 150–200ms |
+| 小反馈（按钮、hover） | `var(--default-bezier-start)` / `end` | 180ms |
+| 按下 / 回弹（ui-kit 物理反馈） | `var(--ease-press)` / `var(--ease-spring)` | 100ms / 340ms |
 
 `linear` 只适合匀速循环的东西（进度条、呼吸灯），不适合内容出场。
 
