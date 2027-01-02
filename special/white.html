@@ -717,13 +717,28 @@ function qFromDev(aDeg, bDeg, gDeg) {
   const qy = [Math.cos(g), 0, Math.sin(g), 0];
   return qNorm(qMul(qMul(qz, qx), qy));
 }
+/* 绕世界竖直轴的旋转四元数 */
+function qRz(rad) { return [Math.cos(rad / 2), 0, 0, Math.sin(rad / 2)]; }
+function wrapPi(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+/* 世界航向：屏幕法线（设备 z 轴）在世界水平面的方位角，弯为 ±π 折叠前的单调角；
+   手机接近平放（法线接近竖直）时退回机身 y 轴的水平投影 */
+function worldHeadingOf(q) {
+  const w = q[0], x = q[1], y = q[2], z = q[3];
+  let vx = 2 * (x * z + w * y), vy = 2 * (y * z - w * x);
+  if (Math.hypot(vx, vy) < 0.35) {
+    vx = 2 * (x * y - w * z);
+    vy = 1 - 2 * (x * x + z * z);
+  }
+  return Math.atan2(vy, vx);
+}
 function clamp1(v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 function clampAbs(v, m) { return v < -m ? -m : v > m ? m : v; }
 
 /* 姿态状态 */
-let qRef = null;                 // 手机姿态中位：offset = log(qRef⁻¹·qRaw)
+let qRef = null;                 // 去掉世界偏航后的倾斜中位：offset = log(qRef⁻¹·qTilt)
 let qRawLatest = null;           // 最近一次手机融合姿态
-let off = [0, 0, 0];             // 内容偏移（rad）：[pitch, yaw, roll]
+let qTiltLatest = null;          // 去掉世界偏航后的手机姿态（用于 pitch / roll）
+let off = [0, 0, 0];             // 倾斜/拖动偏移（rad）：[pitch, dragYaw, roll]，弹簧回正
 let offV = [0, 0, 0];            // 回正弹簧角速度（rad/s）
 let offRate = [0, 0, 0];         // 偏移变化率低通（rad/s，仅用于显示前馈）
 let gyroSpeed = 0;               // 手机角速度低通 (°/s)
@@ -731,6 +746,10 @@ let qPhoneLast = null, gyroLastT = 0, attLastT = 0;
 let lastInput = -1e9, springing = true;
 let dragId = null, dragX = 0, dragY = 0, dragActive = false;
 const activePointers = new Set();
+/* 世界航向（偏航角 θ）：手机累计转过的世界偏航，左转为正；头部反向补偿，不回正 */
+let heading = 0;                 // rad
+let lastHead = 0;                // 上一帧屏幕方位角（用于跨 ±π 展开）
+let lastHeadYawCmd = 0, headYawRate = 0;
 
 /* 把归一化方向 (-1..1) 换算成官方 mouse 源用的指针位置（反推 mouseTargets 的公式） */
 function setAim(px, py) {
@@ -773,17 +792,27 @@ function onOrient(e) {
   qPhoneLast = qRaw; gyroLastT = now; qRawLatest = qRaw;
 
   if (!qRef) {
+    lastHead = worldHeadingOf(qRaw);
+    heading = 0;
+    qTiltLatest = qRaw;
     qRef = qRaw; off = [0, 0, 0]; offV = [0, 0, 0];
-  } else if (!dragActive && gyroSpeed > ATT.stopTh) {
-    /* 跟手：offset = log(qRef⁻¹·qRaw)，按轴限幅 */
-    const v = qLog(qNorm(qMul(qConj(qRef), qRaw)));
-    const m = ATT.maxDeg * Math.PI / 180;
-    off[0] = clampAbs(v[0], m);
-    off[1] = clampAbs(v[1], m);
-    off[2] = clampAbs(v[2], m);
-    offV = [0, 0, 0];
-    springing = false;
-    lastInput = now;
+  } else {
+    /* 1) 世界偏航 θ：累计屏幕方位角变化（跨 ±π 连续展开），世界锁定用，不回正 */
+    const hNow = worldHeadingOf(qRaw);
+    heading += wrapPi(hNow - lastHead);
+    lastHead = hNow;
+    /* 2) 去掉世界偏航后的姿态，只留俯仰 / 侧倾，用于倾斜跟随与弹簧回正 */
+    const qTilt = qNorm(qMul(qRz(-heading), qRaw));
+    qTiltLatest = qTilt;
+    if (!dragActive && gyroSpeed > ATT.stopTh) {
+      const v = qLog(qNorm(qMul(qConj(qRef), qTilt)));
+      const m = ATT.maxDeg * Math.PI / 180;
+      off[0] = clampAbs(v[0], m);
+      off[2] = clampAbs(v[2], m);
+      offV = [0, 0, 0];
+      springing = false;
+      lastInput = now;
+    }
   }
   if (!gyroActive) {
     gyroActive = true;
@@ -821,31 +850,46 @@ function attitudeLoop(now) {
   const kr = 1 - Math.exp(-elapsed / 0.05);
   for (let i = 0; i < 3; i++) offRate[i] += ((off[i] - prev[i]) / elapsed - offRate[i]) * kr;
 
-  if (qRawLatest) qRef = qNorm(qMul(qRawLatest, qExp([-off[0], -off[1], -off[2]])));
+  /* 帧末同步倾斜中位（只吸收 pitch / roll，不吸收世界偏航 θ） */
+  if (qTiltLatest) qRef = qNorm(qMul(qTiltLatest, qExp([-off[0], 0, -off[2]])));
 
   const R2D = 180 / Math.PI;
-  const yaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
-  /* 陀螺仪效果也作用在画面容器上（同一份 off / 同一个弹簧回正）：
-     盒子整体随倾角轻微 3D 倾斜，White 相对盒子的位置做视差偏移 */
+  const dragYaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
+  const thetaDeg = heading * R2D;
+
+  /* 盒子（设备锁定 / 随动）：固定在屏幕坐标系内，屏幕内不做航向反向补偿；
+     只保留俯仰 / 侧倾的轻微 3D 倾斜与画面上下视差，以及手指拖动的屏幕 yaw 反馈 */
   if (!reduceMotion && boxEl && glEl) {
-    boxEl.style.transform = 'rotateX(' + (pitch * 0.18).toFixed(3) + 'deg) rotateY(' + (yaw * 0.22).toFixed(3) + 'deg) rotateZ(' + (roll * 0.25).toFixed(3) + 'deg)';
-    glEl.style.transform = 'translate3d(' + (yaw * 0.55).toFixed(2) + 'px,' + (-pitch * 0.5).toFixed(2) + 'px,0)';
+    boxEl.style.transform = 'rotateX(' + (pitch * 0.18).toFixed(3) + 'deg) rotateY(' + (dragYaw * 0.22).toFixed(3) + 'deg) rotateZ(' + (roll * 0.25).toFixed(3) + 'deg)';
+    glEl.style.transform = 'translate3d(' + (dragYaw * 0.55).toFixed(2) + 'px,' + (-pitch * 0.5).toFixed(2) + 'px,0)';
   }
 
   if (w.settings.tracking.source !== 'mouse') {
     if (w.pinned && w.pinned.has('ParamAngleZ')) w.pinned.delete('ParamAngleZ');
     return;
   }
-  /* 官方 mouse 源还会对指针做 0.12s 一阶平滑，这里按偏移变化率加一点前馈提前量，避免发钝 */
-  const leadYaw = ATT.lead * offRate[1] * R2D / ATT.fullDeg;
+  /* White 头部（世界锁定）：屏幕内反向补偿 -θ，世界朝向保持锁定；
+     手指拖动仍叠加屏幕内 yaw（拖动松手后弹簧回正），平移/俯仰沿用 tilt 偏移 */
+  const headYawTarget = -thetaDeg + dragYaw;
+  const yawMaxDeg = (w.settings.head && w.settings.head.yawMax) || 37;
+  const dyaw = (headYawTarget - lastHeadYawCmd) / elapsed;
+  lastHeadYawCmd = headYawTarget;
+  headYawRate += (dyaw - headYawRate) * (1 - Math.exp(-elapsed / 0.05));
+  /* 官方 mouse 源还会对指针做 0.12s 一阶平滑，这里按变化率加一点前馈提前量，避免发钝 */
+  const leadYaw = ATT.lead * headYawRate / yawMaxDeg;
   const leadPitch = ATT.lead * offRate[0] * R2D / ATT.fullDeg;
-  setAim(yaw / ATT.fullDeg + leadYaw, pitch / ATT.fullDeg + leadPitch);
+  setAim(headYawTarget / yawMaxDeg + leadYaw, pitch / ATT.fullDeg + leadPitch);
   if (w.pinned) w.pinned.set('ParamAngleZ', clampAbs(roll, ATT.rollMaxDeg));
 }
 
 function recenterGyro() {
   off = [0, 0, 0]; offV = [0, 0, 0]; offRate = [0, 0, 0];
-  if (qRawLatest) qRef = qRawLatest;
+  heading = 0; lastHeadYawCmd = 0; headYawRate = 0;
+  if (qRawLatest) {
+    lastHead = worldHeadingOf(qRawLatest);
+    qTiltLatest = qRawLatest;
+    qRef = qRawLatest;
+  }
   springing = true;
 }
 
