@@ -16,7 +16,7 @@
         },
         materials: {
             path: '/pages/materials.html',
-            src: '/views/materials.html?v=20261231c',
+            src: '/views/materials.html?v=20270102a',
             title: '资料 · ZDYZ Unofficial',
             desc: '曾都一中非官方资料整理：真题、讲义、笔记。'
         },

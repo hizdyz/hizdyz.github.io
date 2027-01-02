@@ -9,7 +9,7 @@
 - 已上线内容：首页（倒计时 / 天气 / 通知 / 杂谈 / 入口，右上角有外观与主题入口）、通知、资料、失物、搜索、关于（含桌面版布局开关）、外观与主题页、杂谈页、404；**课表暂隐藏**（`pages/timetable.html` 保留，仅直接 URL 可进，底栏 / 首页瓦片 / 搜索入口已撤）
 - 特色页：
   - `scores.html` 成绩查询：查分 / 按班级（各科均分对比图 + 成绩表）/ 按组合 / 各科人数分布折线；`?exam=<id>` 复用为历史场次查分
-  - `history.html` 历史成绩：资料页查分卡右侧入口（桌面 2:1、手机叠放）→ 选场次 → `scores.html?exam=<id>`；`scores-ai.html` / `scores-ai-final.html` 是当前场次的 AI 赋分参考
+  - `history.html` 历史成绩：资料页顶部入口（查分卡片暂时注释，仅保留历史成绩盒子，单列）→ 选场次 → `scores.html?exam=<id>`；`scores-ai.html` / `scores-ai-final.html` 是当前场次的 AI 赋分参考
   - `exam-math-2026-12.html` 高三 12 月月考数学试题（4 页图片，不挂特效）
   - `tables.html` 表格下载（入口已从资料页撤掉，只有直链）
   - `essay.html` 杂谈正文（`?id=<id>`）；`special/fireworks.html`「夜空烟花 · 2027」纯享版（不挂主题，仅直达）；`special/white.html` White 故障信号（首页页脚「White」入口）

@@ -896,7 +896,7 @@ CSS 里只允许使用 `theme.css` 的变量，不写死颜色、圆角和字体
 | 桌面版布局开关 | `pages/about.html` | 关于页「布局」卡片：`ui-switch` + `window.zdyzLayout`，只在窄屏（物理屏宽 <600）显示，桌面宽度下整张卡片隐藏 |
 | 首页全屏公告卡 | `index.html` + `data/notice.json` | 单条公告、只弹一次（`zdyz.notice.seen`）；烟花模式下强制深色卡 |
 | 试卷图片页 | `pages/exam-math-2026-12.html` | 阅读优先，不挂特效、不引 `ui-kit.js` |
-| 特别入口卡 | `pages/materials.html` | `.score-entry` / `.history-entry`：渐变底 + 光晕 + 图标 + 文案 + 按钮；主题覆盖较多（默认 / 纸感 / 深色 / 雪景烟花），体量大且只此一页，保留页内实现 |
+| 特别入口卡 | `pages/materials.html` | `.score-entry` / `.history-entry`：渐变底 + 光晕 + 图标 + 文案 + 按钮；查分盒子暂时注释，只显示单列 `.history-entry`；主题覆盖较多，体量大且只此一页，保留页内实现 |
 | 首页入口瓦片 | `index.html` | `.grid` / `.tile`：图标 + 文字的快捷入口网格，首页专用 |
 | 余额 / 仓库 / 依赖 / 日志 | `pages/about.html` | 数据展示块，结构各异，未抽象 |
 | 小道消息折叠条 | `index.html` | `.rumor-btn` + `.rumor-list`：带计数的 warn 色折叠条，体量小且只此一处 |

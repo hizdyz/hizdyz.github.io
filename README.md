@@ -122,8 +122,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/timetable.html` | 课表（按班级，记住上次选择；**暂隐藏**：底栏、首页瓦片与搜索入口已撤，仅直接访问 URL 可进） | `schedule.json` |
 | `pages/materials.html` | 资料（按科目筛；单页壳视图，内容片段在 `views/materials.html`） | `materials.json` |
 | `pages/tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
-| `pages/scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；无 `?exam` 时打开最新归档场次，带 `?exam=<id>` 指定场次；不挂雪景/烟花） | `data/scores-history/`（GitHub Pages） |
-| `pages/history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
+| `pages/scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部查分卡片暂注释，仅保留历史成绩入口；无 `?exam` 时打开最新归档场次，带 `?exam=<id>` 指定场次；不挂雪景/烟花） | `data/scores-history/`（GitHub Pages） |
+| `pages/history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页顶部，查分卡片暂时注释） | `data/scores-history/index.json`（GitHub Pages） |
 | `pages/exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
 | `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载；单页壳视图） | `lost.json` |
 | `pages/search.html` | 全站搜索（通知/资料/失物；课表暂不参与；单页壳视图） | 通知 / 资料 / 失物三个文件 |
@@ -569,7 +569,7 @@ git add data/scores-history && git commit -m "data: 归档 12 月月考成绩" &
 
 #### 历史成绩（往期月考）
 
-资料页查分卡右侧的「历史成绩」入口 → `history.html`（选哪一场考试）→ `scores.html?exam=<id>`（页面与成绩查询完全一致：查分 / 按班级 / 按组合 / 分数分布）。
+资料页顶部「历史成绩」入口（查分卡片暂时注释，仅留历史成绩盒子）→ `history.html`（选哪一场考试）→ `scores.html?exam=<id>`（页面与成绩查询完全一致：查分 / 按班级 / 按组合 / 分数分布）。
 
 **成绩统一挂在 GitHub Pages（随主仓提交），不走 OSS**。GitHub Pages 国内访问可能较慢，所以列表页与历史查分页加载超过 4 秒仍未返回时，会把提示改为「加载较慢…请稍候」。目录：
 

@@ -201,7 +201,7 @@
         html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-sub { color: rgba(226, 236, 250, .68); }
         html[data-fx="on"]:is([data-fx-mode="fireworks"], [data-fx-mode="sky"]:not([data-sky-day="1"])) .se-go { background: rgba(255, 255, 255, .92); color: #17202c; }
 
-        /* 成绩入口行：手机上下排；≥640px 并排，当前查分占 2/3，历史成绩占 1/3 */
+        /* 成绩入口行：查分盒子暂时注释，只留历史成绩单列（恢复查分时把桌面列数改回 2fr / 1fr） */
     .score-entries {
         display: grid;
         grid-template-columns: 1fr;
@@ -290,7 +290,7 @@
 
     @media (min-width: 640px) {
         .score-entries {
-            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 10px;
             align-items: stretch;
         }
@@ -307,13 +307,9 @@
         .score-entries .score-entry .se-sub { font-size: 11px; margin-top: 2px; }
 
         .score-entries .history-entry {
-            padding: 14px 12px;
-            gap: 9px;
+            padding: 16px 18px;
+            gap: 12px;
         }
-
-        .score-entries .history-entry .he-ico { width: 34px; height: 34px; border-radius: 10px; }
-        .score-entries .history-entry .he-title { font-size: 15px; }
-        .score-entries .history-entry .he-go { display: none; }
     }
 
     /* 纸感（ink）：查分卡片跟着纸面走，深色蓝渐变换成纸色，文字/描边用主题 token */
@@ -395,6 +391,8 @@
         </div>
 
         <div class="score-entries">
+            <!-- 查分盒子暂时隐藏：12 月月考已归档为历史成绩，先只保留历史成绩入口。
+                 恢复时取消注释，并把下方 .score-entries 改回两列（2fr / 1fr）。
             <a class="score-entry" href="/pages/scores.html">
                 <span class="se-clip" aria-hidden="true">
                     <span class="se-bg"></span>
@@ -413,6 +411,7 @@
                 </span>
                 <span class="se-go">去查分 →</span>
             </a>
+            -->
 
             <a class="history-entry" href="/pages/history.html">
                 <span class="he-ico" aria-hidden="true">
