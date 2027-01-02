@@ -28,7 +28,7 @@
         },
         search: {
             path: '/pages/search.html',
-            src: '/views/search.html?v=20261231b',
+            src: '/views/search.html?v=20270102a',
             title: '搜索 · ZDYZ Unofficial',
             desc: '曾都一中非官方搜索：通知、资料、失物。'
         }
