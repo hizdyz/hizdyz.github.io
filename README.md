@@ -80,10 +80,13 @@
 | 天空 `sky` | `sky, default` | 仅带 `sky` 的页面，且运行时支持 WebGL2；带毛玻璃 |
 
 - **页面侧声明 data tag**（`<html data-theme-tags="…">` 或统一 meta）：列出该页接受的主题 tag，如首页 `default ink snow fireworks sky`，查分页 `default ink`（非通用页只列通用主题），`special/` 演示页不参与主题。`default` 必须出现在每个页面的列表里。
-- **解析**：读出页面 data tag → 拿用户当前选择的主题的 tag 列表按顺序逐个检查：先查列表第一项（主主题），页面不接受就继续查下一项，直到某个 tag 页面接受，就用它对应的主题；全部拒绝时兜底 `default`。例如查分页 data tag 为 `default ink`，用户选雪景：检查 `snow` 被拒绝 → 检查回退项 `default` 被接受 → 该页使用默认主题，雪景不生效、回退到默认，但**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到支持的页面自动恢复。主题页里对当前页不可用的主题置灰并给出原因（或隐藏，待定）。
-- **其他约定**：tag 用固定枚举（不要自由字符串）；SPA 四页按 `body[data-page]` / 视图重算并在切页时重解析；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 需运行时判断；毛玻璃能力独立于风格，数据密集页可关闭减少卡顿；现在分散的 `theme` / `zdyz.fx` / `zdyz.fx.mode` 计划收敛成一个外观状态（保留旧键迁移）；补一个校验脚本检查 tag 枚举、每个主题列表以 `default` 收尾、每个页面 data tag 含 `default`。
-- **已定**：默认与纸感都是通用主题，`plain` 页（查分、成绩、历史、试卷、表格等）的 data tag 允许全部通用主题（`default ink`）；纸感不需要在界面上标注或向用户解释「为什么通用 / 为什么不通用」。
-- **待拍板**：① 不可用主题在主题页置灰还是隐藏；② 是否把三处存储键收敛为 `zdyz.appearance`。
+- **解析**：读出页面 data tag → 拿用户当前选择的主题的 tag 列表按顺序逐个检查：先查列表第一项（主主题），页面不接受就继续查下一项，直到某个 tag 页面接受，就用它对应的主题；全部拒绝时兜底 `default`。例如查分页 data tag 为 `default ink`，用户选雪景：检查 `snow` 被拒绝 → 检查回退项 `default` 被接受 → 该页使用默认主题，雪景不生效、回退到默认，但**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到支持的页面自动恢复。主题页里**所有主题都可选**，不置灰、不隐藏；当前页会回退的主题最多给一句提示（说明会临时回退为默认）。
+- **其他约定**：tag 用固定枚举（不要自由字符串）；SPA 四页按 `body[data-page]` / 视图重算并在切页时重解析；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 需运行时判断；毛玻璃能力独立于风格，数据密集页可关闭减少卡顿；`theme` / `zdyz.fx` / `zdyz.fx.mode` 合并为 `zdyz.appearance`（带旧键迁移）；补一个校验脚本检查 tag 枚举、每个主题列表以 `default` 收尾、每个页面 data tag 含 `default`。
+- **已定**：
+  - 默认与纸感都是通用主题，`plain` 页（查分、成绩、历史、试卷、表格等）的 data tag 允许全部通用主题（`default ink`）；纸感不需要在界面上标注或向用户解释「为什么通用 / 为什么不通用」。
+  - 主题页全部主题可选，不置灰 / 不隐藏；页面不支持时最多提示会回退。
+  - 分散的 `theme` / `zdyz.fx` / `zdyz.fx.mode` 存储键合并为 `zdyz.appearance`，**必须带旧键迁移**（首次读取时从旧键取值并写回，迁移成功后保留或清理旧键要兼容回退）。
+  - **烟花主题的默认暗色**：烟花固定夜间（深色 token + `color-scheme: dark`，不跟系统浅色）是该主题自身行为；命中 `fireworks` tag 时保持默认暗色，只有回退到 `default` 时才恢复该页正常的亮暗规则（跟随系统），回退逻辑和存储迁移都不能把烟花的默认暗色弄丢。
 
 ### 五分钟上手
 
