@@ -65,9 +65,9 @@
 - 文案、图标、无障碍与层级（z-index）同样按设计规范库来：标题写清「什么事 + 什么时候」、图标用 `ui-icon` 内联 SVG、不新建 z-index 数字。
 - 改完照旧跑下面的校验（至少 `check-css.mjs` 与 `check-contrast.mjs`）。
 
-### 主题 tag / 页面能力（规划，暂未实现）
+### 主题 tag / 页面能力
 
-> 讨论稿：目标是把「哪些主题能在哪些页面上用」从隐式约定（页面有没有引 `fx-auto.js` / `fx.css` / 毛玻璃结构）变成显式数据，由统一解析器决定。
+> 把「哪些主题能在哪些页面上用」从隐式约定变成显式数据，由 `assets/js/page-nav.js` 的统一解析器在 `<head>` 早期决定；页面不支持的选项仍可选，只在主题页提示会临时回退。
 
 - **主题侧声明有序 tag 列表**：第一项是主主题，后面的项是回退项，按顺序取第一个页面接受的。
 
@@ -79,9 +79,9 @@
 | 烟花 `fireworks` | `fireworks, default` | 仅带 `fireworks` 的页面；固定夜间 |
 | 天空 `sky` | `sky, default` | 仅带 `sky` 的页面，且运行时支持 WebGL2；带毛玻璃 |
 
-- **页面侧声明 data tag**（`<html data-theme-tags="…">` 或统一 meta）：列出该页接受的主题 tag，如首页 `default ink snow fireworks sky`，查分页 `default ink`（非通用页只列通用主题），`special/` 演示页不参与主题。`default` 必须出现在每个页面的列表里。
-- **解析**：读出页面 data tag → 拿用户当前选择的主题的 tag 列表按顺序逐个检查：先查列表第一项（主主题），页面不接受就继续查下一项，直到某个 tag 页面接受，就用它对应的主题；全部拒绝时兜底 `default`。例如查分页 data tag 为 `default ink`，用户选雪景：检查 `snow` 被拒绝 → 检查回退项 `default` 被接受 → 该页使用默认主题，雪景不生效、回退到默认，但**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到支持的页面自动恢复。主题页里**所有主题都可选**，不置灰、不隐藏；当前页会回退的主题最多给一句提示（说明会临时回退为默认）。
-- **其他约定**：tag 用固定枚举（不要自由字符串）；SPA 四页按 `body[data-page]` / 视图重算并在切页时重解析；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 需运行时判断；毛玻璃能力独立于风格，数据密集页可关闭减少卡顿；`theme` / `zdyz.fx` / `zdyz.fx.mode` 合并为 `zdyz.appearance`（带旧键迁移）；补一个校验脚本检查 tag 枚举、每个主题列表以 `default` 收尾、每个页面 data tag 含 `default`。
+- **页面侧声明 data tag**（`<html data-theme-tags="…">`，引入 `page-nav.js` 的页面都要写）：列出该页接受的主题 tag，如首页 `default ink snow fireworks sky`，查分页 `default ink`（非通用页只列通用主题），文件名不带 `page-nav.js` 的独立页不参与主题。`default` 必须出现在每个页面的列表里。
+- **解析**（`window.zdyzAppearance` 提供 `current() / resolve() / setStyle() / refresh()`）：读出页面 data tag → 拿用户当前选择的主题的 tag 列表按顺序逐个检查：先查列表第一项（主主题），页面不接受就继续查下一项，直到某个 tag 页面接受，就用它对应的主题；全部拒绝时兜底 `default`。例如查分页 data tag 为 `default ink`，用户选雪景：检查 `snow` 被拒绝 → 检查回退项 `default` 被接受 → 该页使用默认主题，雪景不生效、回退到默认，但**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到支持的页面自动恢复。主题页里**所有主题都可选**，不置灰、不隐藏；当前页会回退的主题最多给一句提示（说明会临时回退为默认）。
+- **其他约定**：tag 用固定枚举（不要自由字符串）；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` / `data-dark` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 在解析器里运行时判断（不满足时按回退处理）；SPA 四页共用外壳（视图都支持全部主题），切页时调用 `zdyzAppearance.refresh()` 重算；`theme` / `zdyz.fx` / `zdyz.fx.mode` 已合并为 `zdyz.appearance`（JSON `{ style }`，首次读取自动迁移旧键，并继续镜像写旧键兼容旧缓存）；`scripts/validate-data.mjs` 已加校验：`THEME_TAGS` 枚举、主主题在首项、`default` 收尾、页面 `data-theme-tags` 合法且含 `default`、声明 fx tag 的页面必须引 `fx.css`。
 - **已定**：
   - 默认与纸感都是通用主题，`plain` 页（查分、成绩、历史、试卷、表格等）的 data tag 允许全部通用主题（`default ink`）；纸感不需要在界面上标注或向用户解释「为什么通用 / 为什么不通用」。
   - 主题页全部主题可选，不置灰 / 不隐藏；页面不支持时最多提示会回退。

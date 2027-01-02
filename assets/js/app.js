@@ -158,6 +158,8 @@
         currentEntry = entry;
 
         document.body.setAttribute('data-page', id);
+        /* 切视图时按当前页能力重算一次主题（主题 tag 解析器在 page-nav.js） */
+        if (window.zdyzAppearance && window.zdyzAppearance.refresh) window.zdyzAppearance.refresh();
         document.body.style.overflow = '';
         applyMeta(id);
         setActiveTab(id);

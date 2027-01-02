@@ -4,7 +4,7 @@
  * 用法：node scripts/validate-data.mjs
  * 有 error 时退出码 1，GitHub Actions 会拦下。
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -296,6 +296,62 @@ try {
   privacyCheck('notice', d);
 } catch (e) {
   err(`data/notice.json 解析失败：${e.message}`);
+}
+
+/* ---------------- 主题 tag / 页面能力 ---------------- */
+try {
+  const THEME_ENUM = ['default', 'ink', 'snow', 'fireworks', 'sky'];
+  const FX_TAGS = ['snow', 'fireworks', 'sky'];
+  const navSrc = readFileSync(join(root, 'assets/js/page-nav.js'), 'utf8');
+  const block = navSrc.match(/var THEME_TAGS = \{([\s\S]*?)\n\s*\};/);
+  if (!block) {
+    err('page-nav.js 里找不到 THEME_TAGS 定义');
+  } else {
+    const found = {};
+    const re = /(\w+)\s*:\s*\[([^\]]*)\]/g;
+    let m;
+    while ((m = re.exec(block[1]))) {
+      found[m[1]] = m[2].split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+    }
+    THEME_ENUM.forEach((name) => {
+      const list = found[name];
+      if (!list) { err(`THEME_TAGS 缺少主题 ${name}`); return; }
+      if (list[0] !== name) err(`THEME_TAGS.${name} 的第一项必须是主主题 ${name}`);
+      if (list[list.length - 1] !== 'default') err(`THEME_TAGS.${name} 最后一项必须是回退项 default`);
+      list.forEach((t) => { if (!THEME_ENUM.includes(t)) err(`THEME_TAGS.${name} 含有非法 tag：${t}`); });
+      if (list.length !== new Set(list).size) err(`THEME_TAGS.${name} 有重复 tag`);
+    });
+    Object.keys(found).forEach((name) => { if (!THEME_ENUM.includes(name)) err(`THEME_TAGS 含有非法主题：${name}`); });
+  }
+
+  const htmlFiles = [];
+  (function walk(dir) {
+    readdirSync(dir, { withFileTypes: true }).forEach((d) => {
+      if (d.name === '.git' || d.name === 'node_modules') return;
+      const full = join(dir, d.name);
+      if (d.isDirectory()) walk(full);
+      else if (d.name.endsWith('.html')) htmlFiles.push(full);
+    });
+  })(root);
+
+  htmlFiles.forEach((full) => {
+    const rel = full.slice(root.length + 1);
+    const html = readFileSync(full, 'utf8');
+    const open = html.match(/<html\b[^>]*>/);
+    const declared = open && open[0].match(/data-theme-tags="([^"]*)"/);
+    const hasNav = /page-nav\.js/.test(html);
+    if (!hasNav) return;
+    if (!declared) { err(`${rel} 引入了 page-nav.js 但 <html> 没写 data-theme-tags`); return; }
+    const tags = declared[1].trim().split(/\s+/).filter(Boolean);
+    if (!tags.includes('default')) err(`${rel} 的 data-theme-tags 必须包含 default`);
+    tags.forEach((t) => { if (!THEME_ENUM.includes(t)) err(`${rel} 的 data-theme-tags 含非法 tag：${t}`); });
+    if (tags.length !== new Set(tags).size) err(`${rel} 的 data-theme-tags 有重复`);
+    if (tags.some((t) => FX_TAGS.includes(t)) && !/fx\.css/.test(html)) {
+      err(`${rel} 声明了雪景 / 烟花 / 天空 tag，但没有引入 fx.css`);
+    }
+  });
+} catch (e) {
+  err(`主题 tag 校验失败：${e.message}`);
 }
 
 /* ---------------- 输出 ---------------- */

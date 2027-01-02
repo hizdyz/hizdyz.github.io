@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme-tags="default ink snow fireworks sky">
 
 <head>
     <meta charset="utf-8">
@@ -9,12 +9,12 @@
     <meta name="theme-color" content="#f7f7f4">
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Ctext x='32' y='42' font-size='26' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/assets/css/theme.css?v=20261231a">
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20270102a">
     <link rel="stylesheet" href="/assets/css/base.css?v=20261228a">
     <link rel="stylesheet" href="/assets/css/fx.css?v=20261231a">
     <link rel="stylesheet" href="/assets/css/board.css?v=20261231a">
     <link rel="stylesheet" href="/ui-kit/ui-kit.css?v=20261230a">
-    <script src="/assets/js/page-nav.js?v=20261231a"></script>
+    <script src="/assets/js/page-nav.js?v=20270102a"></script>
     <script src="/ui-kit/ui-kit.js?v=20261230a" defer></script>
     <style>
         /* 本页只放预览页与调控弹层的布局，控件外观都在 ui-kit */
@@ -79,6 +79,13 @@
 
         #styleRow { display: flex; width: 100%; }
         #styleRow .ui-segmented__item { flex: 1 1 0; text-align: center; }
+
+        .theme-fallback {
+            margin: 8px 0 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--warn);
+        }
 
         .snow-head {
             display: flex;
@@ -199,6 +206,7 @@
                         <button class="ui-segmented__item" type="button" data-style="fireworks" aria-pressed="false">烟花</button>
                         <button class="ui-segmented__item" type="button" data-style="sky" aria-pressed="false">天空</button>
                     </div>
+                    <p class="theme-fallback" id="styleFallback" hidden></p>
                 </div>
 
                 <div class="theme-group" id="accentBox">
@@ -269,18 +277,11 @@
             'use strict';
             const root = document.documentElement;
 
-            function readTheme() {
-                try { return localStorage.getItem('theme') || 'default'; } catch (e) { return 'default'; }
-            }
+            const STYLE_NAMES = { default: '默认', ink: '纸感', snow: '雪景', fireworks: '烟花', sky: '天空' };
 
-            /* 雪景 / 烟花 / 天空：和 page-nav.js 的 readFx 同一套规则（含 12-31、1-1 默认烟花） */
-            function readFx() {
-                if (window.zdyzFxRead) return window.zdyzFxRead();
-                try {
-                    const raw = localStorage.getItem('zdyz.fx.mode');
-                    const mode = raw === 'fireworks' || raw === 'sky' ? raw : 'snow';
-                    return { on: localStorage.getItem('zdyz.fx') === 'on', mode: mode };
-                } catch (e) { return { on: false, mode: 'snow' }; }
+            function currentAppearance() {
+                if (window.zdyzAppearance) return window.zdyzAppearance.current();
+                return { selected: 'default', effective: 'default', ok: true, reason: '' };
             }
 
             const row = document.getElementById('styleRow');
@@ -543,8 +544,8 @@
             if (snowInput) snowInput.addEventListener('input', () => setLevel(snowInput.value));
 
             function paint() {
-                const fx = readFx();
-                const name = fx.on ? fx.mode : readTheme();
+                const st = currentAppearance();
+                const name = st.selected;
                 row.querySelectorAll('button[data-style]').forEach((b) => {
                     const on = b.dataset.style === name;
                     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -556,28 +557,31 @@
                 if (skyCard && name === 'sky') paintSky();
                 if (accentCard) accentCard.hidden = name !== 'default';
                 paintAccent();
+
+                /* 主题全部可选，只在当前页会回退时给一句提示 */
+                const fb = document.getElementById('styleFallback');
+                if (fb) {
+                    const show = !st.ok;
+                    fb.hidden = !show;
+                    if (show) {
+                        fb.textContent = (st.reason || '当前页不支持该主题') +
+                            '，' + (STYLE_NAMES[name] || name) + '主题已在当前页临时回退为默认主题；设置会保留，回到支持的页面自动恢复。';
+                    }
+                }
             }
 
             row.querySelectorAll('button[data-style]').forEach((b) => {
                 b.addEventListener('click', () => {
                     const name = b.dataset.style;
-                    const prevFx = readFx();
-
-                    /* 五种风格互斥：雪景 / 烟花 / 天空 = 默认主题 + 对应特效；纸感 = 纸感 + 无特效 */
-                    const theme = name === 'ink' ? 'ink' : 'default';
+                    const prev = currentAppearance();
+                    const prevFx = prev.effective === 'snow' || prev.effective === 'fireworks' || prev.effective === 'sky';
                     const fxOn = name === 'snow' || name === 'fireworks' || name === 'sky';
-                    const mode = name === 'snow' ? 'snow' : name === 'fireworks' ? 'fireworks' : name === 'sky' ? 'sky' : null;
 
-                    if (theme === 'default') root.removeAttribute('data-theme');
-                    else root.setAttribute('data-theme', theme);
-                    try {
-                        localStorage.setItem('theme', theme);
-                        localStorage.setItem('zdyz.fx', fxOn ? 'on' : 'off');
-                        if (mode) localStorage.setItem('zdyz.fx.mode', mode);
-                    } catch (e) { }
+                    /* 五种风格互斥：写入 zdyz.appearance（同时镜像旧键供旧缓存兼容） */
+                    if (window.zdyzAppearance) window.zdyzAppearance.setStyle(name);
 
                     /* 特效背景层在加载时挂载，涉及雪景 / 烟花 / 天空的切换直接刷新页面预览 */
-                    if (fxOn || prevFx.on) { location.reload(); return; }
+                    if (fxOn || prevFx) { location.reload(); return; }
                     paint();
                 });
             });

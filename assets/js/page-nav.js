@@ -46,28 +46,35 @@
         } catch (e) { }
     })();
 
-    /* ---------- 主题：尽早套用，避免闪烁 ---------- */
+    /* ---------- 外观 / 主题：尽早套用，避免闪烁 ----------
+       主题带有序 tag 列表（主主题在前，回退项在后），页面用 data-theme-tags 声明接受的 tag。
+       解析时按主题 tag 顺序检查，取第一个页面接受且环境支持的 tag；都不接受就回退 default。
+       存储统一到 zdyz.appearance，读取时自动迁移旧的 theme / zdyz.fx / zdyz.fx.mode。 */
     (function () {
-        try {
-            var t = localStorage.getItem('theme');
-            try {
-                var q = new URLSearchParams(location.search).get('theme');
-                if (q === 'ink' || q === 'default') t = q;      // 方便调试/分享
-            } catch (e) { }
-            if (t === 'ink') root.setAttribute('data-theme', 'ink');
-            else if (t && t !== 'default') localStorage.removeItem('theme');
-        } catch (e) { }
+        var STYLE_KEY = 'zdyz.appearance';
+        var STYLES = ['default', 'ink', 'snow', 'fireworks', 'sky'];
+        var THEME_TAGS = {
+            default: ['default'],
+            ink: ['ink', 'default'],
+            snow: ['snow', 'default'],
+            fireworks: ['fireworks', 'default'],
+            sky: ['sky', 'default']
+        };
+        var FX_TAGS = { snow: 1, fireworks: 1, sky: 1 };
 
-        /* 主题色：默认主题 / 雪景下可换，纸感由 CSS 忽略；不存就在这里也能用 ?accent= 预览 */
-        var ACCENTS = ['blue', 'cyan', 'green', 'orange', 'purple', 'pink'];
-        var accent = 'blue';
-        try { accent = localStorage.getItem('zdyz.accent') || 'blue'; } catch (e) { }
-        try {
-            var aq = new URLSearchParams(location.search).get('accent');
-            if (aq && ACCENTS.indexOf(aq) >= 0) accent = aq;
-        } catch (e) { }
-        if (ACCENTS.indexOf(accent) < 0) accent = 'blue';
-        root.setAttribute('data-accent', accent);
+        var rawTags = root.getAttribute('data-theme-tags') || 'default';
+        var pageTags = rawTags.trim().split(/\s+/).filter(Boolean);
+        if (pageTags.indexOf('default') < 0) pageTags.push('default');
+
+        var webgl2 = null;
+        function hasWebGL2() {
+            if (webgl2 !== null) return webgl2;
+            try {
+                var c = document.createElement('canvas');
+                webgl2 = !!(window.WebGL2RenderingContext && (c.getContext('webgl2') || c.getContext('experimental-webgl2')));
+            } catch (e) { webgl2 = false; }
+            return webgl2;
+        }
 
         /* 天空主题的亮暗：按曾都一中的日出日落算（与 sky.js 同一套公式），不跟系统。
            首屏先写 data-sky-day，避免白天先闪一下深色；手动调过时间就按存的时间算。 */
@@ -104,53 +111,198 @@
             return time >= (noon - 4 * H) && time < (noon + 4 * H);
         }
 
-        /* 季节特效（雪景 / 烟花）：首屏就写好 html 属性，避免毛玻璃闪一下。
-           zdyz.fx = on/off；zdyz.fx.mode = snow/fireworks/sky（没写按 snow）。
-           没选过时，12-31 和 1-1（东八区）默认开启烟花；只在引入 fx.css 的页面生效（禁用页保持原样）。 */
-        function readFx() {
-            var on = false, mode = 'snow', set = false;
+        function readJsonStyle() {
             try {
-                var v = localStorage.getItem('zdyz.fx');
-                if (v === 'on') { on = true; set = true; }
-                else if (v === 'off') { on = false; set = true; }
-                var m = localStorage.getItem('zdyz.fx.mode');
-                if (m === 'fireworks' || m === 'snow' || m === 'sky') mode = m;
+                var raw = localStorage.getItem(STYLE_KEY);
+                if (!raw) return null;
+                var o = JSON.parse(raw);
+                var st = typeof o === 'string' ? o : (o && o.style);
+                return STYLES.indexOf(st) >= 0 ? st : null;
+            } catch (e) { return null; }
+        }
+
+        function mirrorLegacy(style) {
+            try {
+                localStorage.setItem('theme', style === 'ink' ? 'ink' : 'default');
+                localStorage.setItem('zdyz.fx', FX_TAGS[style] ? 'on' : 'off');
+                if (FX_TAGS[style]) localStorage.setItem('zdyz.fx.mode', style);
             } catch (e) { }
-            var fq = null, fq2 = null;
+        }
+
+        /* 旧键迁移：theme + zdyz.fx + zdyz.fx.mode → zdyz.appearance；
+           没有旧键返回 null（未选择，走季节默认，不写存储） */
+        function migrateLegacy() {
+            try {
+                var th = localStorage.getItem('theme');
+                var fx = localStorage.getItem('zdyz.fx');
+                var mode = localStorage.getItem('zdyz.fx.mode');
+                if (th === null && fx === null && mode === null) return null;
+                var style;
+                if (fx === 'on') style = (mode === 'fireworks' || mode === 'sky') ? mode : 'snow';
+                else if (th === 'ink') style = 'ink';
+                else style = 'default';
+                writeStyle(style, true);
+                return style;
+            } catch (e) { return null; }
+        }
+
+        function storedStyle() {
+            return readJsonStyle() || migrateLegacy();
+        }
+
+        function writeStyle(style, quiet) {
+            if (STYLES.indexOf(style) < 0) style = 'default';
+            try { localStorage.setItem(STYLE_KEY, JSON.stringify({ style: style })); } catch (e) { }
+            mirrorLegacy(style);
+            if (!quiet) queryOverride = null;
+        }
+
+        function seasonalStyle() {
+            try {
+                var day = '';
+                try {
+                    day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+                } catch (e) {
+                    day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+                }
+                if (/-12-31$/.test(day) || /-01-01$/.test(day)) return 'fireworks';
+            } catch (e) { }
+            return 'default';
+        }
+
+        /* 调试参数：?theme=ink|default、?fx=snow|fireworks|sky|1|0、?fxmode=… */
+        function queryStyle() {
+            var out = null;
             try {
                 var sp = new URLSearchParams(location.search);
-                fq = sp.get('fx'); fq2 = sp.get('fxmode');
+                var q = sp.get('theme');
+                if (q === 'ink' || q === 'default') out = q;
+                var fq = sp.get('fx'), fq2 = sp.get('fxmode');
+                if (fq === '1' || fq === 'on') {
+                    var cur = out || storedStyle();
+                    out = FX_TAGS[cur] ? cur : 'snow';
+                } else if (fq === '0' || fq === 'off') {
+                    var cur2 = out || storedStyle();
+                    out = cur2 === 'ink' ? 'ink' : 'default';
+                } else if (fq === 'snow' || fq === 'fireworks' || fq === 'sky') out = fq;
+                if (fq2 === 'snow' || fq2 === 'fireworks' || fq2 === 'sky') out = fq2;
             } catch (e) { }
-            if (fq === '1' || fq === 'on') { on = true; set = true; }
-            else if (fq === '0' || fq === 'off') { on = false; set = true; }
-            else if (fq === 'snow' || fq === 'fireworks' || fq === 'sky') { on = true; set = true; mode = fq; }
-            if (fq2 === 'snow' || fq2 === 'fireworks' || fq2 === 'sky') { mode = fq2; if (!set) { on = true; set = true; } }
-            if (!set) {
-                var th = 'default';
-                try { th = localStorage.getItem('theme') || 'default'; } catch (e) { }
-                if (th !== 'ink') {
-                    var day = '';
-                    try {
-                        day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
-                    } catch (e) {
-                        day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-                    }
-                    if (/-12-31$/.test(day) || /-01-01$/.test(day)) { on = true; mode = 'fireworks'; }
+            return out;
+        }
+        var queryOverride = queryStyle();
+
+        function selectedStyle() {
+            if (queryOverride) return queryOverride;
+            return storedStyle() || seasonalStyle();
+        }
+
+        function tagRuntimeOk(tag) {
+            if (FX_TAGS[tag] && reduce) return false;
+            if (tag === 'sky' && !hasWebGL2()) return false;
+            return true;
+        }
+
+        function fallbackReason(primary) {
+            if (pageTags.indexOf(primary) >= 0) {
+                if (primary === 'sky' && !hasWebGL2()) return '当前环境不支持 WebGL2';
+                if (FX_TAGS[primary] && reduce) return '系统开启了「减少动态效果」';
+            }
+            return '当前页不支持该主题';
+        }
+
+        function resolveStyle(style) {
+            var tags = THEME_TAGS[style] || THEME_TAGS.default;
+            var primary = tags[0];
+            for (var i = 0; i < tags.length; i++) {
+                var t = tags[i];
+                if (pageTags.indexOf(t) >= 0 && tagRuntimeOk(t)) {
+                    return {
+                        style: style, selected: style, tag: t, resolved: t, effective: t,
+                        ok: i === 0, fallback: t !== style,
+                        reason: i === 0 ? '' : fallbackReason(primary)
+                    };
                 }
             }
-            return { on: on, mode: mode };
+            return {
+                style: style, selected: style, tag: 'default', resolved: 'default', effective: 'default',
+                ok: false, fallback: style !== 'default', reason: fallbackReason(primary)
+            };
         }
-        window.zdyzFxRead = readFx;
-        var fcfg = readFx();
-        window.zdyzFxNow = fcfg;
-        try {
-            if (fcfg.on && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-                document.querySelector('link[href*="fx.css"]')) {
+
+        function applyAppearance() {
+            var style = selectedStyle();
+            var res = resolveStyle(style);
+            if (res.tag === 'ink') root.setAttribute('data-theme', 'ink');
+            else root.removeAttribute('data-theme');
+            if (FX_TAGS[res.tag]) {
                 root.setAttribute('data-fx', 'on');
-                if (fcfg.mode === 'fireworks' || fcfg.mode === 'sky') root.setAttribute('data-fx-mode', fcfg.mode);
-                if (fcfg.mode === 'sky') root.setAttribute('data-sky-day', skyDayNow() ? '1' : '0');
+                if (res.tag === 'snow') root.removeAttribute('data-fx-mode');
+                else root.setAttribute('data-fx-mode', res.tag);
+                if (res.tag === 'sky') root.setAttribute('data-sky-day', skyDayNow() ? '1' : '0');
+            } else {
+                root.removeAttribute('data-fx');
+                root.removeAttribute('data-fx-mode');
+                root.removeAttribute('data-sky-day');
             }
+            /* 烟花主题固定夜间暗色：不跟系统，回退到 default 也保持暗色 */
+            if (style === 'fireworks') root.setAttribute('data-dark', '1');
+            else root.removeAttribute('data-dark');
+            root.setAttribute('data-resolved-theme', res.tag);
+            return res;
+        }
+
+        function readFx() {
+            var res = resolveStyle(selectedStyle());
+            var on = !!FX_TAGS[res.tag];
+            return { on: on, mode: on ? res.tag : 'snow' };
+        }
+
+        function applyAll() {
+            var res = applyAppearance();
+            window.zdyzFxNow = readFx();
+            return res;
+        }
+
+        window.zdyzFxRead = readFx;
+        var lastRes = applyAll();
+
+        window.zdyzAppearance = {
+            STYLE_KEY: STYLE_KEY,
+            STYLES: STYLES.slice(),
+            THEME_TAGS: THEME_TAGS,
+            pageTags: pageTags.slice(),
+            stored: storedStyle,
+            current: function () {
+                var style = selectedStyle();
+                var res = resolveStyle(style);
+                res.selected = style;
+                res.effective = res.tag;
+                res.mode = FX_TAGS[res.tag] ? res.tag : null;
+                return res;
+            },
+            resolve: resolveStyle,
+            setStyle: function (style) {
+                writeStyle(style);
+                lastRes = applyAll();
+                return lastRes;
+            },
+            refresh: function () {
+                lastRes = applyAll();
+                return lastRes;
+            }
+        };
+
+        /* ---------- 主题色 ----------
+           默认主题 / 雪景下可换，纸感由 CSS 忽略；不存在这里也能用 ?accent= 预览 */
+        var ACCENTS = ['blue', 'cyan', 'green', 'orange', 'purple', 'pink'];
+        var accent = 'blue';
+        try { accent = localStorage.getItem('zdyz.accent') || 'blue'; } catch (e) { }
+        try {
+            var aq = new URLSearchParams(location.search).get('accent');
+            if (aq && ACCENTS.indexOf(aq) >= 0) accent = aq;
         } catch (e) { }
+        if (ACCENTS.indexOf(accent) < 0) accent = 'blue';
+        root.setAttribute('data-accent', accent);
     })();
 
     function currentFile() {

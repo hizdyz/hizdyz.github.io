@@ -164,27 +164,27 @@ html[data-theme="ink"] {
    默认蓝不写 data-accent 即可；6 个值：blue / cyan / green / orange / purple / pink */
 /* 浅色主题：--accent 仍是取样亮色（色块/图表/按钮填充所见即所得），
    文字统一走 --accent-ink（加深版，取样亮色在白底只有 1.7–3.7:1，不能直接当正文） */
-html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) {
+html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) {
     --accent: var(--palette-cyan);
     --accent-ink: #0b7286;
     --accent-soft: rgba(52, 211, 251, .14);
 }
-html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) {
+html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) {
     --accent: var(--palette-green);
     --accent-ink: #157a36;
     --accent-soft: rgba(49, 208, 89, .14);
 }
-html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) {
+html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) {
     --accent: var(--palette-orange);
     --accent-ink: #ad4c0a;
     --accent-soft: rgba(255, 145, 45, .14);
 }
-html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) {
+html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) {
     --accent: var(--palette-purple);
     --accent-ink: #7c3fd6;
     --accent-soft: rgba(216, 50, 238, .12);
 }
-html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) {
+html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) {
     --accent: var(--palette-pink);
     --accent-ink: #c51b56;
     --accent-soft: rgba(255, 52, 91, .12);
@@ -246,6 +246,7 @@ html[data-fx="on"] :is(
 /* ---------- 夜空烟花（data-fx-mode=fireworks） ----------
    夜空是深色，内容层统一用深色毛玻璃（同雪景深色玻璃那套值），不跟系统浅色；
    模糊度比雪景低（--fx-blur 6px / 桌面 10px），让烟花的光透得过卡片 */
+html[data-dark="1"],
 html[data-fx="on"][data-fx-mode="fireworks"] {
     color-scheme: dark;
     --bg: #0d0f13;
@@ -401,9 +402,9 @@ html[data-theme="ink"] .essay .body { letter-spacing: .02em; }
     }
 
     /* 深色主题：直接用截图取样色，淡底透明度按各自对比度微调 */
-    html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #34d3fb; --accent-ink: #34d3fb; --accent-soft: rgba(52, 211, 251, .14); }
-    html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #31d059; --accent-ink: #31d059; --accent-soft: rgba(49, 208, 89, .14); }
-    html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #ff912d; --accent-ink: #ff912d; --accent-soft: rgba(255, 145, 45, .14); }
-    html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #d832ee; --accent-ink: #d832ee; --accent-soft: rgba(216, 50, 238, .05); }
-    html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]) { --accent: #ff345b; --accent-ink: #ff345b; --accent-soft: rgba(255, 52, 91, .10); }
+    html[data-accent="cyan"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) { --accent: #34d3fb; --accent-ink: #34d3fb; --accent-soft: rgba(52, 211, 251, .14); }
+    html[data-accent="green"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) { --accent: #31d059; --accent-ink: #31d059; --accent-soft: rgba(49, 208, 89, .14); }
+    html[data-accent="orange"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) { --accent: #ff912d; --accent-ink: #ff912d; --accent-soft: rgba(255, 145, 45, .14); }
+    html[data-accent="purple"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) { --accent: #d832ee; --accent-ink: #d832ee; --accent-soft: rgba(216, 50, 238, .05); }
+    html[data-accent="pink"]:not([data-theme="ink"]):not([data-fx="on"]):not([data-dark]) { --accent: #ff345b; --accent-ink: #ff345b; --accent-soft: rgba(255, 52, 91, .10); }
 }
