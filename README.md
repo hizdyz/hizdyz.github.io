@@ -69,20 +69,20 @@
 
 > 讨论稿：目标是把「哪些主题能在哪些页面上用」从隐式约定（页面有没有引 `fx-auto.js` / `fx.css` / 毛玻璃结构）变成显式数据，由统一解析器决定。
 
-- **主题侧声明 tag（需求/限制）**：
+- **主题侧声明有序 tag 列表**：第一项是主主题，后面的项是回退项，按顺序取第一个页面接受的。
 
-| 主题 | 需要的条件 | 结果 |
+| 主题 | tag 列表（按优先级） | 说明 |
 |---|---|---|
-| 默认 `default` | 无（通用） | 所有页面可应用 |
-| 纸感 `ink` | 无（通用，纯 token） | 所有页面可应用（与默认同等待遇，不标「通用」也不向用户解释） |
-| 雪景 `snow` | `needs: [fx]`（不通用） | 仅带 `fx` 能力的页面（当前：首页、通知、关于、杂谈等） |
-| 烟花 `fireworks` | `needs: [fx]`、`darkOnly`（固定夜间） | 仅带 `fx` 能力的页面 |
-| 天空 `sky` | `needs: [fx, webgl2]`、`glass`（毛玻璃） | 带 `fx` 的页面 + 运行时支持 WebGL2 |
+| 默认 `default` | `default` | 通用 |
+| 纸感 `ink` | `ink, default` | 通用，纯 token；与默认同等待遇，不标「通用」也不向用户解释 |
+| 雪景 `snow` | `snow, default` | 仅带 `snow` 的页面（当前：首页、通知、关于、杂谈等） |
+| 烟花 `fireworks` | `fireworks, default` | 仅带 `fireworks` 的页面；固定夜间 |
+| 天空 `sky` | `sky, default` | 仅带 `sky` 的页面，且运行时支持 WebGL2；带毛玻璃 |
 
-- **页面侧声明能力**（`<html data-caps="…">` 或统一 meta）：`fx`（可挂背景特效 / 毛玻璃）、`glass`（允许毛玻璃白名单）、`plain`（非通用页：查分、成绩、历史、试卷、表格等，只允许通用主题）、`standalone`（`special/` 演示页，不参与主题）。
-- **解析**：`allowed = themes.filter(t => t.needs ⊆ pageCaps)`；不满足时在当前页临时降级为 `default`，**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到可用页面自动恢复。主题页里对当前页不可用的主题置灰并给出原因（或隐藏，待定）。
-- **其他约定**：tag 用固定枚举（不要自由字符串）；SPA 四页按 `body[data-page]` / 视图重算能力并在切页时重解析；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 需运行时判断；毛玻璃能力独立于风格，数据密集页可关闭减少卡顿；现在分散的 `theme` / `zdyz.fx` / `zdyz.fx.mode` 计划收敛成一个外观状态（保留旧键迁移）；补一个校验脚本检查 tag 枚举与 `default` 兜底。
-- **已定**：默认与纸感都是通用主题，`plain` 页（查分、成绩、历史、试卷、表格等）允许全部通用主题（默认 + 纸感）；纸感不需要在界面上标注或向用户解释「为什么通用 / 为什么不通用」。
+- **页面侧声明 data tag**（`<html data-theme-tags="…">` 或统一 meta）：列出该页接受的主题 tag，如首页 `default ink snow fireworks sky`，查分页 `default ink`（非通用页只列通用主题），`special/` 演示页不参与主题。`default` 必须出现在每个页面的列表里。
+- **解析**：读出页面 data tag → 拿用户当前选择的主题的 tag 列表按顺序逐个检查：先查列表第一项（主主题），页面不接受就继续查下一项，直到某个 tag 页面接受，就用它对应的主题；全部拒绝时兜底 `default`。例如查分页 data tag 为 `default ink`，用户选雪景：检查 `snow` 被拒绝 → 检查回退项 `default` 被接受 → 该页使用默认主题，雪景不生效、回退到默认，但**不覆盖用户保存在 `localStorage` 的全局主题选择**，回到支持的页面自动恢复。主题页里对当前页不可用的主题置灰并给出原因（或隐藏，待定）。
+- **其他约定**：tag 用固定枚举（不要自由字符串）；SPA 四页按 `body[data-page]` / 视图重算并在切页时重解析；解析在 `<head>` 早期完成写入 `data-theme` / `data-fx-mode` 防止闪烁；`webgl2` 与 `prefers-reduced-motion` 需运行时判断；毛玻璃能力独立于风格，数据密集页可关闭减少卡顿；现在分散的 `theme` / `zdyz.fx` / `zdyz.fx.mode` 计划收敛成一个外观状态（保留旧键迁移）；补一个校验脚本检查 tag 枚举、每个主题列表以 `default` 收尾、每个页面 data tag 含 `default`。
+- **已定**：默认与纸感都是通用主题，`plain` 页（查分、成绩、历史、试卷、表格等）的 data tag 允许全部通用主题（`default ink`）；纸感不需要在界面上标注或向用户解释「为什么通用 / 为什么不通用」。
 - **待拍板**：① 不可用主题在主题页置灰还是隐藏；② 是否把三处存储键收敛为 `zdyz.appearance`。
 
 ### 五分钟上手
