@@ -1023,20 +1023,13 @@
         state.lastFocus = null;
     }
 
-    var AI_DATA_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores-ai.json';
+    var AI_DATA_URL = '/data/scores-ai.json';
 
     function fetchReferenceData() {
-        return fetch(AI_DATA_OSS, { cache: 'no-store' })
+        return fetch(AI_DATA_URL, { cache: 'no-store' })
             .then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
-            })
-            .catch(function () {
-                return fetch('/data/scores-ai.json', { cache: 'no-store' })
-                    .then(function (res) {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    });
             });
     }
 

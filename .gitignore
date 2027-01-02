@@ -2,16 +2,13 @@
 _shots/
 compare/
 
-# 成绩数据放阿里云 OSS（scores/scores.json），本地生成但不进仓库
+# 旧当前成绩文件名，已不再作为线上数据源；保留忽略避免误提交（成绩归档在 data/scores-history/）
 data/scores.json
 
 # 本机密钥文件，绝不进仓库
 .oss.env
 .env
 .env.*
-
-# AI 赋分参考数据同样放 OSS（scores/scores-ai.json），不进仓库
-data/scores-ai.json
 
 # Python 缓存
 __pycache__/

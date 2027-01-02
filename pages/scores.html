@@ -626,9 +626,10 @@
             const SUBJ_ORDER = ['语文', '数学', '英语', '日语', '物理', '化学', '生物', '政治', '历史', '地理'];
             const SCALED = { '化学': '化赋', '生物': '生赋', '政治': '政赋', '地理': '地赋' };
 
-            /* 历史场次：scores.html?exam=<id>，数据随主仓走 GitHub Pages（data/scores-history/<id>.json） */
-            const examId = (new URLSearchParams(location.search).get('exam') || '').trim();
-            const isHistory = !!examId;
+            /* 月考成绩统一归档：scores.html?exam=<id>，数据随主仓走 GitHub Pages（data/scores-history/<id>.json）；
+               不带 ?exam 时默认打开清单里最新一场（最新月考已归档）。 */
+            let examId = (new URLSearchParams(location.search).get('exam') || '').trim();
+            let isHistory = !!examId;
             const EXAM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$/;
             const HISTORY_FILE_BASE = '/data/scores-history/';
 
@@ -643,17 +644,20 @@
                 if (historySlowTimer) { clearTimeout(historySlowTimer); historySlowTimer = null; }
             }
 
-            if (isHistory) {
+            function enterHistoryMode() {
                 if (backLinkEl) { backLinkEl.href = '/pages/history.html'; backLinkEl.textContent = '← 历史成绩'; }
                 if (pageTitleEl) pageTitleEl.textContent = '历史成绩查询';
                 if (aiEntryEl) aiEntryEl.hidden = true;
                 document.title = '历史成绩查询 · ZDYZ Unofficial';
                 if (examLineEl) examLineEl.textContent = '历史成绩加载中… 数据托管在 GitHub Pages，国内可能较慢';
-                historySlowTimer = setTimeout(() => {
-                    if (historySettled || !examLineEl) return;
-                    examLineEl.textContent = '加载较慢… 历史成绩托管在 GitHub Pages，国内访问可能需要更久，请稍候';
-                }, 4000);
+                if (!historySlowTimer) {
+                    historySlowTimer = setTimeout(() => {
+                        if (historySettled || !examLineEl) return;
+                        examLineEl.textContent = '加载较慢… 历史成绩托管在 GitHub Pages，国内访问可能需要更久，请稍候';
+                    }, 4000);
+                }
             }
+            if (isHistory) enterHistoryMode();
 
             function esc(s) {
                 return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -1095,12 +1099,20 @@
                 setView(e.detail.tab.dataset.view);
             });
 
-            /* 当前成绩：OSS scores/scores.json（本地兜底 data/scores.json）；
-               历史场次：同源 GitHub Pages data/scores-history/<id>.json（不走 OSS，省下行流量，国内可能慢） */
-            const SCORES_OSS = 'https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json';
-            const sources = isHistory
-                ? (EXAM_ID_RE.test(examId) ? [HISTORY_FILE_BASE + examId + '.json'] : [])
-                : [SCORES_OSS, '/data/scores.json'];
+            /* 没有 ?exam：取历史清单里最新一场，按历史成绩模式展示 */
+            if (!examId) {
+                try {
+                    const r = await fetch(HISTORY_FILE_BASE + 'index.json', { cache: 'no-store' });
+                    if (r.ok) {
+                        const d = await r.json();
+                        const list = Array.isArray(d) ? d : (d && Array.isArray(d.exams) ? d.exams : []);
+                        const first = list.find((x) => x && x.id && EXAM_ID_RE.test(String(x.id)));
+                        if (first) examId = String(first.id);
+                    }
+                } catch (e) { }
+                if (examId) { isHistory = true; enterHistoryMode(); }
+            }
+            const sources = examId && EXAM_ID_RE.test(examId) ? [HISTORY_FILE_BASE + examId + '.json'] : [];
             for (const src of sources) {
                 try {
                     const r = await fetch(src, { cache: 'no-store' });
@@ -1116,29 +1128,27 @@
                 if (isHistory) settleHistory();
                 listEl.innerHTML = '';
                 emptyEl.hidden = false;
-                if (isHistory) {
-                    emptyEl.innerHTML = '这场考试的成绩暂时查不到，可能还没上传或链接有误。<br>' +
-                        '<a href="/pages/history.html">← 回历史成绩列表</a> · <a href="/pages/scores.html">看最近一次</a>';
-                    if (examLineEl) examLineEl.textContent = '未找到这场考试的成绩';
-                    if (tabsEl) {
-                        const tabList = tabsEl.querySelector('.ui-tabs__list');
-                        if (tabList) tabList.hidden = true;
-                    }
-                    const viewClassEl = document.getElementById('viewClass');
-                    const viewComboEl = document.getElementById('viewCombo');
-                    const viewQueryEl = document.getElementById('viewQuery');
-                    if (viewClassEl) viewClassEl.hidden = true;
-                    if (viewComboEl) viewComboEl.hidden = true;
-                    if (viewQueryEl) viewQueryEl.hidden = false;
-                    const lookupEl = document.querySelector('.sc-lookup');
-                    if (lookupEl) lookupEl.hidden = true;
-                    if (overallEl) overallEl.hidden = true;
-                    if (distEl) distEl.hidden = true;
-                    if (hintEl) hintEl.hidden = true;
-                    if (noteEl) noteEl.hidden = true;
-                } else {
-                    emptyEl.textContent = '成绩数据加载失败，稍后再试';
+                emptyEl.innerHTML = examId
+                    ? '这场考试的成绩暂时查不到，可能还没上传或链接有误。<br>' +
+                      '<a href="/pages/history.html">← 回历史成绩列表</a> · <a href="/pages/scores.html">看最近一次</a>'
+                    : '暂时没有可查的成绩数据，稍后再试。<br><a href="/pages/history.html">看历史成绩</a>';
+                if (examLineEl) examLineEl.textContent = examId ? '未找到这场考试的成绩' : '暂无成绩数据';
+                if (tabsEl) {
+                    const tabList = tabsEl.querySelector('.ui-tabs__list');
+                    if (tabList) tabList.hidden = true;
                 }
+                const viewClassEl = document.getElementById('viewClass');
+                const viewComboEl = document.getElementById('viewCombo');
+                const viewQueryEl = document.getElementById('viewQuery');
+                if (viewClassEl) viewClassEl.hidden = true;
+                if (viewComboEl) viewComboEl.hidden = true;
+                if (viewQueryEl) viewQueryEl.hidden = false;
+                const lookupEl = document.querySelector('.sc-lookup');
+                if (lookupEl) lookupEl.hidden = true;
+                if (overallEl) overallEl.hidden = true;
+                if (distEl) distEl.hidden = true;
+                if (hintEl) hintEl.hidden = true;
+                if (noteEl) noteEl.hidden = true;
                 return;
             }
 

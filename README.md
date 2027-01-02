@@ -29,7 +29,7 @@
 普通内容已拆到独立仓库：<https://github.com/hizdyz/ZDYZ_unofficial_content>。
 
 - 通知、失物、资料、课表、全校假期 → 在**内容仓**改；本仓对应文件是定时同步来的镜像，**不要直接改**
-- 主仓仍管：页面/样式/脚本、成绩（OSS）、表格下载、首页全屏公告、年级单独假期、站点配置
+- 主仓仍管：页面/样式/脚本、成绩归档（`data/scores-history/`）、表格下载、首页全屏公告、年级单独假期、站点配置
 - 主仓 `.github/workflows/sync-content.yml` 每 30 分钟拉一次内容仓，校验通过后提交
 - 内容仓的字段说明和录入规范见它的 `README.md` / `AGENTS.md`
 
@@ -43,7 +43,7 @@
 - 内容录入不在本仓：通知/失物/资料/课表/全校假期去[内容仓](https://github.com/hizdyz/ZDYZ_unofficial_content)
 - 主仓站点级内容：`data/site.json`（`holiday` 除外）、`data/notice.json`、`data/tables.json`、`assets/tables/`、`assets/mascot/`
 - 设计规范库：`ui-kit/`（设计变量与 `ui-*` 组件：`ui-kit.css` 控件样式、`ui-kit.js` 交互；改前先读 [`ui-kit/README.md`](ui-kit/README.md)）
-- 成绩：本机生成 `data/scores.json` 后上传 OSS（见 5.11）
+- 成绩：导入后归档到 `data/scores-history/`（见 5.11）
 - 必要时 `README.md`、`docs/`；用户明确要求时才改 HTML/CSS/`scripts/`/`.github/`
 
 ### 不要动
@@ -122,7 +122,7 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/timetable.html` | 课表（按班级，记住上次选择；**暂隐藏**：底栏、首页瓦片与搜索入口已撤，仅直接访问 URL 可进） | `schedule.json` |
 | `pages/materials.html` | 资料（按科目筛；单页壳视图，内容片段在 `views/materials.html`） | `materials.json` |
 | `pages/tables.html` | 表格下载（成绩、名单、安排等大表格；入口默认不在资料页，直接访问 URL） | `tables.json` |
-| `pages/scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；带 `?exam=<id>` 时进入历史场次查分，页面一致；不挂雪景/烟花） | `scores.json`（当前，OSS）/ `data/scores-history/`（历史，GitHub Pages） |
+| `pages/scores.html` | 成绩查询（按姓名/考号查月考成绩；资料页顶部有查分卡片；无 `?exam` 时打开最新归档场次，带 `?exam=<id>` 指定场次；不挂雪景/烟花） | `data/scores-history/`（GitHub Pages） |
 | `pages/history.html` | 历史成绩（按考试场次列表，点进去到 `scores.html?exam=<id>`；入口在资料页查分卡右侧） | `data/scores-history/index.json`（GitHub Pages） |
 | `pages/exam-math-2026-12.html` | 高三 12 月月考数学试题（图片版，不挂雪景/烟花） | `assets/exams/` |
 | `pages/lost.html` | 失物招领（默认只展示 7 天内，可点「查看历史记录」看全部；图片点开才加载；单页壳视图） | `lost.json` |
@@ -130,8 +130,8 @@ node scripts/check-contrast.mjs   # 只在动了颜色 token 时需要
 | `pages/about.html` | 关于、成本、鸣谢、更新日志、桌面版布局开关 | `site.json` + GitHub API |
 | `pages/theme.html` | 外观与主题（背景即预览，标题下有一个 `ui-entry` 信息盒子样板；风格 / 主题色 / 雪量 / 天空的时间·天气·朝向·雨雪量在常驻底部弹层里，天空默认自动跟随时间与当地天气并显示日出日落；首页右上角与关于页有入口） | `localStorage` |
 | `pages/essay.html` | 杂谈正文（首页杂谈卡片进入，`?id=<id>`） | `notices.json` 的 `essays` |
-| `pages/scores-ai.html` | AI 赋分参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
-| `pages/scores-ai-final.html` | AI 赋分最终 5% 档参考（当前场次，不挂特效） | 成绩数据 / AI 赋分 |
+| `pages/scores-ai.html` | AI 赋分参考（12 月场次，不挂特效；仅直达，历史场次隐藏入口） | `data/scores-ai.json`（本地） |
+| `pages/scores-ai-final.html` | AI 赋分最终 5% 档参考（12 月场次，不挂特效；仅直达） | `data/scores-ai.json`（本地） |
 | `special/cell-division.html` | 生物演示（有丝/减数分裂，独立页面） | 无 |
 | `special/mascot.html` | 站长的 Live2D 小人（懒加载 7.4MB，默认不列入导航） | `assets/mascot/` |
 | `special/poster.html` | 宣传长图（截图用，不在导航里） | `site.json` |
@@ -197,7 +197,8 @@ data/               ← 内容都在这，改内容不用碰代码
   tables.json       表格下载
   lost.json         失物招领
   notice.json       首页全屏公告
-  scores-history/   历史成绩清单与每场 JSON（当前成绩在 OSS）
+  scores-history/   历史成绩清单与每场 JSON（所有月考成绩都归档在这）
+  scores-ai.json    12 月月考 AI 赋分参考数据（本地）
   changelog.json    更新日志兜底快照（自动生成）
   balance.json      余额快照（自动生成）
   views.json        访问统计（自动生成）
@@ -245,8 +246,8 @@ android/           Android WebView 壳（APK 构建）
 | `schedule.json` | 天、节次、各班课表 | 课表页（暂隐藏；搜索暂不收录） |
 | `materials.json` | 资料条目 | 资料页、搜索 |
 | `tables.json` | 表格下载条目 | 表格下载页 |
-| `scores.json` | 月考成绩（姓名/考号/各科/排名）；**不在仓库，放 OSS** | 成绩查询页（从 OSS 取） |
-| `data/scores-history/` | 历史成绩清单 `index.json` 与每场 `<id>.json`（结构同 `scores.json`）；**进主仓，GitHub Pages 托管，不走 OSS** | 历史成绩页、`scores.html?exam=<id>` |
+| `data/scores-history/` | 历史成绩清单 `index.json` 与每场 `<id>.json`（结构同原 `scores.json`）；**所有月考成绩都归档在这里，进主仓由 GitHub Pages 托管** | 成绩查询页（默认最新一场）、历史成绩页、`scores.html?exam=<id>` |
+| `data/scores-ai.json` | 12 月月考 AI 赋分参考数据（原 OSS 文件，已并入仓库） | `scores-ai.html`、`scores-ai-final.html` |
 | `notice.json` | 首页全屏公告 | 首页 |
 | `lost.json` | 失物条目 + 一句同步说明 | 失物页、搜索 |
 | `changelog.json` | 更新日志兜底快照（自动生成） | 关于页 |
@@ -532,28 +533,25 @@ android/           Android WebView 壳（APK 构建）
 
 ---
 
-### 5.11 导入一次月考成绩
+### 5.11 导入并归档一次月考成绩
 
-成绩数据**不进 GitHub 仓库**，放阿里云 OSS：`scores/scores.json`。成绩页先拉 OSS，本地开发时 OSS 不可用才回退到 `data/scores.json`。
+成绩数据**统一归档到 `data/scores-history/`，随主仓进 GitHub Pages**，不再放阿里云 OSS（页面已停用 OSS 取数，旧 `scores/scores.json`、`scores/scores-ai.json` 可用 `scripts/delete-oss-scores.mjs` 从 OSS 删除）。成绩查询页无 `?exam` 时默认打开清单里最新一场；历史成绩页按场次列出全部归档。
 
 试卷/成绩表是 xlsx（「打印到班」那种，含 总成绩 / 物理成绩分析 / 历史成绩分析 / 学科分析表 四个 sheet）。转换脚本只依赖 Python 标准库：
 
 ```bash
-# 1. 转成 data/scores.json（本地文件，已 gitignore）
-python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 2026-12-14
+# 1. 转成历史成绩文件（文件名即场次 id）
+python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 12 月月考" 2026-12-14 data/scores-history/2026-12.json
+# 把这场加进 data/scores-history/index.json（放最前）
 node scripts/validate-data.mjs
 
-# 2. 传到 OSS（自动读本机 .deploy/oss.env，不用手敲 AK）
-node scripts/upload-scores.mjs
+# 2. 提交即上线（GitHub Pages）
+git add data/scores-history && git commit -m "data: 归档 12 月月考成绩" && git push
 ```
 
-- AK/SK 存在本机 `/root/projects/.deploy/oss.env`（**不在仓库里**，权限 600）；上传脚本会自动读它
-- 换 AK 只改那个文件；也可以临时 `OSS_AK=… OSS_SK=… node scripts/upload-scores.mjs` 覆盖
-
-- 上传地址：`https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json`
-- 上传脚本设 `Cache-Control: no-cache`；页面用 `cache: 'no-store'` 拉，更新即时生效，不用重新部署站点
-- Bucket 需要公共读 + CORS（`*` + GET/HEAD），这套配置之前给模型用过，已经配好
-- `data/scores.json` 在 `.gitignore` 里；仓库里没有这份文件时，`validate-data.mjs` 会跳过成绩校验并给一条提醒
+- `data/scores.json` 已不再作为线上数据源（仍留在 `.gitignore`，旧流程文件不误提交）；`validate-data.mjs` 不再要求它存在
+- AI 赋分参考数据放 `data/scores-ai.json`（随主仓），页面只从同源读取；旧的 OSS 上传脚本保留但不再用于当前流程
+- 需要清理旧 OSS 对象时，在有 AK/SK 的本机运行 `node scripts/delete-oss-scores.mjs`（自动读 `/root/projects/.deploy/oss.env`）
 
 脚本会：
 
@@ -561,7 +559,7 @@ node scripts/upload-scores.mjs
 - 只保留有姓名和考号的记录（4 个只出现在总成绩里的缺考同学也保留，只是没有排名）
 - 把「学科分析表」抽成 `analysis`（平均分/最高分/优秀率等）
 
-成绩页 `scores.html` 从 OSS 的 `scores/scores.json` 取数，顶部三个视图：
+成绩页 `scores.html` 从同源 `data/scores-history/<id>.json` 取数（默认最新一场），顶部三个视图：
 
 - **查分**：按姓名或考号搜索；同名全部列出；下方可展开年级学科概况，以及「各科人数分布」折线图（一分一段，左轴每分人数、右轴累计，标平均分/及格线，可滑动读数）
 - **按班级**：1–22 班切换，上方为各科均分对比图（班均 vs 年级均），下方是按班位排序的成绩表（原始分 + 化/生/政/地赋分列，横向滚动）
@@ -573,7 +571,7 @@ node scripts/upload-scores.mjs
 
 资料页查分卡右侧的「历史成绩」入口 → `history.html`（选哪一场考试）→ `scores.html?exam=<id>`（页面与成绩查询完全一致：查分 / 按班级 / 按组合 / 分数分布）。
 
-**历史成绩挂在 GitHub Pages（随主仓提交），不走 OSS**，节省 OSS 下行流量。GitHub Pages 国内访问可能较慢，所以列表页与历史查分页加载超过 4 秒仍未返回时，会把提示改为「加载较慢…请稍候」。目录：
+**成绩统一挂在 GitHub Pages（随主仓提交），不走 OSS**。GitHub Pages 国内访问可能较慢，所以列表页与历史查分页加载超过 4 秒仍未返回时，会把提示改为「加载较慢…请稍候」。目录：
 
 ```text
 data/scores-history/index.json       场次清单
@@ -596,7 +594,7 @@ git add data/scores-history && git commit -m "data: 补充历史成绩" && git p
 
 - `validate-data.mjs` 会校验 `data/scores-history/` 的清单、每场文件与隐私；目录不存在时跳过并提示
 - 历史场次页隐藏「AI 赋分参考」入口（那是当前场次的参考），**历史成绩一律不使用 AI 赋分**，返回链接改为「← 历史成绩」，其余查分/图表/表格逻辑共用 `scores.html` 同一套脚本
-- 已收录：`2026-08`（2027 届高三 8 月月考，1073 人；来源「年级成绩分析表」，只有原始分、没有赋分，班均/概况按原始分显示）、`2026-09`（2027 届高三 9 月月考，1091 人；来源「年级赋分总表」，含化/生/政/地赋分；级位按类别内赋分总分并列排名，班位按班内赋分总分排序，缺考科目不计分）
+- 已收录：`2026-12`（2027 届高三 12 月月考，1067 人；原 OSS `scores/scores.json`，已归档进仓库，含化/生/政/地赋分）、`2026-09`（2027 届高三 9 月月考，1091 人；来源「年级赋分总表」，含化/生/政/地赋分；级位按类别内赋分总分并列排名，班位按班内赋分总分排序，缺考科目不计分）、`2026-08`（2027 届高三 8 月月考，1073 人；来源「年级成绩分析表」，只有原始分、没有赋分，班均/概况按原始分显示）
 
 ### 5.12 首页全屏公告（重要通知弹窗）
 

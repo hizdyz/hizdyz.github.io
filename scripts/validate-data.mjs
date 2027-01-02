@@ -207,8 +207,7 @@ try {
   err(`data/tables.json 解析失败：${e.message}`);
 }
 
-/* ---------------- scores.json ---------------- */
-/* 成绩数据在阿里云 OSS（scores/scores.json），仓库里不放；本地有这份文件就顺手校验 */
+/* ---------------- scores.json（旧当前成绩文件，仅本地存在时顺手校验） ---------------- */
 if (existsSync(join(root, 'data/scores.json'))) {
   try {
     const d = read('data/scores.json');
@@ -223,8 +222,6 @@ if (existsSync(join(root, 'data/scores.json'))) {
   } catch (e) {
     err(`data/scores.json 解析失败：${e.message}`);
   }
-} else {
-  warn('仓库里没有 data/scores.json（成绩数据在 OSS），跳过成绩校验');
 }
 
 /* ---------------- scores-history（历史成绩，进主仓由 GitHub Pages 托管，不走 OSS） ---------------- */

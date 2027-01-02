@@ -27,26 +27,25 @@
 - 普通内容（通知、失物、资料、课表、全校假期）已拆到 <https://github.com/hizdyz/ZDYZ_unofficial_content>（公开仓库）
 - 内容仓只放 `data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site-holiday.json`、`assets/lost/` 及自己的 README / AGENTS / 校验脚本；没有页面 / 样式 / 脚本逻辑
 - 主仓对应文件是同步镜像，**不要手改**：`data/notices.json`、`data/lost.json`、`data/materials.json`、`data/schedule.json`、`data/site.json` 的 `holiday`、`assets/lost/`
-- 主仓仍管：`data/site.json` 其他字段（含年级单独假期）、`data/notice.json`、`data/tables.json`、成绩（OSS）、历史成绩
+- 主仓仍管：`data/site.json` 其他字段（含年级单独假期）、`data/notice.json`、`data/tables.json`、成绩归档（`data/scores-history/`）、`data/scores-ai.json`
 - 内容仓写权限 deploy key：本机 `/root/projects/.deploy/zdyz_content`（600），公钥在内容仓 Settings → Deploy keys；封装脚本 `ssh_content.sh`。这把 key 碰不到主仓
 - 主仓 `.github/workflows/sync-content.yml` 每 30 分钟拉内容仓，校验通过才提交；同步延迟最多约 30 分钟，急用可在主仓 Actions 手动跑「同步内容仓」
 
 ## 数据与 OSS
 
 - 内容仓改完先校验 `node scripts/validate-data.mjs`，再提交；字段和规范见内容仓的 `README.md` / `AGENTS.md`
-- **成绩数据不在仓库**：`data/scores.json` 已 gitignore，线上从 `https://zdy-zmodel.oss-cn-hangzhou.aliyuncs.com/scores/scores.json` 拉取；页面先 OSS，本地兜底 `data/scores.json`
-- **历史成绩**（`data/scores-history/`，随主仓走 GitHub Pages，**不走 OSS**）：`index.json` 场次清单 + `<id>.json` 每场成绩（结构同 `scores.json`）；页面 `history.html` → `scores.html?exam=<id>`；加载超过 4 秒提示「加载较慢」；改动进仓库即可，无需传 OSS
+- **成绩统一归档到 `data/scores-history/`**（随主仓走 GitHub Pages，**不走 OSS**）：`index.json` 场次清单 + `<id>.json` 每场成绩（结构同原 `scores.json`）；页面 `scores.html` 无 `?exam` 时默认最新一场，`?exam=<id>` 指定场次；加载超过 4 秒提示「加载较慢」；改动进仓库即可，无需传 OSS
+- **AI 赋分参考数据** `data/scores-ai.json` 已并入仓库，`scores-ai.html` / `scores-ai-final.html` 只读同源文件
 - 更新成绩（3 步）：
-  1. `python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 X 月月考" 2027-0X-XX`
-  2. `node scripts/validate-data.mjs`
-  3. `node scripts/upload-scores.mjs`（自动读本机 `/root/projects/.deploy/oss.env`）
-- Bucket `zdy-zmodel`（杭州），公共读 + CORS `*` / GET·HEAD 已配好
-- **AK/SK 存在本机 `/root/projects/.deploy/oss.env`**（600，不进仓库）；上传脚本 `scripts/oss-env.mjs` 自动加载，换 AK 只改这个文件；临时可用 `OSS_AK=… OSS_SK=…` 覆盖
-- 这个 AK 曾在旧对话里出现过，想更稳妥可以到阿里云轮换后只改 `oss.env`
+  1. `python3 scripts/import-scores.py 成绩表.xlsx "2027 届高三 X 月月考" 2027-0X-XX data/scores-history/<id>.json`
+  2. 把场次加进 `data/scores-history/index.json`，`node scripts/validate-data.mjs`
+  3. `git add data/scores-history && git commit && git push`
+- 页面已停用 OSS 成绩取数；旧的 OSS 对象（`scores/scores.json`、`scores/scores-ai.json`）需在有 AK/SK 的本机跑 `node scripts/delete-oss-scores.mjs` 下架
+- Bucket `zdy-zmodel`（杭州）仍用于像素/吉祥物等资源；**AK/SK 存在本机 `/root/projects/.deploy/oss.env`**（600，不进仓库）
 
 ## 本地预览 / 发布
 
-- 静态起服务即可（例如 `python3 -m http.server 8000`）；成绩页直连 OSS，没有本地 JSON 也能看
+- 静态起服务即可（例如 `python3 -m http.server 8000`）；成绩页读同源 `data/scores-history/`，本地直接可看
 - 主仓推送：仓库有持久稀疏克隆 `/root/projects/.push`，用 `/root/projects/.deploy/ssh_cmd.sh` 的部署 key；推送前先 `git pull --rebase`，新增目录要 `git add --sparse`
 - 内容仓本地克隆在 `/root/projects/zdyz-content`，用 `/root/projects/.deploy/ssh_content.sh`；`git pull --rebase origin main` 后改，推送后等同步
 - 线上生效约 30–60 秒；CSS/JS 版本号在 `?v=` 里，改了要一起 bump
