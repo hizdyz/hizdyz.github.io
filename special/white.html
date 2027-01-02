@@ -17,17 +17,19 @@ body{margin:0;overflow:hidden;background:#050507;color:#e9edf8;
 
 /* 舞台外框：White 装在一个居中的盒子里，底部给表情面板让位（--panel 由脚本量出） */
 #frame{position:fixed;left:0;right:0;top:0;bottom:var(--panel,0px);z-index:1;
-  display:flex;align-items:center;justify-content:center;padding:66px 16px 18px;pointer-events:none}
+  display:flex;align-items:center;justify-content:center;padding:66px 16px 18px;pointer-events:none;
+  perspective:1100px;perspective-origin:50% 50%}
 .box{position:relative;pointer-events:auto;overflow:hidden;
   /* 电脑端横向加宽一倍（同高 2 倍宽），手机端在下方媒体查询恢复竖版 */
   width:min(100%,840px,calc((100vh - var(--panel,0px) - 96px)*1.44));
   width:min(100%,840px,calc((100dvh - var(--panel,0px) - 96px)*1.44));
   aspect-ratio:1.44;border-radius:22px;corner-shape:superellipse(1.2);background:#151515;
-  box-shadow:0 30px 80px rgba(0,0,0,.62),0 0 0 1px rgba(176,198,236,.09)}
+  box-shadow:0 30px 80px rgba(0,0,0,.62),0 0 0 1px rgba(176,198,236,.09);
+  transform-style:preserve-3d;will-change:transform}
 
 /* 官方引擎的舞台 */
 #stage{position:absolute;inset:0;z-index:0;touch-action:none;background:#151515}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform}
 #ov{display:none}
 
 /* 盒子暗角：四周压暗、底部渐隐（下半身在这里收掉），顶部轻收边 */
@@ -243,6 +245,7 @@ const CROP = { cx: 1385, top: 105, bottom: 2085 };
 
 const $ = (id) => document.getElementById(id);
 const side = $('side'), stage = $('stage'), metaEl = $('meta');
+const boxEl = $('box'), glEl = $('gl');
 const hudTip = $('hudTip'), gyroTipEl = $('gyroTip');
 const root = document.documentElement;
 const loader = $('loader'), ldFill = $('ldFill'), ldPct = $('ldPct'), ldNote = $('ldNote');
@@ -658,6 +661,7 @@ function updateMeta() {
    停止阈值就即时跟随；停手/松手后，按临界阻尼弹簧（ω=4/τ，ζ=1，无过冲）把 off 拉回 0，
    同时每帧把当前手机姿态吸收为新的中位——动的始终是内容，手机物理姿态从不被改写。 */
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gyroPermAPI = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 let gyroActive = false, gyroListen = false, tipTimer = 0;
 
@@ -819,12 +823,19 @@ function attitudeLoop(now) {
 
   if (qRawLatest) qRef = qNorm(qMul(qRawLatest, qExp([-off[0], -off[1], -off[2]])));
 
+  const R2D = 180 / Math.PI;
+  const yaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
+  /* 陀螺仪效果也作用在画面容器上（同一份 off / 同一个弹簧回正）：
+     盒子整体随倾角轻微 3D 倾斜，White 相对盒子的位置做视差偏移 */
+  if (!reduceMotion && boxEl && glEl) {
+    boxEl.style.transform = 'rotateX(' + (pitch * 0.18).toFixed(3) + 'deg) rotateY(' + (yaw * 0.22).toFixed(3) + 'deg) rotateZ(' + (roll * 0.25).toFixed(3) + 'deg)';
+    glEl.style.transform = 'translate3d(' + (yaw * 0.55).toFixed(2) + 'px,' + (-pitch * 0.5).toFixed(2) + 'px,0)';
+  }
+
   if (w.settings.tracking.source !== 'mouse') {
     if (w.pinned && w.pinned.has('ParamAngleZ')) w.pinned.delete('ParamAngleZ');
     return;
   }
-  const R2D = 180 / Math.PI;
-  const yaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
   /* 官方 mouse 源还会对指针做 0.12s 一阶平滑，这里按偏移变化率加一点前馈提前量，避免发钝 */
   const leadYaw = ATT.lead * offRate[1] * R2D / ATT.fullDeg;
   const leadPitch = ATT.lead * offRate[0] * R2D / ATT.fullDeg;
