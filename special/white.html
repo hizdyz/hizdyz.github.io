@@ -676,6 +676,8 @@ const ATT = {
   dragDeg: 0.25,     // 手指拖动灵敏度 (度/px)
   stillMs: 60        // 输入静默多久进入回正 (ms)
 };
+/* 临时开关：false = 暂时关掉盒子的陀螺仪效果（盒子/画面固定，无倾斜无视差）；true = 恢复 */
+const BOX_GYRO = false;
 
 /* ---------- 四元数工具 [w, x, y, z] ---------- */
 function qMul(a, b) {
@@ -865,9 +867,10 @@ function attitudeLoop(now) {
   const dragYaw = off[1] * R2D, pitch = off[0] * R2D, roll = off[2] * R2D;
   const thetaDeg = headingDisp * R2D;
 
-  /* 盒子（设备锁定 / 随动）：固定在屏幕坐标系内，屏幕内不做航向反向补偿；
-     只保留俯仰 / 侧倾的轻微 3D 倾斜与画面上下视差，以及手指拖动的屏幕 yaw 反馈 */
-  if (!reduceMotion && boxEl && glEl) {
+  /* 盒子（设备锁定 / 随动）：固定在屏幕坐标系内，屏幕内不做航向反向补偿。
+     盒子的陀螺仪效果（倾角 3D 倾斜 + 画面视差）已暂时关闭：BOX_GYRO=false 时盒子/画面完全固定；
+     改回 true 恢复 rotateX/rotateZ 倾斜与 gl 位移（含拖动反馈） */
+  if (BOX_GYRO && !reduceMotion && boxEl && glEl) {
     boxEl.style.transform = 'rotateX(' + (pitch * 0.18).toFixed(3) + 'deg) rotateY(' + (dragYaw * 0.22).toFixed(3) + 'deg) rotateZ(' + (roll * 0.25).toFixed(3) + 'deg)';
     glEl.style.transform = 'translate3d(' + (dragYaw * 0.55).toFixed(2) + 'px,' + (-pitch * 0.5).toFixed(2) + 'px,0)';
   }
